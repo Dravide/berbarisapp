@@ -349,12 +349,59 @@ class ParticipantDataSekolahTest extends TestCase
 
     public function test_unduh_kartu_sekolah()
     {
-        $this->makeRegistration('SMP Negeri 1');
+        $this->makeRegistration('SMP Negeri 1', ['npsn' => '11111111', 'label_pasukan' => 'A']);
+        $this->makeRegistration('SMP Negeri 1', ['npsn' => '11111111', 'label_pasukan' => 'B']);
+        $this->makeRegistration('SMP Negeri 2', ['npsn' => '22222222']);
 
-        $this->actingAs($this->user)
-            ->get(route('eventner.participants.kartu-sekolah'))
-            ->assertOk()
-            ->assertHeader('content-type', 'application/pdf');
+        $response = $this->actingAs($this->user)
+            ->get(route('eventner.participants.kartu-sekolah'));
+
+        $response->assertOk()->assertHeader('content-type', 'application/zip');
+        $this->assertStringContainsString('.zip', $response->headers->get('content-disposition'));
+
+        $zip = new \ZipArchive;
+        $opened = $zip->open($response->getFile()->getPathname());
+        $this->assertTrue($opened === true);
+        $this->assertSame(2, $zip->numFiles);
+
+        $entries = [];
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $name = $zip->getNameIndex($i);
+            $entries[] = $name;
+            $this->assertStringStartsWith('%PDF-', (string) $zip->getFromIndex($i));
+        }
+        $zip->close();
+
+        sort($entries);
+        $this->assertSame([
+            'Kartu_Akses_SMP_Negeri_1.pdf',
+            'Kartu_Akses_SMP_Negeri_2.pdf',
+        ], $entries);
+    }
+
+    /** Dua sekolah bernama sama tapi beda NPSN tetap mendapat file PDF masing-masing di ZIP. */
+    public function test_unduh_kartu_sekolah_nama_sama_beda_npsn_tidak_menimpa()
+    {
+        $this->makeRegistration('SMP Negeri 1', ['npsn' => '11111111']);
+        $this->makeRegistration('SMP Negeri 1', ['npsn' => '22222222']);
+
+        $response = $this->actingAs($this->user)
+            ->get(route('eventner.participants.kartu-sekolah'));
+
+        $response->assertOk()->assertHeader('content-type', 'application/zip');
+
+        $zip = new \ZipArchive;
+        $this->assertTrue($zip->open($response->getFile()->getPathname()) === true);
+        $this->assertSame(2, $zip->numFiles);
+
+        $entries = [$zip->getNameIndex(0), $zip->getNameIndex(1)];
+        $zip->close();
+
+        sort($entries);
+        $this->assertSame([
+            'Kartu_Akses_SMP_Negeri_1.pdf',
+            'Kartu_Akses_SMP_Negeri_1_22222222.pdf',
+        ], $entries);
     }
 
     /** Tabel rekap memuat magic link tiap sekolah, bukan hanya kartunya. */

@@ -178,7 +178,7 @@
                                    target="_blank" class="dropdown-item">
                                     <i class="ti ti-qrcode me-1"></i>
                                     Kartu Magic Link per Sekolah
-                                    <span class="d-block fs-2 text-muted ms-4">Satu halaman per sekolah, berisi QR &amp; tautan portal</span>
+                                    <span class="d-block fs-2 text-muted ms-4">Satu PDF per sekolah dalam arsip ZIP, siap dikirim ke peserta</span>
                                 </a>
                             </li>
                         </ul>

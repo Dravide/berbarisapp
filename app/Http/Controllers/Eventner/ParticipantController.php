@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Eventner;
 
 use App\Http\Controllers\Controller;
+use App\Models\Eventner;
 use App\Models\Registration;
 use App\Models\RegistrationField;
 use App\Support\DataSekolah;
 use App\Support\PendaftarImport;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Barryvdh\DomPDF\Facade\Pdf;
 use chillerlan\QRCode\QRCode;
@@ -15,6 +17,7 @@ use chillerlan\QRCode\QROptions;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use ZipArchive;
 
 class ParticipantController extends Controller
 {
@@ -279,18 +282,21 @@ class ParticipantController extends Controller
     }
 
     /**
-     * Kartu akses sekolah: satu halaman per sekolah, berisi QR magic link dan
+     * Kartu akses sekolah: satu PDF per sekolah berisi QR magic link dan
      * penjelasan apa yang bisa dilakukan sekolah lewat tautan itu.
      *
-     * ?registrasi=<id> membatasi ke satu sekolah saja supaya kartu bisa dicetak
-     * ulang sendiri. Parameternya id registrasi, bukan kunci sekolah: kunci berisi
-     * ":" dan "|" sehingga tidak layak ditaruh di query string.
+     * Tanpa ?registrasi=, setiap sekolah dirender ke berkas PDF terpisah lalu
+     * dikemas dalam satu arsip ZIP agar panitia bisa langsung mengirimkannya
+     * ke masing-masing sekolah/peserta.
+     *
+     * ?registrasi=<id> membatasi ke satu sekolah saja (tetap PDF tunggal)
+     * supaya kartu bisa dicetak atau dikirim ulang sendiri. Parameternya id
+     * registrasi, bukan kunci sekolah: kunci berisi ":" dan "|" sehingga tidak
+     * layak ditaruh di query string.
      */
     public function downloadKartuSekolah(Request $request)
     {
         [$eventner, $registrations] = $this->registrasiEvent();
-
-        $namaBerkas = 'Kartu_Akses_Sekolah.pdf';
 
         if ($request->filled('registrasi')) {
             // Di-scope ke eventner pemilik lewat registrasiEvent() di atas: id
@@ -306,13 +312,25 @@ class ParticipantController extends Controller
                 fn ($r) => DataSekolah::kunciSekolah($r->npsn, $r->nama_sekolah) === $kunci
             );
 
+            $sekolah = DataSekolah::denganQr(DataSekolah::denganTautan(DataSekolah::kelompokkan(
+                $registrations,
+                DataSekolah::fieldKabupatenId(RegistrationField::forEventner($eventner))
+            )));
+
             // Satu sekolah saja: nama berkasnya menyebut sekolah itu supaya
             // panitia tidak perlu membuka PDF untuk tahu kartu siapa ini, dan
             // supaya beberapa kartu yang diunduh berurutan tidak saling menimpa
             // di folder Unduhan.
             $namaBerkas = 'Kartu_Akses_'
-                .str_replace(['/', '\\', ' ', '—'], '_', (string) $terpilih->nama_sekolah)
+                .$this->sanitasiNamaBerkas((string) $terpilih->nama_sekolah, 'Sekolah')
                 .'.pdf';
+
+            return Pdf::loadView('eventner.participant.pdf_kartu_sekolah', [
+                'eventner' => $eventner,
+                'sekolah' => $sekolah,
+            ])
+                ->setPaper('a4', 'portrait')
+                ->download($namaBerkas);
         }
 
         $sekolah = DataSekolah::denganQr(DataSekolah::denganTautan(DataSekolah::kelompokkan(
@@ -320,12 +338,94 @@ class ParticipantController extends Controller
             DataSekolah::fieldKabupatenId(RegistrationField::forEventner($eventner))
         )));
 
-        return Pdf::loadView('eventner.participant.pdf_kartu_sekolah', [
-            'eventner' => $eventner,
-            'sekolah' => $sekolah,
-        ])
-            ->setPaper('a4', 'portrait')
-            ->download($namaBerkas);
+        $zipPath = $this->buatZipKartuSekolah($eventner, $sekolah);
+        $namaEvent = $this->sanitasiNamaBerkas((string) $eventner->nama_event, 'Event');
+
+        return response()
+            ->download($zipPath, 'Kartu_Akses_Sekolah_'.$namaEvent.'.zip', [
+                'Content-Type' => 'application/zip',
+            ])
+            ->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Bangun arsip ZIP berisi satu PDF kartu akses untuk setiap sekolah.
+     *
+     * @param  Collection<int, array>  $sekolah
+     */
+    private function buatZipKartuSekolah(Eventner $eventner, Collection $sekolah): string
+    {
+        $zipPath = tempnam(sys_get_temp_dir(), 'kartu_sekolah_');
+        if ($zipPath === false) {
+            abort(500, 'Gagal menyiapkan berkas sementara untuk arsip ZIP.');
+        }
+
+        $zip = new ZipArchive;
+        if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+            @unlink($zipPath);
+            abort(500, 'Gagal membuat arsip ZIP kartu sekolah.');
+        }
+
+        $terpakai = [];
+
+        try {
+            foreach ($sekolah as $item) {
+                $pdfBytes = Pdf::loadView('eventner.participant.pdf_kartu_sekolah', [
+                    'eventner' => $eventner,
+                    'sekolah' => collect([$item]),
+                ])
+                    ->setPaper('a4', 'portrait')
+                    ->output();
+
+                $entryName = $this->namaBerkasKartuSekolah($item, $terpakai);
+                $zip->addFromString($entryName, $pdfBytes);
+            }
+
+            $zip->close();
+        } catch (\Throwable $e) {
+            $zip->close();
+            @unlink($zipPath);
+            throw $e;
+        }
+
+        return $zipPath;
+    }
+
+    /**
+     * Pastikan setiap berkas PDF di dalam ZIP punya nama unik walau dua
+     * sekolah berbeda kebetulan bernama sama (mis. beda NPSN).
+     *
+     * @param  array<string, true>  $terpakai
+     */
+    private function namaBerkasKartuSekolah(array $sekolah, array &$terpakai): string
+    {
+        $dasar = 'Kartu_Akses_'.$this->sanitasiNamaBerkas((string) ($sekolah['nama_sekolah'] ?? ''), 'Sekolah');
+        $kandidat = $dasar.'.pdf';
+
+        if (isset($terpakai[$kandidat])) {
+            $npsn = $this->sanitasiNamaBerkas((string) ($sekolah['npsn'] ?? ''), '');
+            if ($npsn !== '') {
+                $kandidat = $dasar.'_'.$npsn.'.pdf';
+            }
+        }
+
+        $urutan = 2;
+        while (isset($terpakai[$kandidat])) {
+            $kandidat = $dasar.'_'.$urutan.'.pdf';
+            $urutan++;
+        }
+
+        $terpakai[$kandidat] = true;
+
+        return $kandidat;
+    }
+
+    private function sanitasiNamaBerkas(string $nama, string $fallback): string
+    {
+        $bersih = preg_replace('/[\/\\\\:*?"<>|—\s]+/u', '_', trim($nama)) ?? '';
+        $bersih = trim($bersih, '_');
+
+        return $bersih !== '' ? $bersih : $fallback;
     }
 
     /**
