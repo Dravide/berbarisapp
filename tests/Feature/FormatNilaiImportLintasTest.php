@@ -547,4 +547,119 @@ class FormatNilaiImportLintasTest extends TestCase
             ->assertDontSee('Import dari Event Lain')
             ->assertHasNoErrors();
     }
+
+    // ── Pilih sebagian penilaian ────────────────────────────────────
+
+    public function test_dapat_memilih_sebagian_rubrik_saja_contoh_kostum_saja(): void
+    {
+        $pbb = $this->buatRubrikSumber('Ketepatan Formasi', 2);
+        $kostum = $this->buatRubrikSumber('Penilaian Kostum', 3);
+
+        // Pengurangan kategori menempel ke masing-masing rubrik.
+        $dedPbb = DeductionCategory::create([
+            'eventner_id' => $this->sumber->id,
+            'assessment_category_id' => $pbb->id,
+            'competition_category_id' => $pbb->competition_category_id,
+            'scope' => DeductionCategory::SCOPE_CATEGORY,
+            'name' => 'Pengurangan PBB',
+            'sort_order' => 1,
+        ]);
+        DeductionCriteria::create([
+            'deduction_category_id' => $dedPbb->id,
+            'name' => 'Salah langkah',
+            'deduction_options' => [-2],
+            'sort_order' => 1,
+        ]);
+
+        $dedKostum = DeductionCategory::create([
+            'eventner_id' => $this->sumber->id,
+            'assessment_category_id' => $kostum->id,
+            'competition_category_id' => $kostum->competition_category_id,
+            'scope' => DeductionCategory::SCOPE_CATEGORY,
+            'name' => 'Pengurangan Kostum',
+            'sort_order' => 2,
+        ]);
+        DeductionCriteria::create([
+            'deduction_category_id' => $dedKostum->id,
+            'name' => 'Atribut lepas',
+            'deduction_options' => [-5],
+            'sort_order' => 1,
+        ]);
+
+        $global = DeductionCategory::create([
+            'eventner_id' => $this->sumber->id,
+            'assessment_category_id' => null,
+            'competition_category_id' => $pbb->competition_category_id,
+            'scope' => DeductionCategory::SCOPE_GLOBAL,
+            'name' => 'Pengurangan Nilai Tingkat',
+            'sort_order' => 3,
+        ]);
+        DeductionCriteria::create([
+            'deduction_category_id' => $global->id,
+            'name' => 'Terlambat',
+            'deduction_options' => [-10],
+            'sort_order' => 1,
+        ]);
+
+        $komponen = $this->komponen()
+            ->set('sourceEventnerId', (string) $this->sumber->id)
+            ->set('shareCode', 'PBB26-SMP-4KQ9')
+            ->call('verifyAndPreview')
+            ->assertSet('step', 2);
+
+        // Pilih hanya indeks 1 (Penilaian Kostum), tanpa pengurangan tingkat.
+        $komponen
+            ->set('selectedRubrikIndexes', ['1'])
+            ->set('selectedPenguranganTingkatIndexes', [])
+            ->call('lanjutPilihTingkat')
+            ->assertSet('step', 3)
+            ->call('confirmImport')
+            ->assertHasNoErrors();
+
+        $kategoriMasuk = AssessmentCategory::where('eventner_id', $this->sendiri->id)->get();
+        $this->assertCount(1, $kategoriMasuk);
+        $this->assertSame('Penilaian Kostum', $kategoriMasuk->first()->name);
+        $this->assertSame(
+            3,
+            AssessmentCriteria::whereHas(
+                'subCategory.category',
+                fn ($q) => $q->where('eventner_id', $this->sendiri->id)
+            )->count()
+        );
+
+        // Hanya pengurangan milik Penilaian Kostum yang ikut tersalin;
+        // pengurangan PBB dan pengurangan tingkat tidak ikut.
+        $dedMasuk = DeductionCategory::where('eventner_id', $this->sendiri->id)->get();
+        $this->assertCount(1, $dedMasuk);
+        $this->assertSame('Pengurangan Kostum', $dedMasuk->first()->name);
+        $this->assertSame($kategoriMasuk->first()->id, $dedMasuk->first()->assessment_category_id);
+    }
+
+    public function test_kosongkan_pilihan_menolak_lanjut_dan_pilih_semua_mengembalikan(): void
+    {
+        $this->buatRubrikSumber('Ketepatan Formasi');
+        $this->buatRubrikSumber('Penilaian Kostum');
+
+        $komponen = $this->komponen()
+            ->set('sourceEventnerId', (string) $this->sumber->id)
+            ->set('shareCode', 'PBB26-SMP-4KQ9')
+            ->call('verifyAndPreview')
+            ->call('kosongkanPilihanPenilaian')
+            ->call('lanjutPilihTingkat')
+            ->assertHasErrors('selection')
+            ->assertSet('step', 2);
+
+        $komponen
+            ->call('pilihSemuaPenilaian')
+            ->call('lanjutPilihTingkat')
+            ->assertHasNoErrors()
+            ->assertSet('step', 3)
+            ->call('confirmImport')
+            ->assertHasNoErrors();
+
+        $this->assertSame(
+            2,
+            AssessmentCategory::where('eventner_id', $this->sendiri->id)->count()
+        );
+    }
 }

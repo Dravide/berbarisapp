@@ -68,6 +68,12 @@ class ImportLintas extends Component
     /** Session key hasil baca, supaya menyimpan tidak perlu membaca ulang. */
     public string $previewSessionKey = '';
 
+    /** Indeks kategori rubrik yang dipilih untuk disalin (default: semua). */
+    public array $selectedRubrikIndexes = [];
+
+    /** Indeks kelompok pengurangan tingkat yang dipilih untuk disalin (default: semua). */
+    public array $selectedPenguranganTingkatIndexes = [];
+
     public function mount(string $activeTab = '')
     {
         $this->activeTab = $this->normalizeActiveTab($activeTab);
@@ -177,6 +183,9 @@ class ImportLintas extends Component
 
         $targetLevelId = $this->activeTab !== '' ? (int) $this->activeTab : null;
 
+        $this->selectedRubrikIndexes = array_keys($normalized['rubrik']);
+        $this->selectedPenguranganTingkatIndexes = array_keys($normalized['pengurangan_tingkat'] ?? []);
+
         $this->previewData = $ringkas['rows'];
         $this->previewMeta = [
             'sourceName' => (string) $sumber->nama_event,
@@ -187,6 +196,20 @@ class ImportLintas extends Component
             'penguranganCount' => $ringkas['penguranganCount'],
             'deductionCriteriaCount' => $ringkas['deductionCriteriaCount'],
             'namaKategori' => collect($normalized['rubrik'])->pluck('name')->values()->all(),
+            'rubrikItems' => collect($normalized['rubrik'])->map(function (array $rubrik, int $idx) use ($normalized) {
+                return [
+                    'index' => $idx,
+                    'name' => $rubrik['name'],
+                    'criteriaCount' => collect($rubrik['subCategories'])->sum(fn ($s) => count($s['criterias'])),
+                    'deductionCount' => collect($normalized['pengurangan'])->where('rubrik_index', $idx)->count(),
+                ];
+            })->values()->all(),
+            'penguranganTingkatItems' => collect($normalized['pengurangan_tingkat'] ?? [])->map(fn (array $group, int $idx) => [
+                'index' => $idx,
+                'name' => $group['name'],
+                'tingkat' => $group['tingkat'] ?? null,
+                'criteriaCount' => count($group['criterias'] ?? []),
+            ])->values()->all(),
             // Nama yang sudah dipakai di tingkat tujuan: ditandai, bukan
             // ditolak. Panitia yang tahu mana yang harus dihapus, bukan kode.
             'senama' => FormatNilaiSalin::namaSudahAda((int) $this->eventnerId(), $targetLevelId),
@@ -220,6 +243,89 @@ class ImportLintas extends Component
         return null;
     }
 
+    public function pilihSemuaPenilaian(): void
+    {
+        $this->resetErrorBag('selection');
+        $this->selectedRubrikIndexes = collect($this->previewMeta['rubrikItems'] ?? [])->pluck('index')->all();
+        $this->selectedPenguranganTingkatIndexes = collect($this->previewMeta['penguranganTingkatItems'] ?? [])->pluck('index')->all();
+    }
+
+    public function kosongkanPilihanPenilaian(): void
+    {
+        $this->resetErrorBag('selection');
+        $this->selectedRubrikIndexes = [];
+        $this->selectedPenguranganTingkatIndexes = [];
+    }
+
+    public function updatedSelectedRubrikIndexes(): void
+    {
+        $this->resetErrorBag('selection');
+    }
+
+    public function updatedSelectedPenguranganTingkatIndexes(): void
+    {
+        $this->resetErrorBag('selection');
+    }
+
+    /**
+     * Ringkasan item yang saat ini dicentang untuk disalin.
+     *
+     * @return array{
+     *     rubrikCount: int,
+     *     criteriaCount: int,
+     *     penguranganCount: int,
+     *     penguranganTingkatCount: int,
+     *     deductionCriteriaCount: int,
+     *     hasSelection: bool
+     * }
+     */
+    public function selectedSummary(): array
+    {
+        $normalized = $this->previewSessionKey ? session($this->previewSessionKey) : null;
+
+        if (! is_array($normalized)) {
+            $rubrikCount = (int) ($this->previewMeta['rubrikCount'] ?? 0);
+            $penguranganCount = (int) ($this->previewMeta['penguranganCount'] ?? 0);
+
+            return [
+                'rubrikCount' => $rubrikCount,
+                'criteriaCount' => (int) ($this->previewMeta['criteriaCount'] ?? 0),
+                'penguranganCount' => $penguranganCount,
+                'penguranganTingkatCount' => count($this->previewMeta['penguranganTingkatItems'] ?? []),
+                'deductionCriteriaCount' => (int) ($this->previewMeta['deductionCriteriaCount'] ?? 0),
+                'hasSelection' => $rubrikCount > 0 || $penguranganCount > 0,
+            ];
+        }
+
+        $selectedRubrik = $this->normalizedSelectedIndexes($this->selectedRubrikIndexes, count($normalized['rubrik'] ?? []));
+        $selectedGlobal = $this->normalizedSelectedIndexes($this->selectedPenguranganTingkatIndexes, count($normalized['pengurangan_tingkat'] ?? []));
+
+        $criteriaCount = 0;
+        foreach ($selectedRubrik as $idx) {
+            $criteriaCount += collect($normalized['rubrik'][$idx]['subCategories'] ?? [])
+                ->sum(fn ($s) => count($s['criterias'] ?? []));
+        }
+
+        $deductionCat = collect($normalized['pengurangan'] ?? [])
+            ->filter(fn ($g) => in_array((int) ($g['rubrik_index'] ?? -1), $selectedRubrik, true));
+
+        $deductionGlobal = collect($normalized['pengurangan_tingkat'] ?? [])
+            ->only($selectedGlobal);
+
+        $penguranganCount = $deductionCat->count() + $deductionGlobal->count();
+        $deductionCriteriaCount = $deductionCat->sum(fn ($g) => count($g['criterias'] ?? []))
+            + $deductionGlobal->sum(fn ($g) => count($g['criterias'] ?? []));
+
+        return [
+            'rubrikCount' => count($selectedRubrik),
+            'criteriaCount' => $criteriaCount,
+            'penguranganCount' => $penguranganCount,
+            'penguranganTingkatCount' => $deductionGlobal->count(),
+            'deductionCriteriaCount' => $deductionCriteriaCount,
+            'hasSelection' => count($selectedRubrik) > 0 || count($selectedGlobal) > 0,
+        ];
+    }
+
     /** Langkah 2 → 3. Belum menyentuh DB. */
     public function lanjutPilihTingkat()
     {
@@ -227,6 +333,19 @@ class ImportLintas extends Component
             return;
         }
 
+        $normalized = $this->previewSessionKey ? session($this->previewSessionKey) : null;
+        $sumberKosong = is_array($normalized)
+            && empty($normalized['rubrik'])
+            && empty($normalized['pengurangan'])
+            && empty($normalized['pengurangan_tingkat']);
+
+        if (! $sumberKosong && ! $this->selectedSummary()['hasSelection']) {
+            $this->addError('selection', 'Pilih minimal satu rubrik atau pengurangan nilai untuk disalin.');
+
+            return;
+        }
+
+        $this->resetErrorBag('selection');
         $this->step = 3;
     }
 
@@ -240,9 +359,12 @@ class ImportLintas extends Component
      */
     public function mintaKonfirmasiSimpan()
     {
+        $summary = $this->selectedSummary();
+
         $this->dispatch(
             'lintas:simpan',
-            jumlah: $this->previewMeta['rubrikCount'] ?? 0,
+            jumlah: $summary['rubrikCount'],
+            penguranganTingkat: $summary['penguranganTingkatCount'],
             asal: $this->previewMeta['sourceName'] ?? 'event sumber',
             tujuan: $this->targetName(),
             komponen: $this->getId(),
@@ -262,7 +384,7 @@ class ImportLintas extends Component
     public function closePreview()
     {
         $this->forgetSessionPreview();
-        $this->reset('step', 'previewData', 'previewMeta', 'sourceEventnerId', 'shareCode');
+        $this->reset('step', 'previewData', 'previewMeta', 'sourceEventnerId', 'shareCode', 'selectedRubrikIndexes', 'selectedPenguranganTingkatIndexes');
         $this->step = 1;
     }
 
@@ -319,13 +441,29 @@ class ImportLintas extends Component
             return;
         }
 
+        $selectedRubrik = $this->normalizedSelectedIndexes($this->selectedRubrikIndexes, count($normalized['rubrik'] ?? []));
+        $selectedGlobal = $this->normalizedSelectedIndexes($this->selectedPenguranganTingkatIndexes, count($normalized['pengurangan_tingkat'] ?? []));
+
+        if (empty($selectedRubrik) && empty($selectedGlobal)) {
+            $this->step = 2;
+            $this->addError('selection', 'Pilih minimal satu rubrik atau pengurangan nilai untuk disalin.');
+
+            return;
+        }
+
+        $summary = $this->selectedSummary();
+
         try {
-            DB::transaction(function () use ($eventnerId, $normalized, $targetCompetitionCategoryId) {
-                // Indeks rubrik → id kategori baru, supaya kelompok pengurangan
-                // menempel ke kategori asalnya, bukan ke kategori pertama.
+            DB::transaction(function () use ($eventnerId, $normalized, $targetCompetitionCategoryId, $selectedRubrik, $selectedGlobal) {
+                // Indeks rubrik asal → id kategori baru, supaya kelompok pengurangan
+                // tetap menempel ke kategori asalnya walau sebagian rubrik dilewati.
                 $rubrikMap = [];
 
-                foreach ($normalized['rubrik'] as $rubrik) {
+                foreach ($normalized['rubrik'] as $origIndex => $rubrik) {
+                    if (! in_array($origIndex, $selectedRubrik, true)) {
+                        continue;
+                    }
+
                     $maxOrder = AssessmentCategory::where('eventner_id', $eventnerId)->max('sort_order') ?? 0;
 
                     $category = AssessmentCategory::create([
@@ -334,7 +472,7 @@ class ImportLintas extends Component
                         'name' => strip_tags($rubrik['name']),
                         'sort_order' => $maxOrder + 1,
                     ]);
-                    $rubrikMap[] = $category->id;
+                    $rubrikMap[$origIndex] = $category->id;
 
                     foreach ($rubrik['subCategories'] as $subIndex => $sub) {
                         $newSub = AssessmentSubCategory::create([
@@ -370,9 +508,12 @@ class ImportLintas extends Component
                     );
                 }
 
-                // "Pengurangan Nilai Tingkat" milik sumber ikut tersalin.
-                // Tanpanya salinan tampak utuh padahal sanksi tingkatnya hilang.
-                foreach ($normalized['pengurangan_tingkat'] ?? [] as $dedGroup) {
+                // "Pengurangan Nilai Tingkat" milik sumber ikut tersalin bila dipilih.
+                foreach ($normalized['pengurangan_tingkat'] ?? [] as $globalIndex => $dedGroup) {
+                    if (! in_array($globalIndex, $selectedGlobal, true)) {
+                        continue;
+                    }
+
                     $this->tulisKelompokPengurangan(
                         $eventnerId,
                         $dedGroup,
@@ -393,10 +534,13 @@ class ImportLintas extends Component
         $targetName = $meta['targetName'] ?? 'tingkat tujuan';
 
         $this->forgetSessionPreview();
-        $this->reset('step', 'previewData', 'previewMeta', 'sourceEventnerId', 'shareCode');
+        $this->reset('step', 'previewData', 'previewMeta', 'sourceEventnerId', 'shareCode', 'selectedRubrikIndexes', 'selectedPenguranganTingkatIndexes');
         $this->step = 1;
 
-        $message = ($meta['criteriaCount'] ?? 0)." kriteria dari {$sumberName} ditambahkan ke {$targetName}.";
+        $totalKriteria = $summary['criteriaCount'] > 0
+            ? $summary['criteriaCount']
+            : $summary['deductionCriteriaCount'];
+        $message = $totalKriteria." kriteria dari {$sumberName} ditambahkan ke {$targetName}.";
         $this->dispatch('import:done', message: $message);
         session()->flash('success', $message);
     }
@@ -444,6 +588,21 @@ class ImportLintas extends Component
                 'sort_order' => $critIndex + 1,
             ]);
         }
+    }
+
+    /**
+     * Normalisasi indeks centangan dari klien ke integer unik yang valid.
+     *
+     * @return array<int, int>
+     */
+    private function normalizedSelectedIndexes(array $selected, int $total): array
+    {
+        return collect($selected)
+            ->map(fn ($idx) => (int) $idx)
+            ->filter(fn (int $idx) => $idx >= 0 && $idx < $total)
+            ->unique()
+            ->values()
+            ->all();
     }
 
     private function forgetSessionPreview()

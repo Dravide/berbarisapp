@@ -60,10 +60,12 @@
                         </div>
                     @endif
 
-                    {{-- Langkah 2: pratinjau rubrik event sumber --}}
+                    {{-- Langkah 2: pratinjau + pilih penilaian event sumber --}}
                     @if($step === 2)
+                        @php $summary = $this->selectedSummary(); @endphp
                         <div class="alert alert-success border-0 bg-success-subtle text-success mb-3">
                             <i class="ti ti-check me-1"></i> Kode diterima — rubrik dimuat, <strong>belum disalin</strong>.
+                            Centang penilaian yang ingin diambil.
                         </div>
 
                         @if(($previewMeta['rubrikCount'] ?? 0) === 0 && ($previewMeta['penguranganCount'] ?? 0) === 0)
@@ -74,10 +76,10 @@
                         @endif
 
                         <div class="row g-2 mb-2">
-                            <div class="col-auto"><span class="badge bg-primary">{{ $previewMeta['rubrikCount'] }} kategori rubrik</span></div>
-                            <div class="col-auto"><span class="badge bg-primary">{{ $previewMeta['criteriaCount'] }} kriteria</span></div>
-                            <div class="col-auto"><span class="badge bg-danger">{{ $previewMeta['penguranganCount'] }} kelompok pengurangan</span></div>
-                            <div class="col-auto"><span class="badge bg-danger">{{ $previewMeta['deductionCriteriaCount'] }} kriteria pengurangan</span></div>
+                            <div class="col-auto"><span class="badge bg-primary">{{ $summary['rubrikCount'] }} kategori rubrik dipilih</span></div>
+                            <div class="col-auto"><span class="badge bg-primary">{{ $summary['criteriaCount'] }} kriteria</span></div>
+                            <div class="col-auto"><span class="badge bg-danger">{{ $summary['penguranganCount'] }} kelompok pengurangan</span></div>
+                            <div class="col-auto"><span class="badge bg-danger">{{ $summary['deductionCriteriaCount'] }} kriteria pengurangan</span></div>
                         </div>
 
                         <p class="fs-3 text-muted mb-3">
@@ -85,20 +87,68 @@
                             @if(!empty($previewMeta['sourceSubdomain']))<span class="font-monospace fs-2"> · {{ $previewMeta['sourceSubdomain'] }}</span>@endif
                         </p>
 
-                        @php $senama = $previewMeta['senama'] ?? []; @endphp
-                        @if(!empty($previewMeta['namaKategori']))
-                            <div class="mb-3">
-                                <div class="fw-semibold fs-3 mb-1">Kategori yang akan disalin</div>
-                                <ul class="list-unstyled mb-0 fs-3">
-                                    @foreach($previewMeta['namaKategori'] as $nama)
-                                        <li class="mb-1">
-                                            <i class="ti ti-point text-muted"></i> {{ $nama }}
-                                            @if(in_array($nama, $senama, true))
-                                                <span class="badge bg-warning-subtle text-warning ms-1">nama sudah ada di tingkat ini</span>
-                                            @endif
-                                        </li>
+                        @php
+                            $senama = $previewMeta['senama'] ?? [];
+                            $rubrikItems = $previewMeta['rubrikItems'] ?? [];
+                            $globalItems = $previewMeta['penguranganTingkatItems'] ?? [];
+                        @endphp
+                        @if(!empty($rubrikItems) || !empty($globalItems))
+                            <div class="border rounded p-3 mb-3 bg-light-subtle">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                    <div class="fw-semibold fs-3">Pilih penilaian yang akan disalin</div>
+                                    <div class="d-flex gap-1">
+                                        <button type="button" class="btn btn-xs btn-outline-primary py-1 px-2 fs-2" wire:click="pilihSemuaPenilaian">
+                                            Pilih Semua
+                                        </button>
+                                        <button type="button" class="btn btn-xs btn-outline-secondary py-1 px-2 fs-2" wire:click="kosongkanPilihanPenilaian">
+                                            Kosongkan
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="row g-2">
+                                    @foreach($rubrikItems as $item)
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                <input class="form-check-input"
+                                                       type="checkbox"
+                                                       id="lintas-rubrik-{{ $item['index'] }}"
+                                                       value="{{ $item['index'] }}"
+                                                       wire:model.live="selectedRubrikIndexes">
+                                                <label class="form-check-label fs-3" for="lintas-rubrik-{{ $item['index'] }}">
+                                                    <span class="fw-semibold">{{ $item['name'] }}</span>
+                                                    <span class="text-muted fs-2">
+                                                        ({{ $item['criteriaCount'] }} kriteria{{ $item['deductionCount'] > 0 ? ', '.$item['deductionCount'].' pengurangan' : '' }})
+                                                    </span>
+                                                    @if(in_array($item['name'], $senama, true))
+                                                        <span class="badge bg-warning-subtle text-warning ms-1">nama sudah ada di tingkat ini</span>
+                                                    @endif
+                                                </label>
+                                            </div>
+                                        </div>
                                     @endforeach
-                                </ul>
+
+                                    @foreach($globalItems as $g)
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                <input class="form-check-input"
+                                                       type="checkbox"
+                                                       id="lintas-global-{{ $g['index'] }}"
+                                                       value="{{ $g['index'] }}"
+                                                       wire:model.live="selectedPenguranganTingkatIndexes">
+                                                <label class="form-check-label fs-3" for="lintas-global-{{ $g['index'] }}">
+                                                    <span class="badge bg-danger-subtle text-danger me-1">Pengurangan Tingkat</span>
+                                                    <span class="fw-semibold">{{ $g['name'] }}</span>
+                                                    <span class="text-muted fs-2">({{ $g['criteriaCount'] }} kriteria)</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+
+                                @error('selection')
+                                    <div class="text-danger fs-2 mt-2">{{ $message }}</div>
+                                @enderror
                             </div>
                         @endif
 
@@ -140,7 +190,7 @@
                         <div class="mt-3 d-flex gap-2">
                             <button type="button" class="btn btn-primary"
                                     wire:click="lanjutPilihTingkat"
-                                    @disabled(($previewMeta['rubrikCount'] ?? 0) === 0 && ($previewMeta['penguranganCount'] ?? 0) === 0)>
+                                    @disabled(!$summary['hasSelection'])>
                                 <i class="ti ti-arrow-right me-1"></i> Lanjut — Pilih Tingkat Tujuan
                             </button>
                             <button type="button" class="btn btn-outline-secondary" wire:click="closePreview">Batal</button>
@@ -173,10 +223,20 @@
                                 <small class="form-text text-muted">Hanya tingkat lomba milik event Anda. Induk yang punya anak tidak ditawarkan.</small>
                             </div>
 
+                            @php $summaryStep3 = $this->selectedSummary(); @endphp
                             <div class="alert alert-warning border-0 bg-warning-subtle fs-2 py-2">
                                 <i class="ti ti-alert-triangle me-1"></i>
                                 <strong>Menambah, bukan mengganti.</strong>
-                                {{ $previewMeta['rubrikCount'] }} kategori dari <strong>{{ $previewMeta['sourceName'] }}</strong>
+                                @if($summaryStep3['rubrikCount'] > 0)
+                                    {{ $summaryStep3['rubrikCount'] }} kategori rubrik
+                                @endif
+                                @if($summaryStep3['rubrikCount'] > 0 && $summaryStep3['penguranganTingkatCount'] > 0)
+                                    dan
+                                @endif
+                                @if($summaryStep3['penguranganTingkatCount'] > 0)
+                                    {{ $summaryStep3['penguranganTingkatCount'] }} pengurangan tingkat
+                                @endif
+                                dari <strong>{{ $previewMeta['sourceName'] }}</strong>
                                 akan <strong>ditambahkan</strong> ke <strong>{{ $previewMeta['targetName'] }}</strong>.
                                 Rubrik yang sudah ada di tingkat ini tidak dihapus — kategori dengan nama sama akan
                                 muncul dua kali, jadi periksa dulu sebelum menyimpan.
@@ -220,6 +280,10 @@ document.addEventListener('livewire:init', () => {
     Livewire.on('lintas:simpan', (event) => {
         const d = (event && event.detail) || event || {};
         const jumlah = d.jumlah || 0;
+        const penguranganTingkat = d.penguranganTingkat || 0;
+        const labelJumlah = jumlah > 0 && penguranganTingkat > 0
+            ? jumlah + ' kategori rubrik &amp; ' + penguranganTingkat + ' pengurangan tingkat'
+            : (jumlah > 0 ? jumlah + ' kategori' : penguranganTingkat + ' pengurangan tingkat');
         const asal = d.asal || 'event sumber';
         const tujuan = d.tujuan || 'tingkat tujuan';
 
@@ -231,7 +295,7 @@ document.addEventListener('livewire:init', () => {
 
         Swal.fire({
             title: 'Simpan Salinan Rubrik?',
-            html: '<strong>' + jumlah + ' kategori</strong> dari <strong>' + asal + '</strong> akan '
+            html: '<strong>' + labelJumlah + '</strong> dari <strong>' + asal + '</strong> akan '
                 + '<strong>ditambahkan</strong> ke <strong>' + tujuan + '</strong>.<br>'
                 + '<small>Rubrik yang sudah ada di tingkat itu tidak dihapus.</small>',
             icon: 'question',
