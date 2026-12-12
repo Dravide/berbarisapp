@@ -128,4 +128,49 @@ class ChampionCategoryModalTest extends TestCase
         $this->assertStringContainsString('wire:click="cancelRankTitle"', $html);
         $this->assertStringNotContainsString('resetRankTitleForm', $html);
     }
+
+    /**
+     * Saat event punya kategori induk (parent_id null) dan kategori anak
+     * (parent_id terisi), mount() harus memilih kategori anak pertama agar
+     * cocok dengan dropdown dan kategori juara baru langsung tampil.
+     */
+    public function test_tambah_kategori_juara_langsung_tampil_saat_ada_parent_category()
+    {
+        $user = User::factory()->eventner()->create(['is_active' => true]);
+        $eventner = Eventner::factory()->create(['user_id' => $user->id, 'status' => 'approved']);
+        $parent = CompetitionCategory::factory()->create([
+            'eventner_id' => $eventner->id,
+            'parent_id' => null,
+            'name' => 'SMA/SMK',
+        ]);
+        $child = CompetitionCategory::factory()->create([
+            'eventner_id' => $eventner->id,
+            'parent_id' => $parent->id,
+            'name' => 'LKBB Utama',
+        ]);
+
+        $ac = AssessmentCategory::create([
+            'eventner_id' => $eventner->id,
+            'competition_category_id' => $child->id,
+            'name' => 'PBB',
+            'sort_order' => 1,
+        ]);
+        $sub = AssessmentSubCategory::create([
+            'assessment_category_id' => $ac->id,
+            'name' => 'Gerakan Ditempat',
+            'sort_order' => 1,
+        ]);
+
+        $component = Livewire::actingAs($user)
+            ->test(Index::class)
+            ->assertSet('selectedCompetitionCategoryId', $child->id)
+            ->call('create')
+            ->set('name', 'Juara PBB Terbaik')
+            ->set('quantity', 3)
+            ->call('toggleCriteriaSub', $sub->id)
+            ->call('save');
+
+        $component->assertHasNoErrors();
+        $this->assertStringContainsString('Juara PBB Terbaik', $component->html());
+    }
 }

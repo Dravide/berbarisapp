@@ -97,7 +97,8 @@ class Index extends Component
             abort(403, 'Anda belum memiliki data Event terdaftar.');
         }
 
-        $first = $this->eventner->competitionCategories->first();
+        $first = $this->eventner->competitionCategories()->whereNotNull('parent_id')->first()
+            ?? $this->eventner->competitionCategories->first();
         if ($first) {
             $this->selectedCompetitionCategoryId = $first->id;
         }

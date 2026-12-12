@@ -390,7 +390,7 @@
         @php
             $rankingData = $rankings->get($champion->id, collect());
         @endphp
-        <div class="card w-100 mb-4">
+        <div class="card w-100 mb-4" wire:key="champion-card-{{ $champion->id }}">
             <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
                 <div class="d-flex align-items-center gap-2">
                     <i class="ti ti-trophy text-warning"></i>
