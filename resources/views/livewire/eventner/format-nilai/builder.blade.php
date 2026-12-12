@@ -47,9 +47,15 @@
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li>
-                        <a class="dropdown-item" href="{{ $activeTab !== '' ? route('eventner.format-nilai.pdf-child', $activeTab) : route('eventner.format-nilai.pdf') }}" target="_blank">
-                            <i class="ti ti-file-type-pdf me-1"></i> Unduh PDF {{ $activeTab !== '' ? 'Tingkat' : 'Semua' }}
-                        </a>
+                        @if($activeTab !== '')
+                            <button type="button" class="dropdown-item" wire:click="openPdfTingkatModal">
+                                <i class="ti ti-file-type-pdf me-1"></i> Unduh PDF Tingkat
+                            </button>
+                        @else
+                            <a class="dropdown-item" href="{{ route('eventner.format-nilai.pdf') }}" target="_blank">
+                                <i class="ti ti-file-type-pdf me-1"></i> Unduh PDF Semua
+                            </a>
+                        @endif
                     </li>
                     <li>
                         <a class="dropdown-item" href="{{ route('eventner.format-nilai.download') }}">
@@ -953,6 +959,106 @@
         </div>
     </div>
 </div>
+
+<!-- Modal Pilih Rubrik untuk Unduh PDF Tingkat -->
+@if($showPdfTingkatModal && $activeTab !== '')
+@php
+    $pdfOptions = $this->pdfTingkatRubrikOptions;
+    $hasGlobalDeductions = $this->globalDeductionCategories->isNotEmpty();
+    $bisaUnduhPdf = count($selectedPdfCategoryIds) > 0 || ($hasGlobalDeductions && $includeGlobalDeductionsInPdf);
+@endphp
+<div class="modal fade show d-block" tabindex="-1" style="display:block; background-color: rgba(0,0,0,.5); z-index: 1050;">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title text-white fw-semibold">
+                    <i class="ti ti-file-type-pdf me-1"></i> Unduh PDF Tingkat: {{ $this->competitionCategories->firstWhere('id', $activeTab)?->full_name }}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" wire:click="closePdfTingkatModal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                @if($pdfOptions->isEmpty() && !$hasGlobalDeductions)
+                    <div class="alert alert-warning mb-0">
+                        <i class="ti ti-alert-triangle me-1"></i> Belum ada rubrik penilaian untuk tingkat ini.
+                    </div>
+                @else
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div class="text-muted fs-3">Centang rubrik yang ingin disertakan dalam PDF.</div>
+                        <div class="d-flex gap-1">
+                            <button type="button" class="btn btn-xs btn-outline-primary py-1 px-2 fs-2" wire:click="pilihSemuaPdfRubrik">
+                                Pilih Semua
+                            </button>
+                            <button type="button" class="btn btn-xs btn-outline-secondary py-1 px-2 fs-2" wire:click="kosongkanPdfRubrik">
+                                Kosongkan
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="list-group">
+                        @foreach($pdfOptions as $opt)
+                            @php
+                                $optCriteriaCount = $opt->subCategories->sum(fn ($s) => $s->criterias->count());
+                            @endphp
+                            <label class="list-group-item d-flex align-items-center gap-2 cursor-pointer" for="pdf-rubrik-{{ $opt->id }}">
+                                <input class="form-check-input mt-0"
+                                       type="checkbox"
+                                       id="pdf-rubrik-{{ $opt->id }}"
+                                       value="{{ $opt->id }}"
+                                       wire:model.live="selectedPdfCategoryIds">
+                                <div class="flex-grow-1">
+                                    <span class="fw-semibold">{{ $opt->name }}</span>
+                                    @if($opt->competition_category_id === null)
+                                        <span class="badge bg-info-subtle text-info ms-1">Semua Tingkat</span>
+                                    @endif
+                                    @if($opt->competitionSeries)
+                                        <span class="badge bg-primary-subtle text-primary ms-1">{{ $opt->competitionSeries->name }}</span>
+                                    @endif
+                                </div>
+                                <span class="text-muted fs-2">{{ $optCriteriaCount }} kriteria</span>
+                            </label>
+                        @endforeach
+
+                        @if($hasGlobalDeductions)
+                            <label class="list-group-item d-flex align-items-center gap-2 cursor-pointer list-group-item-light" for="pdf-global-deductions">
+                                <input class="form-check-input mt-0"
+                                       type="checkbox"
+                                       id="pdf-global-deductions"
+                                       wire:model.live="includeGlobalDeductionsInPdf">
+                                <div class="flex-grow-1">
+                                    <span class="badge bg-danger-subtle text-danger me-1">Pengurangan Tingkat</span>
+                                    <span class="fw-semibold">Sertakan Pengurangan Nilai Tingkat</span>
+                                </div>
+                                <span class="text-muted fs-2">{{ $this->globalDeductionCategories->count() }} kelompok</span>
+                            </label>
+                        @endif
+                    </div>
+
+                    @if(!$bisaUnduhPdf)
+                        <div class="text-danger fs-2 mt-2">Pilih minimal satu rubrik atau pengurangan tingkat untuk diunduh.</div>
+                    @endif
+                @endif
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" wire:click="closePdfTingkatModal">
+                    <i class="ti ti-x me-1"></i> Batal
+                </button>
+                @if($bisaUnduhPdf)
+                    <a href="{{ $this->pdfTingkatDownloadUrl }}"
+                       target="_blank"
+                       class="btn btn-danger"
+                       wire:click="closePdfTingkatModal">
+                        <i class="ti ti-file-type-pdf me-1"></i> Unduh PDF Terpilih
+                    </a>
+                @else
+                    <button type="button" class="btn btn-danger" disabled>
+                        <i class="ti ti-file-type-pdf me-1"></i> Unduh PDF Terpilih
+                    </button>
+                @endif
+            </div>
+        </div>
+    </div>
+</div>
+@endif
 
 <!-- Modal Salin Rubrik -->
 @if($showCopyToModal)

@@ -160,16 +160,17 @@ class FormatNilaiController extends Controller
 
     /**
      * Unduh format penilaian PDF khusus satu child/tingkat (competition_category).
-     * Hanya kategori format yang menunjuk ke child tersebut yang diikutsertakan.
+     * Secara default seluruh kategori tingkat tersebut (+ global) diikutsertakan;
+     * bila ?categories[]=... dikirim, hanya kategori terpilih yang dicetak.
      */
-    public function downloadPdfByChild($competitionCategoryId)
+    public function downloadPdfByChild(Request $request, $competitionCategoryId)
     {
         $eventner = $this->gatedEventner();
 
         $child = CompetitionCategory::where('eventner_id', $eventner->id)
             ->findOrFail($competitionCategoryId);
 
-        $categories = AssessmentCategory::with(['subCategories.criterias', 'deductionCategories.criterias', 'competitionSeries'])
+        $query = AssessmentCategory::with(['subCategories.criterias', 'deductionCategories.criterias', 'competitionSeries'])
             ->where('eventner_id', $eventner->id)
             // Rubrik global (competition_category_id NULL) berlaku untuk
             // semua tingkat, jadi harus ikut — sama seperti panel Input Nilai
@@ -179,14 +180,30 @@ class FormatNilaiController extends Controller
             ->where(function ($q) use ($child) {
                 $q->where('competition_category_id', $child->id)
                   ->orWhereNull('competition_category_id');
-            })
-            ->orderBy('sort_order')
-            ->get();
+            });
+
+        if ($request->has('categories')) {
+            $rawCategories = $request->query('categories');
+            $selectedIds = collect(is_array($rawCategories) ? $rawCategories : explode(',', (string) $rawCategories))
+                ->map(fn ($id) => (int) $id)
+                ->filter(fn (int $id) => $id > 0)
+                ->unique()
+                ->values()
+                ->all();
+
+            $query->whereIn('id', $selectedIds ?: [0]);
+        }
+
+        $categories = $query->orderBy('sort_order')->get();
+
+        $includeGlobalDeductions = $request->boolean('include_global_deductions', true);
 
         $data = array_merge([
             'eventner' => $eventner,
             'categories' => $categories,
-            'globalDeductionCategories' => $this->globalDeductionCategories($eventner, $child->id),
+            'globalDeductionCategories' => $includeGlobalDeductions
+                ? $this->globalDeductionCategories($eventner, $child->id)
+                : collect(),
             'childName' => $child->full_name,
             'judgeName' => null,
         ], self::PDF_RESMI);

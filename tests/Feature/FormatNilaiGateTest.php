@@ -237,4 +237,100 @@ class FormatNilaiGateTest extends TestCase
         $this->assertStringContainsString('>Bobot<', $kerja);
         $this->assertStringContainsString('2.00x', $kerja);
     }
+
+    public function test_builder_modal_unduh_pdf_tingkat_memuat_ceklisan_dan_membangun_url_terpilih(): void
+    {
+        $eventner = $this->buatEventner(['plan' => 'paid']);
+        $tingkat = $this->tingkat($eventner);
+
+        $pbb = AssessmentCategory::create([
+            'eventner_id' => $eventner->id,
+            'competition_category_id' => $tingkat->id,
+            'name' => 'Rubrik PBB',
+            'sort_order' => 1,
+        ]);
+        $kostum = AssessmentCategory::create([
+            'eventner_id' => $eventner->id,
+            'competition_category_id' => $tingkat->id,
+            'name' => 'Rubrik Kostum',
+            'sort_order' => 2,
+        ]);
+
+        $this->actingAs($eventner->user);
+
+        $komponen = Livewire::test(\App\Livewire\Eventner\FormatNilai\Builder::class)
+            ->set('activeTab', (string) $tingkat->id)
+            ->call('openPdfTingkatModal')
+            ->assertSet('showPdfTingkatModal', true)
+            ->assertSee('Rubrik PBB')
+            ->assertSee('Rubrik Kostum');
+
+        $this->assertSame(
+            [(string) $pbb->id, (string) $kostum->id],
+            $komponen->get('selectedPdfCategoryIds')
+        );
+
+        $komponen
+            ->set('selectedPdfCategoryIds', [(string) $kostum->id])
+            ->set('includeGlobalDeductionsInPdf', false);
+
+        $url = $komponen->instance()->pdfTingkatDownloadUrl();
+        $this->assertStringContainsString('categories%5B0%5D='.$kostum->id, $url);
+        $this->assertStringNotContainsString('='.$pbb->id, $url);
+        $this->assertStringContainsString('include_global_deductions=0', $url);
+    }
+
+    public function test_unduh_pdf_tingkat_menyaring_rubrik_terpilih_saja(): void
+    {
+        $eventner = $this->buatEventner(['plan' => 'paid']);
+        $tingkat = $this->tingkat($eventner);
+
+        $pbb = AssessmentCategory::create([
+            'eventner_id' => $eventner->id,
+            'competition_category_id' => $tingkat->id,
+            'name' => 'Rubrik PBB',
+            'sort_order' => 1,
+        ]);
+        $kostum = AssessmentCategory::create([
+            'eventner_id' => $eventner->id,
+            'competition_category_id' => $tingkat->id,
+            'name' => 'Rubrik Kostum',
+            'sort_order' => 2,
+        ]);
+        \App\Models\DeductionCategory::create([
+            'eventner_id' => $eventner->id,
+            'assessment_category_id' => null,
+            'competition_category_id' => $tingkat->id,
+            'scope' => \App\Models\DeductionCategory::SCOPE_GLOBAL,
+            'name' => 'Pengurangan Tingkat',
+            'sort_order' => 1,
+        ]);
+
+        $this->actingAs($eventner->user);
+
+        // Tanpa filter: tetap mengunduh PDF lengkap.
+        $this->get(route('eventner.format-nilai.pdf-child', $tingkat->id))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        // Dengan filter: hanya Rubrik Kostum dan tanpa pengurangan tingkat.
+        $pdfMock = \Mockery::mock(\Barryvdh\DomPDF\PDF::class);
+        $pdfMock->shouldReceive('setPaper')->once()->with('a4', 'portrait')->andReturnSelf();
+        $pdfMock->shouldReceive('download')->once()->andReturn(response('pdf-bytes', 200, ['Content-Type' => 'application/pdf']));
+
+        \Barryvdh\DomPDF\Facade\Pdf::shouldReceive('loadView')
+            ->once()
+            ->withArgs(function (string $view, array $data) use ($kostum) {
+                return $view === 'eventner.format-nilai.pdf_rubrik'
+                    && $data['categories']->pluck('id')->all() === [$kostum->id]
+                    && $data['globalDeductionCategories']->isEmpty();
+            })
+            ->andReturn($pdfMock);
+
+        $this->get(route('eventner.format-nilai.pdf-child', [
+            'competitionCategoryId' => $tingkat->id,
+            'categories' => [$kostum->id],
+            'include_global_deductions' => 0,
+        ]))->assertOk();
+    }
 }

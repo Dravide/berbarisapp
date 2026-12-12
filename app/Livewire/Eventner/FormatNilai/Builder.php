@@ -338,6 +338,13 @@ class Builder extends Component
 
     public $copyToTargetCompetitionCategoryId = null;
 
+    // Unduh PDF Tingkat — pilih rubrik mana saja yang ingin dicetak
+    public bool $showPdfTingkatModal = false;
+
+    public array $selectedPdfCategoryIds = [];
+
+    public bool $includeGlobalDeductionsInPdf = true;
+
     // Duplikat — nama diminta lebih dulu; grup/babak tidak diwarisi
     public $duplicatingCategoryId = null;
 
@@ -453,6 +460,8 @@ class Builder extends Component
 
     public function updatedActiveTab()
     {
+        $this->showPdfTingkatModal = false;
+        unset($this->pdfTingkatRubrikOptions);
         $this->refreshRubricScopeInputs();
     }
 
@@ -708,6 +717,79 @@ class Builder extends Component
         $this->toast('Kategori berhasil diduplikat. Atur Babak/Grup-nya bila perlu — salinan sengaja tidak mewarisi keduanya.');
         $this->reset('duplicatingCategoryId', 'duplicateCategoryName');
         $this->refreshRubricScopeInputs();
+    }
+
+    #[Computed]
+    public function pdfTingkatRubrikOptions()
+    {
+        if ($this->activeTab === '') {
+            return collect();
+        }
+
+        return AssessmentCategory::with(['subCategories.criterias', 'competitionSeries'])
+            ->where('eventner_id', $this->eventnerId)
+            ->where(function ($q) {
+                $q->where('competition_category_id', (int) $this->activeTab)
+                    ->orWhereNull('competition_category_id');
+            })
+            ->orderBy('sort_order')
+            ->get();
+    }
+
+    #[Computed]
+    public function pdfTingkatDownloadUrl(): string
+    {
+        if ($this->activeTab === '') {
+            return route('eventner.format-nilai.pdf');
+        }
+
+        $ids = collect($this->selectedPdfCategoryIds)
+            ->map(fn ($id) => (int) $id)
+            ->filter(fn (int $id) => $id > 0)
+            ->unique()
+            ->values()
+            ->all();
+
+        return route('eventner.format-nilai.pdf-child', [
+            'competitionCategoryId' => $this->activeTab,
+            'categories' => $ids,
+            'include_global_deductions' => $this->includeGlobalDeductionsInPdf ? 1 : 0,
+        ]);
+    }
+
+    public function openPdfTingkatModal(): void
+    {
+        if ($this->activeTab === '') {
+            return;
+        }
+
+        unset($this->pdfTingkatRubrikOptions);
+        $this->selectedPdfCategoryIds = $this->pdfTingkatRubrikOptions
+            ->pluck('id')
+            ->map(fn ($id) => (string) $id)
+            ->all();
+        $this->includeGlobalDeductionsInPdf = true;
+        $this->showPdfTingkatModal = true;
+    }
+
+    public function closePdfTingkatModal(): void
+    {
+        $this->showPdfTingkatModal = false;
+    }
+
+    public function pilihSemuaPdfRubrik(): void
+    {
+        $this->selectedPdfCategoryIds = $this->pdfTingkatRubrikOptions
+            ->pluck('id')
+            ->map(fn ($id) => (string) $id)
+            ->all();
+        $this->includeGlobalDeductionsInPdf = true;
+    }
+
+    public function kosongkanPdfRubrik(): void
+    {
+        $this->selectedPdfCategoryIds = [];
+        $this->includeGlobalDeductionsInPdf = false;
     }
 
     public function openCopyToModal($sourceCategoryId)
