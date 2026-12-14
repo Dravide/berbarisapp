@@ -18,9 +18,14 @@
      */
     $field = $berkas['field'];
     $nonce = $nonce ?? null;
+    $pasukan = $pasukanKey ?? null;
     $fieldId = 'pond-' . $activeRegId . '-field-' . $field->id . ($nonce ? '-n' . $nonce : '');
-    $uploadUrl = route('magic.link.field.upload', ['token' => $token, 'fieldId' => $field->id]);
-    $deleteUrl = route('magic.link.field.destroy', ['token' => $token, 'fieldId' => $field->id]);
+    $uploadUrl = $pasukan
+        ? route('magic.link.pasukan.field.upload', ['token' => $token, 'pasukan' => $pasukan, 'fieldId' => $field->id])
+        : route('magic.link.field.upload', ['token' => $token, 'fieldId' => $field->id]);
+    $deleteUrl = $pasukan
+        ? route('magic.link.pasukan.field.destroy', ['token' => $token, 'pasukan' => $pasukan, 'fieldId' => $field->id])
+        : route('magic.link.field.destroy', ['token' => $token, 'fieldId' => $field->id]);
 
     // Dua-duanya HARUS MIME, dan HARUS sama.
     //

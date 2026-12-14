@@ -136,15 +136,16 @@ class Registration extends Component
      */
     public int $seksiNonce = 0;
 
-    // Draft state cache per registration (survives tab switching)
-    public array $draftCache = [];
+    public string $pasukanKey = '';
 
-    public function mount($token)
+    public function mount($token, $pasukan = null)
     {
         $this->portalUrl = url()->current();
-        $this->registration = RegistrationModel::with(['eventner', 'competitionCategory', 'participants', 'fieldValues'])
-            ->where('magic_token', $token)
-            ->firstOrFail();
+        $this->registration = RegistrationModel::resolveMagicPortal(
+            $token,
+            $pasukan,
+            ['eventner', 'competitionCategory', 'participants', 'fieldValues']
+        );
 
         $this->token = $token;
         $this->activeRegId = $this->registration->id;
@@ -153,13 +154,17 @@ class Registration extends Component
         RegistrationField::ensureDefaults($this->registration->eventner);
 
         // Load all registrations from the same school (same NPSN + same event)
-        $this->siblingRegistrations = RegistrationModel::with(['competitionCategory', 'participants', 'fieldValues'])
-            ->where('eventner_id', $this->registration->eventner_id)
-            ->where('npsn', $this->registration->npsn)
-            ->where('status_berkas', '!=', 'dibatalkan')
-            ->get();
+        $this->siblingRegistrations = $this->registration->portalSiblings(['competitionCategory', 'participants', 'fieldValues']);
+        $this->pasukanKey = RegistrationModel::portalPasukanKey($this->siblingRegistrations, $this->registration);
 
         $this->loadFormData();
+    }
+
+    public function pasukanUrl(RegistrationModel $reg): string
+    {
+        $key = RegistrationModel::portalPasukanKey($this->siblingRegistrations, $reg);
+
+        return route('magic.link.pasukan', ['token' => $this->token, 'pasukan' => $key]);
     }
 
     /**
@@ -511,55 +516,6 @@ class Registration extends Component
     }
 
 
-    public function switchRegistration($regId)
-    {
-        if ($regId == $this->activeRegId) return;
-
-        // Cache current draft state before switching away
-        $this->draftCache[$this->activeRegId] = $this->draftSaatIni();
-
-        $reg = $this->siblingRegistrations->firstWhere('id', $regId);
-        if (!$reg) return;
-
-        $this->activeRegId = $regId;
-        $this->registration = $reg;
-
-        // Modal anggota milik pasukan sebelumnya — dibawa pindah tab, ia akan
-        // menyimpan draf ke daftar pasukan yang salah. Modal section sama:
-        // isinya terikat ke properti form, jadi dibiarkan terbuka ia akan
-        // mengedit pasukan yang baru, bukan yang tadi dibuka.
-        $this->tutupModalAnggota();
-        $this->tutupModalSeksi();
-        $this->konfirmasiHapus = null;
-
-        // Restore cached draft if present, otherwise load from DB
-        if (isset($this->draftCache[$regId])) {
-            $c = $this->draftCache[$regId];
-            $this->participants = $c['participants'];
-            $this->dantonNama   = $c['dantonNama'];
-            $this->dantonNisn   = $c['dantonNisn'];
-            $this->fieldValues  = $c['fieldValues'] ?? [];
-        } else {
-            $this->loadFormData();
-        }
-    }
-
-    /**
-     * Isian yang belum disimpan milik registrasi yang sedang dibuka.
-     *
-     * Dipakai saat pindah tab registrasi: tanpa ini, isian field builder hilang
-     * begitu pendaftar mengecek pasukan lain lalu kembali.
-     */
-    private function draftSaatIni(): array
-    {
-        return [
-            'participants' => $this->participants,
-            'dantonNama'   => $this->dantonNama,
-            'dantonNisn'   => $this->dantonNisn,
-            'fieldValues'  => $this->fieldValues,
-        ];
-    }
-
     private function loadFormData()
     {
         $this->dantonNama = $this->registration->danton_nama ?? '';
@@ -821,7 +777,6 @@ class Registration extends Component
         }
 
         $this->tutupModalAnggota();
-        $this->draftCache[$this->activeRegId] = $this->draftSaatIni();
 
         session()->flash('success', $nama . ' tersimpan.');
     }
@@ -943,7 +898,6 @@ class Registration extends Component
         }
 
         $this->konfirmasiHapus = null;
-        $this->draftCache[$this->activeRegId] = $this->draftSaatIni();
 
         session()->flash('success', 'Anggota dihapus.');
     }
@@ -1035,7 +989,6 @@ class Registration extends Component
         $this->simpanFieldTeks($this->registration, $seksi);
         $this->registration->save();
 
-        $this->draftCache[$this->activeRegId] = $this->draftSaatIni();
         $this->tutupModalSeksi();
 
         session()->flash('success', (RegistrationField::SECTIONS[$seksi] ?? 'Data') . ' tersimpan.');
@@ -1119,7 +1072,6 @@ class Registration extends Component
 
         // Re-sync form state with what was just saved
         $this->loadFormData();
-        $this->draftCache[$this->activeRegId] = $this->draftSaatIni();
 
         session()->flash('success', 'Konfirmasi berhasil! Data pasukan telah dikirim untuk diverifikasi panitia.');
     }
@@ -1198,7 +1150,6 @@ class Registration extends Component
 
         // Re-sync form state with what was just saved (staged fotos consumed, existing_foto updated)
         $this->loadFormData();
-        $this->draftCache[$this->activeRegId] = $this->draftSaatIni();
 
         session()->flash('success', $isFinal
             ? 'Data berhasil difinalisasi dan dikirim ke panitia!'
@@ -1523,7 +1474,7 @@ class Registration extends Component
                     : 'Tersedia setelah berkas pendaftaran diverifikasi panitia.',
                 'terbuka' => $terverifikasi,
                 'berlaku' => true,
-                'url' => $terverifikasi ? route('magic.link.formulir', $reg->magic_token) : null,
+                'url' => $terverifikasi ? route('magic.link.pasukan.formulir', [$reg->magic_token, $this->pasukanKey]) : null,
                 'tombol' => 'Unduh Formulir',
                 'aksen' => null,
                 'gelar' => null,

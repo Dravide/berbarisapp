@@ -79,6 +79,77 @@ class Registration extends Model
             : $this->nama_sekolah;
     }
 
+    /**
+     * Semua pendaftaran aktif milik sekolah yang sama pada event ini.
+     */
+    public function portalSiblings(array $with = []): Collection
+    {
+        return static::with($with)
+            ->where('eventner_id', $this->eventner_id)
+            ->where('npsn', $this->npsn)
+            ->where('status_berkas', '!=', 'dibatalkan')
+            ->orderByRaw("CASE WHEN label_pasukan IS NULL OR label_pasukan = '' THEN 1 ELSE 0 END, label_pasukan ASC, id ASC")
+            ->get();
+    }
+
+    /**
+     * Segmen URL unik untuk satu pasukan di portal magic link (/reg/{token}/{pasukan}).
+     *
+     * Memakai label_pasukan ("A", "B", ...) bila aman untuk URL dan unik di
+     * antara pasukan sekolah; jika kosong atau duplikat, jatuh ke ID baris.
+     */
+    public static function portalPasukanKey(Collection $siblings, self $reg): string
+    {
+        $label = trim((string) $reg->label_pasukan);
+
+        if ($label !== '' && preg_match('/^[A-Za-z0-9_-]+$/', $label)) {
+            $duplicates = $siblings->filter(
+                fn ($s) => strcasecmp(trim((string) $s->label_pasukan), $label) === 0
+            )->count();
+
+            if ($duplicates === 1) {
+                return $label;
+            }
+        }
+
+        return (string) $reg->id;
+    }
+
+    /**
+     * Resolve satu pendaftaran dari magic_token dan segmen opsional {pasukan}.
+     *
+     * Tanpa {pasukan}, mengembalikan pendaftaran pemilik token (atau pasukan
+     * pertama). Dengan {pasukan}, mencocokkan ID numerik atau label_pasukan
+     * milik sekolah yang sama — bukan lagi firstOrFail() yang selalu jatuh ke
+     * pasukan pertama.
+     */
+    public static function resolveMagicPortal(string $token, ?string $pasukan = null, array $with = []): self
+    {
+        $anchor = static::with($with)
+            ->where('magic_token', $token)
+            ->firstOrFail();
+
+        if ($pasukan === null || $pasukan === '') {
+            return $anchor;
+        }
+
+        $siblings = $anchor->portalSiblings($with);
+        $target = trim($pasukan);
+
+        $match = $siblings->first(function (self $s) use ($target) {
+            if (ctype_digit($target) && (int) $s->id === (int) $target) {
+                return true;
+            }
+
+            return trim((string) $s->label_pasukan) !== ''
+                && strcasecmp(trim((string) $s->label_pasukan), $target) === 0;
+        });
+
+        abort_unless($match !== null, 404);
+
+        return $match;
+    }
+
     protected $hidden = ['password'];
 
     protected $appends = ['display_name'];

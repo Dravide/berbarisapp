@@ -388,19 +388,26 @@ class CertificateTest extends TestCase
             'eventner_id' => $eventner->id,
             'competition_category_id' => $otherCat->id,
             'nama_sekolah' => 'Sekolah Test 2 (Regu B)',
+            'label_pasukan' => 'B',
             'npsn' => $winner->npsn,
+            'magic_token' => $winner->magic_token,
         ]);
 
-        // Tab pasukan kalah → kartu PESERTA dengan tombol unduh.
-        // Tab pasukan juara → Sertifikat Juara + keterangan juara keberapanya
+        // Laman pasukan kalah → kartu PESERTA dengan tombol unduh.
+        // Laman pasukan juara → Sertifikat Juara + keterangan juara keberapanya
         // (Sekolah Test 2 skor 82 = peringkat 1, rank title 'Juara 1').
         \Livewire\Livewire::test(\App\Livewire\Public\MagicLink\Registration::class, [
             'token' => $loser->magic_token,
+            'pasukan' => 'B',
         ])
             ->assertSee('Sertifikat Peserta')
             ->assertSee('PESERTA')
-            ->assertSee('Unduh Sertifikat')
-            ->call('switchRegistration', $winner->id)
+            ->assertSee('Unduh Sertifikat');
+
+        \Livewire\Livewire::test(\App\Livewire\Public\MagicLink\Registration::class, [
+            'token' => $winner->magic_token,
+            'pasukan' => (string) $winner->id,
+        ])
             ->assertSee('Sertifikat Juara')
             ->assertSee('Juara Umum — Juara 1');
 

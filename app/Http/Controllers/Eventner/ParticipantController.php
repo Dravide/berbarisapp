@@ -41,11 +41,13 @@ class ParticipantController extends Controller
         return $this->renderFormulir($registration);
     }
 
-    public function downloadFormulir(string $token)
+    public function downloadFormulir(string $token, ?string $pasukan = null)
     {
-        $registration = Registration::with(['participants', 'competitionCategory', 'eventner', 'fieldValues'])
-            ->where('magic_token', $token)
-            ->firstOrFail();
+        $registration = Registration::resolveMagicPortal(
+            $token,
+            $pasukan,
+            ['participants', 'competitionCategory', 'eventner', 'fieldValues']
+        );
 
         // Hanya bisa diunduh sekolah setelah berkas terverifikasi panitia
         if ($registration->status_berkas !== 'Terverifikasi') {

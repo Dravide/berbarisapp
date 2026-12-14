@@ -28,7 +28,17 @@ class RegistrationFieldUploadController extends Controller
 {
     public function store(Request $request, string $token, int $fieldId)
     {
-        $registration = Registration::where('magic_token', $token)->firstOrFail();
+        return $this->handleStore($request, $token, null, $fieldId);
+    }
+
+    public function storeForPasukan(Request $request, string $token, string $pasukan, int $fieldId)
+    {
+        return $this->handleStore($request, $token, $pasukan, $fieldId);
+    }
+
+    private function handleStore(Request $request, string $token, ?string $pasukan, int $fieldId)
+    {
+        $registration = Registration::resolveMagicPortal($token, $pasukan);
         $field = $this->fieldFor($registration, $fieldId);
 
         $aturan = $field->type === 'image'
@@ -60,7 +70,17 @@ class RegistrationFieldUploadController extends Controller
      */
     public function destroy(Request $request, string $token, int $fieldId)
     {
-        $registration = Registration::where('magic_token', $token)->firstOrFail();
+        return $this->handleDestroy($token, null, $fieldId);
+    }
+
+    public function destroyForPasukan(Request $request, string $token, string $pasukan, int $fieldId)
+    {
+        return $this->handleDestroy($token, $pasukan, $fieldId);
+    }
+
+    private function handleDestroy(string $token, ?string $pasukan, int $fieldId)
+    {
+        $registration = Registration::resolveMagicPortal($token, $pasukan);
         $field = $this->fieldFor($registration, $fieldId);
 
         $lama = $field->builtin_source

@@ -621,27 +621,32 @@ class RegistrationDynamicFieldTest extends TestCase
     }
 
     /**
-     * Pindah tab pasukan menutup modal section.
-     *
-     * Isinya terikat ke properti form, jadi modal yang tertinggal akan
-     * mengedit pasukan yang baru dibuka, bukan yang tadi.
+     * Setiap pasukan punya laman terpisah (/reg/{token}/A, /reg/{token}/B)
+     * dan tab menjadi tautan biasa — tidak lagi menukar state di satu laman.
      */
-    public function test_pindah_tab_menutup_modal_seksi()
+    public function test_laman_terpisah_per_pasukan_memuat_pasukan_masing_masing()
     {
-        $reg = $this->peserta();
+        $regA = $this->peserta();
+        $regA->update(['label_pasukan' => 'A']);
 
-        $lain = Registration::factory()->for($this->eventner, 'eventner')->create([
+        $regB = Registration::factory()->for($this->eventner, 'eventner')->create([
             'competition_category_id' => $this->category->id,
             'status_berkas' => 'confirmed',
-            'npsn' => $reg->npsn,
-            'magic_token' => 'TOKEN-LAIN',
+            'npsn' => $regA->npsn,
+            'label_pasukan' => 'B',
+            'magic_token' => $regA->magic_token,
         ]);
 
-        Livewire::test(MagicLink::class, ['token' => $reg->magic_token])
-            ->call('bukaModalSeksi', 'pelatih')
-            ->assertSet('modalSeksi', 'pelatih')
-            ->call('switchRegistration', $lain->id)
-            ->assertSet('modalSeksi', null);
+        $this->get(route('magic.link.pasukan', ['token' => $regA->magic_token, 'pasukan' => 'A']))
+            ->assertOk()
+            ->assertSee(route('magic.link.pasukan', ['token' => $regA->magic_token, 'pasukan' => 'B']));
+
+        Livewire::test(MagicLink::class, ['token' => $regA->magic_token, 'pasukan' => 'B'])
+            ->assertSet('activeRegId', $regB->id)
+            ->assertSet('pasukanKey', 'B');
+
+        $this->get(route('magic.link.pasukan', ['token' => $regA->magic_token, 'pasukan' => 'Z']))
+            ->assertNotFound();
     }
 
     // ── Modal anggota (langsung ke DB) ──────────────────────────────────
@@ -1007,5 +1012,45 @@ class RegistrationDynamicFieldTest extends TestCase
         ])->assertOk()->assertJsonStructure(['path', 'url']);
 
         $this->assertNotNull($reg->fresh()->surat_tugas);
+    }
+
+    /**
+     * Dua pasukan satu sekolah berbagi magic_token; unggahan dan penghapusan
+     * berkas di /reg/{token}/B/field/{id} hanya menyentuh Pasukan B.
+     */
+    public function test_upload_dan_hapus_berkas_pasukan_b_tidak_menimpa_pasukan_a()
+    {
+        Storage::fake('public');
+
+        $regA = $this->peserta();
+        $regA->update(['label_pasukan' => 'A']);
+        $regB = Registration::factory()->for($this->eventner, 'eventner')->create([
+            'competition_category_id' => $this->category->id,
+            'status_berkas' => 'confirmed',
+            'npsn' => $regA->npsn,
+            'label_pasukan' => 'B',
+            'magic_token' => $regA->magic_token,
+        ]);
+
+        $field = $this->field('surat_tugas');
+
+        $this->post(route('magic.link.pasukan.field.upload', [
+            'token' => $regA->magic_token,
+            'pasukan' => 'B',
+            'fieldId' => $field->id,
+        ]), [
+            'file' => UploadedFile::fake()->image('surat-b.jpg'),
+        ])->assertOk()->assertJsonStructure(['path', 'url']);
+
+        $this->assertNull($regA->fresh()->surat_tugas);
+        $this->assertNotNull($regB->fresh()->surat_tugas);
+
+        $this->delete(route('magic.link.pasukan.field.destroy', [
+            'token' => $regA->magic_token,
+            'pasukan' => 'B',
+            'fieldId' => $field->id,
+        ]))->assertOk();
+
+        $this->assertNull($regB->fresh()->surat_tugas);
     }
 }

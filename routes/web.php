@@ -65,6 +65,21 @@ Route::delete('/reg/{token}/field/{fieldId}', [App\Http\Controllers\Public\Regis
 // Sertifikat per mata lomba: sertifikat HANYA untuk satu registrasi ini
 // (tanpa perlu token registrasi pasukan juara tsb).
 Route::get('/reg/{token}/{competitionCategory}/certificate', [App\Http\Controllers\Eventner\CertificateController::class, 'downloadCertificateByToken'])->name('magic.link.certificate.category');
+// Laman & endpoint terpisah per pasukan (/reg/{token}/A, /reg/{token}/B, …)
+// agar state & unggahan antar pasukan terisolasi penuh. Ditaruh setelah rute
+// literal (/pdf, /invoice, /certificate) agar tidak menimpa segmen tetapnya.
+Route::get('/reg/{token}/{pasukan}/pdf', [App\Http\Controllers\Eventner\ParticipantController::class, 'downloadFormulir'])
+    ->where('pasukan', '[A-Za-z0-9_-]+')
+    ->name('magic.link.pasukan.formulir');
+Route::post('/reg/{token}/{pasukan}/field/{fieldId}', [App\Http\Controllers\Public\RegistrationFieldUploadController::class, 'storeForPasukan'])
+    ->where('pasukan', '[A-Za-z0-9_-]+')
+    ->name('magic.link.pasukan.field.upload');
+Route::delete('/reg/{token}/{pasukan}/field/{fieldId}', [App\Http\Controllers\Public\RegistrationFieldUploadController::class, 'destroyForPasukan'])
+    ->where('pasukan', '[A-Za-z0-9_-]+')
+    ->name('magic.link.pasukan.field.destroy');
+Route::get('/reg/{token}/{pasukan}', App\Livewire\Public\MagicLink\Registration::class)
+    ->where('pasukan', '[A-Za-z0-9_-]+')
+    ->name('magic.link.pasukan');
 Route::get('/scoreboard/{scoringCode}', App\Livewire\Public\Scoreboard\Index::class)->name('public.scoreboard');
 Route::get('/scoreboard/{scoringCode}/category/{competitionCategoryId}', App\Livewire\Public\Scoreboard\Index::class)->name('public.scoreboard.category');
 Route::get('/scoreboard/{scoringCode}/champion/{championCategoryId}', App\Livewire\Public\Scoreboard\Index::class)->name('public.scoreboard.champion');

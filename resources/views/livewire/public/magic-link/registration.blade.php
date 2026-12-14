@@ -130,13 +130,12 @@
                                     ? 'Pasukan ' . $sib->label_pasukan
                                     : $sib->competitionCategory->full_name;
                             @endphp
-                            <button type="button"
+                            <a href="{{ $this->pasukanUrl($sib) }}"
                                 wire:key="tab-pasukan-{{ $sib->id }}"
-                                wire:click="switchRegistration({{ $sib->id }})"
                                 role="tab"
                                 aria-selected="{{ $tabAktif ? 'true' : 'false' }}"
                                 title="{{ $sib->display_name }} — {{ $statusConfig[$sib->status_berkas][2] ?? $sib->status_berkas }}"
-                                class="flex-1 sm:flex-none min-w-[9.5rem] sm:min-w-[10.5rem] text-left rounded-xl px-3.5 py-2.5 border transition cursor-pointer {{ $tabAktif ? 'border-primary bg-primary/5 shadow-[inset_3px_0_0_var(--color-primary)]' : 'border-outline-variant/60 bg-surface-container-lowest hover:border-primary/40' }}">
+                                class="block flex-1 sm:flex-none min-w-[9.5rem] sm:min-w-[10.5rem] text-left rounded-xl px-3.5 py-2.5 border transition cursor-pointer {{ $tabAktif ? 'border-primary bg-primary/5 shadow-[inset_3px_0_0_var(--color-primary)]' : 'border-outline-variant/60 bg-surface-container-lowest hover:border-primary/40' }}">
                                 <span class="flex items-center gap-1.5 min-w-0">
                                     <span class="h-1.5 w-1.5 rounded-full shrink-0 {{ $titikStatus[$sib->status_berkas] ?? 'bg-outline' }}"></span>
                                     <span class="text-xs font-bold truncate {{ $tabAktif ? 'text-primary' : 'text-deep-slate' }}">{{ $tabLabel }}</span>
@@ -145,7 +144,7 @@
                                     @endif
                                 </span>
                                 <span class="mt-0.5 block text-[11px] font-medium text-on-surface-variant truncate">{{ $sib->competitionCategory->full_name }}</span>
-                            </button>
+                            </a>
                         @endforeach
                     </div>
                 </div>
