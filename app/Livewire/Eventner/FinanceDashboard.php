@@ -66,6 +66,26 @@ class FinanceDashboard extends Component
     public string $detailCategoryId = 'all';
     public bool $showDetailModal = false;
 
+    // Perbaikan nominal di modal Detail Pembayaran
+    public ?int $editingRegId = null;
+    public array $koreksiNominal = [];
+    public $koreksiManualNominal = null;
+
+    #[Computed]
+    public function editingRegistration()
+    {
+        if (! $this->editingRegId) {
+            return null;
+        }
+
+        return Registration::with([
+            'competitionCategory',
+            'registrationPayments' => fn ($q) => $q->orderBy('created_at'),
+        ])
+            ->where('eventner_id', $this->eventner->id)
+            ->find($this->editingRegId);
+    }
+
     #[Computed]
     public function selectedPayment()
     {
@@ -342,7 +362,82 @@ class FinanceDashboard extends Component
         $this->showDetailModal = false;
         $this->detailStatus = 'all';
         $this->detailCategoryId = 'all';
+        $this->closeKoreksiNominal();
         $this->dispatch('close-detail-modal');
+    }
+
+    public function openKoreksiNominal(int $regId)
+    {
+        $reg = Registration::with(['registrationPayments' => fn ($q) => $q->orderBy('created_at')])
+            ->where('eventner_id', $this->eventner->id)
+            ->find($regId);
+
+        if (! $reg) {
+            return;
+        }
+
+        $this->editingRegId = $reg->id;
+        $this->koreksiNominal = [];
+        foreach ($reg->registrationPayments as $bayar) {
+            $this->koreksiNominal[$bayar->id] = (float) $bayar->amount;
+        }
+        $this->koreksiManualNominal = (float) $reg->amount_paid;
+        $this->resetValidation();
+    }
+
+    public function closeKoreksiNominal()
+    {
+        $this->editingRegId = null;
+        $this->koreksiNominal = [];
+        $this->koreksiManualNominal = null;
+        $this->resetValidation();
+    }
+
+    public function simpanKoreksiNominal(int $paymentId)
+    {
+        $bayar = $this->cariBukti($paymentId);
+        if (! $bayar || ($this->editingRegId && $bayar->registration_id !== $this->editingRegId)) {
+            return;
+        }
+
+        $key = 'koreksiNominal.' . $paymentId;
+        $this->validate([
+            $key => 'required|numeric|min:0',
+        ], [], [
+            $key => 'Nominal pembayaran',
+        ]);
+
+        $nominalBaru = (float) $this->koreksiNominal[$paymentId];
+
+        app(PaymentRecorder::class)->perbaikiNominal($bayar, Auth::user(), $nominalBaru);
+
+        $reg = $bayar->registration->fresh();
+        $this->loadData();
+        $this->openKoreksiNominal($reg->id);
+
+        session()->flash('detail_success', 'Nominal pembayaran ' . $reg->display_name . ' diperbarui menjadi Rp ' . number_format((float) $reg->amount_paid, 0, ',', '.') . '.');
+    }
+
+    public function simpanKoreksiManual()
+    {
+        $reg = $this->editingRegistration;
+        if (! $reg) {
+            return;
+        }
+
+        $this->validate([
+            'koreksiManualNominal' => 'required|numeric|min:0',
+        ], [], [
+            'koreksiManualNominal' => 'Nominal dibayar',
+        ]);
+
+        app(PaymentRecorder::class)->catatManual($reg, Auth::user(), (float) $this->koreksiManualNominal);
+
+        $reg = $reg->fresh();
+        $this->loadData();
+        $this->openKoreksiNominal($reg->id);
+
+        session()->flash('detail_success', 'Pembayaran ' . $reg->display_name . ' dicatat sebesar Rp ' . number_format((float) $reg->amount_paid, 0, ',', '.') . '.');
     }
 
     public function getDetailCategoriesProperty()

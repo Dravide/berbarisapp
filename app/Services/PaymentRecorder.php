@@ -72,6 +72,56 @@ class PaymentRecorder
     }
 
     /**
+     * Perbaiki nominal pada satu baris pembayaran yang sudah tercatat.
+     *
+     * Dipakai saat panitia salah input nominal saat verifikasi (mis. 600
+     * padahal seharusnya 600.000). Status dan total dibayar pendaftaran
+     * dihitung ulang oleh syncStatus().
+     */
+    public function perbaikiNominal(RegistrationPayment $bayar, User $oleh, float $nominalBaru): void
+    {
+        DB::transaction(function () use ($bayar, $oleh, $nominalBaru) {
+            $atribut = [
+                'amount' => max(0, round($nominalBaru, 2)),
+            ];
+
+            if ($bayar->isVerified()) {
+                $atribut['verified_by'] = $oleh->id;
+            }
+
+            $bayar->update($atribut);
+
+            $this->syncStatus($bayar->registration, $oleh);
+        });
+    }
+
+    /**
+     * Catat pembayaran terverifikasi secara manual untuk pendaftaran yang
+     * belum memiliki baris di registration_payments (mis. data lama).
+     */
+    public function catatManual(Registration $reg, User $oleh, float $nominal): RegistrationPayment
+    {
+        return DB::transaction(function () use ($reg, $oleh, $nominal) {
+            $nilai = max(0, round($nominal, 2));
+            $jenis = ($reg->total_fee > 0 && $nilai < (float) $reg->total_fee)
+                ? RegistrationPayment::KIND_DP
+                : RegistrationPayment::KIND_PELUNASAN;
+
+            $bayar = $reg->registrationPayments()->create([
+                'kind' => $jenis,
+                'amount' => $nilai,
+                'status' => RegistrationPayment::STATUS_VERIFIED,
+                'verified_at' => now(),
+                'verified_by' => $oleh->id,
+            ]);
+
+            $this->syncStatus($reg, $oleh);
+
+            return $bayar;
+        });
+    }
+
+    /**
      * Hitung ulang ringkasan pembayaran pendaftaran dari barisnya.
      *
      * Aturan status, berurutan:

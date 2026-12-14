@@ -242,6 +242,102 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
+                    @if(session('detail_success'))
+                        <div class="alert alert-success alert-dismissible fade show py-2 px-3 mb-3" role="alert">
+                            <i class="ti ti-circle-check me-1"></i> {{ session('detail_success') }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    @endif
+
+                    @if($this->editingRegistration)
+                        @php $editReg = $this->editingRegistration; @endphp
+                        <div class="card border border-primary-subtle bg-light-subtle mb-3">
+                            <div class="card-header bg-white d-flex justify-content-between align-items-center py-2">
+                                <div>
+                                    <h6 class="fw-semibold mb-0">
+                                        <i class="ti ti-edit me-1 text-primary"></i> Perbaikan Nominal — {{ $editReg->display_name }}
+                                    </h6>
+                                    <small class="text-muted">
+                                        {{ $editReg->competitionCategory?->full_name }}
+                                        &middot; Total Biaya: <strong>Rp {{ number_format((float) $editReg->total_fee, 0, ',', '.') }}</strong>
+                                        &middot; Tercatat Dibayar: <strong class="text-success">Rp {{ number_format((float) $editReg->amount_paid, 0, ',', '.') }}</strong>
+                                    </small>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-light" wire:click="closeKoreksiNominal">
+                                    <i class="ti ti-x me-1"></i> Tutup Perbaikan
+                                </button>
+                            </div>
+                            <div class="card-body py-3">
+                                @if($editReg->registrationPayments->isNotEmpty())
+                                    <div class="table-responsive">
+                                        <table class="table table-sm align-middle mb-0 bg-white">
+                                            <thead class="bg-light">
+                                                <tr>
+                                                    <th>Jenis</th>
+                                                    <th>Status</th>
+                                                    <th>Tanggal</th>
+                                                    <th style="width: 220px;">Nominal (Rp)</th>
+                                                    <th class="text-end">Aksi</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach($editReg->registrationPayments as $bayar)
+                                                    <tr wire:key="koreksi-bayar-{{ $bayar->id }}">
+                                                        <td>
+                                                            <span class="badge {{ $bayar->isDp() ? 'bg-primary-subtle text-primary' : 'bg-success-subtle text-success' }}">
+                                                                {{ $bayar->labelJenis() }}
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            @if($bayar->status === 'verified')
+                                                                <span class="badge bg-success-subtle text-success">Terverifikasi</span>
+                                                            @elseif($bayar->status === 'pending')
+                                                                <span class="badge bg-warning-subtle text-warning">Menunggu</span>
+                                                            @else
+                                                                <span class="badge bg-danger-subtle text-danger">Ditolak</span>
+                                                            @endif
+                                                        </td>
+                                                        <td class="text-muted small">{{ ($bayar->verified_at ?? $bayar->created_at)?->format('d M Y H:i') }}</td>
+                                                        <td>
+                                                            <input type="number" min="0" step="1000" class="form-control form-control-sm"
+                                                                wire:model="koreksiNominal.{{ $bayar->id }}">
+                                                            @error('koreksiNominal.' . $bayar->id)
+                                                                <small class="text-danger">{{ $message }}</small>
+                                                            @enderror
+                                                        </td>
+                                                        <td class="text-end">
+                                                            <button type="button" class="btn btn-sm btn-primary"
+                                                                wire:click="simpanKoreksiNominal({{ $bayar->id }})">
+                                                                <i class="ti ti-device-floppy me-1"></i> Simpan
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                @else
+                                    <div class="row g-2 align-items-end">
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold mb-1">Nominal Dibayar (Rp)</label>
+                                            <input type="number" min="0" step="1000" class="form-control form-control-sm"
+                                                wire:model="koreksiManualNominal">
+                                            @error('koreksiManualNominal')
+                                                <small class="text-danger">{{ $message }}</small>
+                                            @enderror
+                                            <small class="text-muted d-block mt-1">Belum ada catatan transaksi; menyimpan akan membuat entri terverifikasi baru.</small>
+                                        </div>
+                                        <div class="col-md-auto">
+                                            <button type="button" class="btn btn-sm btn-primary" wire:click="simpanKoreksiManual">
+                                                <i class="ti ti-device-floppy me-1"></i> Simpan Perbaikan
+                                            </button>
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+
                     {{-- Filter --}}
                     <div class="row g-2 mb-3">
                         <div class="col-md-5">
@@ -278,6 +374,7 @@
                                     <th class="text-end">Total Biaya</th>
                                     <th class="text-end">Dibayar</th>
                                     <th class="text-end">Sisa</th>
+                                    <th class="text-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -301,10 +398,17 @@
                                         <td class="text-end fw-bold">Rp {{ number_format($reg->total_fee, 0, ',', '.') }}</td>
                                         <td class="text-end text-success fw-semibold">Rp {{ number_format((float) $reg->amount_paid, 0, ',', '.') }}</td>
                                         <td class="text-end text-muted">Rp {{ number_format($reg->sisaTagihan(), 0, ',', '.') }}</td>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                                wire:click="openKoreksiNominal({{ $reg->id }})"
+                                                title="Perbaiki nominal pembayaran">
+                                                <i class="ti ti-edit me-1"></i> Perbaiki
+                                            </button>
+                                        </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="6" class="text-center py-4 text-muted">
+                                        <td colspan="7" class="text-center py-4 text-muted">
                                             Tidak ada data sesuai filter.
                                         </td>
                                     </tr>
