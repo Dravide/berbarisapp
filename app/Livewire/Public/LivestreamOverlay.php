@@ -76,7 +76,7 @@ class LivestreamOverlay extends Component
         }
 
         // Load vote data for modes that need it
-        if (in_array($this->mode, ['vote', 'custom'])) {
+        if (in_array($this->mode, ['vote', 'custom', 'comments'])) {
             $this->loadVoteData();
         } elseif ($this->mode === 'full') {
             $this->loadVoteData($this->activeCategory?->id);
@@ -123,7 +123,7 @@ class LivestreamOverlay extends Component
             $this->loadComments($this->activeCategory?->id);
             return;
         }
-        if (in_array($this->mode, ['vote', 'custom'])) {
+        if (in_array($this->mode, ['vote', 'custom', 'comments'])) {
             $this->loadVoteData();
         }
         if (in_array($this->mode, ['comments', 'custom'])) {

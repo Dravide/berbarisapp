@@ -448,40 +448,114 @@
     {{-- COMMENTS MODE --}}
     {{-- ============================================================ --}}
     @elseif($mode === 'comments')
-        <main style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 48px 120px; overflow: hidden; background: var(--ov-bg); position: relative;" wire:poll.3s="refreshVoteData">
-            @php $comsC = array_slice($overlayComments ?? [], 0, 6); @endphp
-            <div style="display: flex; flex-direction: column-reverse; gap: 16px; max-width: 760px; width: 100%;" data-ov-stagger>
-                @forelse($comsC as $c)
-                    @php $initial = strtoupper(mb_substr(trim($c['voter_name'] ?? '?'), 0, 1)); @endphp
-                    <div class="ov-panel" wire:key="com-comments-{{ $c['id'] ?? $loop->index }}" data-ov-comment-id="{{ $c['id'] ?? $loop->index }}" style="padding: 18px 24px; display: flex; align-items: flex-start; gap: 16px;">
-                        <span class="ov-avatar-init ov-num" style="width: 42px; height: 42px; font-size: 15px;">{{ $initial }}</span>
-                        <div style="flex: 1; min-width: 0;">
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <strong style="font-size: 16px; color: var(--ov-ink);">{{ $c['voter_name'] }}</strong>
-                                <span class="ov-vote-pill ov-num">+{{ number_format($c['votes_earned'] ?? 0, 0, ',', '.') }}</span>
-                            </div>
-                            <p style="font-size: 15px; color: var(--ov-muted); margin-top: 6px; line-height: 1.45;">"{{ $c['comment'] }}"</p>
+        <main style="flex: 1; display: flex; gap: 24px; padding: 28px 48px; overflow: hidden; background: var(--ov-bg);" wire:poll.3s="refreshVoteData">
+            @php
+                $comsAllC = $overlayComments ?? [];
+                $featuredCom = $comsAllC[0] ?? null;
+                $gridComs = array_slice($comsAllC, 0, 10);
+            @endphp
+
+            {{-- LEFT: 2-Column Live Comments Grid --}}
+            <div class="ov-panel" style="flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0;">
+                <div class="ov-panel-head" style="padding: 18px 24px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span style="width: 36px; height: 36px; border-radius: 10px; background: var(--color-primary); color: #fff; display: flex; align-items: center; justify-content: center;">
+                            <i class="ti ti-message-circle" style="font-size: 18px;"></i>
+                        </span>
+                        <div>
+                            <div style="font-size: 17px; font-weight: 800; color: var(--ov-ink);">Dukungan Penonton</div>
+                            <div style="font-size: 12px; color: var(--ov-muted);">Komentar &amp; vote terbaru secara real-time</div>
                         </div>
                     </div>
-                @empty
-                    <div class="ov-panel" style="padding: 18px 24px;">
-                        <p style="font-size: 14px; font-style: italic; color: var(--ov-muted);">Belum ada komentar dukungan</p>
-                    </div>
-                @endforelse
+                    <span class="ov-vote-pill ov-num" style="padding: 4px 12px; font-size: 12px;">{{ count($comsAllC) }} Pesan</span>
+                </div>
+
+                <div class="leaderboard-scroll" style="flex: 1; padding: 20px 24px; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-content: start;" data-ov-stagger>
+                    @forelse($gridComs as $c)
+                        @php
+                            $initial = strtoupper(mb_substr(trim($c['voter_name'] ?? '?'), 0, 1));
+                            $targetName = $c['registration']['display_name'] ?? ($c['registration']['nama_sekolah'] ?? null);
+                        @endphp
+                        <div class="ov-comment-card" wire:key="com-comments-{{ $c['id'] ?? $loop->index }}" data-ov-comment-id="{{ $c['id'] ?? $loop->index }}" style="padding: 16px 18px;">
+                            <span class="ov-avatar-init ov-num" style="width: 40px; height: 40px; font-size: 14px;">{{ $initial }}</span>
+                            <div style="flex: 1; min-width: 0;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                                    <strong style="font-size: 15px; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $c['voter_name'] }}</strong>
+                                    <span class="ov-vote-pill ov-num">+{{ number_format($c['votes_earned'] ?? 0, 0, ',', '.') }}</span>
+                                </div>
+                                @if($targetName)
+                                    <div style="font-size: 11px; font-weight: 700; color: var(--ov-accent-text); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                        Untuk: {{ $targetName }}
+                                    </div>
+                                @endif
+                                <p style="font-size: 14px; color: var(--ov-muted); margin-top: 6px; line-height: 1.45;">"{{ $c['comment'] }}"</p>
+                            </div>
+                        </div>
+                    @empty
+                        <div style="grid-column: span 2; display: flex; align-items: center; justify-content: center; padding: 80px 0;">
+                            <p style="font-size: 16px; font-style: italic; color: var(--ov-muted);">Belum ada komentar dukungan masuk</p>
+                        </div>
+                    @endforelse
+                </div>
             </div>
 
-            @if($voteQrUri)
-                <div class="ov-panel" style="position: absolute; bottom: 48px; right: 120px; padding: 14px 18px; display: flex; align-items: center; gap: 14px;">
-                    <div style="background: #ffffff; padding: 6px; border-radius: 8px; flex-shrink: 0;">
-                        <img src="{{ $voteQrUri }}" alt="QR Vote" style="width: 76px; height: 76px; display: block;">
+            {{-- RIGHT: Spotlight + Stats + QR Vote --}}
+            <aside style="width: 440px; flex-shrink: 0; display: flex; flex-direction: column; gap: 18px;">
+                {{-- Spotlight Terbaru --}}
+                <div class="ov-panel" style="flex: 1; display: flex; flex-direction: column; overflow: hidden; background: rgba(var(--color-primary-rgb), 0.1); border-color: var(--ov-accent-text);">
+                    <div class="ov-panel-head" style="border-color: rgba(255,255,255,0.1);">
+                        <span class="ov-kicker" style="color: var(--ov-accent-text);">Sorotan Terbaru</span>
+                        <span class="ov-vote-pill">NEW</span>
                     </div>
-                    <div>
-                        <div class="ov-kicker" style="color: var(--ov-accent-text); font-size: 10px;">Scan untuk Vote</div>
-                        <div style="font-size: 13px; font-weight: 700; color: var(--ov-ink); margin-top: 2px;">Kirim Dukungan</div>
-                        <div style="font-size: 11px; color: var(--ov-muted); margin-top: 2px;">{{ parse_url($voteUrl, PHP_URL_HOST) }}</div>
+                    <div style="flex: 1; padding: 24px; display: flex; flex-direction: column; justify-content: center;">
+                        @if($featuredCom)
+                            @php
+                                $fInit = strtoupper(mb_substr(trim($featuredCom['voter_name'] ?? '?'), 0, 1));
+                                $fTarget = $featuredCom['registration']['display_name'] ?? ($featuredCom['registration']['nama_sekolah'] ?? null);
+                            @endphp
+                            <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 16px;">
+                                <span class="ov-avatar-init ov-num" style="width: 50px; height: 50px; font-size: 18px;">{{ $fInit }}</span>
+                                <div style="flex: 1; min-width: 0;">
+                                    <div style="font-size: 18px; font-weight: 800; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $featuredCom['voter_name'] }}</div>
+                                    @if($fTarget)
+                                        <div style="font-size: 12px; font-weight: 700; color: var(--ov-accent-text);">{{ $fTarget }}</div>
+                                    @endif
+                                </div>
+                                <span class="ov-vote-pill ov-num" style="font-size: 14px; padding: 5px 12px;">+{{ number_format($featuredCom['votes_earned'] ?? 0, 0, ',', '.') }}</span>
+                            </div>
+                            <p style="font-size: 20px; font-weight: 600; color: var(--ov-ink); line-height: 1.45;">"{{ $featuredCom['comment'] }}"</p>
+                        @else
+                            <p style="font-size: 15px; font-style: italic; color: var(--ov-muted);">Menunggu dukungan pertama dari penonton...</p>
+                        @endif
                     </div>
                 </div>
-            @endif
+
+                {{-- Statistik --}}
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                    <div class="ov-panel" style="padding: 18px; text-align: center;">
+                        <div class="ov-num" data-ov-total-votes="{{ (int) $totalVoteCount }}" style="font-size: 28px; font-weight: 800; color: var(--ov-ink);">{{ number_format($totalVoteCount, 0, ',', '.') }}</div>
+                        <div class="ov-kicker" style="color: var(--ov-muted); font-size: 10px; margin-top: 4px;">Total Suara</div>
+                    </div>
+                    <div class="ov-panel" style="padding: 18px; text-align: center;">
+                        <div class="ov-num" style="font-size: 28px; font-weight: 800; color: var(--ov-accent-text);">{{ count($comsAllC) }}</div>
+                        <div class="ov-kicker" style="color: var(--ov-muted); font-size: 10px; margin-top: 4px;">Komentar Aktif</div>
+                    </div>
+                </div>
+
+                {{-- QR Vote --}}
+                @if($voteQrUri)
+                    <div class="ov-panel" style="padding: 20px; display: flex; align-items: center; gap: 18px;">
+                        <div style="background: #ffffff; padding: 8px; border-radius: 10px; flex-shrink: 0;">
+                            <img src="{{ $voteQrUri }}" alt="QR Vote" style="width: 112px; height: 112px; display: block;">
+                        </div>
+                        <div style="min-width: 0;">
+                            <div class="ov-kicker" style="color: var(--ov-accent-text); font-size: 11px;">Scan untuk Vote</div>
+                            <div style="font-size: 16px; font-weight: 800; color: var(--ov-ink); margin-top: 4px; line-height: 1.25;">Kirim Pesan &amp; Dukunganmu</div>
+                            <div style="font-size: 12px; color: var(--ov-muted); margin-top: 6px; word-break: break-all;">{{ parse_url($voteUrl, PHP_URL_HOST) }}</div>
+                        </div>
+                    </div>
+                @endif
+            </aside>
         </main>
 
     {{-- ============================================================ --}}
