@@ -28,6 +28,8 @@ class VoteTransaction extends Model
         'voter_name',
         'voter_email',
         'comment',
+        'photo_path',
+        'photo_hidden',
         'status',
         'paid_at',
         'expires_at',
@@ -35,6 +37,7 @@ class VoteTransaction extends Model
     ];
 
     protected $casts = [
+        'photo_hidden' => 'boolean',
         'paid_at' => 'datetime',
         'created_at' => 'datetime',
         'expires_at' => 'datetime',

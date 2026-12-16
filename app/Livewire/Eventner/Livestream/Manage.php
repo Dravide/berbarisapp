@@ -35,6 +35,7 @@ class Manage extends Component
     public $marquee_text = '';
     public $components = [];
     public $active_category_id = null;
+    public $enable_vote_fancam = false;
 
     public function mount()
     {
@@ -88,6 +89,14 @@ class Manage extends Component
         $this->show_footer = $this->overlaySetting->show_footer;
         $this->marquee_text = $this->overlaySetting->marquee_text ?? '';
         $this->active_category_id = $this->overlaySetting->active_category_id;
+        $this->enable_vote_fancam = (bool) ($this->overlaySetting->enable_vote_fancam ?? false);
+    }
+
+    public function toggleFancam()
+    {
+        $next = ! $this->enable_vote_fancam;
+        $this->overlaySetting->update(['enable_vote_fancam' => $next]);
+        $this->enable_vote_fancam = $next;
     }
 
     public function setActiveCategory($categoryId = null)
@@ -105,6 +114,7 @@ class Manage extends Component
 
         $this->overlaySetting->update(['active_category_id' => $validId]);
         $this->active_category_id = $validId;
+        $this->loadStats();
     }
 
     public function saveSettings()

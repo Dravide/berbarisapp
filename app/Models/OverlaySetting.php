@@ -9,6 +9,7 @@ class OverlaySetting extends Model
     protected $fillable = [
         'eventner_id',
         'active_category_id',
+        'enable_vote_fancam',
         'components',
         'show_header',
         'show_vote_leaderboard',
@@ -19,6 +20,7 @@ class OverlaySetting extends Model
 
     protected $casts = [
         'components' => 'array',
+        'enable_vote_fancam' => 'boolean',
         'show_header' => 'boolean',
         'show_vote_leaderboard' => 'boolean',
         'show_kegiatan' => 'boolean',

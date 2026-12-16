@@ -82,6 +82,19 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function toggleHidePhoto(int $transactionId): void
+    {
+        $eventner = auth()->user()->eventner;
+        if (!$eventner) {
+            return;
+        }
+
+        $tx = VoteTransaction::where('eventner_id', $eventner->id)->find($transactionId);
+        if ($tx && $tx->photo_path) {
+            $tx->update(['photo_hidden' => !$tx->photo_hidden]);
+        }
+    }
+
     /** Tier dari votes_earned — tinggi ke rendah, first match wins. */
     public static function tierOf(int $votes): ?string
     {

@@ -227,6 +227,19 @@
                                     </div>
                                 </div>
                                 <p class="mb-1 mt-2 text-dark" style="font-size: 0.9rem; word-break: break-word;">&ldquo;{{ $c->comment }}&rdquo;</p>
+                                @if($c->photo_path)
+                                    <div class="d-flex align-items-center gap-3 mt-2 mb-2 p-2 rounded-2 bg-light border">
+                                        <img src="{{ asset('storage/' . $c->photo_path) }}" alt="Fan Cam" class="rounded-2 object-fit-cover" style="width: 52px; height: 52px; {{ $c->photo_hidden ? 'opacity: 0.35; filter: grayscale(1);' : '' }}">
+                                        <div class="flex-grow-1">
+                                            <span class="d-block fw-semibold" style="font-size: 0.78rem;">Foto VIP Fan Cam</span>
+                                            <span class="text-muted" style="font-size: 0.72rem;">{{ $c->photo_hidden ? 'Disembunyikan dari live overlay' : 'Ditampilkan di live overlay' }}</span>
+                                        </div>
+                                        <button type="button" wire:click="toggleHidePhoto({{ $c->id }})" class="btn btn-sm {{ $c->photo_hidden ? 'btn-outline-success' : 'btn-outline-danger' }}">
+                                            <i class="ti {{ $c->photo_hidden ? 'ti-eye' : 'ti-eye-off' }} me-1"></i>
+                                            {{ $c->photo_hidden ? 'Tampilkan' : 'Sembunyikan' }}
+                                        </button>
+                                    </div>
+                                @endif
                                 @if($c->registration)
                                     <span class="text-primary fw-semibold" style="font-size: 0.8rem;">
                                         <i class="ti ti-school me-1"></i>{{ $c->registration->display_name }}

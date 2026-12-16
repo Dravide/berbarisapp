@@ -23,6 +23,7 @@ class LivestreamOverlay extends Component
     public $selectedCategoryId = null;
     public $selectedCategory = null;
     public $activeCategory = null;
+    public $vipSpotlight = null;
 
     protected $queryString = [
         'mode' => ['except' => 'full'],
@@ -47,12 +48,7 @@ class LivestreamOverlay extends Component
 
         // Load competition categories (except greenscreen + comments mode)
         if (!in_array($this->mode, ['greenscreen', 'comments'])) {
-            $this->categories = CompetitionCategory::where('eventner_id', $this->eventner->id)
-                ->whereNotNull('parent_id')
-                ->with('parent')
-                ->withCount('registrations')
-                ->orderBy('name')
-                ->get();
+            $this->loadCategories();
         }
 
         // Resolve kategori untuk mode category
@@ -94,10 +90,27 @@ class LivestreamOverlay extends Component
             $this->loadComments($this->activeCategory?->id);
         }
 
+        if ($this->mode === 'comments') {
+            $this->overlaySetting = \App\Models\OverlaySetting::where('eventner_id', $this->eventner->id)->first();
+            $this->loadVipSpotlight();
+        } elseif ($this->mode === 'full') {
+            $this->loadVipSpotlight($this->activeCategory?->id);
+        }
+
         // Load comments per kategori untuk mode category
         if ($this->mode === 'category') {
             $this->loadComments($this->selectedCategoryId);
         }
+    }
+
+    private function loadCategories(): void
+    {
+        $this->categories = CompetitionCategory::where('eventner_id', $this->eventner->id)
+            ->whereNotNull('parent_id')
+            ->with('parent')
+            ->withCount('registrations')
+            ->orderBy('name')
+            ->get();
     }
 
     private function resolveActiveCategory(): void
@@ -117,10 +130,14 @@ class LivestreamOverlay extends Component
 
     public function refreshVoteData()
     {
+        if (!in_array($this->mode, ['greenscreen', 'comments'])) {
+            $this->loadCategories();
+        }
         if ($this->mode === 'full') {
             $this->resolveActiveCategory();
             $this->loadVoteData($this->activeCategory?->id);
             $this->loadComments($this->activeCategory?->id);
+            $this->loadVipSpotlight($this->activeCategory?->id);
             return;
         }
         if (in_array($this->mode, ['vote', 'custom', 'comments'])) {
@@ -129,9 +146,44 @@ class LivestreamOverlay extends Component
         if (in_array($this->mode, ['comments', 'custom'])) {
             $this->loadComments();
         }
+        if ($this->mode === 'comments') {
+            $this->overlaySetting = \App\Models\OverlaySetting::where('eventner_id', $this->eventner->id)->first();
+            $this->loadVipSpotlight();
+        }
         if ($this->mode === 'category') {
             $this->loadVoteData($this->selectedCategoryId);
             $this->loadComments($this->selectedCategoryId);
+        }
+    }
+
+    private function loadVipSpotlight($categoryId = null): void
+    {
+        $fancamEnabled = $this->overlaySetting ? (bool) $this->overlaySetting->enable_vote_fancam : false;
+
+        $vip = \App\Models\VoteTransaction::where('eventner_id', $this->eventner->id)
+            ->where('status', 'PAID')
+            ->where('votes_earned', '>', 50)
+            ->where(function ($q) {
+                $q->where(function ($c) {
+                    $c->whereNotNull('comment')->where('comment', '!=', '');
+                })->orWhere(function ($p) {
+                    $p->whereNotNull('photo_path')->where('photo_hidden', false);
+                });
+            })
+            ->when($categoryId, fn ($q) => $q->whereHas('registration', fn ($r) => $r->where('competition_category_id', $categoryId)))
+            ->with('registration')
+            ->orderByDesc('paid_at')
+            ->orderByDesc('id')
+            ->first();
+
+        if ($vip) {
+            $arr = $vip->toArray();
+            if (!$fancamEnabled || $vip->photo_hidden) {
+                $arr['photo_path'] = null;
+            }
+            $this->vipSpotlight = $arr;
+        } else {
+            $this->vipSpotlight = null;
         }
     }
 
@@ -198,6 +250,7 @@ class LivestreamOverlay extends Component
             'overlayComments' => $this->overlayComments,
             'selectedCategory' => $this->selectedCategory,
             'activeCategory' => $this->activeCategory,
+            'vipSpotlight' => $this->vipSpotlight,
             'voteUrl' => $voteUrl,
             'voteQrUri' => $voteQrUri,
         ])->title('Livestream Overlay - ' . $this->eventner->nama_event);

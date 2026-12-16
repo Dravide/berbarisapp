@@ -451,7 +451,7 @@
         <main style="flex: 1; display: flex; gap: 24px; padding: 28px 48px; overflow: hidden; background: var(--ov-bg);" wire:poll.3s="refreshVoteData">
             @php
                 $comsAllC = $overlayComments ?? [];
-                $featuredCom = $comsAllC[0] ?? null;
+                $featuredCom = $vipSpotlight ?? null;
                 $gridComs = array_slice($comsAllC, 0, 10);
             @endphp
 
@@ -501,31 +501,38 @@
 
             {{-- RIGHT: Spotlight + Stats + QR Vote --}}
             <aside style="width: 440px; flex-shrink: 0; display: flex; flex-direction: column; gap: 18px;">
-                {{-- Spotlight Terbaru --}}
+                {{-- Spotlight Terbaru (> 50 Vote + Fan Cam) --}}
                 <div class="ov-panel" style="flex: 1; display: flex; flex-direction: column; overflow: hidden; background: rgba(var(--color-primary-rgb), 0.1); border-color: var(--ov-accent-text);">
                     <div class="ov-panel-head" style="border-color: rgba(255,255,255,0.1);">
-                        <span class="ov-kicker" style="color: var(--ov-accent-text);">Sorotan Terbaru</span>
-                        <span class="ov-vote-pill">NEW</span>
+                        <span class="ov-kicker" style="color: var(--ov-accent-text);">Sorotan Utama (&gt;50 Vote)</span>
+                        <span class="ov-vote-pill">VIP</span>
                     </div>
-                    <div style="flex: 1; padding: 24px; display: flex; flex-direction: column; justify-content: center;">
+                    <div style="flex: 1; padding: 22px; display: flex; flex-direction: column; justify-content: center;">
                         @if($featuredCom)
                             @php
                                 $fInit = strtoupper(mb_substr(trim($featuredCom['voter_name'] ?? '?'), 0, 1));
                                 $fTarget = $featuredCom['registration']['display_name'] ?? ($featuredCom['registration']['nama_sekolah'] ?? null);
+                                $fPhoto = !empty($featuredCom['photo_path']) && empty($featuredCom['photo_hidden']) ? asset('storage/' . $featuredCom['photo_path']) : null;
                             @endphp
-                            <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 16px;">
-                                <span class="ov-avatar-init ov-num" style="width: 50px; height: 50px; font-size: 18px;">{{ $fInit }}</span>
+                            <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">
+                                @if($fPhoto)
+                                    <img src="{{ $fPhoto }}" alt="Fan Cam" style="width: 96px; height: 96px; border-radius: 12px; object-fit: cover; border: 2px solid var(--ov-gold); flex-shrink: 0;">
+                                @else
+                                    <span class="ov-avatar-init ov-num" style="width: 50px; height: 50px; font-size: 18px;">{{ $fInit }}</span>
+                                @endif
                                 <div style="flex: 1; min-width: 0;">
                                     <div style="font-size: 18px; font-weight: 800; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $featuredCom['voter_name'] }}</div>
                                     @if($fTarget)
-                                        <div style="font-size: 12px; font-weight: 700; color: var(--ov-accent-text);">{{ $fTarget }}</div>
+                                        <div style="font-size: 12px; font-weight: 700; color: var(--ov-accent-text); margin-top: 2px;">{{ $fTarget }}</div>
                                     @endif
+                                    <span class="ov-vote-pill ov-num" style="display: inline-block; font-size: 13px; padding: 4px 10px; margin-top: 6px;">+{{ number_format($featuredCom['votes_earned'] ?? 0, 0, ',', '.') }} Vote</span>
                                 </div>
-                                <span class="ov-vote-pill ov-num" style="font-size: 14px; padding: 5px 12px;">+{{ number_format($featuredCom['votes_earned'] ?? 0, 0, ',', '.') }}</span>
                             </div>
-                            <p style="font-size: 20px; font-weight: 600; color: var(--ov-ink); line-height: 1.45;">"{{ $featuredCom['comment'] }}"</p>
+                            @if(!empty($featuredCom['comment']))
+                                <p style="font-size: 18px; font-weight: 600; color: var(--ov-ink); line-height: 1.4;">"{{ $featuredCom['comment'] }}"</p>
+                            @endif
                         @else
-                            <p style="font-size: 15px; font-style: italic; color: var(--ov-muted);">Menunggu dukungan pertama dari penonton...</p>
+                            <p style="font-size: 15px; font-style: italic; color: var(--ov-muted); line-height: 1.5;">Kirim lebih dari 50 vote untuk tampil di Sorotan Utama &amp; Fan Cam!</p>
                         @endif
                     </div>
                 </div>
@@ -1026,6 +1033,21 @@
                 </div>
 
                 @php $coms3 = array_slice($this->overlayComments ?? [], 0, 5); @endphp
+                @if(!empty($vipSpotlight['photo_path']) && empty($vipSpotlight['photo_hidden']))
+                    <div style="padding: 12px 14px; border-bottom: 1px solid var(--ov-line); background: rgba(var(--color-primary-rgb), 0.14); display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
+                        <img src="{{ asset('storage/' . $vipSpotlight['photo_path']) }}" alt="VIP Fan Cam" style="width: 56px; height: 56px; border-radius: 10px; object-fit: cover; border: 2px solid var(--ov-gold); flex-shrink: 0;">
+                        <div style="flex: 1; min-width: 0;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                                <span class="ov-kicker" style="font-size: 9px; color: var(--ov-gold);">★ VIP Fan Cam</span>
+                                <span class="ov-vote-pill ov-num" style="font-size: 10px;">+{{ number_format($vipSpotlight['votes_earned'] ?? 0, 0, ',', '.') }}</span>
+                            </div>
+                            <div style="font-size: 13px; font-weight: 800; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $vipSpotlight['voter_name'] }}</div>
+                            @if(!empty($vipSpotlight['comment']))
+                                <div style="font-size: 11px; color: var(--ov-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">"{{ $vipSpotlight['comment'] }}"</div>
+                            @endif
+                        </div>
+                    </div>
+                @endif
                 <div class="leaderboard-scroll" style="flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto;" data-ov-stagger>
                     @forelse($coms3 as $c)
                         @php $initial = strtoupper(mb_substr(trim($c['voter_name'] ?? '?'), 0, 1)); @endphp

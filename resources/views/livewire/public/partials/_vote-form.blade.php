@@ -51,6 +51,128 @@
             <textarea wire:model="voterComment" placeholder="Berikan semangat untuk tim ini..." rows="2" class="field-input w-full resize-none"></textarea>
         </div>
 
+        {{-- VIP Fan Cam (> 50 Vote) --}}
+        @if($fancamEnabled)
+        <div x-show="Number($wire.voteCount || 0) > 50"
+             x-cloak
+             x-data="{
+                 stream: null,
+                 cameraOpen: false,
+                 camError: '',
+                 preview: null,
+                 async openCamera() {
+                     this.camError = '';
+                     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                         this.camError = 'Kamera langsung tidak didukung browser ini. Gunakan tombol Unggah Foto.';
+                         return;
+                     }
+                     try {
+                         this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } }, audio: false });
+                         this.cameraOpen = true;
+                         this.$nextTick(() => {
+                             if (this.$refs.camVideo) this.$refs.camVideo.srcObject = this.stream;
+                         });
+                     } catch (e) {
+                         this.camError = 'Izin kamera ditolak atau tidak tersedia. Gunakan tombol Unggah Foto.';
+                     }
+                 },
+                 stopCamera() {
+                     if (this.stream) {
+                         this.stream.getTracks().forEach(t => t.stop());
+                         this.stream = null;
+                     }
+                     this.cameraOpen = false;
+                 },
+                 capturePhoto() {
+                     const v = this.$refs.camVideo;
+                     if (!v || !v.videoWidth) return;
+                     const size = 480;
+                     const c = document.createElement('canvas');
+                     c.width = size; c.height = size;
+                     const ctx = c.getContext('2d');
+                     const minDim = Math.min(v.videoWidth, v.videoHeight);
+                     const sx = (v.videoWidth - minDim) / 2;
+                     const sy = (v.videoHeight - minDim) / 2;
+                     ctx.translate(size, 0);
+                     ctx.scale(-1, 1);
+                     ctx.drawImage(v, sx, sy, minDim, minDim, 0, 0, size, size);
+                     const dataUri = c.toDataURL('image/jpeg', 0.82);
+                     this.preview = dataUri;
+                     $wire.voterPhotoData = dataUri;
+                     this.stopCamera();
+                 },
+                 handleFile(e) {
+                     const file = e.target.files?.[0];
+                     if (!file) return;
+                     const img = new Image();
+                     const reader = new FileReader();
+                     reader.onload = (ev) => {
+                         img.onload = () => {
+                             const size = 480;
+                             const c = document.createElement('canvas');
+                             c.width = size; c.height = size;
+                             const ctx = c.getContext('2d');
+                             const minDim = Math.min(img.width, img.height);
+                             const sx = (img.width - minDim) / 2;
+                             const sy = (img.height - minDim) / 2;
+                             ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
+                             const dataUri = c.toDataURL('image/jpeg', 0.82);
+                             this.preview = dataUri;
+                             $wire.voterPhotoData = dataUri;
+                         };
+                         img.src = ev.target.result;
+                     };
+                     reader.readAsDataURL(file);
+                 },
+                 clearPhoto() {
+                     this.preview = null;
+                     $wire.voterPhotoData = null;
+                     this.stopCamera();
+                 }
+             }"
+             class="rounded-xl border border-primary/30 bg-primary/5 p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-primary uppercase tracking-wider">
+                    <i class="ti ti-camera"></i> VIP Fan Cam (&gt; 50 Vote)
+                </span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary">Tampil di Live!</span>
+            </div>
+            <p class="text-[11px] text-on-surface-variant mb-3 leading-relaxed">
+                Ambil foto selfie agar muncul di layar <strong>Sorotan Live</strong> setelah pembayaran berhasil (opsional).
+            </p>
+
+            <div x-show="camError" x-text="camError" class="text-[11px] text-red-600 font-semibold mb-2"></div>
+
+            <div x-show="cameraOpen" class="mb-3">
+                <video x-ref="camVideo" autoplay playsinline muted class="w-full max-w-[240px] mx-auto aspect-square object-cover rounded-xl border border-outline-variant/60 bg-black" style="transform: scaleX(-1);"></video>
+                <div class="flex justify-center gap-2 mt-2.5">
+                    <button type="button" x-on:click="capturePhoto()" class="btn-primary py-2 px-4 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                        <i class="ti ti-camera-check"></i> Ambil Foto
+                    </button>
+                    <button type="button" x-on:click="stopCamera()" class="chip py-2 px-3 text-xs font-semibold cursor-pointer">Batal</button>
+                </div>
+            </div>
+
+            <div x-show="preview && !cameraOpen" class="mb-3 flex items-center gap-3">
+                <img :src="preview" alt="Preview Fan Cam" class="w-16 h-16 rounded-xl object-cover border border-primary/40">
+                <div class="flex-1 min-w-0">
+                    <div class="text-xs font-bold text-deep-slate">Foto siap tampil di live!</div>
+                    <button type="button" x-on:click="clearPhoto()" class="text-[11px] font-semibold text-red-600 hover:underline mt-0.5 cursor-pointer">Hapus / Ulangi</button>
+                </div>
+            </div>
+
+            <div x-show="!cameraOpen && !preview" class="flex flex-wrap gap-2">
+                <button type="button" x-on:click="openCamera()" class="btn-secondary py-2 px-3.5 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                    <i class="ti ti-camera"></i> Buka Kamera
+                </button>
+                <label class="chip py-2 px-3.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                    <i class="ti ti-photo-up"></i> Unggah / Kamera HP
+                    <input type="file" accept="image/*" capture="user" x-on:change="handleFile($event)" class="hidden">
+                </label>
+            </div>
+        </div>
+        @endif
+
         {{-- Price Summary --}}
         <div class="bg-surface-container-low border border-outline-variant/40 rounded-xl p-3.5 mt-2">
             <div class="flex justify-between items-center text-xs font-semibold text-on-surface-variant mb-1.5">

@@ -4,6 +4,7 @@ namespace App\Livewire\Public;
 
 use App\Models\CompetitionCategory;
 use App\Models\Eventner;
+use App\Models\OverlaySetting;
 use App\Models\Registration;
 use App\Models\VoteBooster;
 use App\Models\VoteTransaction;
@@ -11,6 +12,8 @@ use App\Services\AutoGoPay;
 use App\Services\PendingPaymentGuard;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 
@@ -26,6 +29,8 @@ class EventVote extends Component
     public $voterEmail;
     public $voteCount = 10;
     public $voterComment = '';
+    public $voterPhotoData = null;
+    public bool $fancamEnabled = false;
 
     // Payment state
     public $qrImageUrl;
@@ -137,6 +142,9 @@ class EventVote extends Component
         if ($this->selectedCategoryId && !in_array($this->view, ['scheduled', 'closed'])) {
             $this->view = 'participants';
         }
+
+        $setting = OverlaySetting::where('eventner_id', $this->eventner->id)->first();
+        $this->fancamEnabled = $setting ? (bool) $setting->enable_vote_fancam : false;
     }
 
     public function selectCategory($id)
@@ -312,6 +320,12 @@ class EventVote extends Component
 
             $data = $result['data'];
 
+            $fancamActiveNow = (bool) (OverlaySetting::where('eventner_id', $this->eventner->id)->value('enable_vote_fancam') ?? false);
+            $photoPath = null;
+            if ($fancamActiveNow && $totalVotes > 50 && is_string($this->voterPhotoData)) {
+                $photoPath = $this->storeVoterPhoto($this->voterPhotoData);
+            }
+
             // Simpan transaksi PENDING. Email dinormalkan supaya gerbang
             // menemukan baris ini walau pembeli mengetik huruf besar/kecil beda.
             $transaction = VoteTransaction::create([
@@ -324,11 +338,13 @@ class EventVote extends Component
                 'voter_name' => $this->voterName,
                 'voter_email' => PendingPaymentGuard::normalizeEmail($this->voterEmail),
                 'comment' => strip_tags($this->voterComment),
+                'photo_path' => $photoPath,
                 'status' => 'PENDING',
                 'expires_at' => PendingPaymentGuard::deadlineFrom($data['expiry_time'] ?? null),
                 'payable_until' => PendingPaymentGuard::payableUntil($data['expiry_time'] ?? null),
             ]);
 
+            $this->voterPhotoData = null;
             $this->showPayment($transaction);
 
         } catch (\Exception $e) {
@@ -340,6 +356,24 @@ class EventVote extends Component
 
             session()->flash('error', 'Gagal membuat QRIS: ' . $e->getMessage());
         }
+    }
+
+    private function storeVoterPhoto(string $dataUri): ?string
+    {
+        if (!preg_match('/^data:image\/(jpeg|jpg|png|webp);base64,(.+)$/i', $dataUri, $matches)) {
+            return null;
+        }
+
+        $binary = base64_decode($matches[2], true);
+        if ($binary === false || strlen($binary) > 700 * 1024) {
+            return null;
+        }
+
+        $ext = strtolower($matches[1]) === 'jpeg' ? 'jpg' : strtolower($matches[1]);
+        $path = 'vote-photos/' . date('Y/m') . '/' . Str::uuid() . '.' . $ext;
+        Storage::disk('public')->put($path, $binary);
+
+        return $path;
     }
 
     /**

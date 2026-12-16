@@ -30,6 +30,13 @@
                 </div>
 
                 @if($vote_active)
+                <div class="form-check form-switch mb-4">
+                    <input class="form-check-input" type="checkbox" wire:model.live="vote_vip_active" id="voteVipActive" style="width:48px;height:24px;">
+                    <label class="form-check-label fw-semibold ms-2" for="voteVipActive">
+                        Aktifkan Vote VIP (Kamera Selfie &gt; 50 Vote saat Livestreaming)
+                    </label>
+                    <p class="text-muted small mb-0 mt-1">Aktifkan hanya saat livestreaming berlangsung. Pemilih &gt; 50 vote dapat mengambil foto selfie untuk tampil di live overlay.</p>
+                </div>
                 <div class="border rounded p-4 mb-4">
                     <h6 class="fw-semibold mb-3">Jadwal Voting</h6>
                     <div class="row mb-3">

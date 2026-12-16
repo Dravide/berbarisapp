@@ -46,6 +46,22 @@
                     </button>
                 @endforeach
             </div>
+
+            <div class="mt-4 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div>
+                    <span class="fw-semibold text-deep-slate" style="font-size: 13px;">
+                        <i class="ti ti-camera text-primary me-1"></i> VIP Fan Cam (&gt; 50 Vote)
+                    </span>
+                    <p class="text-xs text-on-surface-variant mb-0">Izinkan pemilih &gt; 50 vote mengambil foto selfie untuk tampil di live overlay.</p>
+                </div>
+                <button type="button"
+                        wire:click="toggleFancam"
+                        class="btn btn-sm {{ $enable_vote_fancam ? 'btn-success' : 'btn-outline-secondary' }} px-3 py-1.5"
+                        style="border-radius: 10px; font-weight: 600; font-size: 12.5px;">
+                    <i class="ti {{ $enable_vote_fancam ? 'ti-camera' : 'ti-camera-off' }} me-1"></i>
+                    {{ $enable_vote_fancam ? 'Fan Cam Aktif' : 'Fan Cam Nonaktif' }}
+                </button>
+            </div>
         </div>
     </div>
 

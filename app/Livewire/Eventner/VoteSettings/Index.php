@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Eventner\VoteSettings;
 
+use App\Models\OverlaySetting;
 use App\Traits\FeatureGatedComponent;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
@@ -17,6 +18,7 @@ class Index extends Component
     protected string $requiredFeature = 'vote_settings';
 
     public $vote_active = false;
+    public $vote_vip_active = false;
     public $vote_price = 1000;
     public $vote_max_per_order = 1000;
     public $vote_start = '';
@@ -29,6 +31,7 @@ class Index extends Component
         if (!$eventner) abort(403);
 
         $this->vote_active = (bool) $eventner->vote_active;
+        $this->vote_vip_active = (bool) (OverlaySetting::where('eventner_id', $eventner->id)->value('enable_vote_fancam') ?? false);
         $this->vote_price = $eventner->vote_price ?? 1000;
         $this->vote_max_per_order = $eventner->vote_max_per_order ?? 1000;
         $this->vote_start = $eventner->vote_start ? \Carbon\Carbon::parse($eventner->vote_start)->format('Y-m-d\TH:i') : '';
@@ -74,6 +77,12 @@ class Index extends Component
             'vote_start' => $this->vote_start ?: null,
             'vote_end' => $this->vote_end ?: null,
         ]);
+
+        OverlaySetting::updateOrCreate(
+            ['eventner_id' => $eventner->id],
+            ['enable_vote_fancam' => (bool) $this->vote_vip_active]
+        );
+
         session()->flash('success', 'Pengaturan vote berhasil disimpan.');
     }
 
