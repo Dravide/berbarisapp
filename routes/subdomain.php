@@ -38,3 +38,4 @@ Route::get('/juknis', [App\Http\Controllers\Public\PublicJuknisController::class
 // /dokumen/{id} untuk event ber-subdomain, jadi tanpa baris ini tautannya 404.
 Route::get('/dokumen/{document}', [App\Http\Controllers\Public\PublicJuknisController::class, 'downloadDocumentFromSubdomain'])->name('subdomain.documents.download');
 Route::get('/scan/{token}', App\Livewire\Public\Checkin\Scan::class)->name('subdomain.checkin.scan');
+Route::get('/daftar-ulang/scan/{token}', App\Livewire\Public\DaftarUlang\Scan::class)->name('subdomain.daftar-ulang.scan');

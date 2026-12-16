@@ -37,6 +37,7 @@ Route::post('/webhook/autogopay', [App\Http\Controllers\Webhook\AutoGoPayWebhook
 Route::get('/event/{slug}/ticket', App\Livewire\Public\EventTicket::class)->name('event.ticket');
 Route::get('/event/{slug}/ticket/{orderCode}/pdf', [App\Http\Controllers\Public\TicketPdfController::class, 'download'])->name('event.ticket.pdf');
 Route::get('/scan/{token}', App\Livewire\Public\Checkin\Scan::class)->name('event.checkin.scan');
+Route::get('/daftar-ulang/scan/{token}', App\Livewire\Public\DaftarUlang\Scan::class)->name('daftar-ulang.scan');
 Route::get('/event/{slug}/register', App\Livewire\Public\Registration\Create::class)->name('event.register');
 Route::get('/event/{slug}/drawing', App\Livewire\Eventner\Drawing\Spin::class)->name('event.drawing.spin');
 Route::get('/event/{slug}/drawing-results', App\Livewire\Eventner\Drawing\Results::class)->name('event.drawing.results');

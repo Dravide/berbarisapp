@@ -15,6 +15,38 @@
         </div>
     </div>
 
+    {{-- Magic Link Petugas Daftar Ulang (Tanpa Login) --}}
+    @if($scanMagicUrl)
+    <div class="card w-100 mb-3">
+        <div class="card-body py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="min-w-0 flex-grow-1">
+                <div class="fw-semibold text-deep-slate" style="font-size: 13px;">
+                    <i class="ti ti-link text-primary me-1"></i> Magic Link Scan Petugas (Tanpa Login)
+                </div>
+                <div class="text-muted text-truncate" style="font-size: 12px;">
+                    <code class="text-primary">{{ $scanMagicUrl }}</code>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button"
+                        class="btn btn-outline-secondary btn-sm"
+                        onclick="navigator.clipboard.writeText('{{ $scanMagicUrl }}'); this.innerHTML='<i class=\'ti ti-check me-1\'></i> Tersalin!';">
+                    <i class="ti ti-copy me-1"></i> Salin Link
+                </button>
+                <a href="{{ $scanMagicUrl }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                    <i class="ti ti-external-link me-1"></i> Buka
+                </a>
+                <button type="button"
+                        wire:click="resetScanToken"
+                        wire:confirm="Reset link? Link scan yang lama tidak akan bisa dipakai lagi."
+                        class="btn btn-outline-danger btn-sm">
+                    <i class="ti ti-refresh me-1"></i> Reset
+                </button>
+            </div>
+        </div>
+    </div>
+    @endif
+
     {{-- Saringan meja: tingkat, cari sekolah, sisa antrean --}}
     <div class="card w-100 mb-3">
         <div class="card-body">

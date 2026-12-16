@@ -46,6 +46,7 @@ class Index extends Component
     public $search = '';
 
     public array $categories = [];
+    public string $scanMagicUrl = '';
 
     public function mount()
     {
@@ -54,6 +55,8 @@ class Index extends Component
         if (! $this->eventner) {
             abort(403, 'Anda belum memiliki data Event terdaftar.');
         }
+
+        $this->scanMagicUrl = $this->eventner->daftarUlangScanUrl();
 
         $this->categories = $this->eventner->competitionCategories()
             ->whereNotNull('parent_id')
@@ -64,6 +67,12 @@ class Index extends Component
         if (count($this->categories) > 0) {
             $this->activeTab = (string) $this->categories[0]['id'];
         }
+    }
+
+    public function resetScanToken(): void
+    {
+        $this->eventner->update(['daftar_ulang_token' => \Illuminate\Support\Str::random(32)]);
+        $this->scanMagicUrl = $this->eventner->daftarUlangScanUrl();
     }
 
     /** Grup milik tingkat yang sedang dibuka. */

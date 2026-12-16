@@ -72,6 +72,7 @@ class Eventner extends Model
         'kwitansi_required',
         'checkin_token',
         'checkin_pin',
+        'daftar_ulang_token',
         'panitia_token',
         'panitia_pin',
         'active_signature_id',
@@ -607,6 +608,29 @@ class Eventner extends Model
     public function panitiaEntryUrl(): ?string
     {
         return $this->panitia_token ? panitia_entry_url($this->panitia_token) : null;
+    }
+
+    public function getOrCreateDaftarUlangToken(): string
+    {
+        if (!$this->daftar_ulang_token) {
+            $this->daftar_ulang_token = \Illuminate\Support\Str::random(32);
+            $this->save();
+        }
+
+        return $this->daftar_ulang_token;
+    }
+
+    public function daftarUlangScanUrl(): string
+    {
+        $token = $this->getOrCreateDaftarUlangToken();
+
+        if ($this->subdomain) {
+            $root = parse_url(config('app.url'), PHP_URL_HOST);
+            $scheme = parse_url(config('app.url'), PHP_URL_SCHEME) ?: 'http';
+            return "{$scheme}://{$this->subdomain}.{$root}/daftar-ulang/scan/{$token}";
+        }
+
+        return route('daftar-ulang.scan', ['token' => $token]);
     }
 
     public function approvedBy()
