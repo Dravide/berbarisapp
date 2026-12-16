@@ -603,18 +603,20 @@
                             </span>
                         </div>
 
-                        {{-- Satu aturan untuk kedua bentuk, ditulis sekali di
-                             sini: baris kompak di bawah `lg`, potret di atas
-                             `lg`. Tak ada lagi jalur yang tampil di dua
-                             rentang berbeda, jadi tak ada lagi bentuk yang
-                             bergantung pada berapa banyak jurinya. --}}
-                        <div class="lg:hidden">
-                            @include('livewire.public.partials._dewan-juri-rows', ['dewan' => $dewan])
-                        </div>
+                        @if($dewan->count() > 3)
+                            @include('livewire.public.partials._dewan-juri-carousel', ['dewan' => $dewan])
+                        @else
+                            {{-- Satu aturan untuk kedua bentuk, ditulis sekali di
+                                 sini: baris kompak di bawah `lg`, potret di atas
+                                 `lg`. --}}
+                            <div class="lg:hidden">
+                                @include('livewire.public.partials._dewan-juri-rows', ['dewan' => $dewan])
+                            </div>
 
-                        <div class="hidden lg:block">
-                            @include('livewire.public.partials._dewan-juri-portraits', ['dewan' => $dewan])
-                        </div>
+                            <div class="hidden lg:block">
+                                @include('livewire.public.partials._dewan-juri-portraits', ['dewan' => $dewan])
+                            </div>
+                        @endif
                     </div>
                 @endif
 
