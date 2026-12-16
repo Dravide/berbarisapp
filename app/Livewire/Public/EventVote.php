@@ -589,10 +589,37 @@ class EventVote extends Component
             ->where('status', 'PAID')
             ->sum('votes_earned');
 
+        $categories = $this->eventner->competitionCategories()
+            ->whereNotNull('parent_id')
+            ->with('parent')
+            ->withCount('registrations')
+            ->orderBy('sort_order')
+            ->get();
+
+        $categoryStats = collect();
+        if (! $this->selectedCategoryId && $categories->isNotEmpty()) {
+            $regsByCat = Registration::where('eventner_id', $this->eventner->id)
+                ->whereIn('competition_category_id', $categories->pluck('id'))
+                ->withSum(['voteTransactions as total_votes' => fn($q) => $q->where('status', 'PAID')], 'votes_earned')
+                ->get()
+                ->groupBy('competition_category_id');
+
+            foreach ($categories as $cat) {
+                $catRegs = $regsByCat->get($cat->id, collect())->sortByDesc('total_votes')->values();
+                $top = $catRegs->first();
+                $categoryStats[$cat->id] = [
+                    'total_votes' => (int) $catRegs->sum('total_votes'),
+                    'leader_name' => $top && (int) $top->total_votes > 0 ? $top->display_name : null,
+                    'leader_votes' => $top ? (int) $top->total_votes : 0,
+                ];
+            }
+        }
+
         return view('livewire.public.event-vote', [
             'participants' => $participants,
             'selectedCategory' => $selectedCategory,
-            'categories' => $this->eventner->competitionCategories()->whereNotNull('parent_id')->with('parent')->orderBy('sort_order')->get(),
+            'categories' => $categories,
+            'categoryStats' => $categoryStats,
             'recentComments' => $recentComments,
             'allComments' => $allComments ?? collect(),
             'totalEventVotes' => $totalEventVotes ?? 0,
