@@ -1,7 +1,7 @@
 <div class="min-h-screen bg-surface">
 
-    <div class="relative overflow-hidden bg-primary text-white py-12 md:py-16">
-        <div class="container-landing relative z-10 flex flex-col items-center text-center">
+    <div class="relative overflow-hidden arena-subhero text-white py-10 md:py-16">
+        <div class="container-landing relative z-10 flex flex-col items-center text-center arena-enter">
             <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md border border-white/10 mb-3">
                 <i class="ti ti-trophy text-amber-400"></i>
                 Hasil Perlombaan
@@ -40,7 +40,7 @@
                     </span>
                     <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Kategori Juara</span>
                 </div>
-                <div class="text-center border-l border-outline-variant/30">
+                <div class="col-span-2 md:col-span-1 text-center border-t pt-4 md:border-t-0 md:pt-0 md:border-l border-outline-variant/30">
                     <span class="text-3xl font-extrabold text-emerald-600 font-display block mb-1">
                         {{ collect($allRankings)->sum(fn($g) => count($g['participants'])) }}
                     </span>
@@ -125,11 +125,11 @@
 
                 {{-- ===== PODIUM TOP 3 ===== --}}
                 @if($top3->count() > 0)
-                    <div class="px-6 pt-8 pb-4">
-                        <div class="flex items-end justify-center gap-3 sm:gap-6 max-w-lg mx-auto">
+                    <div class="px-3 sm:px-6 pt-8 pb-4">
+                        <div class="flex items-end justify-center gap-2 sm:gap-6 max-w-lg mx-auto">
 
                             {{-- 2nd Place --}}
-                            <div class="flex flex-col items-center flex-1 max-w-[140px]">
+                            <div class="flex flex-col items-center flex-1 min-w-0 max-w-[140px]">
                                 @if($rank2)
                                     <a href="{{ event_url($eventner, 'results.detail', ['registration' => $rank2['participant']->id]) }}" class="flex flex-col items-center group">
                                         @if($rank2['participant']->logo_sekolah)
@@ -147,7 +147,7 @@
                                         @endif
                                         <span class="font-display font-extrabold text-primary text-sm">{{ \App\Support\ScoreOptions::format($rank2['total']) }}</span>
                                     </a>
-                                    <div class="w-full bg-slate-200 border border-slate-200/80 rounded-t-xl mt-3 flex items-center justify-center" style="height: 80px;">
+                                    <div class="w-full bg-slate-200 border border-slate-200/80 rounded-t-xl mt-3 flex items-center justify-center arena-podium-rise" style="height: 80px;">
                                         <span class="font-display text-3xl font-extrabold text-slate-400">2</span>
                                     </div>
                                 @else
@@ -156,7 +156,7 @@
                             </div>
 
                             {{-- 1st Place --}}
-                            <div class="flex flex-col items-center flex-1 max-w-[160px]">
+                            <div class="flex flex-col items-center flex-1 min-w-0 max-w-[160px]">
                                 @if($rank1)
                                     <a href="{{ event_url($eventner, 'results.detail', ['registration' => $rank1['participant']->id]) }}" class="flex flex-col items-center group">
                                         <div class="relative mb-2">
@@ -179,14 +179,14 @@
                                         @endif
                                         <span class="font-display font-extrabold text-primary text-base">{{ \App\Support\ScoreOptions::format($rank1['total']) }}</span>
                                     </a>
-                                    <div class="w-full bg-amber-300 border border-amber-300/80 rounded-t-xl mt-3 flex items-center justify-center" style="height: 110px;">
+                                    <div class="w-full bg-amber-300 border border-amber-300/80 rounded-t-xl mt-3 flex items-center justify-center arena-podium-rise" style="height: 110px;">
                                         <span class="font-display text-4xl font-extrabold text-amber-500/80">1</span>
                                     </div>
                                 @endif
                             </div>
 
                             {{-- 3rd Place --}}
-                            <div class="flex flex-col items-center flex-1 max-w-[140px]">
+                            <div class="flex flex-col items-center flex-1 min-w-0 max-w-[140px]">
                                 @if($rank3)
                                     <a href="{{ event_url($eventner, 'results.detail', ['registration' => $rank3['participant']->id]) }}" class="flex flex-col items-center group">
                                         @if($rank3['participant']->logo_sekolah)
@@ -204,7 +204,7 @@
                                         @endif
                                         <span class="font-display font-extrabold text-primary text-sm">{{ \App\Support\ScoreOptions::format($rank3['total']) }}</span>
                                     </a>
-                                    <div class="w-full bg-sky-200 border border-sky-200/80 rounded-t-xl mt-3 flex items-center justify-center" style="height: 60px;">
+                                    <div class="w-full bg-sky-200 border border-sky-200/80 rounded-t-xl mt-3 flex items-center justify-center arena-podium-rise" style="height: 60px;">
                                         <span class="font-display text-3xl font-extrabold text-sky-400/80">3</span>
                                     </div>
                                 @else
@@ -221,7 +221,7 @@
                     <div class="border-t border-outline-variant/30">
                         <div class="divide-y divide-outline-variant/30">
                             @foreach($rest as $ps)
-                                <a href="{{ event_url($eventner, 'results.detail', ['registration' => $ps['participant']->id]) }}" class="flex items-center gap-4 px-6 py-4 hover:bg-surface-container-lowest transition duration-150">
+                                <a href="{{ event_url($eventner, 'results.detail', ['registration' => $ps['participant']->id]) }}" class="flex items-center gap-3 sm:gap-4 px-4 sm:px-6 py-4 hover:bg-surface-container-lowest transition duration-150">
                                     {{-- Rank Badge --}}
                                     <div class="shrink-0 w-10 text-center">
                                         <span class="inline-flex items-center justify-center h-9 w-9 rounded-full bg-surface-container border border-outline-variant/30 font-bold text-sm text-on-surface-variant">{{ $ps['rank'] }}</span>

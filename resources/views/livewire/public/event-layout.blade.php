@@ -1,7 +1,7 @@
 <div class="min-h-screen bg-surface">
 
-    <div class="relative overflow-hidden bg-primary text-white py-12 md:py-16">
-        <div class="container-landing relative z-10 flex flex-col items-center text-center">
+    <div class="relative overflow-hidden arena-subhero text-white py-10 md:py-16">
+        <div class="container-landing relative z-10 flex flex-col items-center text-center arena-enter">
             <h1 class="font-display text-2xl font-extrabold tracking-tight sm:text-3xl md:text-4xl max-w-4xl leading-tight">
                 Denah Lapangan
             </h1>
@@ -24,7 +24,7 @@
              ditampilkan; daftar berisi satu baris cuma menambah satu klik. --}}
         @if($denahTerbit->count() > 1)
             <div class="surface-card p-4">
-                <div class="d-flex flex-wrap gap-2">
+                <div class="flex flex-wrap gap-2">
                     <button
                         type="button"
                         class="btn-ghost text-xs py-2 px-3 {{ $denah === null ? 'bg-primary/10 text-primary' : '' }}"

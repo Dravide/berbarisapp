@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id" class="scroll-smooth overflow-x-clip">
 
 <head>
     <meta charset="UTF-8">
@@ -161,24 +161,33 @@
 
 <body class="bg-surface text-on-surface font-sans antialiased min-h-screen flex flex-col justify-between" style="padding-bottom: env(safe-area-inset-bottom);">
 
+    {{-- Reading / Scroll Progress Bar --}}
+    @isset($eventner?->slug)
+        <div x-data="{ progress: 0 }"
+             @scroll.window="const h = document.documentElement; const max = h.scrollHeight - h.clientHeight; progress = max > 0 ? Math.min(100, Math.round((window.scrollY / max) * 100)) : 0;"
+             class="fixed top-0 left-0 right-0 h-[3px] z-[60] pointer-events-none bg-transparent">
+            <div class="h-full bg-secondary transition-[width] duration-75" :style="`width: ${progress}%`"></div>
+        </div>
+    @endisset
+
     {{-- Header / Navigation --}}
     <header class="glass-nav sticky top-0 z-50">
-        <div class="container-landing flex h-16 items-center justify-between">
+        <div class="container-landing flex h-16 items-center justify-between gap-2">
             {{-- Brand logo & name --}}
             @php
                 $platformLogo = get_setting('logo_dark') ? Storage::url(get_setting('logo_dark')) : null;
             @endphp
-            <a href="{{ url('/') }}" class="flex items-center gap-2 text-decoration-none">
+            <a href="{{ url('/') }}" class="flex items-center gap-2 min-w-0 flex-1 md:flex-none text-decoration-none">
                 @if($eventner)
                     @if($eventner->logo_event)
-                        <img src="{{ asset('storage/' . $eventner->logo_event) }}" alt="{{ $eventner->nama_event }}" class="h-9 w-9 rounded-lg object-cover">
+                        <img src="{{ asset('storage/' . $eventner->logo_event) }}" alt="{{ $eventner->nama_event }}" class="h-9 w-9 rounded-lg object-cover shrink-0">
                     @else
                         <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
                             <i class="ti ti-calendar-event text-lg"></i>
                         </div>
                     @endif
-                    <span class="font-display text-base font-bold text-deep-slate tracking-tight inline-flex items-center gap-1">
-                        <span class="truncate max-w-[200px] sm:max-w-none">{{ $eventner->nama_event }}</span>
+                    <span class="font-display text-base font-bold text-deep-slate tracking-tight inline-flex items-center gap-1 min-w-0">
+                        <span class="truncate max-w-[175px] sm:max-w-[260px] md:max-w-none">{{ $eventner->nama_event }}</span>
                     </span>
                 @else
                     @if($platformLogo && is_string($platformLogo))
@@ -233,7 +242,7 @@
     </header>
 
     {{-- Main Content Slot --}}
-    <main class="flex-1 w-full @isset($eventner?->slug) pb-20 md:pb-0 @endisset">
+    <main class="flex-1 w-full overflow-x-clip @isset($eventner?->slug) pb-20 md:pb-0 @endisset">
         {{ $slot }}
     </main>
 
@@ -436,13 +445,16 @@
                 $bottomNavItems[] = ['url' => event_url($eventner, 'ticket'), 'label' => 'Tiket', 'icon' => 'ti-ticket', 'active' => request()->routeIs('event.ticket') || request()->routeIs('subdomain.ticket')];
             }
         @endphp
-        <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-outline-variant/50"
+        <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-outline-variant/50 shadow-[0_-4px_20px_rgba(17,24,39,0.06)]"
              style="padding-bottom: env(safe-area-inset-bottom);" aria-label="Navigasi utama">
             <div class="flex h-16 items-stretch">
                 @foreach($bottomNavItems as $item)
-                    <a href="{{ $item['url'] }}" data-nav="{{ strtolower($item['label']) }}" class="flex-1 flex flex-col items-center justify-center gap-1 text-decoration-none {{ $item['active'] ? 'text-primary' : 'text-on-surface-variant' }}" aria-current="{{ $item['active'] ? 'page' : 'false' }}">
+                    <a href="{{ $item['url'] }}" data-nav="{{ strtolower($item['label']) }}" class="relative flex-1 min-w-0 flex flex-col items-center justify-center gap-1 px-1 text-decoration-none transition-colors {{ $item['active'] ? 'text-primary' : 'text-on-surface-variant' }}" aria-current="{{ $item['active'] ? 'page' : 'false' }}">
+                        @if($item['active'])
+                            <span class="absolute top-0 left-1/2 -translate-x-1/2 h-[3px] w-7 rounded-b-full bg-primary"></span>
+                        @endif
                         <i class="ti {{ $item['icon'] }} text-xl"></i>
-                        <span class="text-[10px] font-bold leading-none">{{ $item['label'] }}</span>
+                        <span class="text-[10px] font-bold leading-none truncate max-w-full">{{ $item['label'] }}</span>
                         {{-- data-nav dipakai test untuk mengunci item mana yang
                              tampil, tanpa bergantung pada ikon/label. --}}
                     </a>

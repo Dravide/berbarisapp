@@ -1,50 +1,14 @@
 <div class="min-h-screen bg-surface">
 
-    {{-- ========== HEADER BANNER — landscape wide image, separate from A4 poster ========== --}}
-    <div class="container-landing pt-6">
-        @if($eventner->header_banner)
-            <div class="relative w-full aspect-[21/9] md:aspect-[3/1] rounded-2xl overflow-hidden border border-outline-variant/30 bg-black/5 shadow-[0_1px_3px_rgba(17,24,39,0.07)]">
-                <img src="{{ asset('storage/' . $eventner->header_banner) }}" alt="Banner {{ $eventner->nama_event }}" class="w-full h-full object-cover">
-            </div>
-        @elseif($eventner->poster)
-            {{-- Fallback: pakai poster A4 — klik untuk perbesar / zoom --}}
-            <div class="relative w-full aspect-[21/9] md:aspect-[3/1] rounded-2xl overflow-hidden border border-outline-variant/30 bg-black/5 shadow-[0_1px_3px_rgba(17,24,39,0.07)]">
-                <button type="button"
-                        @click="$dispatch('open-poster-zoom', { src: '{{ asset('storage/' . $eventner->poster) }}', title: 'Poster {{ addslashes($eventner->nama_event) }}' })"
-                        class="w-full h-full block text-left group focus:outline-none relative cursor-zoom-in"
-                        title="Klik untuk memperbesar poster">
-                    <img src="{{ asset('storage/' . $eventner->poster) }}" alt="Poster {{ $eventner->nama_event }}" class="w-full h-full object-cover group-hover:scale-[1.01] transition-transform duration-200">
-                    <div class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg bg-slate-900/80 backdrop-blur-sm px-3 py-1.5 text-xs font-semibold text-white shadow-sm opacity-90 group-hover:opacity-100 transition-opacity">
-                        <i class="ti ti-zoom-in text-sm"></i>
-                        <span>Perbesar Poster</span>
-                    </div>
-                </button>
-            </div>
-        @else
-            {{-- Tanpa aset visual: kanvas netral polos. Dulu gradien biru-ke-sian
-                 lengkap dengan dua orb blur dekoratif (R-01/R-13) — sekarang
-                 permukaan sistem, sama seperti placeholder poster di landing. --}}
-            <div class="h-36 w-full rounded-2xl bg-surface-container-high md:h-48"></div>
-        @endif
-    </div>
-
-    {{-- ========== HEADER INFO BLOCK ========== --}}
-    <div class="container-landing pt-6">
-        <div class="grid gap-6 md:grid-cols-3 items-center">
-            {{-- Logo & Title --}}
-            <div class="md:col-span-2 flex items-start gap-4">
-                @if($eventner->logo_event)
-                    <img src="{{ asset('storage/' . $eventner->logo_event) }}" class="h-16 w-16 md:h-20 md:w-20 rounded-2xl object-cover shadow-sm border border-outline-variant/30 shrink-0" alt="{{ $eventner->nama_event }}">
-                @else
-                    <div class="flex h-16 w-16 md:h-20 md:w-20 items-center justify-center rounded-2xl bg-primary/10 text-primary border border-outline-variant/30 shrink-0">
-                        <i class="ti ti-calendar-event text-3xl"></i>
-                    </div>
-                @endif
-                <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-2 mb-2">
+    {{-- ========== EDITORIAL ARENA SPLIT HERO ========== --}}
+    <div class="arena-subhero text-white">
+        <div class="container-landing py-8 md:py-12">
+            <div class="grid gap-6 lg:grid-cols-12 items-center">
+                {{-- Left: Event Identity & Primary Actions --}}
+                <div class="lg:col-span-7 min-w-0 arena-enter">
+                    <div class="flex flex-wrap items-center gap-2 mb-3">
                         @if($eventner->tingkat_perlombaan)
-                            {{-- Chip tingkat: label kategori, bukan dekorasi — ikon medal dihapus --}}
-                            <span class="inline-flex items-center rounded-full bg-primary/10 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary border border-primary/20">
+                            <span class="inline-flex items-center rounded-full bg-white/10 px-3 py-0.5 text-[11px] font-bold text-white border border-white/15">
                                 {{ $eventner->tingkat_perlombaan }}
                             </span>
                         @endif
@@ -54,66 +18,120 @@
                             </a>
                         @endif
                     </div>
-                    <h1 class="font-display text-2xl font-extrabold tracking-tight text-deep-slate leading-tight sm:text-3xl">
-                        {{ $eventner->nama_event }}
-                    </h1>
-                    <p class="mt-2 text-sm text-on-surface-variant flex items-center gap-1.5 flex-wrap">
-                        <span>Diselenggarakan oleh</span>
-                        <span class="font-semibold text-deep-slate inline-flex items-center gap-1">
-                            {{ $eventner->diselenggarakan_oleh }}
-                            @if($eventner->is_verified)
-                                <x-verified-badge size="sm" />
+
+                    <div class="flex items-start gap-3.5 sm:gap-4">
+                        @if($eventner->logo_event)
+                            <img src="{{ asset('storage/' . $eventner->logo_event) }}" class="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl object-cover shadow-md border border-white/15 shrink-0" alt="{{ $eventner->nama_event }}">
+                        @else
+                            <div class="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-white/10 text-secondary border border-white/15 shrink-0">
+                                <i class="ti ti-calendar-event text-2xl sm:text-3xl"></i>
+                            </div>
+                        @endif
+                        <div class="min-w-0">
+                            <h1 class="font-display text-2xl font-extrabold tracking-tight text-white leading-tight sm:text-3xl md:text-4xl break-words">
+                                {{ $eventner->nama_event }}
+                            </h1>
+                            <p class="mt-1.5 text-xs sm:text-sm text-white/75 flex items-center gap-1.5 flex-wrap mb-0">
+                                <span>Diselenggarakan oleh</span>
+                                <span class="font-semibold text-white inline-flex items-center gap-1">
+                                    {{ $eventner->diselenggarakan_oleh }}
+                                    @if($eventner->is_verified)
+                                        <x-verified-badge size="sm" />
+                                    @endif
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+
+                    {{-- Social Pills --}}
+                    @if($eventner->link_instagram || $eventner->link_tiktok || $eventner->link_whatsapp)
+                        <div class="flex flex-wrap items-center gap-2 mt-4">
+                            @if($eventner->link_instagram)
+                                <a href="{{ $eventner->link_instagram }}" target="_blank" class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-white/90 border border-white/15 hover:bg-white/20 transition-colors text-decoration-none">
+                                    <i class="ti ti-brand-instagram"></i> Instagram
+                                </a>
                             @endif
-                        </span>
-                    </p>
-                    {{-- Tautan sosial: satu pill netral untuk semua (dulu tiga warna
-                         brand berbeda — pink/hitam/hijau — R-29 palet menyebar). --}}
-                    <div class="flex flex-wrap items-center gap-2 mt-2">
-                        @if($eventner->link_instagram)
-                            <a href="{{ $eventner->link_instagram }}" target="_blank" class="inline-flex items-center gap-1 rounded-full bg-surface-container px-3 py-1 text-[11px] font-semibold text-deep-slate border border-outline-variant/60 hover:border-primary/40 transition-colors text-decoration-none">
-                                <i class="ti ti-brand-instagram"></i> Instagram
+                            @if($eventner->link_tiktok)
+                                <a href="{{ $eventner->link_tiktok }}" target="_blank" class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-white/90 border border-white/15 hover:bg-white/20 transition-colors text-decoration-none">
+                                    <i class="ti ti-brand-tiktok"></i> TikTok
+                                </a>
+                            @endif
+                            @if($eventner->link_whatsapp)
+                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $eventner->link_whatsapp) }}" target="_blank" class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-white/90 border border-white/15 hover:bg-white/20 transition-colors text-decoration-none">
+                                    <i class="ti ti-brand-whatsapp"></i> WhatsApp
+                                </a>
+                            @endif
+                        </div>
+                    @endif
+
+                    {{-- Hero Primary Actions --}}
+                    <div class="flex flex-wrap items-center gap-2.5 mt-5">
+                        @if(($eventner->registration_status ?? 'open') != 'closed')
+                            <a href="{{ event_url($eventner, 'register') }}" class="btn-primary py-2.5 px-5 text-xs sm:text-sm font-bold inline-flex items-center gap-2 text-decoration-none">
+                                <i class="ti ti-clipboard-list text-base"></i>
+                                {{ ($eventner->registration_status ?? 'open') == 'booking' ? 'Booking Slot' : 'Daftar Pasukan' }}
                             </a>
                         @endif
-                        @if($eventner->link_tiktok)
-                            <a href="{{ $eventner->link_tiktok }}" target="_blank" class="inline-flex items-center gap-1 rounded-full bg-surface-container px-3 py-1 text-[11px] font-semibold text-deep-slate border border-outline-variant/60 hover:border-primary/40 transition-colors text-decoration-none">
-                                <i class="ti ti-brand-tiktok"></i> TikTok
-                            </a>
+                        <a href="{{ event_url($eventner, 'participant') }}" class="btn-ghost-light py-2.5 px-4 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 text-decoration-none">
+                            <i class="ti ti-users"></i> Daftar Peserta
+                        </a>
+                        <a href="{{ event_url($eventner, 'rundown') }}" class="btn-ghost-light py-2.5 px-4 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 text-decoration-none">
+                            <i class="ti ti-list-details"></i> Rundown
+                        </a>
+                    </div>
+                </div>
+
+                {{-- Right: Visual Slot + Countdown --}}
+                <div class="lg:col-span-5 min-w-0 arena-enter-d1">
+                    <div class="rounded-2xl bg-slate-900/90 border border-white/15 p-3.5 shadow-xl flex flex-col gap-3">
+                        @if($eventner->header_banner)
+                            <div class="relative w-full aspect-[16/9] rounded-xl overflow-hidden border border-white/10 bg-black/20">
+                                <img src="{{ asset('storage/' . $eventner->header_banner) }}" alt="Banner {{ $eventner->nama_event }}" class="w-full h-full object-cover">
+                            </div>
+                        @elseif($eventner->poster)
+                            <button type="button"
+                                    @click="$dispatch('open-poster-zoom', { src: '{{ asset('storage/' . $eventner->poster) }}', title: 'Poster {{ addslashes($eventner->nama_event) }}' })"
+                                    class="relative w-full aspect-[16/9] rounded-xl overflow-hidden border border-white/10 bg-black/20 block text-left group focus:outline-none cursor-zoom-in"
+                                    title="Klik untuk memperbesar poster">
+                                <img src="{{ asset('storage/' . $eventner->poster) }}" alt="Poster {{ $eventner->nama_event }}" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200">
+                                <div class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-lg bg-slate-950/80 backdrop-blur-sm px-2.5 py-1 text-[11px] font-semibold text-white">
+                                    <i class="ti ti-zoom-in text-sm"></i>
+                                    <span>Perbesar Poster</span>
+                                </div>
+                            </button>
+                        @else
+                            <div class="w-full aspect-[16/9] rounded-xl bg-white/5 border border-dashed border-white/20 flex flex-col items-center justify-center text-white/60 text-xs font-semibold gap-1.5">
+                                <i class="ti ti-trophy text-2xl text-secondary"></i>
+                                <span>{{ $eventner->nama_event }}</span>
+                            </div>
                         @endif
-                        @if($eventner->link_whatsapp)
-                            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $eventner->link_whatsapp) }}" target="_blank" class="inline-flex items-center gap-1 rounded-full bg-surface-container px-3 py-1 text-[11px] font-semibold text-deep-slate border border-outline-variant/60 hover:border-primary/40 transition-colors text-decoration-none">
-                                <i class="ti ti-brand-whatsapp"></i> WhatsApp
-                            </a>
+
+                        @if($eventner->tanggal && \Carbon\Carbon::parse($eventner->tanggal_akhir ?? $eventner->tanggal)->isFuture())
+                            <div x-data="countdown('{{ \Carbon\Carbon::parse($eventner->tanggal_akhir ?? $eventner->tanggal)->toIso8601String() }}')">
+                                <span class="mb-2 block text-center text-[10px] font-semibold uppercase tracking-wider text-white/65">Menuju Hari H Perlombaan</span>
+                                <div class="grid grid-cols-4 gap-2">
+                                    <div class="flex flex-col bg-white/5 border border-white/10 rounded-xl p-1.5 min-w-0 items-center justify-center">
+                                        <span class="font-mono text-base sm:text-lg font-extrabold text-secondary leading-tight" x-text="days"></span>
+                                        <span class="text-[9px] text-white/65 font-semibold mt-0.5">Hari</span>
+                                    </div>
+                                    <div class="flex flex-col bg-white/5 border border-white/10 rounded-xl p-1.5 min-w-0 items-center justify-center">
+                                        <span class="font-mono text-base sm:text-lg font-extrabold text-secondary leading-tight" x-text="hours"></span>
+                                        <span class="text-[9px] text-white/65 font-semibold mt-0.5">Jam</span>
+                                    </div>
+                                    <div class="flex flex-col bg-white/5 border border-white/10 rounded-xl p-1.5 min-w-0 items-center justify-center">
+                                        <span class="font-mono text-base sm:text-lg font-extrabold text-secondary leading-tight" x-text="minutes"></span>
+                                        <span class="text-[9px] text-white/65 font-semibold mt-0.5">Menit</span>
+                                    </div>
+                                    <div class="flex flex-col bg-white/5 border border-white/10 rounded-xl p-1.5 min-w-0 items-center justify-center">
+                                        <span class="font-mono text-base sm:text-lg font-extrabold text-secondary leading-tight" x-text="seconds"></span>
+                                        <span class="text-[9px] text-white/65 font-semibold mt-0.5">Detik</span>
+                                    </div>
+                                </div>
+                            </div>
                         @endif
                     </div>
                 </div>
             </div>
-
-            {{-- Countdown Timer --}}
-            @if($eventner->tanggal && \Carbon\Carbon::parse($eventner->tanggal_akhir ?? $eventner->tanggal)->isFuture())
-                <div class="md:col-span-1" x-data="countdown('{{ \Carbon\Carbon::parse($eventner->tanggal_akhir ?? $eventner->tanggal)->toIso8601String() }}')">
-                    <div class="surface-card p-4">
-                        <span class="mb-3 block text-center text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">Menuju Hari H Perlombaan</span>
-                        <div class="grid grid-cols-4 gap-2 max-w-[280px] mx-auto">
-                            <div class="flex flex-col bg-surface-container-low rounded-xl p-1.5 min-w-0 items-center justify-center">
-                                <span class="font-display text-base font-extrabold text-deep-slate leading-tight" x-text="days"></span>
-                                <span class="text-[8px] text-on-surface-variant uppercase font-semibold tracking-wider mt-0.5">Hari</span>
-                            </div>
-                            <div class="flex flex-col bg-surface-container-low rounded-xl p-1.5 min-w-0 items-center justify-center">
-                                <span class="font-display text-base font-extrabold text-deep-slate leading-tight" x-text="hours"></span>
-                                <span class="text-[8px] text-on-surface-variant uppercase font-semibold tracking-wider mt-0.5">Jam</span>
-                            </div>
-                            <div class="flex flex-col bg-surface-container-low rounded-xl p-1.5 min-w-0 items-center justify-center">
-                                <span class="font-display text-base font-extrabold text-deep-slate leading-tight" x-text="minutes"></span>
-                                <span class="text-[8px] text-on-surface-variant uppercase font-semibold tracking-wider mt-0.5">Mnt</span>
-                            </div>
-                            <div class="flex flex-col bg-surface-container-low rounded-xl p-1.5 min-w-0 items-center justify-center">
-                                <span class="font-display text-base font-extrabold text-deep-slate leading-tight" x-text="seconds"></span>
-                                <span class="text-[8px] text-on-surface-variant uppercase font-semibold tracking-wider mt-0.5">Det</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @endif
         </div>
     </div>
 
@@ -298,6 +316,31 @@
         </div>
     </div>
 
+    {{-- ========== QUICK-JUMP SECTION NAV ========== --}}
+    <div class="container-landing pt-4">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            @if($eventner->competitionCategories->count() > 0)
+                <a href="#kategori-lomba" class="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-surface-container-lowest border border-outline-variant/50 px-3.5 py-1.5 text-xs font-bold text-deep-slate hover:border-primary/50 hover:text-primary transition-colors text-decoration-none">
+                    <i class="ti ti-medal text-primary"></i> Kategori
+                </a>
+            @endif
+            <a href="#tentang-acara" class="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-surface-container-lowest border border-outline-variant/50 px-3.5 py-1.5 text-xs font-bold text-deep-slate hover:border-primary/50 hover:text-primary transition-colors text-decoration-none">
+                <i class="ti ti-info-circle text-primary"></i> Tentang
+            </a>
+            <a href="{{ event_url($eventner, 'participant') }}" class="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-surface-container-lowest border border-outline-variant/50 px-3.5 py-1.5 text-xs font-bold text-deep-slate hover:border-primary/50 hover:text-primary transition-colors text-decoration-none">
+                <i class="ti ti-users text-primary"></i> {{ $totalReg }} Peserta
+            </a>
+            @if($this->dewanJuri->isNotEmpty())
+                <a href="#dewan-juri" class="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-surface-container-lowest border border-outline-variant/50 px-3.5 py-1.5 text-xs font-bold text-deep-slate hover:border-primary/50 hover:text-primary transition-colors text-decoration-none">
+                    <i class="ti ti-user-star text-primary"></i> Dewan Juri
+                </a>
+            @endif
+            <a href="{{ event_url($eventner, 'rundown') }}" class="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-surface-container-lowest border border-outline-variant/50 px-3.5 py-1.5 text-xs font-bold text-deep-slate hover:border-primary/50 hover:text-primary transition-colors text-decoration-none">
+                <i class="ti ti-list-details text-primary"></i> Rundown
+            </a>
+        </div>
+    </div>
+
     {{-- ========== TOP VOTER PER KATEGORI (FADE CYCLING) ========== --}}
     @php $leaderboardData = collect($this->voteLeaderboard())->filter(fn($item) => $item['top']->isNotEmpty())->values(); @endphp
     @if($leaderboardData->isNotEmpty())
@@ -372,10 +415,10 @@
     <div class="container-landing py-8">
         <div class="grid gap-8 md:grid-cols-3">
             {{-- Main Column --}}
-            <div class="md:col-span-2 flex flex-col gap-8">
+            <div class="md:col-span-2 flex flex-col gap-8 min-w-0">
                 {{-- Kategori Lomba — kuota, biaya, tempat, tanggal, juri --}}
                 @if($eventner->competitionCategories->count() > 0)
-                    <div class="surface-card p-6">
+                    <div id="kategori-lomba" class="surface-card p-5 sm:p-6">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                             <h3 class="font-display text-lg font-bold text-deep-slate">
                                 Kategori Lomba
@@ -432,7 +475,7 @@
                 @endif
 
                 {{-- Tentang Acara --}}
-                <div class="surface-card p-6">
+                <div id="tentang-acara" class="surface-card p-5 sm:p-6">
                     <h3 class="font-display text-lg font-bold text-deep-slate mb-4">
                         Tentang Acara
                     </h3>
@@ -519,8 +562,8 @@
                         <div class="flex flex-col gap-2">
                             @foreach($faqs as $faq)
                                 <details class="group border border-outline-variant/30 rounded-xl p-4 hover:border-primary/30 transition">
-                                    <summary class="text-sm font-bold text-deep-slate cursor-pointer list-none flex justify-between items-center">
-                                        {{ $faq->question }}
+                                    <summary class="text-sm font-bold text-deep-slate cursor-pointer list-none flex justify-between items-center gap-2">
+                                        <span class="min-w-0">{{ $faq->question }}</span>
                                         <i class="ti ti-chevron-down text-on-surface-variant group-open:hidden"></i>
                                         <i class="ti ti-chevron-up text-primary hidden group-open:inline"></i>
                                     </summary>
@@ -551,7 +594,7 @@
                 @php $dewan = $this->dewanJuri; @endphp
 
                 @if($dewan->isNotEmpty())
-                    <div class="surface-card p-6">
+                    <div id="dewan-juri" class="surface-card p-5 sm:p-6">
                         <div class="mb-5 flex items-center gap-2">
                             <i class="ti ti-user-star text-primary text-lg"></i>
                             <h3 class="font-display text-lg font-bold text-deep-slate">Dewan Juri</h3>
@@ -618,7 +661,7 @@
                  rundown, peta, dan kontak sekaligus, sidebar bisa lebih tinggi
                  dari layar — tanpa batas ini bagian bawahnya terpotong dan tak
                  bisa dijangkau selama menempel. --}}
-            <div class="flex flex-col gap-5 self-start lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+            <div class="flex flex-col gap-5 self-start min-w-0 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
                 {{-- Poster Acara Card — small, sidebar, klik perbesar/zoom gambar --}}
                 @if($eventner->poster)
                     <div class="surface-card p-5">
@@ -739,11 +782,11 @@
                 @endif
 
                 {{-- Bagikan Event --}}
-                <div class="surface-card p-5">
+                <div class="surface-card p-5" x-data="{ copied: false }">
                     <h3 class="font-display text-base font-bold text-deep-slate mb-3">
                         Bagikan Event
                     </h3>
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap gap-2">
                         <a href="https://wa.me/?text={{ urlencode($eventner->nama_event . ' - ' . event_url($eventner, 'detail')) }}"
                             target="_blank" class="btn-ghost flex-1 py-2 px-3 text-xs font-bold leading-normal inline-flex items-center justify-center gap-1.5 text-decoration-none">
                             <i class="ti ti-brand-whatsapp text-base"></i> WhatsApp
@@ -752,6 +795,12 @@
                             target="_blank" class="btn-ghost flex-1 py-2 px-3 text-xs font-bold leading-normal inline-flex items-center justify-center gap-1.5 text-decoration-none">
                             <i class="ti ti-brand-facebook text-base"></i> Facebook
                         </a>
+                        <button type="button"
+                                @click="navigator.clipboard?.writeText('{{ event_url($eventner, 'detail') }}'); copied = true; setTimeout(() => copied = false, 2000)"
+                                class="btn-ghost w-full py-2 px-3 text-xs font-bold leading-normal inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="ti text-base" :class="copied ? 'ti-check text-emerald-600' : 'ti-link'"></i>
+                            <span x-text="copied ? 'Tautan Tersalin!' : 'Salin Tautan Event'"></span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -782,7 +831,7 @@
                 ];
             @endphp
             <div class="mt-8">
-                <div class="surface-card p-8">
+                <div class="surface-card p-5 sm:p-8">
                     <div class="text-center mb-8">
                         <h3 class="font-display text-lg font-bold text-deep-slate">Sponsor & Media Partner</h3>
                         <p class="text-sm text-on-surface-variant mt-1">Terimakasih kepada para sponsor dan media partner yang telah mendukung acara ini.</p>

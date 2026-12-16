@@ -1,7 +1,7 @@
 <div class="min-h-screen bg-surface" x-data="{ showMobileForm: false }">
 
-    <div class="relative overflow-hidden bg-primary text-white py-12 md:py-16">
-        <div class="container-landing relative z-10 flex flex-col items-center text-center">
+    <div class="relative overflow-hidden arena-subhero text-white py-10 md:py-16">
+        <div class="container-landing relative z-10 flex flex-col items-center text-center arena-enter">
             <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md border border-white/10 mb-3">
                 <i class="ti ti-heart-filled text-emerald-400"></i>
                 Voting Digital
@@ -539,7 +539,7 @@
                             @endif
                         </div>
 
-                        <div class="grid gap-4 grid-cols-2 md:grid-cols-3">
+                        <div class="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
                             @foreach($categories as $cat)
                                 <div wire:click="selectCategory({{ $cat->id }})"
                                      class="surface-card surface-card-hover p-5 text-center cursor-pointer border border-outline-variant/50 flex flex-col items-center justify-center">

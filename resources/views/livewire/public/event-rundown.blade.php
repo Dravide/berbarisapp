@@ -1,7 +1,7 @@
 <div class="min-h-screen bg-surface">
 
-    <div class="relative overflow-hidden bg-primary text-white py-12 md:py-16">
-        <div class="container-landing relative z-10 flex flex-col items-center text-center">
+    <div class="relative overflow-hidden arena-subhero text-white py-10 md:py-16">
+        <div class="container-landing relative z-10 flex flex-col items-center text-center arena-enter">
             <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md border border-white/10 mb-3">
                 <i class="ti ti-list-details"></i>
                 Susunan Acara
@@ -28,23 +28,23 @@
         $totalDuration = $rundowns->sum('duration_minutes');
     @endphp
     <div class="container-landing -mt-8 relative z-20">
-        <div class="surface-card p-6">
-            <div class="grid gap-6 grid-cols-3">
+        <div class="surface-card p-5 sm:p-6">
+            <div class="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-3">
                 <div class="text-center">
-                    <span class="text-3xl font-extrabold text-primary font-display block mb-1">{{ $rundowns->count() }}</span>
+                    <span class="text-2xl sm:text-3xl font-extrabold text-primary font-display block mb-1">{{ $rundowns->count() }}</span>
                     <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Total Item</span>
                 </div>
-                <div class="text-center border-l border-outline-variant/30">
-                    <span class="text-3xl font-extrabold text-emerald-600 font-display block mb-1">
+                <div class="text-center border-t pt-4 sm:border-t-0 sm:pt-0 sm:border-l border-outline-variant/30">
+                    <span class="text-2xl sm:text-3xl font-extrabold text-emerald-600 font-display block mb-1">
                         {{ $first?->start_time?->format('H:i') ?? '—' }}
                         @if($last?->end_time)
-                            <span class="text-on-surface-variant/60 text-xl">–</span> {{ $last->end_time->format('H:i') }}
+                            <span class="text-on-surface-variant/60 text-lg sm:text-xl">–</span> {{ $last->end_time->format('H:i') }}
                         @endif
                     </span>
                     <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Estimasi Waktu</span>
                 </div>
-                <div class="text-center border-l border-outline-variant/30">
-                    <span class="text-3xl font-extrabold text-amber-500 font-display block mb-1">
+                <div class="text-center border-t pt-4 sm:border-t-0 sm:pt-0 sm:border-l border-outline-variant/30">
+                    <span class="text-2xl sm:text-3xl font-extrabold text-amber-500 font-display block mb-1">
                         {{ $totalDuration > 0 ? floor($totalDuration / 60) . 'j ' . ($totalDuration % 60) . 'm' : '—' }}
                     </span>
                     <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Total Durasi Tampil</span>
@@ -104,7 +104,7 @@
         </div>
     @endif
 
-    <div class="container-landing py-8">
+    <div class="container-landing py-8 arena-enter-d1">
         @if($rundowns->isNotEmpty())
             <div class="surface-card overflow-hidden">
                 <div class="flex items-center justify-between bg-surface-container px-6 py-4 border-b border-outline-variant/40">
@@ -116,20 +116,20 @@
                 </div>
                 <div class="divide-y divide-outline-variant/30">
                     @foreach($rundowns as $i => $item)
-                        <div class="flex items-start gap-4 px-6 py-4 hover:bg-surface-container-lowest transition duration-150">
+                        <div class="flex flex-wrap sm:flex-nowrap items-start gap-3 sm:gap-4 px-4 sm:px-6 py-4 hover:bg-surface-container-lowest transition duration-150">
                             {{-- Urutan --}}
                             <span class="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-extrabold border border-outline-variant/30 shrink-0">
                                 {{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}
                             </span>
                             {{-- Badge jam --}}
-                            <div class="shrink-0 rounded-lg bg-primary/10 text-primary px-3 py-1.5 font-mono text-xs font-extrabold leading-normal text-center min-w-[100px] border border-primary/10">
+                            <div class="shrink-0 rounded-lg bg-primary/10 text-primary px-3 py-1.5 font-mono text-xs font-extrabold leading-normal text-center border border-primary/10">
                                 {{ $item->start_time?->format('H:i') }}
                                 @if($item->end_time)
                                     <span class="text-primary/50">–</span> {{ $item->end_time->format('H:i') }}
                                 @endif
                             </div>
                             {{-- Isi --}}
-                            <div class="flex-1 min-w-0">
+                            <div class="w-full sm:w-auto sm:flex-1 min-w-0 order-last sm:order-none">
                                 <h4 class="text-sm font-bold text-deep-slate leading-tight mb-0.5 flex items-center gap-2 flex-wrap">
                                     {{ $item->title }}
                                 </h4>

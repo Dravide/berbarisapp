@@ -297,6 +297,38 @@
         height: calc(26 * var(--u)); font-size: calc(12 * var(--u));
     }
     .feat-cellnum-sel { @apply border-primary/50 text-primary ring-1 ring-primary/15 ring-inset; }
+
+    /* Sembunyikan scrollbar horizontal pada bar navigasi pill mobile */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Arena Redesign: micro-animations (transform + opacity only) */
+    @keyframes arenaEnterUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes arenaPodiumRise {
+        from { opacity: 0; transform: scaleY(0.25); }
+        to { opacity: 1; transform: scaleY(1); }
+    }
+    .arena-enter { animation: arenaEnterUp 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .arena-enter-d1 { animation: arenaEnterUp 380ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both; }
+    .arena-enter-d2 { animation: arenaEnterUp 380ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both; }
+    .arena-podium-rise {
+        transform-origin: bottom;
+        animation: arenaPodiumRise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .arena-subhero {
+        background-color: #0b1120;
+        background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.03) 0, rgba(255,255,255,0.03) 12px, transparent 12px, transparent 24px);
+        border-bottom: 4px solid var(--color-secondary);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .arena-enter, .arena-enter-d1, .arena-enter-d2, .arena-podium-rise {
+        animation: none !important;
+    }
 }
 
 /* =========================================================================

@@ -9,94 +9,91 @@
         </style>
     @endpush
 
-    {{-- ========== BANNER (JIKA ADA DARI PENYELENGGARA) ========== --}}
-    @if($registration->eventner->header_banner)
-        <div class="container-landing pt-6">
-            <div class="max-w-4xl mx-auto">
-                <div class="relative w-full aspect-[21/9] md:aspect-[3/1] rounded-2xl overflow-hidden shadow-xs border border-outline-variant/30 bg-black/5">
-                    <img src="{{ asset('storage/' . $registration->eventner->header_banner) }}" alt="Banner {{ $registration->eventner->nama_event }}" class="w-full h-full object-cover">
-                </div>
-            </div>
-        </div>
-    @endif
+    {{-- ========== EDITORIAL ARENA HERO PORTAL KONTINGEN ========== --}}
+    <div class="arena-subhero text-white">
+        <div class="container-landing py-7 md:py-9">
+            <div class="max-w-4xl mx-auto arena-enter">
+                @if($registration->eventner->header_banner)
+                    <div class="relative w-full aspect-[21/9] md:aspect-[3/1] rounded-2xl overflow-hidden border border-white/15 bg-black/20 mb-5 shadow-lg">
+                        <img src="{{ asset('storage/' . $registration->eventner->header_banner) }}" alt="Banner {{ $registration->eventner->nama_event }}" class="w-full h-full object-cover">
+                    </div>
+                @endif
 
-    {{-- ========== HEADER PORTAL KONTINGEN ========== --}}
-    <div class="container-landing pt-6">
-        <div class="max-w-4xl mx-auto">
-            <div class="surface-card p-5 md:p-6">
-                {{-- Baris 1: Identitas & Status --}}
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-outline-variant/30">
-                    <div class="flex items-center gap-3.5 min-w-0">
-                        @if($registration->logo_sekolah)
-                            <img src="{{ asset('storage/' . $registration->logo_sekolah) }}" alt="{{ $registration->nama_sekolah }}" class="h-12 w-12 rounded-xl object-cover border border-outline-variant/30 shrink-0 shadow-xs">
-                        @elseif($registration->eventner->logo_event)
-                            <img src="{{ asset('storage/' . $registration->eventner->logo_event) }}" alt="{{ $registration->eventner->nama_event }}" class="h-12 w-12 rounded-xl object-cover border border-outline-variant/30 shrink-0 shadow-xs">
-                        @else
-                            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20 shrink-0">
-                                <i class="ti ti-school text-2xl"></i>
+                <div class="rounded-2xl bg-slate-900/90 border border-white/15 p-5 md:p-6 shadow-xl">
+                    {{-- Baris 1: Identitas & Status --}}
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            @if($registration->logo_sekolah)
+                                <img src="{{ asset('storage/' . $registration->logo_sekolah) }}" alt="{{ $registration->nama_sekolah }}" class="h-12 w-12 sm:h-14 sm:w-14 rounded-xl object-cover border border-white/15 shrink-0 shadow-sm">
+                            @elseif($registration->eventner->logo_event)
+                                <img src="{{ asset('storage/' . $registration->eventner->logo_event) }}" alt="{{ $registration->eventner->nama_event }}" class="h-12 w-12 sm:h-14 sm:w-14 rounded-xl object-cover border border-white/15 shrink-0 shadow-sm">
+                            @else
+                                <div class="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-xl bg-white/10 text-secondary border border-white/15 shrink-0">
+                                    <i class="ti ti-school text-2xl"></i>
+                                </div>
+                            @endif
+                            <div class="min-w-0">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-secondary block">Portal Kontingen</span>
+                                <h1 class="font-display text-lg sm:text-xl md:text-2xl font-extrabold text-white m-0 truncate leading-tight">
+                                    {{ $registration->display_name }}
+                                </h1>
+                                <p class="text-xs text-white/75 font-medium m-0 mt-0.5 break-words">
+                                    Event: <strong class="text-white">{{ $registration->eventner->nama_event }}</strong>
+                                    &middot; {{ $registration->competitionCategory->full_name }}
+                                </p>
+                            </div>
+                        </div>
+
+                        {{-- Status Badge --}}
+                        @php
+                            $isHardcopy = $registration->verification_method === 'hardcopy';
+                            $statusConfig = [
+                                'booking' => ['bg-amber-500/20 text-amber-300 border-amber-400/40', 'ti-clock', 'Booking Slot'],
+                                'confirmed' => ['bg-sky-500/20 text-sky-300 border-sky-400/40', 'ti-send', 'Menunggu Verifikasi'],
+                                'Terverifikasi' => [
+                                    'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
+                                    $isHardcopy ? 'ti-shield-check' : 'ti-circle-check',
+                                    $isHardcopy ? 'Terverifikasi (Hardcopy)' : 'Terverifikasi'
+                                ],
+                                'Ditolak' => ['bg-red-500/20 text-red-300 border-red-400/40', 'ti-alert-triangle', 'Perlu Revisi'],
+                            ];
+                            $sc = $statusConfig[$registration->status_berkas] ?? $statusConfig['booking'];
+                        @endphp
+                        <div class="shrink-0 self-start sm:self-center">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border {{ $sc[0] }}">
+                                <i class="ti {{ $sc[1] }} text-sm"></i>
+                                <span>{{ $sc[2] }}</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    {{-- Baris 2: Link Akses & NPSN --}}
+                    <div class="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                        <div class="flex items-center gap-2 min-w-0 flex-1 bg-white/5 px-3 py-2 rounded-xl border border-white/10">
+                            <i class="ti ti-link text-secondary shrink-0"></i>
+                            <span class="text-[11px] font-bold text-white/70 shrink-0 hidden sm:inline">Link Portal:</span>
+                            <input type="text" value="{{ $portalUrl }}" readonly class="w-full min-w-0 bg-transparent border-0 text-xs font-mono text-white outline-none truncate" onclick="this.select()">
+                            <div x-data="{ copied: false }" class="shrink-0">
+                                <button type="button" x-on:click="navigator.clipboard.writeText('{{ $portalUrl }}').then(() => { copied = true; setTimeout(() => copied = false, 2000); })" class="rounded-lg bg-white/10 hover:bg-white/20 text-white py-1 px-2.5 text-[11px] font-bold leading-normal inline-flex items-center gap-1 cursor-pointer transition-colors">
+                                    <i class="ti" :class="copied ? 'ti-check text-secondary' : 'ti-copy'"></i>
+                                    <span x-text="copied ? 'Tersalin' : 'Salin'">Salin</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        @if($registration->npsn)
+                            <div class="shrink-0 text-white/70 font-medium text-xs sm:text-right">
+                                NPSN: <strong class="font-mono text-white">{{ $registration->npsn }}</strong>
                             </div>
                         @endif
-                        <div class="min-w-0">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-primary block">Portal Kontingen</span>
-                            <h1 class="font-display text-lg sm:text-xl font-bold text-deep-slate m-0 truncate leading-tight">
-                                {{ $registration->display_name }}
-                            </h1>
-                            <p class="text-xs text-on-surface-variant font-medium m-0 mt-0.5">
-                                Event: <strong class="text-deep-slate">{{ $registration->eventner->nama_event }}</strong>
-                                &middot; {{ $registration->competitionCategory->full_name }}
-                            </p>
-                        </div>
                     </div>
-
-                    {{-- Status Badge --}}
-                    @php
-                        $isHardcopy = $registration->verification_method === 'hardcopy';
-                        $statusConfig = [
-                            'booking' => ['bg-amber-500/10 text-amber-700 border-amber-500/30', 'ti-clock', 'Booking Slot'],
-                            'confirmed' => ['bg-blue-500/10 text-blue-700 border-blue-500/30', 'ti-send', 'Menunggu Verifikasi'],
-                            'Terverifikasi' => [
-                                'bg-emerald-500/10 text-emerald-700 border-emerald-500/30',
-                                $isHardcopy ? 'ti-shield-check' : 'ti-circle-check',
-                                $isHardcopy ? 'Terverifikasi (Hardcopy)' : 'Terverifikasi'
-                            ],
-                            'Ditolak' => ['bg-red-500/10 text-red-700 border-red-500/30', 'ti-alert-triangle', 'Perlu Revisi'],
-                        ];
-                        $sc = $statusConfig[$registration->status_berkas] ?? $statusConfig['booking'];
-                    @endphp
-                    <div class="shrink-0 self-start sm:self-center">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border {{ $sc[0] }}">
-                            <i class="ti {{ $sc[1] }} text-sm"></i>
-                            <span>{{ $sc[2] }}</span>
-                        </span>
-                    </div>
-                </div>
-
-                {{-- Baris 2: Link Akses & NPSN --}}
-                <div class="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                    <div class="flex items-center gap-2 min-w-0 flex-1 bg-surface-container-low px-3 py-2 rounded-xl border border-outline-variant/30">
-                        <i class="ti ti-link text-primary shrink-0"></i>
-                        <span class="text-[11px] font-bold text-on-surface-variant shrink-0">Link Portal:</span>
-                        <input type="text" value="{{ $portalUrl }}" readonly class="w-full bg-transparent border-0 text-xs font-mono text-deep-slate outline-none truncate" onclick="this.select()">
-                        <div x-data="{ copied: false }" class="shrink-0">
-                            <button type="button" x-on:click="navigator.clipboard.writeText('{{ $portalUrl }}').then(() => { copied = true; setTimeout(() => copied = false, 2000); })" class="btn-ghost py-1 px-2.5 text-[11px] font-bold leading-normal inline-flex items-center gap-1 cursor-pointer">
-                                <i class="ti" :class="copied ? 'ti-check' : 'ti-copy'"></i>
-                                <span x-text="copied ? 'Tersalin' : 'Salin'">Salin</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    @if($registration->npsn)
-                        <div class="shrink-0 text-on-surface-variant font-medium text-xs sm:text-right">
-                            NPSN: <strong class="font-mono text-deep-slate">{{ $registration->npsn }}</strong>
-                        </div>
-                    @endif
                 </div>
             </div>
         </div>
     </div>
 
     {{-- ========== MAIN CONTENT PORTAL ========== --}}
-    <div class="container-landing py-6">
+    <div class="container-landing py-6 arena-enter-d1">
         <div class="max-w-4xl mx-auto flex flex-col gap-5">
 
             {{-- ========== PEMILIH PASUKAN ==========
@@ -583,8 +580,8 @@
                             @if($riwayatBayar->isNotEmpty())
                                 <div class="mb-5">
                                     <h4 class="text-sm font-bold text-deep-slate mb-2">Riwayat Pembayaran</h4>
-                                    <div class="rounded-xl border border-outline-variant/40 overflow-hidden">
-                                        <table class="w-full text-xs">
+                                    <div class="rounded-xl border border-outline-variant/40 overflow-x-auto">
+                                        <table class="w-full text-xs min-w-[420px]">
                                             <tbody>
                                                 @foreach($riwayatBayar as $bayar)
                                                     <tr class="border-b border-outline-variant/30 last:border-b-0">

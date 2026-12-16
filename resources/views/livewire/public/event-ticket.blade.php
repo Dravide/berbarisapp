@@ -1,7 +1,7 @@
 <div class="min-h-screen bg-surface">
 
-    <div class="relative overflow-hidden bg-primary text-white py-12 md:py-16">
-        <div class="container-landing relative z-10 flex flex-col items-center text-center">
+    <div class="relative overflow-hidden arena-subhero text-white py-10 md:py-16">
+        <div class="container-landing relative z-10 flex flex-col items-center text-center arena-enter">
             <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md border border-white/10 mb-3">
                 <i class="ti ti-ticket"></i>
                 Pembelian Tiket Online
@@ -21,7 +21,7 @@
     </div>
 
     {{-- ========== MAIN CONTENT ========== --}}
-    <div class="container-landing py-8">
+    <div class="container-landing py-8 arena-enter-d1">
         @if(session()->has('error'))
             <div class="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 text-sm font-semibold flex items-center gap-2">
                 <i class="ti ti-alert-circle text-lg"></i>
@@ -213,8 +213,8 @@
                             </div>
 
                             {{-- Transaction Details Table --}}
-                            <div class="border border-outline-variant/40 rounded-xl overflow-hidden mb-6">
-                                <table class="w-full text-sm border-collapse text-left">
+                            <div class="border border-outline-variant/40 rounded-xl overflow-x-auto mb-6">
+                                <table class="w-full text-sm border-collapse text-left min-w-[300px]">
                                     <tbody class="divide-y divide-outline-variant/30">
                                         <tr>
                                             <td class="px-4 py-3 bg-surface-container-low text-on-surface-variant font-medium">Kode Order</td>

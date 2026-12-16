@@ -1,7 +1,7 @@
-<div class="min-h-screen bg-surface">
+<div class="min-h-screen bg-surface" x-data="{ q: '', statusFilter: 'all' }">
 
-    <div class="relative overflow-hidden bg-primary text-white py-12 md:py-16">
-        <div class="container-landing relative z-10 flex flex-col items-center text-center">
+    <div class="relative overflow-hidden arena-subhero text-white py-10 md:py-16">
+        <div class="container-landing relative z-10 flex flex-col items-center text-center arena-enter">
             <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md border border-white/10 mb-3">
                 <i class="ti ti-users-group"></i>
                 Daftar Peserta Kompetisi
@@ -57,52 +57,73 @@
         </div>
     </div>
 
-    {{-- ========== PILIH LINGKUP ========== --}}
-    @if($scopes->isNotEmpty())
-        <div class="container-landing py-6">
-            <div class="surface-card px-6 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <span class="text-xs font-bold text-deep-slate uppercase tracking-wider block">Tampilkan</span>
-                    <span class="text-[11px] text-on-surface-variant font-medium">Pilih grup atau babak final untuk menyaring daftar peserta.</span>
+    {{-- ========== CARI & PILIH LINGKUP ========== --}}
+    <div class="container-landing pt-6 arena-enter-d1">
+        <div class="surface-card px-4 sm:px-6 py-4 flex flex-col gap-3">
+            <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <div class="relative flex-1 min-w-0">
+                    <i class="ti ti-search absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none"></i>
+                    <input type="text"
+                           x-model="q"
+                           placeholder="Cari nama sekolah, kontingen, atau pelatih..."
+                           class="w-full bg-surface-container-low border border-outline-variant/40 rounded-xl pl-10 pr-9 py-2.5 text-sm font-medium text-deep-slate placeholder:text-on-surface-variant/70 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition">
+                    <button type="button" x-show="q" x-cloak @click="q = ''" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-deep-slate p-1" aria-label="Hapus pencarian">
+                        <i class="ti ti-x text-sm"></i>
+                    </button>
                 </div>
-                <div class="flex items-center gap-2">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary border border-outline-variant/30 shrink-0">
-                        <i class="ti ti-filter"></i>
-                    </span>
-                    {{-- Isinya lingkup peserta — grup dan babak final — bukan
-                         daftar tingkat: yang dicari di halaman ini "peserta
-                         siapa", dan finalis tidak bisa diwakili grup mana pun
-                         karena diambil dari semua grup. --}}
-                    <div class="relative">
-                        <select class="appearance-none bg-white border border-outline-variant/40 rounded-xl px-4 py-2.5 pr-10 text-sm font-bold text-deep-slate shadow-sm cursor-pointer focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition min-w-[220px]"
-                                wire:change="selectScope($event.target.value)">
-                            <option value="">Seluruh Peserta</option>
-                            @foreach($scopes as $scope)
-                                <option value="{{ $scope['key'] }}" @selected($selectedScopeId === $scope['key'])>{{ $scope['label'] }}</option>
-                            @endforeach
-                        </select>
-                        <i class="ti ti-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none"></i>
+                @if($scopes->isNotEmpty())
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary border border-outline-variant/30 shrink-0">
+                            <i class="ti ti-filter"></i>
+                        </span>
+                        <div class="relative flex-1 min-w-0 sm:flex-none">
+                            <select class="w-full sm:w-auto sm:min-w-[220px] appearance-none bg-white border border-outline-variant/40 rounded-xl px-4 py-2.5 pr-10 text-sm font-bold text-deep-slate shadow-sm cursor-pointer focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition"
+                                    wire:change="selectScope($event.target.value)">
+                                <option value="">Seluruh Peserta</option>
+                                @foreach($scopes as $scope)
+                                    <option value="{{ $scope['key'] }}" @selected($selectedScopeId === $scope['key'])>{{ $scope['label'] }}</option>
+                                @endforeach
+                            </select>
+                            <i class="ti ti-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none"></i>
+                        </div>
                     </div>
-                </div>
+                @endif
             </div>
-            @error('selectedScopeId') <p class="text-red-600 text-sm font-semibold mt-2 mb-0">{{ $message }}</p> @enderror
+            <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" @click="statusFilter = 'all'"
+                        :class="statusFilter === 'all' ? 'bg-primary text-white border-primary' : 'bg-surface-container-low text-on-surface-variant border-outline-variant/40 hover:border-primary/40'"
+                        class="rounded-full border px-3 py-1 text-xs font-bold transition-colors cursor-pointer">
+                    Semua
+                </button>
+                <button type="button" @click="statusFilter = 'Terverifikasi'"
+                        :class="statusFilter === 'Terverifikasi' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-surface-container-low text-on-surface-variant border-outline-variant/40 hover:border-emerald-500/40'"
+                        class="rounded-full border px-3 py-1 text-xs font-bold transition-colors cursor-pointer">
+                    Terverifikasi
+                </button>
+                <button type="button" @click="statusFilter = 'Menunggu'"
+                        :class="statusFilter === 'Menunggu' ? 'bg-amber-500 text-white border-amber-500' : 'bg-surface-container-low text-on-surface-variant border-outline-variant/40 hover:border-amber-500/40'"
+                        class="rounded-full border px-3 py-1 text-xs font-bold transition-colors cursor-pointer">
+                    Menunggu
+                </button>
+            </div>
         </div>
-    @endif
+        @error('selectedScopeId') <p class="text-red-600 text-sm font-semibold mt-2 mb-0">{{ $message }}</p> @enderror
+    </div>
 
     {{-- ========== LIST PESERTA PER KATEGORI ========== --}}
     <div class="container-landing py-8">
         <div class="grid gap-8 lg:grid-cols-12">
-            <div class="lg:col-span-8 flex flex-col gap-6">
+            <div class="lg:col-span-8 flex flex-col gap-6 min-w-0">
                 @foreach($cards as $card)
                     @php $cat = $card['category']; @endphp
                     <div class="surface-card overflow-hidden">
                         {{-- Category Header --}}
-                        <div class="flex items-center justify-between bg-surface-container px-6 py-4 border-b border-outline-variant/40">
-                            <h3 class="font-display text-base font-bold text-deep-slate inline-flex items-center gap-2">
-                                <i class="ti ti-medal text-primary text-lg"></i>
-                                {{ $cat->parent?->name ? $cat->parent->name . ' — ' . $cat->name : $cat->name }}
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-surface-container px-4 sm:px-6 py-4 border-b border-outline-variant/40">
+                            <h3 class="font-display text-base font-bold text-deep-slate inline-flex items-center gap-2 min-w-0">
+                                <i class="ti ti-medal text-primary text-lg shrink-0"></i>
+                                <span class="truncate">{{ $cat->parent?->name ? $cat->parent->name . ' — ' . $cat->name : $cat->name }}</span>
                             </h3>
-                            <span class="chip py-0.5 px-2.5 text-xs font-bold leading-normal bg-primary/10">{{ $card['jumlah'] }} kontingen</span>
+                            <span class="chip py-0.5 px-2.5 text-xs font-bold leading-normal bg-primary/10 shrink-0">{{ $card['jumlah'] }} kontingen</span>
                         </div>
 
                         {{-- Category Body - Registrations --}}
@@ -121,7 +142,8 @@
                             @endif
 
                             @forelse($section['registrations'] as $reg)
-                                <div class="flex items-center gap-4 px-6 py-4 hover:bg-surface-container-lowest transition duration-150">
+                                <div x-show="(!q || '{{ strtolower(addslashes($reg->display_name . ' ' . ($reg->nama_pelatih ?? ''))) }}'.includes(q.toLowerCase())) && (statusFilter === 'all' || '{{ $reg->status_berkas }}' === statusFilter)"
+                                     class="flex items-center gap-3 sm:gap-4 px-4 sm:px-6 py-4 hover:bg-surface-container-lowest transition duration-150">
                                     @if($reg->logo_sekolah)
                                         <img src="{{ asset('storage/' . $reg->logo_sekolah) }}" alt="" class="h-11 w-11 rounded-xl object-cover border border-outline-variant/30 shadow-sm shrink-0">
                                     @else
@@ -186,7 +208,7 @@
             </div>
 
             {{-- Sidebar Column --}}
-            <div class="lg:col-span-4 flex flex-col gap-6">
+            <div class="lg:col-span-4 flex flex-col gap-6 min-w-0">
                 {{-- Info Status Registrasi --}}
                 <div class="surface-card p-6">
                     <h3 class="font-display text-base font-bold text-deep-slate inline-flex items-center gap-2 mb-4">
