@@ -84,19 +84,23 @@ class Index extends Component
         $eventner = auth()->user()->eventner;
         abort_unless($eventner, 403);
 
+        // Cek baik PENDING maupun EXPIRED (jalur pulih EXPIRED → PAID untuk
+        // transaksi yang terlambat dibayar atau terlewat jendela 24 jam job).
         $pending = VoteTransaction::where('eventner_id', $eventner->id)
-            ->where('status', 'PENDING')
+            ->whereIn('status', ['PENDING', 'EXPIRED'])
             ->whereNotNull('autogopay_transaction_id')
+            ->orderByDesc('id')
             ->get();
 
         $pendingTickets = Ticket::where('eventner_id', $eventner->id)
-            ->where('status', 'PENDING')
+            ->whereIn('status', ['PENDING', 'EXPIRED'])
             ->whereNotNull('autogopay_transaction_id')
+            ->orderByDesc('id')
             ->get();
 
         $total = $pending->count() + $pendingTickets->count();
         if ($total === 0) {
-            session()->flash('success', 'Tidak ada transaksi PENDING untuk disinkronkan.');
+            session()->flash('success', 'Tidak ada transaksi PENDING atau EXPIRED untuk disinkronkan.');
             return;
         }
 
@@ -118,7 +122,7 @@ class Index extends Component
         $synced = 0;
         $errors = 0;
 
-        // Terapkan status vote transactions (atomic claim: cegah race dgn webhook)
+        // Terapkan status vote transactions (atomic claimPaid: PENDING/EXPIRED → PAID)
         foreach ($voteBatch as $tx) {
             $status = $statuses[$tx->autogopay_transaction_id] ?? null;
 
@@ -128,14 +132,10 @@ class Index extends Component
             }
 
             if ($status === 'settlement') {
-                $claimed = VoteTransaction::where('id', $tx->id)
-                    ->where('status', 'PENDING')
-                    ->update(['status' => 'PAID', 'paid_at' => now()]);
-
-                if ($claimed) {
+                if ($tx->claimPaid()) {
                     $synced++;
                 }
-            } elseif (in_array($status, ['expire', 'cancel'])) {
+            } elseif ($tx->status === 'PENDING' && in_array($status, ['expire', 'cancel'])) {
                 $claimed = VoteTransaction::where('id', $tx->id)
                     ->where('status', 'PENDING')
                     ->update(['status' => AutoGoPay::mapStatus($status)]);
@@ -146,7 +146,7 @@ class Index extends Component
             }
         }
 
-        // Terapkan status ticket transactions
+        // Terapkan status ticket transactions (atomic claimPaid: PENDING/EXPIRED → PAID)
         foreach ($ticketBatch as $ticket) {
             $status = $statuses[$ticket->autogopay_transaction_id] ?? null;
 
@@ -159,7 +159,7 @@ class Index extends Component
                 if ($ticket->claimPaid()) {
                     $synced++;
                 }
-            } elseif (in_array($status, ['expire', 'cancel'])) {
+            } elseif ($ticket->status === 'PENDING' && in_array($status, ['expire', 'cancel'])) {
                 $claimed = Ticket::where('id', $ticket->id)
                     ->where('status', 'PENDING')
                     ->update(['status' => AutoGoPay::mapStatus($status)]);
@@ -176,7 +176,7 @@ class Index extends Component
             $message .= ", {$errors} gagal";
         }
         if ($remaining > 0) {
-            $message .= ". Masih ada {$remaining} transaksi PENDING — klik Sinkron lagi untuk lanjut";
+            $message .= ". Masih ada {$remaining} transaksi PENDING/EXPIRED — klik Sinkron lagi untuk lanjut";
         }
         $message .= '.';
 
@@ -255,18 +255,22 @@ class Index extends Component
             ->orderByDesc('id')
             ->paginate(20);
 
-        // Hitung Summary secara global untuk eventner ini
+        // Hitung Summary untuk eventner ini (mengikuti filter tanggal jika diisi)
+        $summaryScope = fn($q) => $q->where('eventner_id', $eventnerId)
+            ->when($this->dateFrom !== '', fn($sq) => $sq->whereDate('created_at', '>=', $this->dateFrom))
+            ->when($this->dateTo !== '', fn($sq) => $sq->whereDate('created_at', '<=', $this->dateTo));
+
         // 1. Total Transaksi PAID, Total Vote, Total Pendapatan
-        $summaryPaid = VoteTransaction::where('eventner_id', $eventnerId)
+        $summaryPaid = $summaryScope(VoteTransaction::query())
             ->where('status', 'PAID')
             ->selectRaw('COUNT(*) as trx_count, COALESCE(SUM(votes_earned), 0) as total_votes, COALESCE(SUM(amount), 0) as total_amount')
             ->first();
 
         // 2. Total Transaksi (seluruh status)
-        $totalTransactionsCount = VoteTransaction::where('eventner_id', $eventnerId)->count();
+        $totalTransactionsCount = $summaryScope(VoteTransaction::query())->count();
 
         // 3. Breakdown jumlah transaksi per status (PENDING, PAID, EXPIRED, FAILED)
-        $statusCounts = VoteTransaction::where('eventner_id', $eventnerId)
+        $statusCounts = $summaryScope(VoteTransaction::query())
             ->select('status', DB::raw('COUNT(*) as count'))
             ->groupBy('status')
             ->pluck('count', 'status')
