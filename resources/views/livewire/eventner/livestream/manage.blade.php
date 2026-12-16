@@ -102,35 +102,41 @@
                     </div>
                 @endif
 
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-2.5">
-                    <input type="text" wire:model.live="stageSearch" class="form-control form-control-sm" placeholder="Cari nama sekolah / kontingen..." style="max-width: 280px;">
-                    <button type="button" wire:click="nextRegistration" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" style="border-radius: 9px; font-weight: 600; font-size: 12px;">
-                        Berikutnya <i class="ti ti-arrow-right"></i>
-                    </button>
-                </div>
-
-                <div class="d-flex flex-wrap gap-2" style="max-height: 180px; overflow-y: auto;">
-                    @php
-                        $needle = mb_strtolower(trim($stageSearch));
-                        $filteredRegs = collect($registrations)->filter(function ($r) use ($needle) {
-                            if ($needle === '') return true;
-                            $name = mb_strtolower(($r->display_name ?? $r->nama_sekolah) . ' ' . $r->nama_sekolah);
-                            return str_contains($name, $needle);
-                        });
-                    @endphp
-                    @forelse($filteredRegs as $reg)
-                        @php $isOnStage = $stage_status === 'performing' && (int) $active_registration_id === (int) $reg->id; @endphp
-                        <button type="button"
-                                wire:click="setActiveRegistration({{ $reg->id }})"
-                                class="btn btn-sm d-inline-flex align-items-center gap-1.5 px-3 py-1.5 {{ $isOnStage ? 'btn-primary' : 'btn-outline-secondary' }}"
-                                style="border-radius: 9px; font-weight: 600; font-size: 12px;">
-                            @if($isOnStage)<i class="ti ti-live-photo"></i>@endif
-                            {{ $reg->display_name ?? $reg->nama_sekolah }}
+                @if(!$active_category_id)
+                    <div class="p-3 rounded-xl bg-light border text-xs text-muted">
+                        <i class="ti ti-info-circle me-1"></i> Pilih salah satu <strong>kategori aktif</strong> di atas terlebih dahulu untuk menampilkan daftar kontingen pada kategori tersebut.
+                    </div>
+                @else
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2.5">
+                        <input type="text" wire:model.live="stageSearch" class="form-control form-control-sm" placeholder="Cari nama sekolah / kontingen..." style="max-width: 280px;">
+                        <button type="button" wire:click="nextRegistration" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" style="border-radius: 9px; font-weight: 600; font-size: 12px;">
+                            Berikutnya <i class="ti ti-arrow-right"></i>
                         </button>
-                    @empty
-                        <span class="text-xs text-muted">Tidak ada kontingen yang cocok.</span>
-                    @endforelse
-                </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2" style="max-height: 180px; overflow-y: auto;">
+                        @php
+                            $needle = mb_strtolower(trim($stageSearch));
+                            $filteredRegs = collect($registrations)->filter(function ($r) use ($needle) {
+                                if ($needle === '') return true;
+                                $name = mb_strtolower(($r->display_name ?? $r->nama_sekolah) . ' ' . $r->nama_sekolah);
+                                return str_contains($name, $needle);
+                            });
+                        @endphp
+                        @forelse($filteredRegs as $reg)
+                            @php $isOnStage = $stage_status === 'performing' && (int) $active_registration_id === (int) $reg->id; @endphp
+                            <button type="button"
+                                    wire:click="setActiveRegistration({{ $reg->id }})"
+                                    class="btn btn-sm d-inline-flex align-items-center gap-1.5 px-3 py-1.5 {{ $isOnStage ? 'btn-primary' : 'btn-outline-secondary' }}"
+                                    style="border-radius: 9px; font-weight: 600; font-size: 12px;">
+                                @if($isOnStage)<i class="ti ti-live-photo"></i>@endif
+                                {{ $reg->display_name ?? $reg->nama_sekolah }}
+                            </button>
+                        @empty
+                            <span class="text-xs text-muted">Tidak ada kontingen yang cocok.</span>
+                        @endforelse
+                    </div>
+                @endif
             </div>
         </div>
     </div>

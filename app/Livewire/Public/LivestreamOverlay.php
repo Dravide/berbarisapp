@@ -136,8 +136,10 @@ class LivestreamOverlay extends Component
         $this->stageBreakLabel = $this->overlaySetting?->stage_break_label ?: 'Sedang Istirahat — Sesi berikutnya segera dimulai';
 
         $regId = $this->overlaySetting?->active_registration_id;
-        if ($this->stageStatus === 'performing' && $regId) {
+        $activeCatId = $this->overlaySetting?->active_category_id;
+        if ($this->stageStatus === 'performing' && $regId && $activeCatId) {
             $this->activeRegistration = Registration::where('eventner_id', $this->eventner->id)
+                ->where('competition_category_id', $activeCatId)
                 ->where('id', $regId)
                 ->with('competitionCategory.parent')
                 ->withSum(['voteTransactions as total_votes' => fn ($q) => $q->where('status', 'PAID')], 'votes_earned')

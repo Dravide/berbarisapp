@@ -51,8 +51,8 @@ class Manage extends Component
             abort(403, 'Anda belum memiliki data Event terdaftar.');
         }
 
-        $this->loadStats();
         $this->loadSettings();
+        $this->loadStats();
     }
 
     private function loadStats()
@@ -78,8 +78,13 @@ class Manage extends Component
 
     private function loadRegistrations(): void
     {
+        if (!$this->active_category_id) {
+            $this->registrations = collect();
+            return;
+        }
+
         $this->registrations = Registration::where('eventner_id', $this->eventner->id)
-            ->when($this->active_category_id, fn ($q) => $q->where('competition_category_id', $this->active_category_id))
+            ->where('competition_category_id', $this->active_category_id)
             ->with('competitionCategory.parent')
             ->orderBy('nama_sekolah')
             ->get();
@@ -137,8 +142,9 @@ class Manage extends Component
     public function setActiveRegistration($registrationId = null): void
     {
         $validId = null;
-        if ($registrationId !== null && $registrationId !== '') {
+        if ($registrationId !== null && $registrationId !== '' && $this->active_category_id) {
             $exists = Registration::where('eventner_id', $this->eventner->id)
+                ->where('competition_category_id', $this->active_category_id)
                 ->where('id', (int) $registrationId)
                 ->exists();
             if ($exists) {
@@ -189,7 +195,17 @@ class Manage extends Component
             }
         }
 
-        $this->overlaySetting->update(['active_category_id' => $validId]);
+        $updates = ['active_category_id' => $validId];
+        if ((int) $this->active_category_id !== (int) $validId) {
+            $updates['active_registration_id'] = null;
+            $this->active_registration_id = null;
+            if ($this->stage_status === 'performing') {
+                $updates['stage_status'] = 'hidden';
+                $this->stage_status = 'hidden';
+            }
+        }
+
+        $this->overlaySetting->update($updates);
         $this->active_category_id = $validId;
         $this->loadStats();
     }
