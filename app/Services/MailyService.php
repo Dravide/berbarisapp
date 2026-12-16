@@ -4,21 +4,20 @@ namespace App\Services;
 
 use App\Models\Ticket;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 class MailyService
 {
-    private string $apiKey;
-    private string $baseUrl;
     private string $from;
 
     public function __construct()
     {
-        $this->apiKey = config('maily.api_key');
-        $this->baseUrl = config('maily.endpoint');
-        $this->from = config('maily.from');
+        $configuredFrom = config('mail.from.address');
+        $this->from = ($configuredFrom && $configuredFrom !== 'hello@example.com')
+            ? $configuredFrom
+            : (string) config('maily.from', 'noreply@berbaris.app');
     }
 
     public function sendBookingConfirmation(
@@ -97,33 +96,7 @@ class MailyService
             </div>
         </div>";
 
-        try {
-            $response = Http::withHeaders([
-                'X-API-Key' => $this->apiKey,
-                'Content-Type' => 'application/json',
-            ])->post($this->baseUrl, [
-                'from' => $this->from,
-                'to' => $toEmail,
-                'subject' => "Booking {$eventName} - {$schoolName}",
-                'html' => $html,
-            ]);
-
-            if ($response->successful()) {
-                Log::info("Maily.id: Email sent to {$toEmail} for event {$eventName}");
-                return true;
-            }
-
-            Log::error("Maily.id: Failed to send email to {$toEmail}", [
-                'status' => $response->status(),
-                'body' => $response->body(),
-            ]);
-            return false;
-        } catch (\Exception $e) {
-            Log::error("Maily.id: Exception sending email to {$toEmail}", [
-                'message' => $e->getMessage(),
-            ]);
-            return false;
-        }
+        return $this->send($toEmail, "Booking {$eventName} - {$schoolName}", $html);
     }
 
     /**
@@ -254,35 +227,13 @@ class MailyService
             </div>
         </div>";
 
-        try {
-            $response = Http::withHeaders([
-                'X-API-Key' => $this->apiKey,
-                'Content-Type' => 'application/json',
-            ])->post($this->baseUrl, [
-                'from' => $this->from,
-                'to' => $ticket->buyer_email,
-                'subject' => "Tiket {$eventName} - {$ticket->order_code}",
-                'html' => $html,
-            ]);
+        $sent = $this->send($ticket->buyer_email, "Tiket {$eventName} - {$ticket->order_code}", $html);
 
-            if ($response->successful()) {
-                Cache::forever($cacheKey, true);
-                Log::info("Maily.id: Ticket email sent to {$ticket->buyer_email} for order {$ticket->order_code}");
-                return true;
-            }
-
-            Log::error("Maily.id: Failed to send ticket email to {$ticket->buyer_email}", [
-                'status' => $response->status(),
-                'body' => $response->body(),
-                'order' => $ticket->order_code,
-            ]);
-            return false;
-        } catch (\Exception $e) {
-            Log::error("Maily.id: Exception sending ticket email to {$ticket->buyer_email}", [
-                'message' => $e->getMessage(),
-            ]);
-            return false;
+        if ($sent) {
+            Cache::forever($cacheKey, true);
         }
+
+        return $sent;
     }
 
     /**
@@ -383,40 +334,30 @@ class MailyService
     }
 
     /**
-     * Helper — send raw email via Maily.id API.
+     * Helper — kirim email HTML melalui Laravel Mail (Sumopod SMTP / mailer aktif).
      */
     private function send(string $toEmail, string $subject, string $html): bool
     {
         // Jangan kirim email sungguhan saat testing / dinonaktifkan.
         if (! config('maily.enabled')) {
-            Log::info("Maily.id: suppressed (disabled) — {$toEmail} — {$subject}");
+            Log::info("Mail: suppressed (disabled) — {$toEmail} — {$subject}");
             return false;
         }
 
         try {
-            $response = Http::withHeaders([
-                'X-API-Key' => $this->apiKey,
-                'Content-Type' => 'application/json',
-            ])->post($this->baseUrl, [
-                'from' => $this->from,
-                'to' => $toEmail,
-                'subject' => $subject,
-                'html' => $html,
-            ]);
+            $fromAddress = $this->from;
+            $fromName = config('mail.from.name', config('app.name', 'Berbaris App'));
 
-            if ($response->successful()) {
-                Log::info("Maily.id: Email sent to {$toEmail} — {$subject}");
-                return true;
-            }
+            Mail::html($html, function ($message) use ($toEmail, $subject, $fromAddress, $fromName) {
+                $message->from($fromAddress, $fromName)
+                    ->to($toEmail)
+                    ->subject($subject);
+            });
 
-            Log::error("Maily.id: Failed to send email to {$toEmail}", [
-                'subject' => $subject,
-                'status' => $response->status(),
-                'body' => $response->body(),
-            ]);
-            return false;
-        } catch (\Exception $e) {
-            Log::error("Maily.id: Exception sending email to {$toEmail}", [
+            Log::info("Sumopod SMTP: Email sent to {$toEmail} — {$subject}");
+            return true;
+        } catch (\Throwable $e) {
+            Log::error("Sumopod SMTP: Exception sending email to {$toEmail}", [
                 'subject' => $subject,
                 'message' => $e->getMessage(),
             ]);
