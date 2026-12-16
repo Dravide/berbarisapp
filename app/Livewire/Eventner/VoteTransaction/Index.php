@@ -30,6 +30,10 @@ class Index extends Component
     public string $dateTo = '';
     public bool $showRevenue = false;
 
+    /** Hasil audit ulang transaksi PAID terhadap AutoGoPay (read-only). */
+    public ?array $paidAuditSummary = null;
+    public array $paidAuditAnomalies = [];
+
     protected $queryString = [
         'search' => ['except' => ''],
         'filterStatus' => ['except' => ''],
@@ -206,6 +210,102 @@ class Index extends Component
         ]);
 
         session()->flash('success', 'Transaksi voting berhasil dikonfirmasi sebagai PAID. Vote telah dihitung.');
+    }
+
+    public function verifyPaid(): void
+    {
+        $eventner = auth()->user()->eventner;
+        abort_unless($eventner, 403);
+
+        $paidRows = VoteTransaction::where('eventner_id', $eventner->id)
+            ->where('status', 'PAID')
+            ->when($this->dateFrom !== '', fn($q) => $q->whereDate('created_at', '>=', $this->dateFrom))
+            ->when($this->dateTo !== '', fn($q) => $q->whereDate('created_at', '<=', $this->dateTo))
+            ->orderByDesc('id')
+            ->get();
+
+        if ($paidRows->isEmpty()) {
+            $this->paidAuditSummary = ['checked' => 0, 'matched' => 0, 'anomalies' => 0];
+            $this->paidAuditAnomalies = [];
+            return;
+        }
+
+        $txnIds = $paidRows->pluck('autogopay_transaction_id')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        $service = new AutoGoPay();
+        $statuses = [];
+        foreach (array_chunk($txnIds, 50) as $chunk) {
+            $statuses += $service->checkStatusMany($chunk);
+        }
+
+        $matched = 0;
+        $anomalies = [];
+
+        foreach ($paidRows as $tx) {
+            if (!$tx->autogopay_transaction_id) {
+                $anomalies[] = [
+                    'id' => $tx->id,
+                    'voter' => $tx->voter_name ?: ($tx->voter_email ?: 'Anonim'),
+                    'amount' => (int) $tx->amount,
+                    'txn_id' => '-',
+                    'gateway_status' => 'Tanpa ID AutoGoPay (Manual)',
+                ];
+                continue;
+            }
+
+            $gwStatus = $statuses[$tx->autogopay_transaction_id] ?? null;
+            if ($gwStatus === 'settlement') {
+                $matched++;
+            } else {
+                $anomalies[] = [
+                    'id' => $tx->id,
+                    'voter' => $tx->voter_name ?: ($tx->voter_email ?: 'Anonim'),
+                    'amount' => (int) $tx->amount,
+                    'txn_id' => $tx->autogopay_transaction_id,
+                    'gateway_status' => $gwStatus ?? 'Gagal cek / Tidak ditemukan',
+                ];
+            }
+        }
+
+        $this->paidAuditSummary = [
+            'checked' => $paidRows->count(),
+            'matched' => $matched,
+            'anomalies' => count($anomalies),
+        ];
+        $this->paidAuditAnomalies = $anomalies;
+    }
+
+    public function revertPaidToExpired(int $id): void
+    {
+        $eventner = auth()->user()->eventner;
+        abort_unless($eventner, 403);
+
+        $tx = VoteTransaction::where('eventner_id', $eventner->id)
+            ->where('status', 'PAID')
+            ->findOrFail($id);
+
+        $tx->update(['status' => 'EXPIRED', 'paid_at' => null]);
+
+        $this->paidAuditAnomalies = array_values(array_filter(
+            $this->paidAuditAnomalies,
+            fn($row) => (int) $row['id'] !== $id
+        ));
+
+        if ($this->paidAuditSummary) {
+            $this->paidAuditSummary['anomalies'] = count($this->paidAuditAnomalies);
+        }
+
+        session()->flash('success', "Transaksi #{$id} dikembalikan ke status EXPIRED.");
+    }
+
+    public function closePaidAudit(): void
+    {
+        $this->paidAuditSummary = null;
+        $this->paidAuditAnomalies = [];
     }
 
     public function render()

@@ -131,21 +131,74 @@
     <div class="card w-100">
         <div class="card-header bg-light d-flex justify-content-between align-items-center">
             <h5 class="mb-0 fw-semibold"><i class="ti ti-receipt me-2"></i>Daftar Transaksi</h5>
-            <a href="{{ route('eventner.vote-transactions.csv', [
-                'search' => $search,
-                'filterStatus' => $filterStatus,
-                'filterRegistration' => $filterRegistration,
-                'dateFrom' => $dateFrom,
-                'dateTo' => $dateTo,
-            ]) }}" class="btn btn-sm btn-primary">
-                <i class="ti ti-file-export me-1"></i> Export CSV
-            </a>
-            <button class="btn btn-sm btn-warning" wire:click="syncPending" wire:loading.attr="disabled" wire:confirm="Sinkron transaksi PENDING & EXPIRED dengan AutoGoPay?">
-                <i class="ti ti-refresh me-1" wire:loading.remove wire:target="syncPending"></i>
-                <span wire:loading.remove wire:target="syncPending">Sinkron AutoGoPay</span>
-                <span wire:loading wire:target="syncPending"><span class="spinner-border spinner-border-sm me-1"></span> Mengecek...</span>
-            </button>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('eventner.vote-transactions.csv', [
+                    'search' => $search,
+                    'filterStatus' => $filterStatus,
+                    'filterRegistration' => $filterRegistration,
+                    'dateFrom' => $dateFrom,
+                    'dateTo' => $dateTo,
+                ]) }}" class="btn btn-sm btn-primary">
+                    <i class="ti ti-file-export me-1"></i> Export CSV
+                </a>
+                <button class="btn btn-sm btn-warning" wire:click="syncPending" wire:loading.attr="disabled" wire:confirm="Sinkron transaksi PENDING & EXPIRED dengan AutoGoPay?">
+                    <i class="ti ti-refresh me-1" wire:loading.remove wire:target="syncPending"></i>
+                    <span wire:loading.remove wire:target="syncPending">Sinkron AutoGoPay</span>
+                    <span wire:loading wire:target="syncPending"><span class="spinner-border spinner-border-sm me-1"></span> Mengecek...</span>
+                </button>
+                <button class="btn btn-sm btn-outline-info" wire:click="verifyPaid" wire:loading.attr="disabled" wire:confirm="Cek ulang seluruh transaksi PAID terhadap status AutoGoPay?">
+                    <i class="ti ti-shield-check me-1" wire:loading.remove wire:target="verifyPaid"></i>
+                    <span wire:loading.remove wire:target="verifyPaid">Cek Ulang PAID</span>
+                    <span wire:loading wire:target="verifyPaid"><span class="spinner-border spinner-border-sm me-1"></span> Mengaudit...</span>
+                </button>
+            </div>
         </div>
+        @if($paidAuditSummary !== null)
+            <div class="p-3 border-bottom bg-light-subtle">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <div class="small fw-semibold">
+                        Hasil Audit PAID vs AutoGoPay:
+                        <span class="badge bg-primary ms-1">Dicek: {{ $paidAuditSummary['checked'] }}</span>
+                        <span class="badge bg-success ms-1">Cocok (settlement): {{ $paidAuditSummary['matched'] }}</span>
+                        <span class="badge {{ $paidAuditSummary['anomalies'] > 0 ? 'bg-danger' : 'bg-secondary' }} ms-1">Perlu Perhatian: {{ $paidAuditSummary['anomalies'] }}</span>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" wire:click="closePaidAudit">Tutup</button>
+                </div>
+                @if(!empty($paidAuditAnomalies))
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered bg-white mb-0 small">
+                            <thead>
+                                <tr>
+                                    <th>Voter</th>
+                                    <th class="text-end">Nominal</th>
+                                    <th>ID AutoGoPay</th>
+                                    <th>Status di AutoGoPay</th>
+                                    <th class="text-end">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($paidAuditAnomalies as $row)
+                                    <tr>
+                                        <td>{{ $row['voter'] }}</td>
+                                        <td class="text-end">Rp {{ number_format($row['amount'], 0, ',', '.') }}</td>
+                                        <td class="font-monospace">{{ $row['txn_id'] }}</td>
+                                        <td><span class="badge bg-danger-subtle text-danger">{{ $row['gateway_status'] }}</span></td>
+                                        <td class="text-end">
+                                            <button type="button"
+                                                    class="btn btn-xs btn-outline-danger py-0 px-2"
+                                                    wire:click="revertPaidToExpired({{ $row['id'] }})"
+                                                    wire:confirm="Kembalikan transaksi ini ke EXPIRED?">
+                                                Tandai EXPIRED
+                                            </button>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </div>
+        @endif
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table align-middle text-nowrap mb-0">
