@@ -589,205 +589,195 @@
                             </div>
                         @endif
                     @else
-                        {{-- VIEW B: Participants list --}}
+                        {{-- VIEW B: Participants list (Editorial Matchday Standings — distinct from classic podium) --}}
                         @php
-                            $top3 = collect();
-                            if (!$search && $participants->count() > 0) {
-                                $top3 = $participants->take(3);
-                            }
+                            $top3 = $participants->values()->take(3);
+                            $leader = $top3->get(0);
+                            $second = $top3->get(1);
+                            $third = $top3->get(2);
+                            $maxVotes = max(1, (int) ($leader->total_votes ?? 1));
                         @endphp
 
-                        <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
-                            <div class="flex items-center gap-3">
-                                <button wire:click="backToCategories" class="flex h-10 w-10 items-center justify-center rounded-xl border border-outline-variant/60 bg-white hover:bg-primary/5 transition text-on-surface-variant cursor-pointer">
-                                    <i class="ti ti-arrow-left text-lg"></i>
+                        {{-- Top Navigation & Deadline --}}
+                        <div class="flex items-center justify-between flex-wrap gap-3 mb-5 arena-enter">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <button wire:click="backToCategories" class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-outline-variant/60 bg-white px-3 text-xs font-bold text-deep-slate hover:border-primary hover:text-primary transition cursor-pointer shrink-0">
+                                    <i class="ti ti-arrow-left text-sm"></i>
+                                    <span>Semua Kategori</span>
                                 </button>
-                                <nav class="text-sm font-medium text-on-surface-variant flex items-center gap-1.5">
-                                    <span>Kategori</span>
-                                    <span class="text-outline-variant">/</span>
-                                    <strong class="text-primary font-bold">{{ $selectedCategory?->full_name }}</strong>
-                                </nav>
+                                <span class="text-xs font-bold text-primary truncate">{{ $selectedCategory?->full_name }}</span>
                             </div>
                             @if($eventner->vote_active && $eventner->vote_end && \Carbon\Carbon::parse($eventner->vote_end)->isFuture())
                                 <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant bg-surface-container-low px-3 py-1.5 rounded-full border border-outline-variant/40">
                                     <i class="ti ti-clock-hour-4 text-primary"></i>
-                                    <span>Batas Vote: <strong class="text-deep-slate">{{ \Carbon\Carbon::parse($eventner->vote_end)->translatedFormat('d M Y, H:i') }} WIB</strong></span>
+                                    <span>Tutup: <strong class="text-deep-slate">{{ \Carbon\Carbon::parse($eventner->vote_end)->translatedFormat('d M Y, H:i') }} WIB</strong></span>
                                 </span>
                             @endif
                         </div>
 
-                        {{-- ========== VOTE LEADERBOARD PODIUM (Dark Arena Stage) ========== --}}
-                        @if($top3->isNotEmpty())
-                            @php
-                                $rank1 = $top3->values()->get(0);
-                                $rank2 = $top3->values()->get(1);
-                                $rank3 = $top3->values()->get(2);
-                            @endphp
-                            <div class="rounded-2xl mb-8 bg-[#0b1120] text-white border border-white/10 border-b-4 border-b-secondary overflow-hidden shadow-lg arena-enter">
-                                <div class="flex items-center justify-between px-4 sm:px-6 pt-5 pb-3 border-b border-white/10">
-                                    <span class="text-xs font-bold uppercase tracking-wider text-secondary inline-flex items-center gap-1.5">
-                                        <i class="ti ti-flame text-sm"></i> Pimpinan Klasemen Live
+                        {{-- ========== MATCHDAY LIVE STANDINGS BOARD (Top 3) ========== --}}
+                        @if(!$search && $top3->isNotEmpty())
+                            <div class="rounded-2xl mb-7 bg-[#0b1120] text-white border border-white/10 border-b-4 border-b-secondary p-4 sm:p-6 shadow-lg arena-enter">
+                                <div class="flex items-center justify-between gap-2 mb-4">
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-secondary">
+                                        <i class="ti ti-chart-bar text-sm"></i> Klasemen Sementara Top 3
                                     </span>
-                                    <span class="text-[11px] font-semibold text-white/60">Ketuk tim untuk vote</span>
+                                    <span class="text-[11px] text-white/60 font-medium">{{ $participants->count() }} kontingen</span>
                                 </div>
 
-                                <div class="flex items-end justify-center gap-2 sm:gap-5 max-w-lg mx-auto px-3 sm:px-6 pt-6 pb-0">
-
-                                    {{-- 2nd Place --}}
-                                    <div class="flex flex-col items-center flex-1 min-w-0 max-w-[140px]">
-                                        @if($rank2)
-                                            <div wire:click="selectTeam({{ $rank2->id }})" class="flex flex-col items-center cursor-pointer group w-full min-w-0">
-                                                @if($rank2->logo_sekolah)
-                                                    <img src="{{ asset('storage/' . $rank2->logo_sekolah) }}" alt="" class="h-12 w-12 sm:h-16 sm:w-16 rounded-full object-cover border-2 border-slate-300 shadow-md mb-2 transition group-hover:scale-105 {{ $selectedRegistrationId == $rank2->id ? 'ring-4 ring-secondary ring-offset-2 ring-offset-[#0b1120]' : '' }}">
+                                <div class="grid gap-3 md:grid-cols-12 items-stretch">
+                                    {{-- #1 Leader Spotlight --}}
+                                    @if($leader)
+                                        @php $leadMargin = $second ? max(0, (int) $leader->total_votes - (int) $second->total_votes) : 0; @endphp
+                                        <div wire:click="selectTeam({{ $leader->id }})"
+                                             class="md:col-span-6 min-w-0 rounded-xl bg-white/8 hover:bg-white/12 border p-4 cursor-pointer transition flex flex-col justify-between gap-3 {{ $selectedRegistrationId == $leader->id ? 'border-secondary ring-2 ring-secondary/40' : 'border-white/15' }}">
+                                            <div class="flex items-start justify-between gap-2">
+                                                <span class="inline-flex items-center gap-1 rounded-md bg-secondary text-slate-900 px-2 py-0.5 font-mono text-[11px] font-extrabold">
+                                                    #01 MEMIMPIN
+                                                </span>
+                                                @if($second && $leadMargin > 0)
+                                                    <span class="text-[11px] font-semibold text-secondary">+{{ number_format($leadMargin, 0, ',', '.') }} unggul</span>
+                                                @endif
+                                            </div>
+                                            <div class="flex items-center gap-3 min-w-0">
+                                                @if($leader->logo_sekolah)
+                                                    <img src="{{ asset('storage/' . $leader->logo_sekolah) }}" alt="" class="h-14 w-14 rounded-xl object-cover border border-white/20 shrink-0">
                                                 @else
-                                                    <div class="flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-white/10 text-slate-200 border-2 border-slate-300 shadow-md mb-2 {{ $selectedRegistrationId == $rank2->id ? 'ring-4 ring-secondary ring-offset-2 ring-offset-[#0b1120]' : '' }}">
-                                                        <i class="ti ti-school text-xl sm:text-2xl"></i>
+                                                    <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-white/10 text-secondary border border-white/15 shrink-0">
+                                                        <i class="ti ti-school text-2xl"></i>
                                                     </div>
                                                 @endif
-                                                <h4 class="text-[11px] sm:text-sm font-bold text-white text-center leading-tight mb-1 line-clamp-2 w-full break-words transition group-hover:text-secondary">{{ $rank2->display_name }}</h4>
-                                                <span class="font-mono font-extrabold text-secondary text-xs sm:text-sm mb-0.5">{{ number_format($rank2->total_votes ?? 0, 0, ',', '.') }}</span>
-                                                <span class="text-[9px] font-bold text-white/60 uppercase tracking-wider">Vote</span>
-                                                <div class="w-full bg-slate-700/80 border border-white/15 border-b-0 rounded-t-xl mt-2.5 flex items-center justify-center arena-podium-rise" style="height: 74px;">
-                                                    <span class="font-display text-2xl sm:text-3xl font-extrabold text-slate-200">2</span>
+                                                <div class="min-w-0 flex-1">
+                                                    <h3 class="font-display text-base font-extrabold text-white leading-snug line-clamp-2 m-0 break-words">{{ $leader->display_name }}</h3>
+                                                    <span class="text-xs text-white/65 block truncate mt-0.5">Pelatih: {{ $leader->nama_pelatih ?? '—' }}</span>
                                                 </div>
                                             </div>
-                                        @else
-                                            <div class="w-full bg-white/5 border border-white/10 border-b-0 rounded-t-xl" style="height: 74px;"></div>
-                                        @endif
-                                    </div>
+                                            <div class="flex items-center justify-between pt-2 border-t border-white/10">
+                                                <div>
+                                                    <span class="font-mono text-xl font-extrabold text-white">{{ number_format($leader->total_votes ?? 0, 0, ',', '.') }}</span>
+                                                    <span class="text-[11px] text-white/60 ml-1">suara</span>
+                                                </div>
+                                                <span class="rounded-lg px-2.5 py-1 text-xs font-bold {{ $selectedRegistrationId == $leader->id ? 'bg-secondary text-slate-900' : 'bg-white/15 text-white' }}">
+                                                    {{ $selectedRegistrationId == $leader->id ? 'Dipilih ✓' : 'Pilih Tim' }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    @endif
 
-                                    {{-- 1st Place --}}
-                                    <div class="flex flex-col items-center flex-1 min-w-0 max-w-[160px]">
-                                        @if($rank1)
-                                            <div wire:click="selectTeam({{ $rank1->id }})" class="flex flex-col items-center cursor-pointer group w-full min-w-0">
-                                                <div class="relative mb-2">
-                                                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
-                                                        <i class="ti ti-crown-filled text-amber-400 text-xl sm:text-2xl drop-shadow-sm"></i>
-                                                    </div>
-                                                    @if($rank1->logo_sekolah)
-                                                        <img src="{{ asset('storage/' . $rank1->logo_sekolah) }}" alt="" class="h-16 w-16 sm:h-20 sm:w-20 rounded-full object-cover border-3 border-amber-400 shadow-lg ring-4 ring-amber-400/20 transition group-hover:scale-105 {{ $selectedRegistrationId == $rank1->id ? 'ring-4 ring-secondary ring-offset-2 ring-offset-[#0b1120]' : '' }}">
-                                                    @else
-                                                        <div class="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-amber-500/20 text-amber-300 border-3 border-amber-400 shadow-lg ring-4 ring-amber-400/20 {{ $selectedRegistrationId == $rank1->id ? 'ring-4 ring-secondary ring-offset-2 ring-offset-[#0b1120]' : '' }}">
-                                                            <i class="ti ti-school text-2xl sm:text-3xl"></i>
+                                    {{-- #2 & #3 Challengers --}}
+                                    <div class="md:col-span-6 min-w-0 flex flex-col gap-3 justify-between">
+                                        @foreach([$second, $third] as $idx => $challenger)
+                                            @if($challenger)
+                                                @php
+                                                    $pos = $idx + 2;
+                                                    $gap = max(0, (int) ($leader->total_votes ?? 0) - (int) $challenger->total_votes);
+                                                    $pct = min(100, round(((int) $challenger->total_votes / $maxVotes) * 100));
+                                                @endphp
+                                                <div wire:click="selectTeam({{ $challenger->id }})"
+                                                     class="rounded-xl bg-white/5 hover:bg-white/10 border p-3.5 cursor-pointer transition min-w-0 {{ $selectedRegistrationId == $challenger->id ? 'border-secondary ring-2 ring-secondary/40' : 'border-white/10' }}">
+                                                    <div class="flex items-center gap-3 min-w-0">
+                                                        <span class="font-mono text-xs font-extrabold px-2 py-1 rounded-md shrink-0 {{ $pos === 2 ? 'bg-slate-200 text-slate-900' : 'bg-sky-300 text-slate-900' }}">
+                                                            #0{{ $pos }}
+                                                        </span>
+                                                        @if($challenger->logo_sekolah)
+                                                            <img src="{{ asset('storage/' . $challenger->logo_sekolah) }}" alt="" class="h-10 w-10 rounded-lg object-cover border border-white/15 shrink-0">
+                                                        @else
+                                                            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-white/75 border border-white/15 shrink-0">
+                                                                <i class="ti ti-school text-lg"></i>
+                                                            </div>
+                                                        @endif
+                                                        <div class="min-w-0 flex-1">
+                                                            <h4 class="text-xs sm:text-sm font-bold text-white truncate m-0">{{ $challenger->display_name }}</h4>
+                                                            <span class="text-[11px] text-white/60 block truncate">
+                                                                {{ number_format($challenger->total_votes ?? 0, 0, ',', '.') }} suara
+                                                                @if($gap > 0) &middot; selisih {{ number_format($gap, 0, ',', '.') }} @endif
+                                                            </span>
                                                         </div>
-                                                    @endif
-                                                </div>
-                                                <h4 class="text-xs sm:text-sm font-bold text-white text-center leading-tight mb-1 line-clamp-2 w-full break-words transition group-hover:text-secondary">{{ $rank1->display_name }}</h4>
-                                                <span class="font-mono font-extrabold text-amber-300 text-sm sm:text-base mb-0.5">{{ number_format($rank1->total_votes ?? 0, 0, ',', '.') }}</span>
-                                                <span class="text-[9px] font-bold text-white/60 uppercase tracking-wider">Vote</span>
-                                                <div class="w-full bg-amber-400/90 border border-amber-300 border-b-0 rounded-t-xl mt-2.5 flex items-center justify-center arena-podium-rise" style="height: 102px;">
-                                                    <span class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900">1</span>
-                                                </div>
-                                            </div>
-                                        @endif
-                                    </div>
-
-                                    {{-- 3rd Place --}}
-                                    <div class="flex flex-col items-center flex-1 min-w-0 max-w-[140px]">
-                                        @if($rank3)
-                                            <div wire:click="selectTeam({{ $rank3->id }})" class="flex flex-col items-center cursor-pointer group w-full min-w-0">
-                                                @if($rank3->logo_sekolah)
-                                                    <img src="{{ asset('storage/' . $rank3->logo_sekolah) }}" alt="" class="h-12 w-12 sm:h-16 sm:w-16 rounded-full object-cover border-2 border-sky-400 shadow-md mb-2 transition group-hover:scale-105 {{ $selectedRegistrationId == $rank3->id ? 'ring-4 ring-secondary ring-offset-2 ring-offset-[#0b1120]' : '' }}">
-                                                @else
-                                                    <div class="flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-sky-500/20 text-sky-300 border-2 border-sky-400 shadow-md mb-2 {{ $selectedRegistrationId == $rank3->id ? 'ring-4 ring-secondary ring-offset-2 ring-offset-[#0b1120]' : '' }}">
-                                                        <i class="ti ti-school text-xl sm:text-2xl"></i>
+                                                        <span class="rounded-lg px-2 py-1 text-[11px] font-bold shrink-0 {{ $selectedRegistrationId == $challenger->id ? 'bg-secondary text-slate-900' : 'bg-white/10 text-white/90' }}">
+                                                            {{ $selectedRegistrationId == $challenger->id ? 'Dipilih ✓' : 'Pilih' }}
+                                                        </span>
                                                     </div>
-                                                @endif
-                                                <h4 class="text-[11px] sm:text-sm font-bold text-white text-center leading-tight mb-1 line-clamp-2 w-full break-words transition group-hover:text-secondary">{{ $rank3->display_name }}</h4>
-                                                <span class="font-mono font-extrabold text-sky-300 text-xs sm:text-sm mb-0.5">{{ number_format($rank3->total_votes ?? 0, 0, ',', '.') }}</span>
-                                                <span class="text-[9px] font-bold text-white/60 uppercase tracking-wider">Vote</span>
-                                                <div class="w-full bg-sky-700/70 border border-sky-400/40 border-b-0 rounded-t-xl mt-2.5 flex items-center justify-center arena-podium-rise" style="height: 56px;">
-                                                    <span class="font-display text-2xl sm:text-3xl font-extrabold text-sky-200">3</span>
+                                                    <div class="mt-2.5 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                                                        <div class="h-full rounded-full {{ $pos === 2 ? 'bg-slate-300' : 'bg-sky-400' }}" style="width: {{ $pct }}%"></div>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        @else
-                                            <div class="w-full bg-white/5 border border-white/10 border-b-0 rounded-t-xl" style="height: 56px;"></div>
-                                        @endif
+                                            @endif
+                                        @endforeach
                                     </div>
-
                                 </div>
                             </div>
                         @endif
 
-                        {{-- ===== DIVIDER ===== --}}
-                        <div class="flex items-center gap-3 my-6">
-                            <div class="flex-1 h-px bg-outline-variant/40"></div>
-                            <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-center">
-                                <i class="ti ti-user-plus text-primary me-1"></i> Pilih Kontingen Untuk Voting
-                            </span>
-                            <div class="flex-1 h-px bg-outline-variant/40"></div>
-                        </div>
+                        {{-- ========== RANKED LEADERBOARD LIST (Single-Column Interactive Rows) ========== --}}
+                        <div class="surface-card overflow-hidden arena-enter-d1">
+                            <div class="p-4 sm:px-5 border-b border-outline-variant/40 bg-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <h3 class="font-display text-base font-bold text-deep-slate m-0">Daftar Kontingen</h3>
+                                    <span class="chip py-0.5 px-2.5 text-xs font-bold leading-normal">{{ $participants->count() }}</span>
+                                </div>
+                                <div class="relative w-full sm:w-64">
+                                    <i class="ti ti-search absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm pointer-events-none"></i>
+                                    <input type="text" wire:model.live.debounce.300ms="search" placeholder="Cari sekolah / kontingen..." class="w-full rounded-xl border border-outline-variant/50 bg-white pl-9 pr-3 py-2 text-xs font-medium text-deep-slate focus:outline-none focus:border-primary">
+                                </div>
+                            </div>
 
-                        {{-- Search Input --}}
-                        <div class="mb-6 relative">
-                            <i class="ti ti-search absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg"></i>
-                            <input type="text" wire:model.live.debounce.300ms="search" placeholder="Cari nama sekolah / kontingen..." class="field-input w-full pl-11">
-                        </div>
+                            <div class="divide-y divide-outline-variant/30">
+                                @forelse($participants as $reg)
+                                    @php
+                                        $rank = $loop->index + 1;
+                                        $votePct = $reg->total_votes > 0 ? min(100, round(($reg->total_votes / $maxVotes) * 100)) : 0;
+                                        $isSelected = $selectedRegistrationId == $reg->id;
+                                    @endphp
+                                    <div @if($eventner->vote_active) wire:click="selectTeam({{ $reg->id }})" @endif
+                                         class="p-4 sm:px-5 transition duration-150 {{ $eventner->vote_active ? 'cursor-pointer' : '' }} {{ $isSelected ? 'bg-primary/5 border-l-4 border-l-primary' : 'hover:bg-surface-container-lowest' }}">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            {{-- Rank Ticket --}}
+                                            <span class="font-mono text-xs font-extrabold w-8 h-8 rounded-lg flex items-center justify-center shrink-0 {{ $rank === 1 ? 'bg-amber-400 text-slate-900' : ($rank <= 3 ? 'bg-slate-800 text-white' : 'bg-surface-container text-on-surface-variant') }}">
+                                                {{ str_pad($rank, 2, '0', STR_PAD_LEFT) }}
+                                            </span>
 
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="font-display text-base font-bold text-deep-slate">Pilih Kontingen</h3>
-                            <span class="chip py-0.5 px-2.5 text-xs font-bold leading-normal">{{ $participants->count() }} kontingen</span>
-                        </div>
-
-                        @php $maxVotes = max(1, (int) $participants->max('total_votes')); @endphp
-                        <div class="grid gap-3 grid-cols-1 sm:grid-cols-2">
-                            @forelse($participants as $reg)
-                                @php
-                                    $rank = $loop->index + 1;
-                                    $votePct = $reg->total_votes > 0 ? min(100, round(($reg->total_votes / $maxVotes) * 100)) : 0;
-                                @endphp
-                                @if($eventner->vote_active)
-                                    <div wire:click="selectTeam({{ $reg->id }})"
-                                         class="surface-card min-w-0 cursor-pointer p-4 transition duration-200 {{ $selectedRegistrationId == $reg->id ? 'ring-2 ring-primary bg-primary/5 border-transparent shadow-md' : 'border-outline-variant/50 hover:-translate-y-0.5 hover:shadow-sm' }}">
-                                @else
-                                    <div class="surface-card min-w-0 p-4 border-outline-variant/50">
-                                @endif
-                                    <div class="flex items-center gap-3 min-w-0">
-                                        <div class="relative shrink-0">
+                                            {{-- Logo --}}
                                             @if($reg->logo_sekolah)
-                                                <img src="{{ asset('storage/' . $reg->logo_sekolah) }}" alt="" class="h-11 w-11 rounded-full object-cover border border-outline-variant/30">
+                                                <img src="{{ asset('storage/' . $reg->logo_sekolah) }}" alt="" class="h-10 w-10 rounded-xl object-cover border border-outline-variant/30 shrink-0">
                                             @else
-                                                <div class="flex h-11 w-11 items-center justify-center rounded-full bg-primary/5 text-primary border border-outline-variant/30">
-                                                    <i class="ti ti-school text-xl"></i>
+                                                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/5 text-primary border border-outline-variant/30 shrink-0">
+                                                    <i class="ti ti-school text-lg"></i>
                                                 </div>
                                             @endif
-                                            @if($selectedRegistrationId == $reg->id)
-                                                <span class="absolute -top-1 -right-1 h-5 w-5 bg-primary text-white border-2 border-white rounded-full flex items-center justify-center shadow-sm">
-                                                    <i class="ti ti-check text-[9px] font-bold"></i>
+
+                                            {{-- Info + Share Bar --}}
+                                            <div class="flex-1 min-w-0">
+                                                <h4 class="text-sm font-bold text-deep-slate leading-tight mb-0.5 truncate">{{ $reg->display_name }}</h4>
+                                                <span class="text-xs text-on-surface-variant block truncate">Pelatih: {{ $reg->nama_pelatih ?? '—' }}</span>
+                                                <div class="mt-1.5 h-1 w-full rounded-full bg-surface-container overflow-hidden">
+                                                    <div class="h-full rounded-full {{ $isSelected ? 'bg-primary' : 'bg-amber-400' }}" style="width: {{ $votePct }}%"></div>
+                                                </div>
+                                            </div>
+
+                                            {{-- Votes & Select Action --}}
+                                            <div class="flex flex-col items-end gap-1 shrink-0">
+                                                <span class="font-mono text-xs sm:text-sm font-extrabold text-deep-slate">
+                                                    {{ number_format($reg->total_votes ?? 0, 0, ',', '.') }}
+                                                    <span class="text-[10px] font-sans font-semibold text-on-surface-variant">vote</span>
                                                 </span>
-                                            @else
-                                                @if($rank <= 3)
-                                                    <span class="absolute -top-1 -right-1 h-5 w-5 rounded-full flex items-center justify-center text-[9px] font-bold text-white shadow-sm border-2 border-white" style="background-color: {{ $rank === 1 ? '#f59e0b' : ($rank === 2 ? '#94a3b8' : '#cd7f32') }}">
-                                                        {{ $rank }}
-                                                    </span>
-                                                @else
-                                                    <span class="absolute -top-1 -right-1 h-5 w-5 rounded-full flex items-center justify-center text-[9px] font-bold text-on-surface-variant bg-surface-container border border-outline-variant/30 shadow-sm">
-                                                        {{ $rank }}
+                                                @if($eventner->vote_active)
+                                                    <span class="rounded-md px-2 py-0.5 text-[11px] font-bold {{ $isSelected ? 'bg-primary text-white' : 'bg-surface-container text-deep-slate' }}">
+                                                        {{ $isSelected ? 'Dipilih ✓' : 'Pilih' }}
                                                     </span>
                                                 @endif
-                                            @endif
+                                            </div>
                                         </div>
-                                        <div class="flex-1 min-w-0">
-                                            <h4 class="text-sm font-bold text-deep-slate leading-tight mb-0.5 truncate">{{ $reg->display_name }}</h4>
-                                            <span class="text-xs text-on-surface-variant block truncate">Pelatih: {{ $reg->nama_pelatih ?? '—' }}</span>
+                                    </div>
+                                @empty
+                                    <div class="text-center py-10 px-4">
+                                        <div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary/5 text-primary mx-auto mb-3">
+                                            <i class="ti ti-search text-xl"></i>
                                         </div>
-                                        <span class="chip py-1 px-2.5 !text-[11px] shrink-0 inline-flex items-center gap-1 bg-amber-500/10 !text-amber-700 font-mono font-bold" title="Total Vote Terkumpul">
-                                            <i class="ti ti-heart-filled text-xs text-amber-600"></i> {{ number_format($reg->total_votes ?? 0, 0, ',', '.') }}
-                                        </span>
+                                        <p class="text-sm font-semibold text-on-surface-variant mb-2">Tidak ada kontingen ditemukan.</p>
+                                        <button wire:click="$set('search', '')" class="text-xs font-bold text-primary bg-transparent border-none cursor-pointer hover:underline">Hapus Pencarian</button>
                                     </div>
-                                    <div class="mt-2.5 h-1.5 w-full rounded-full bg-surface-container overflow-hidden">
-                                        <div class="h-full rounded-full transition-all duration-300 {{ $selectedRegistrationId == $reg->id ? 'bg-primary' : 'bg-amber-400' }}" style="width: {{ $votePct }}%"></div>
-                                    </div>
-                                </div>
-                            @empty
-                                <div class="col-span-full text-center py-10 bg-white border border-outline-variant/40 rounded-2xl">
-                                    <div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary/5 text-primary mx-auto mb-3">
-                                        <i class="ti ti-search text-xl"></i>
-                                    </div>
-                                    <p class="text-sm font-semibold text-on-surface-variant mb-2">Tidak ada kontingen ditemukan.</p>
-                                    <button wire:click="$set('search', '')" class="text-xs font-bold text-primary bg-transparent border-none cursor-pointer hover:underline">Hapus Pencarian</button>
-                                </div>
-                            @endforelse
+                                @endforelse
+                            </div>
                         </div>
 
                         {{-- Mobile-only inline form --}}
