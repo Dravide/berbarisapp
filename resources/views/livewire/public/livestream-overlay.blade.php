@@ -26,45 +26,148 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        if (typeof anime !== 'function') return;
+    (() => {
+        const seenComments = new Set();
+        const prevRanks = new Map();
+        const prevVotes = new Map();
+        let prevTotalVotes = null;
+        let initialized = false;
 
-        document.querySelectorAll('[data-ov-stagger]').forEach((grup) => {
-            anime({
-                targets: grup.children,
-                translateY: [10, 0],
-                opacity: [0, 1],
-                delay: anime.stagger(50),
-                duration: 480,
-                easing: 'easeOutQuart',
-            });
-        });
-
-        anime({
-            targets: '#ov-chroma-logo',
-            opacity: [0.05, 0.09],
-            direction: 'alternate',
-            duration: 3400,
-            loop: true,
-            easing: 'easeInOutSine',
-        });
-
-        document.querySelectorAll('[data-ov-count]').forEach((el) => {
-            const target = parseFloat(el.dataset.ovCount) || 0;
-            const dec = parseInt(el.dataset.ovDecimals || '0', 10);
-            const obj = { v: 0 };
+        function animateNumber(el, from, to) {
+            if (typeof anime !== 'function') {
+                el.textContent = Number(to).toLocaleString('id-ID');
+                return;
+            }
+            const obj = { v: from };
             anime({
                 targets: obj,
-                v: target,
-                duration: 1200,
-                delay: 350,
+                v: to,
+                duration: 850,
                 easing: 'easeOutQuart',
                 update: () => {
-                    el.textContent = obj.v.toLocaleString('id-ID', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+                    el.textContent = Math.round(obj.v).toLocaleString('id-ID');
                 },
             });
+        }
+
+        function syncAndAnimate(isInitial) {
+            document.querySelectorAll('[data-ov-comment-id]').forEach((el) => {
+                const id = el.dataset.ovCommentId;
+                if (!id) return;
+                if (!isInitial && !seenComments.has(id)) {
+                    if (typeof anime === 'function') {
+                        anime({
+                            targets: el,
+                            translateY: [-14, 0],
+                            opacity: [0, 1],
+                            scale: [0.97, 1],
+                            duration: 520,
+                            easing: 'easeOutBack',
+                        });
+                    }
+                    el.style.borderColor = 'var(--ov-accent-text)';
+                    setTimeout(() => { el.style.borderColor = ''; }, 2200);
+                }
+                seenComments.add(id);
+            });
+
+            document.querySelectorAll('[data-ov-id]').forEach((el) => {
+                const id = el.dataset.ovId;
+                const rank = parseInt(el.dataset.ovRank || '0', 10);
+                const votes = parseInt(el.dataset.ovVotes || '0', 10);
+                const valEl = el.querySelector('[data-ov-vote-val]');
+
+                if (!isInitial && prevVotes.has(id)) {
+                    const oldV = prevVotes.get(id);
+                    const oldR = prevRanks.get(id);
+
+                    if (valEl && oldV !== votes) {
+                        animateNumber(valEl, oldV, votes);
+                    }
+
+                    if (typeof anime === 'function' && oldR && rank !== oldR) {
+                        const movedUp = rank < oldR;
+                        anime({
+                            targets: el,
+                            translateY: [movedUp ? 26 : -20, 0],
+                            duration: 600,
+                            easing: 'easeOutExpo',
+                        });
+                        if (movedUp) {
+                            el.style.borderColor = '#22c55e';
+                            setTimeout(() => { el.style.borderColor = ''; }, 2400);
+                        }
+                    }
+                }
+
+                prevRanks.set(id, rank);
+                prevVotes.set(id, votes);
+            });
+
+            document.querySelectorAll('[data-ov-total-votes]').forEach((el) => {
+                const total = parseInt(el.dataset.ovTotalVotes || '0', 10);
+                if (!isInitial && prevTotalVotes !== null && prevTotalVotes !== total) {
+                    animateNumber(el, prevTotalVotes, total);
+                }
+                prevTotalVotes = total;
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof anime === 'function') {
+                document.querySelectorAll('[data-ov-stagger]').forEach((grup) => {
+                    anime({
+                        targets: grup.children,
+                        translateY: [10, 0],
+                        opacity: [0, 1],
+                        delay: anime.stagger(50),
+                        duration: 480,
+                        easing: 'easeOutQuart',
+                    });
+                });
+
+                anime({
+                    targets: '#ov-chroma-logo',
+                    opacity: [0.05, 0.09],
+                    direction: 'alternate',
+                    duration: 3400,
+                    loop: true,
+                    easing: 'easeInOutSine',
+                });
+
+                document.querySelectorAll('[data-ov-count]').forEach((el) => {
+                    const target = parseFloat(el.dataset.ovCount) || 0;
+                    const dec = parseInt(el.dataset.ovDecimals || '0', 10);
+                    const obj = { v: 0 };
+                    anime({
+                        targets: obj,
+                        v: target,
+                        duration: 1200,
+                        delay: 350,
+                        easing: 'easeOutQuart',
+                        update: () => {
+                            el.textContent = obj.v.toLocaleString('id-ID', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+                        },
+                    });
+                });
+            }
+
+            syncAndAnimate(true);
+            initialized = true;
         });
-    });
+
+        document.addEventListener('livewire:init', () => {
+            if (typeof Livewire !== 'undefined' && typeof Livewire.hook === 'function') {
+                Livewire.hook('commit', ({ succeed }) => {
+                    succeed(() => {
+                        requestAnimationFrame(() => {
+                            if (initialized) syncAndAnimate(false);
+                        });
+                    });
+                });
+            }
+        });
+    })();
 </script>
 
 <style>
@@ -345,12 +448,12 @@
     {{-- COMMENTS MODE --}}
     {{-- ============================================================ --}}
     @elseif($mode === 'comments')
-        <main style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 48px 120px; overflow: hidden; background: var(--ov-bg);" wire:poll.10s="refreshVoteData">
+        <main style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 48px 120px; overflow: hidden; background: var(--ov-bg); position: relative;" wire:poll.3s="refreshVoteData">
             @php $comsC = array_slice($overlayComments ?? [], 0, 6); @endphp
             <div style="display: flex; flex-direction: column-reverse; gap: 16px; max-width: 760px; width: 100%;" data-ov-stagger>
                 @forelse($comsC as $c)
                     @php $initial = strtoupper(mb_substr(trim($c['voter_name'] ?? '?'), 0, 1)); @endphp
-                    <div class="ov-panel" style="padding: 18px 24px; display: flex; align-items: flex-start; gap: 16px;">
+                    <div class="ov-panel" wire:key="com-comments-{{ $c['id'] ?? $loop->index }}" data-ov-comment-id="{{ $c['id'] ?? $loop->index }}" style="padding: 18px 24px; display: flex; align-items: flex-start; gap: 16px;">
                         <span class="ov-avatar-init ov-num" style="width: 42px; height: 42px; font-size: 15px;">{{ $initial }}</span>
                         <div style="flex: 1; min-width: 0;">
                             <div style="display: flex; align-items: center; gap: 10px;">
@@ -366,13 +469,26 @@
                     </div>
                 @endforelse
             </div>
+
+            @if($voteQrUri)
+                <div class="ov-panel" style="position: absolute; bottom: 48px; right: 120px; padding: 14px 18px; display: flex; align-items: center; gap: 14px;">
+                    <div style="background: #ffffff; padding: 6px; border-radius: 8px; flex-shrink: 0;">
+                        <img src="{{ $voteQrUri }}" alt="QR Vote" style="width: 76px; height: 76px; display: block;">
+                    </div>
+                    <div>
+                        <div class="ov-kicker" style="color: var(--ov-accent-text); font-size: 10px;">Scan untuk Vote</div>
+                        <div style="font-size: 13px; font-weight: 700; color: var(--ov-ink); margin-top: 2px;">Kirim Dukungan</div>
+                        <div style="font-size: 11px; color: var(--ov-muted); margin-top: 2px;">{{ parse_url($voteUrl, PHP_URL_HOST) }}</div>
+                    </div>
+                </div>
+            @endif
         </main>
 
     {{-- ============================================================ --}}
     {{-- CATEGORY MODE --}}
     {{-- ============================================================ --}}
     @elseif($mode === 'category')
-        <main style="flex: 1; padding: 30px 56px; display: flex; flex-direction: column; gap: 22px; overflow: hidden; background: var(--ov-bg);" wire:poll.10s="refreshVoteData">
+        <main style="flex: 1; padding: 30px 56px; display: flex; flex-direction: column; gap: 22px; overflow: hidden; background: var(--ov-bg);" wire:poll.3s="refreshVoteData">
 
             <div style="display: flex; align-items: center; gap: 20px; flex-shrink: 0;">
                 <span style="width: 56px; height: 56px; border-radius: 10px; background: var(--color-primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;">
@@ -406,6 +522,10 @@
                                 $medalText = $rank <= 2 ? '#111827' : '#ffffff';
                             @endphp
                             <div class="ov-lb-row"
+                                 wire:key="lb-cat-{{ $reg['id'] }}"
+                                 data-ov-id="{{ $reg['id'] }}"
+                                 data-ov-rank="{{ $rank }}"
+                                 data-ov-votes="{{ (int) $votes }}"
                                  style="{{ $rank === 1 ? 'background: rgba(var(--color-primary-rgb), 0.14); border-color: var(--ov-accent-text);' : '' }}">
                                 <span class="ov-rank-badge ov-num"
                                       style="{{ $medalBg ? 'background: ' . $medalBg . '; color: ' . $medalText . '; border-color: ' . $medalBg . ';' : '' }}">
@@ -417,7 +537,7 @@
                                     <span style="width: 36px; height: 36px; border-radius: 8px; background: var(--ov-panel); border: 1px solid var(--ov-line); color: var(--ov-muted); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><i class="ti ti-school"></i></span>
                                 @endif
                                 <span style="flex: 1; font-size: 14px; font-weight: 700; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $reg['display_name'] ?? $reg['nama_sekolah'] }}</span>
-                                <span class="ov-num" style="font-size: 18px; font-weight: 800; color: {{ $medalBg ?? 'var(--ov-accent-text)' }}; flex-shrink: 0;">{{ number_format($votes, 0, ',', '.') }}</span>
+                                <span class="ov-num" data-ov-vote-val style="font-size: 18px; font-weight: 800; color: {{ $medalBg ?? 'var(--ov-accent-text)' }}; flex-shrink: 0;">{{ number_format($votes, 0, ',', '.') }}</span>
                             </div>
                         @empty
                             <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 48px 0;">
@@ -435,7 +555,7 @@
                     <div class="leaderboard-scroll" style="flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px;">
                         @forelse($comsCat as $c)
                             @php $initial = strtoupper(mb_substr(trim($c['voter_name'] ?? '?'), 0, 1)); @endphp
-                            <div class="ov-comment-card">
+                            <div class="ov-comment-card" wire:key="com-cat-{{ $c['id'] ?? $loop->index }}" data-ov-comment-id="{{ $c['id'] ?? $loop->index }}">
                                 <span class="ov-avatar-init ov-num">{{ $initial }}</span>
                                 <div style="flex: 1; min-width: 0;">
                                     <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
@@ -445,12 +565,24 @@
                                     <p style="font-size: 12px; color: var(--ov-muted); margin-top: 4px; line-height: 1.4;">"{{ $c['comment'] }}"</p>
                                 </div>
                             </div>
-                        @empty
+                    @empty
                             <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 48px 0;">
                                 <p style="font-size: 12px; color: var(--ov-muted);">Belum ada komentar</p>
                             </div>
                         @endforelse
                     </div>
+                    @if($voteQrUri)
+                        <div class="ov-panel-foot" style="gap: 12px; justify-content: flex-start;">
+                            <div style="background: #ffffff; padding: 5px; border-radius: 8px; flex-shrink: 0;">
+                                <img src="{{ $voteQrUri }}" alt="QR Vote" style="width: 64px; height: 64px; display: block;">
+                            </div>
+                            <div style="min-width: 0;">
+                                <div class="ov-kicker" style="color: var(--ov-accent-text); font-size: 10px;">Scan untuk Vote</div>
+                                <div style="font-size: 12px; font-weight: 700; color: var(--ov-ink); margin-top: 2px;">Dukung kategori ini</div>
+                                <div style="font-size: 10px; color: var(--ov-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ parse_url($voteUrl, PHP_URL_HOST) }}</div>
+                            </div>
+                        </div>
+                    @endif
                 </div>
             </div>
         </main>
@@ -462,7 +594,7 @@
         <main style="flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--ov-bg);">
             <div style="flex: 1; display: flex; overflow: hidden;">
                 @if($overlaySetting?->show_vote_leaderboard)
-                <div style="flex: 1; display: flex; flex-direction: column; padding: 36px; gap: 24px; overflow: hidden;" wire:poll.10s="refreshVoteData">
+                <div style="flex: 1; display: flex; flex-direction: column; padding: 36px; gap: 24px; overflow: hidden;" wire:poll.3s="refreshVoteData">
                     <div style="display: flex; justify-content: center; gap: 20px;" data-ov-stagger>
                         <div class="ov-panel" style="padding: 16px 40px; text-align: center;">
                             <span class="ov-num" style="font-size: 28px; font-weight: 800; display: block; color: var(--ov-ink);" data-ov-count="{{ $totalVoteCount }}">{{ number_format($totalVoteCount, 0, ',', '.') }}</span>
@@ -571,7 +703,7 @@
     {{-- VOTE FULLSCREEN MODE --}}
     {{-- ============================================================ --}}
     @elseif($mode === 'vote')
-        <main style="flex: 1; padding: 36px 80px; display: flex; flex-direction: column; gap: 26px; overflow: hidden; background: var(--ov-bg);" wire:poll.10s="refreshVoteData">
+        <main style="flex: 1; padding: 36px 80px; display: flex; flex-direction: column; gap: 26px; overflow: hidden; background: var(--ov-bg);" wire:poll.3s="refreshVoteData">
 
             <div style="display: flex; justify-content: center; gap: 24px; flex-shrink: 0;" data-ov-stagger>
                 <div class="ov-panel" style="padding: 20px 56px; text-align: center;">
@@ -586,6 +718,18 @@
                     <div class="ov-num" style="font-size: 36px; font-weight: 800; line-height: 1; color: var(--ov-ink);" data-ov-count="{{ $totalParticipants }}">{{ number_format($totalParticipants) }}</div>
                     <div class="ov-kicker" style="color: var(--ov-muted); margin-top: 6px; font-size: 10px;">Total Peserta</div>
                 </div>
+                @if($voteQrUri)
+                    <div class="ov-panel" style="padding: 12px 24px; display: flex; align-items: center; gap: 14px;">
+                        <div style="background: #ffffff; padding: 5px; border-radius: 8px; flex-shrink: 0;">
+                            <img src="{{ $voteQrUri }}" alt="QR Vote" style="width: 64px; height: 64px; display: block;">
+                        </div>
+                        <div style="text-align: left;">
+                            <div class="ov-kicker" style="color: var(--ov-accent-text); font-size: 10px;">Scan Vote</div>
+                            <div style="font-size: 13px; font-weight: 700; color: var(--ov-ink); margin-top: 2px;">Dukung Kontingen</div>
+                            <div style="font-size: 11px; color: var(--ov-muted);">{{ parse_url($voteUrl, PHP_URL_HOST) }}</div>
+                        </div>
+                    </div>
+                @endif
             </div>
 
             @if(count($topVoteData) > 0)
@@ -688,7 +832,7 @@
     {{-- FULL MODE (default) --}}
     {{-- ============================================================ --}}
     @else
-        <main style="flex: 1; display: flex; gap: 16px; padding: 16px; overflow: hidden; background: var(--ov-bg);" wire:poll.10s="refreshVoteData">
+        <main style="flex: 1; display: flex; gap: 16px; padding: 16px; overflow: hidden; background: var(--ov-bg);" wire:poll.3s="refreshVoteData">
 
             {{-- LEFT: Leaderboard Sidebar --}}
             <aside class="ov-panel" style="width: 320px; flex-shrink: 0; display: flex; flex-direction: column; overflow: hidden;">
@@ -715,6 +859,10 @@
                             $medalText = $rank <= 2 ? '#111827' : '#ffffff';
                         @endphp
                         <div class="ov-lb-row"
+                             wire:key="lb-full-{{ $reg['id'] }}"
+                             data-ov-id="{{ $reg['id'] }}"
+                             data-ov-rank="{{ $rank }}"
+                             data-ov-votes="{{ (int) $votes }}"
                              :style="h === {{ $i }}
                                 ? 'background: rgba(var(--color-primary-rgb), 0.14); border-color: var(--ov-accent-text);'
                                 : '{{ $rank === 1 ? 'background: rgba(var(--color-primary-rgb), 0.14); border-color: var(--ov-accent-text);' : '' }}'">
@@ -735,7 +883,7 @@
                                     </div>
                                 @endif
                             </div>
-                            <div class="ov-num" style="font-size: {{ $rank === 1 ? '15px' : '14px' }}; font-weight: 800; color: {{ $medalBg ?? 'var(--ov-ink)' }}; flex-shrink: 0;">
+                            <div class="ov-num" data-ov-vote-val style="font-size: {{ $rank === 1 ? '15px' : '14px' }}; font-weight: 800; color: {{ $medalBg ?? 'var(--ov-ink)' }}; flex-shrink: 0;">
                                 {{ number_format($votes, 0, ',', '.') }}
                             </div>
                         </div>
@@ -746,9 +894,22 @@
                     @endforelse
                 </div>
 
+                @if($voteQrUri)
+                    <div style="padding: 12px 16px; border-top: 1px solid var(--ov-line); background: var(--ov-panel-alt); display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
+                        <div style="background: #ffffff; padding: 5px; border-radius: 8px; flex-shrink: 0;">
+                            <img src="{{ $voteQrUri }}" alt="QR Vote" style="width: 68px; height: 68px; display: block;">
+                        </div>
+                        <div style="min-width: 0; flex: 1;">
+                            <div class="ov-kicker" style="color: var(--ov-accent-text); font-size: 10px;">Scan untuk Vote</div>
+                            <div style="font-size: 12px; font-weight: 700; color: var(--ov-ink); margin-top: 2px; line-height: 1.3;">Dukung kontingen favoritmu</div>
+                            <div style="font-size: 10px; color: var(--ov-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ parse_url($voteUrl, PHP_URL_HOST) }}</div>
+                        </div>
+                    </div>
+                @endif
+
                 <div class="ov-panel-foot">
                     <span class="ov-kicker" style="color: var(--ov-muted);">Total Suara</span>
-                    <span class="ov-num" style="font-size: 16px; font-weight: 800; color: var(--ov-accent-text);">{{ number_format($totalVoteCount, 0, ',', '.') }}</span>
+                    <span class="ov-num" data-ov-total-votes="{{ (int) $totalVoteCount }}" style="font-size: 16px; font-weight: 800; color: var(--ov-accent-text);">{{ number_format($totalVoteCount, 0, ',', '.') }}</span>
                 </div>
             </aside>
 
@@ -794,7 +955,7 @@
                 <div class="leaderboard-scroll" style="flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto;" data-ov-stagger>
                     @forelse($coms3 as $c)
                         @php $initial = strtoupper(mb_substr(trim($c['voter_name'] ?? '?'), 0, 1)); @endphp
-                        <div class="ov-comment-card">
+                        <div class="ov-comment-card" wire:key="com-full-{{ $c['id'] ?? $loop->index }}" data-ov-comment-id="{{ $c['id'] ?? $loop->index }}">
                             <span class="ov-avatar-init ov-num">{{ $initial }}</span>
                             <div style="flex: 1; min-width: 0;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">

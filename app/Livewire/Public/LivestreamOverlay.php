@@ -179,6 +179,17 @@ class LivestreamOverlay extends Component
             }
         }
 
+        $voteUrl = event_url($this->eventner, 'vote');
+        $qrCategoryId = $this->mode === 'full'
+            ? $this->activeCategory?->id
+            : ($this->mode === 'category' ? $this->selectedCategoryId : null);
+
+        if ($qrCategoryId) {
+            $voteUrl .= '?selectedCategoryId=' . $qrCategoryId;
+        }
+
+        $voteQrUri = qr_data_uri($voteUrl, 6, 'M');
+
         return view('livewire.public.livestream-overlay', [
             'categoriesData' => $categoriesData,
             'topVoteData' => $topVoteData,
@@ -187,6 +198,8 @@ class LivestreamOverlay extends Component
             'overlayComments' => $this->overlayComments,
             'selectedCategory' => $this->selectedCategory,
             'activeCategory' => $this->activeCategory,
+            'voteUrl' => $voteUrl,
+            'voteQrUri' => $voteQrUri,
         ])->title('Livestream Overlay - ' . $this->eventner->nama_event);
     }
 }
