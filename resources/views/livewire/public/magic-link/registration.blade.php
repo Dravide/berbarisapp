@@ -187,6 +187,46 @@
                 </div>
             @endif
 
+            {{-- ========== KARTU QR DAFTAR ULANG ========== --}}
+            @if($registration->qr_token && ($registration->is_finalized || $registration->status_berkas === 'Terverifikasi'))
+                @php $portalQrUri = qr_data_uri($registration->qr_token, 8, 'M'); @endphp
+                @if($portalQrUri)
+                    <div class="surface-card p-5 border border-primary/20">
+                        <div class="flex flex-col sm:flex-row items-center gap-5">
+                            <div class="bg-white p-2.5 rounded-xl border border-outline-variant/60 shrink-0 shadow-sm">
+                                <img src="{{ $portalQrUri }}" alt="QR Daftar Ulang {{ $registration->display_name }}" style="width: 128px; height: 128px; display: block;">
+                            </div>
+                            <div class="flex-1 min-w-0 text-center sm:text-left">
+                                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1.5">
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider">
+                                        <i class="ti ti-qrcode"></i> QR Daftar Ulang
+                                    </span>
+                                    @if($registration->daftar_ulang_at)
+                                        <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold">
+                                            <i class="ti ti-circle-check-filled"></i> Sudah Daftar Ulang ({{ \Carbon\Carbon::parse($registration->daftar_ulang_at)->translatedFormat('d M Y, H:i') }} WIB)
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 text-[11px] font-bold">
+                                            <i class="ti ti-clock"></i> Belum Daftar Ulang
+                                        </span>
+                                    @endif
+                                </div>
+                                <h2 class="font-display text-base font-extrabold text-deep-slate m-0">
+                                    {{ $registration->display_name }}
+                                </h2>
+                                <p class="text-xs text-on-surface-variant mt-1 mb-2.5 leading-relaxed">
+                                    Tunjukkan QR Code ini kepada panitia di meja daftar ulang pada hari H untuk pencatatan kehadiran pasukan.
+                                </p>
+                                <div class="inline-flex items-center gap-2 rounded-lg bg-surface-container-low border border-outline-variant/60 px-3 py-1.5 text-xs">
+                                    <span class="text-on-surface-variant font-medium">Kode Token:</span>
+                                    <strong class="font-mono text-deep-slate tracking-wider">{{ $registration->qr_token }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+            @endif
+
             {{-- ========== DOKUMEN & UNDUHAN ==========
                  Tiga berkas yang dulu tersebar di kartu sertifikat, kotak
                  pembayaran, dan tabel data terverifikasi kini satu kartu.
