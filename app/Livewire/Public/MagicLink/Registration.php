@@ -36,6 +36,10 @@ class Registration extends Component
     public $dantonNama = '';
     public $dantonNisn = '';
 
+    /** Edit inline nama pasukan (label_pasukan) dari header portal. */
+    public string $labelPasukanDraft = '';
+    public bool $editingLabelPasukan = false;
+
     /**
      * Field yang di portal punya properti Livewire sendiri, bukan lewat
      * `fieldValues` — properti -> builtin_source.
@@ -518,6 +522,7 @@ class Registration extends Component
 
     private function loadFormData()
     {
+        $this->labelPasukanDraft = (string) ($this->registration->label_pasukan ?? '');
         $this->dantonNama = $this->registration->danton_nama ?? '';
         $this->dantonNisn = $this->registration->danton_nisn ?? '';
 
@@ -1074,6 +1079,61 @@ class Registration extends Component
         $this->loadFormData();
 
         session()->flash('success', 'Konfirmasi berhasil! Data pasukan telah dikirim untuk diverifikasi panitia.');
+    }
+
+    public function bukaEditNamaPasukan(): void
+    {
+        $this->labelPasukanDraft = (string) ($this->registration->label_pasukan ?? '');
+        $this->resetErrorBag('labelPasukanDraft');
+        $this->editingLabelPasukan = true;
+    }
+
+    public function batalEditNamaPasukan(): void
+    {
+        $this->editingLabelPasukan = false;
+        $this->resetErrorBag('labelPasukanDraft');
+    }
+
+    public function simpanNamaPasukan(): void
+    {
+        $reg = $this->registration;
+
+        if ($reg->status_berkas === 'Terverifikasi') {
+            session()->flash('error', 'Data sudah diverifikasi panitia, nama pasukan tidak dapat diubah.');
+            return;
+        }
+
+        if ($reg->is_finalized && $reg->status_berkas !== 'Ditolak') {
+            session()->flash('error', 'Data sudah difinalisasi, nama pasukan tidak dapat diubah.');
+            return;
+        }
+
+        if (($reg->eventner->registration_status ?? 'open') === 'closed' && $reg->eventner->hasEventDayStarted()) {
+            session()->flash('error', 'Hari-H pelaksanaan telah tiba. Perubahan data tidak lagi diperbolehkan.');
+            return;
+        }
+
+        $this->validate([
+            'labelPasukanDraft' => 'nullable|string|max:253',
+        ], [
+            'labelPasukanDraft.max' => 'Nama pasukan maksimal 253 karakter.',
+        ]);
+
+        $baru = trim(strip_tags($this->labelPasukanDraft));
+        $reg->update([
+            'label_pasukan' => $baru !== '' ? $baru : null,
+        ]);
+
+        $this->registration = $reg->fresh(['participants', 'fieldValues', 'competitionCategory', 'eventner']);
+        $this->siblingRegistrations = $this->registration->portalSiblings(['competitionCategory', 'participants', 'fieldValues']);
+        $this->pasukanKey = RegistrationModel::portalPasukanKey($this->siblingRegistrations, $this->registration);
+        $this->portalUrl = $this->siblingRegistrations->count() > 1
+            ? $this->pasukanUrl($this->registration)
+            : route('magic.link', $this->token);
+        $this->labelPasukanDraft = (string) ($this->registration->label_pasukan ?? '');
+        $this->editingLabelPasukan = false;
+
+        session()->flash('success', 'Nama pasukan berhasil diperbarui.');
     }
 
     public function submit($isFinal = false)

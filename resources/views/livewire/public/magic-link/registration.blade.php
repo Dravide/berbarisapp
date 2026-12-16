@@ -34,9 +34,43 @@
                             @endif
                             <div class="min-w-0">
                                 <span class="text-[11px] font-bold uppercase tracking-wider text-secondary block">Portal Kontingen</span>
-                                <h1 class="font-display text-lg sm:text-xl md:text-2xl font-extrabold text-white m-0 truncate leading-tight">
-                                    {{ $registration->display_name }}
-                                </h1>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h1 class="font-display text-lg sm:text-xl md:text-2xl font-extrabold text-white m-0 truncate leading-tight">
+                                        {{ $registration->display_name }}
+                                    </h1>
+                                    @php
+                                        $bisaUbahNamaPasukan = $registration->status_berkas !== 'Terverifikasi'
+                                            && !($registration->is_finalized && $registration->status_berkas !== 'Ditolak')
+                                            && !(($registration->eventner->registration_status ?? 'open') === 'closed' && $registration->eventner->hasEventDayStarted());
+                                    @endphp
+                                    @if($bisaUbahNamaPasukan && !$editingLabelPasukan)
+                                        <button type="button"
+                                                wire:click="bukaEditNamaPasukan"
+                                                class="inline-flex items-center gap-1 rounded-lg bg-white/10 hover:bg-white/20 text-white/90 px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer shrink-0"
+                                                title="Ubah nama pasukan">
+                                            <i class="ti ti-pencil text-xs"></i>
+                                            <span>Ubah Nama Pasukan</span>
+                                        </button>
+                                    @endif
+                                </div>
+                                @if($editingLabelPasukan)
+                                    <form wire:submit="simpanNamaPasukan" class="mt-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-md">
+                                        <input type="text"
+                                               wire:model="labelPasukanDraft"
+                                               placeholder="Misal: Garuda, Regu Inti, A"
+                                               maxlength="253"
+                                               class="w-full min-w-0 rounded-lg bg-white/10 border border-white/25 px-3 py-1.5 text-xs font-semibold text-white placeholder:text-white/50 focus:outline-none focus:border-secondary">
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <button type="submit" class="rounded-lg bg-secondary text-deep-slate px-3 py-1.5 text-xs font-bold cursor-pointer hover:brightness-95 transition">
+                                                Simpan
+                                            </button>
+                                            <button type="button" wire:click="batalEditNamaPasukan" class="rounded-lg bg-white/10 text-white px-3 py-1.5 text-xs font-semibold cursor-pointer hover:bg-white/20 transition">
+                                                Batal
+                                            </button>
+                                        </div>
+                                    </form>
+                                    @error('labelPasukanDraft') <span class="text-red-300 text-[11px] font-semibold block mt-1">{{ $message }}</span> @enderror
+                                @endif
                                 <p class="text-xs text-white/75 font-medium m-0 mt-0.5 break-words">
                                     Event: <strong class="text-white">{{ $registration->eventner->nama_event }}</strong>
                                     &middot; {{ $registration->competitionCategory->full_name }}
