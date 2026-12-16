@@ -79,9 +79,9 @@
         --ov-muted: #cbd5e1;
         --ov-accent-text: #60a5fa;
         --ov-red: #dc2626;
-        --ov-gold: #eab308;
-        --ov-silver: #cbd5e1;
-        --ov-bronze: #f59e0b;
+        --ov-gold: #facc15;
+        --ov-silver: #e2e8f0;
+        --ov-bronze: #fb923c;
         display: flex;
         flex-direction: column;
         overflow: hidden;
@@ -409,7 +409,7 @@
                                  style="{{ $rank === 1 ? 'background: rgba(var(--color-primary-rgb), 0.14); border-color: var(--ov-accent-text);' : '' }}">
                                 <span class="ov-rank-badge ov-num"
                                       style="{{ $medalBg ? 'background: ' . $medalBg . '; color: ' . $medalText . '; border-color: ' . $medalBg . ';' : '' }}">
-                                    @if($rank === 1)<i class="ti ti-crown-filled"></i>@else{{ $rank }}@endif
+                                    {{ $rank }}
                                 </span>
                                 @if($reg['logo_sekolah'])
                                     <img src="{{ asset('storage/' . $reg['logo_sekolah']) }}" style="width: 36px; height: 36px; border-radius: 8px; object-fit: cover; border: 1px solid var(--ov-line); flex-shrink: 0;">
@@ -695,7 +695,9 @@
                 <div class="ov-panel-head">
                     <div>
                         <div style="font-size: 15px; font-weight: 800; color: var(--ov-ink);">Leaderboard</div>
-                        <div style="font-size: 11px; color: var(--ov-muted);">Vote berbayar • real-time</div>
+                        <div style="font-size: 11px; color: var(--ov-muted);">
+                            {{ $activeCategory ? ($activeCategory->parent ? $activeCategory->parent->name . ' / ' : '') . $activeCategory->name : 'Semua kategori • real-time' }}
+                        </div>
                     </div>
                     <span style="background: var(--color-primary); color: #fff; font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 6px;">TOP 7</span>
                 </div>
@@ -718,7 +720,7 @@
                                 : '{{ $rank === 1 ? 'background: rgba(var(--color-primary-rgb), 0.14); border-color: var(--ov-accent-text);' : '' }}'">
                             <span class="ov-rank-badge ov-num"
                                   style="{{ $medalBg ? 'background: ' . $medalBg . '; color: ' . $medalText . '; border-color: ' . $medalBg . ';' : '' }}">
-                                @if($rank === 1)<i class="ti ti-crown-filled"></i>@else{{ $rank }}@endif
+                                {{ $rank }}
                             </span>
                             @if($reg['logo_sekolah'])
                                 <img src="{{ asset('storage/' . $reg['logo_sekolah']) }}" style="width: 36px; height: 36px; border-radius: 8px; object-fit: cover; border: 1px solid var(--ov-line); flex-shrink: 0;">
@@ -765,11 +767,13 @@
                 <div class="ov-panel" style="height: 60px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;">
                     <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
                         <span style="background: var(--color-primary); color: #fff; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.1em; text-transform: uppercase; flex-shrink: 0;">Sedang Tampil</span>
-                        <span style="font-size: 14px; font-weight: 700; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $eventner->nama_event }}</span>
+                        <span style="font-size: 14px; font-weight: 700; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            {{ $activeCategory ? ($activeCategory->parent ? $activeCategory->parent->name . ' / ' : '') . $activeCategory->name : $eventner->nama_event }}
+                        </span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 20px; font-size: 12px; color: var(--ov-muted); flex-shrink: 0;">
-                        <span>Kontingen: <strong class="ov-num" style="color: var(--ov-ink);">{{ number_format($totalParticipants) }}</strong></span>
-                        <span>Kategori: <strong class="ov-num" style="color: var(--ov-ink);">{{ count($categoriesData ?? []) }}</strong></span>
+                        <span>Kontingen: <strong class="ov-num" style="color: var(--ov-ink);">{{ number_format($activeCategory ? ($activeCategory->registrations_count ?? 0) : $totalParticipants) }}</strong></span>
+                        <span>Kategori: <strong class="ov-num" style="color: var(--ov-ink);">{{ $activeCategory ? '1 Aktif' : count($categoriesData ?? []) }}</strong></span>
                     </div>
                 </div>
             </div>
@@ -779,7 +783,9 @@
                 <div class="ov-panel-head">
                     <div>
                         <div style="font-size: 15px; font-weight: 800; color: var(--ov-ink);">Dukungan</div>
-                        <div style="font-size: 11px; color: var(--ov-muted);">Komentar & vote terbaru</div>
+                        <div style="font-size: 11px; color: var(--ov-muted);">
+                            {{ $activeCategory ? $activeCategory->name : 'Komentar & vote terbaru' }}
+                        </div>
                     </div>
                     <span class="ov-vote-pill">LIVE</span>
                 </div>
@@ -816,7 +822,10 @@
             <div style="display: flex; align-items: center; gap: 10px; min-width: 0; overflow: hidden;">
                 <span class="ov-kicker" style="color: var(--ov-muted); flex-shrink: 0;">Kegiatan</span>
                 @forelse($categoriesData->take(4) as $cat)
-                    <span style="padding: 4px 12px; border-radius: 999px; background: var(--ov-panel-alt); border: 1px solid var(--ov-line); font-size: 12px; font-weight: 600; color: var(--ov-ink); white-space: nowrap;">{{ $cat->full_name }} <span style="color: var(--ov-muted);">({{ $cat->registrations_count ?? 0 }})</span></span>
+                    @php $isCatActive = $activeCategory && (int) $activeCategory->id === (int) $cat->id; @endphp
+                    <span style="padding: 4px 12px; border-radius: 999px; background: {{ $isCatActive ? 'var(--color-primary)' : 'var(--ov-panel-alt)' }}; border: 1px solid {{ $isCatActive ? 'var(--color-primary)' : 'var(--ov-line)' }}; font-size: 12px; font-weight: 600; color: {{ $isCatActive ? '#ffffff' : 'var(--ov-ink)' }}; white-space: nowrap;">
+                        {{ $cat->full_name }} <span style="color: {{ $isCatActive ? 'rgba(255,255,255,0.8)' : 'var(--ov-muted)' }};">({{ $cat->registrations_count ?? 0 }})</span>
+                    </span>
                 @empty
                     <span style="font-size: 12px; font-style: italic; color: var(--ov-muted);">Belum ada kategori</span>
                 @endforelse

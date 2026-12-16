@@ -22,6 +22,7 @@ class LivestreamOverlay extends Component
     public $currentCommentIndex = 0;
     public $selectedCategoryId = null;
     public $selectedCategory = null;
+    public $activeCategory = null;
 
     protected $queryString = [
         'mode' => ['except' => 'full'],
@@ -64,9 +65,21 @@ class LivestreamOverlay extends Component
             }
         }
 
+        // Load overlay settings (full & custom modes)
+        if (in_array($this->mode, ['full', 'custom'])) {
+            $this->overlaySetting = \App\Models\OverlaySetting::where('eventner_id', $this->eventner->id)->first();
+        }
+
+        // Resolve active category filter for full mode from control panel
+        if ($this->mode === 'full') {
+            $this->resolveActiveCategory();
+        }
+
         // Load vote data for modes that need it
-        if (in_array($this->mode, ['full', 'vote', 'custom'])) {
+        if (in_array($this->mode, ['vote', 'custom'])) {
             $this->loadVoteData();
+        } elseif ($this->mode === 'full') {
+            $this->loadVoteData($this->activeCategory?->id);
         }
 
         // Load vote data per kategori untuk mode category
@@ -75,19 +88,23 @@ class LivestreamOverlay extends Component
         }
 
         // Load comments for full + comments + custom modes
-        if (in_array($this->mode, ['full', 'comments', 'custom'])) {
+        if (in_array($this->mode, ['comments', 'custom'])) {
             $this->loadComments();
+        } elseif ($this->mode === 'full') {
+            $this->loadComments($this->activeCategory?->id);
         }
 
         // Load comments per kategori untuk mode category
         if ($this->mode === 'category') {
             $this->loadComments($this->selectedCategoryId);
         }
+    }
 
-        // Load custom overlay settings
-        if ($this->mode === 'custom') {
-            $this->overlaySetting = \App\Models\OverlaySetting::where('eventner_id', $this->eventner->id)->first();
-        }
+    private function resolveActiveCategory(): void
+    {
+        $this->overlaySetting = \App\Models\OverlaySetting::where('eventner_id', $this->eventner->id)->first();
+        $activeId = $this->overlaySetting?->active_category_id;
+        $this->activeCategory = $activeId ? $this->categories->firstWhere('id', $activeId) : null;
     }
 
     public function switchCategory($categoryId)
@@ -100,10 +117,16 @@ class LivestreamOverlay extends Component
 
     public function refreshVoteData()
     {
-        if (in_array($this->mode, ['full', 'vote', 'custom'])) {
+        if ($this->mode === 'full') {
+            $this->resolveActiveCategory();
+            $this->loadVoteData($this->activeCategory?->id);
+            $this->loadComments($this->activeCategory?->id);
+            return;
+        }
+        if (in_array($this->mode, ['vote', 'custom'])) {
             $this->loadVoteData();
         }
-        if (in_array($this->mode, ['full', 'comments', 'custom'])) {
+        if (in_array($this->mode, ['comments', 'custom'])) {
             $this->loadComments();
         }
         if ($this->mode === 'category') {
@@ -163,6 +186,7 @@ class LivestreamOverlay extends Component
             'overlaySetting' => $this->overlaySetting,
             'overlayComments' => $this->overlayComments,
             'selectedCategory' => $this->selectedCategory,
+            'activeCategory' => $this->activeCategory,
         ])->title('Livestream Overlay - ' . $this->eventner->nama_event);
     }
 }

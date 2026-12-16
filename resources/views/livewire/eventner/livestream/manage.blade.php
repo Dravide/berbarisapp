@@ -8,6 +8,47 @@
         </div>
     </div>
 
+    {{-- ========== OVERLAY CONTROL PANEL (ACTIVE CATEGORY FOR ?mode=full) ========== --}}
+    <div class="card border-0 shadow-sm mb-5">
+        <div class="card-body p-5">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+                <div>
+                    <h5 class="fs-6 fw-bold text-deep-slate mb-1 d-inline-flex align-items-center gap-2">
+                        <i class="ti ti-adjustments-horizontal text-primary"></i> Overlay Control Panel
+                    </h5>
+                    <p class="text-xs text-on-surface-variant mb-0">
+                        Pilih kategori yang sedang tampil di <code>/overlay?mode=full</code>. Leaderboard &amp; komentar akan tersaring otomatis tanpa reload OBS.
+                    </p>
+                </div>
+                @php $activeCatObj = $active_category_id ? $categories->firstWhere('id', $active_category_id) : null; @endphp
+                <span class="badge {{ $activeCatObj ? 'bg-primary text-white' : 'bg-light text-deep-slate border' }} px-3 py-2" style="font-size: 12px; border-radius: 10px;">
+                    {{ $activeCatObj ? 'Aktif: ' . ($activeCatObj->parent ? $activeCatObj->parent->name . ' — ' : '') . $activeCatObj->name : 'Aktif: Semua Kategori' }}
+                </span>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button"
+                        wire:click="setActiveCategory(null)"
+                        class="btn btn-sm d-inline-flex align-items-center gap-1.5 px-3 py-2 {{ !$active_category_id ? 'btn-primary' : 'btn-outline-secondary' }}"
+                        style="border-radius: 10px; font-weight: 600; font-size: 12.5px;">
+                    <i class="ti ti-layers-intersect"></i> Semua Kategori
+                </button>
+
+                @foreach($categories as $cat)
+                    @php $isActive = (int) $active_category_id === (int) $cat->id; @endphp
+                    <button type="button"
+                            wire:click="setActiveCategory({{ $cat->id }})"
+                            class="btn btn-sm d-inline-flex align-items-center gap-1.5 px-3 py-2 {{ $isActive ? 'btn-primary' : 'btn-outline-secondary' }}"
+                            style="border-radius: 10px; font-weight: 600; font-size: 12.5px;">
+                        <i class="ti ti-award"></i>
+                        {{ $cat->parent ? $cat->parent->name . ' — ' : '' }}{{ $cat->name }}
+                        <span class="opacity-75">({{ $cat->registrations_count ?? 0 }})</span>
+                    </button>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
     {{-- ========== PRESET MODES ========== --}}
     <div class="card border-0 shadow-sm mb-5">
         <div class="card-body p-5">

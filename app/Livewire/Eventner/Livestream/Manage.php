@@ -34,6 +34,7 @@ class Manage extends Component
     public $show_footer = true;
     public $marquee_text = '';
     public $components = [];
+    public $active_category_id = null;
 
     public function mount()
     {
@@ -86,6 +87,24 @@ class Manage extends Component
         $this->show_kegiatan = $this->overlaySetting->show_kegiatan;
         $this->show_footer = $this->overlaySetting->show_footer;
         $this->marquee_text = $this->overlaySetting->marquee_text ?? '';
+        $this->active_category_id = $this->overlaySetting->active_category_id;
+    }
+
+    public function setActiveCategory($categoryId = null)
+    {
+        $validId = null;
+        if ($categoryId !== null && $categoryId !== '') {
+            $exists = CompetitionCategory::where('eventner_id', $this->eventner->id)
+                ->whereNotNull('parent_id')
+                ->where('id', (int) $categoryId)
+                ->exists();
+            if ($exists) {
+                $validId = (int) $categoryId;
+            }
+        }
+
+        $this->overlaySetting->update(['active_category_id' => $validId]);
+        $this->active_category_id = $validId;
     }
 
     public function saveSettings()

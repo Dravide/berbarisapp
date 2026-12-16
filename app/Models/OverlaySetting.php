@@ -8,6 +8,7 @@ class OverlaySetting extends Model
 {
     protected $fillable = [
         'eventner_id',
+        'active_category_id',
         'components',
         'show_header',
         'show_vote_leaderboard',
@@ -26,6 +27,11 @@ class OverlaySetting extends Model
 
     public function eventner()
     {
-        $this->belongsTo(Eventner::class);
+        return $this->belongsTo(Eventner::class);
+    }
+
+    public function activeCategory()
+    {
+        return $this->belongsTo(CompetitionCategory::class, 'active_category_id');
     }
 }
