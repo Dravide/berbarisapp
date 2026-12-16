@@ -337,13 +337,13 @@
                 board.innerHTML = list.map(function(item, i) {
                     var pct = Math.round((item.votes / max) * 100);
                     var borderCol = i === 0 ? p.accent : p.border;
-                    var votesHtml = showVotes ? '<span style="font-family:monospace;font-weight:700;">' + item.votes.toLocaleString('id-ID') + '</span>' : '';
+                    var votesHtml = showVotes ? '<span style="font-family:monospace;font-weight:700;">' + item.votes.toLocaleString('id-ID') + ' suara</span>' : '';
                     return '<div style="border-radius:10px;padding:6px 8px;background:' + p.card + ';border:' + (i === 0 ? '1.5px' : '1px') + ' solid ' + borderCol + ';">'
                         + '<div class="d-flex align-items-center justify-content-between gap-2" style="font-size:10px;">'
                         + '<span style="font-family:monospace;font-weight:800;color:' + (i === 0 ? p.accent : p.text) + ';">#' + String(i + 1).padStart(2, '0') + '</span>'
-                        + '<span class="text-truncate fw-bold flex-grow-1">' + item.name + '</span>'
                         + votesHtml
                         + '</div>'
+                        + '<div class="fw-bold" style="font-size:10px;line-height:1.25;margin-top:2px;word-break:break-word;">' + item.name + '</div>'
                         + '<div style="height:4px;border-radius:999px;background:' + p.border + ';margin-top:4px;overflow:hidden;">'
                         + '<div style="height:100%;width:' + pct + '%;background:' + p.accent + ';border-radius:999px;"></div>'
                         + '</div></div>';
@@ -417,8 +417,8 @@
 
                 var list = d.items.slice(0, d.top);
                 var max = Math.max(1, list[0]?.votes || 1);
-                var y = 495;
-                var rowH = d.top <= 5 ? 175 : 122;
+                var y = 490;
+                var rowH = d.top <= 5 ? 195 : 136;
 
                 list.forEach(function(item, i) {
                     var pct = item.votes / max;
@@ -426,32 +426,35 @@
                     ctx.strokeStyle = i === 0 ? p.accent : p.border;
                     ctx.lineWidth = i === 0 ? 5 : 2;
                     ctx.beginPath();
-                    ctx.roundRect(72, y, 936, rowH - 22, 24);
+                    ctx.roundRect(72, y, 936, rowH - 20, 24);
                     ctx.fill();
                     ctx.stroke();
 
                     ctx.textAlign = 'left';
                     ctx.fillStyle = i === 0 ? p.accent : p.text;
-                    ctx.font = '800 34px monospace';
-                    ctx.fillText('#' + String(i + 1).padStart(2, '0'), 108, y + 64);
-
-                    ctx.fillStyle = p.text;
-                    ctx.font = '700 32px Inter, sans-serif';
-                    ctx.fillText(item.name.slice(0, 28), 210, y + 64);
+                    ctx.font = '800 32px monospace';
+                    ctx.fillText('#' + String(i + 1).padStart(2, '0'), 108, y + 52);
 
                     if (showVotes) {
                         ctx.textAlign = 'right';
-                        ctx.font = '700 34px monospace';
-                        ctx.fillText(item.votes.toLocaleString('id-ID'), 972, y + 64);
+                        ctx.fillStyle = p.text;
+                        ctx.font = '700 30px monospace';
+                        ctx.fillText(item.votes.toLocaleString('id-ID') + ' suara', 972, y + 52);
                     }
+
+                    // Nama pasukan lengkap di bawah baris peringkat, lebar penuh 864px
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = p.text;
+                    ctx.font = '700 ' + (d.top <= 5 ? 32 : 26) + 'px Inter, sans-serif';
+                    ctx.fillText(item.name, 108, y + (d.top <= 5 ? 104 : 90), 864);
 
                     ctx.fillStyle = p.border;
                     ctx.beginPath();
-                    ctx.roundRect(108, y + rowH - 58, 864, 14, 7);
+                    ctx.roundRect(108, y + rowH - 48, 864, 12, 6);
                     ctx.fill();
                     ctx.fillStyle = p.accent;
                     ctx.beginPath();
-                    ctx.roundRect(108, y + rowH - 58, Math.max(24, Math.round(864 * pct)), 14, 7);
+                    ctx.roundRect(108, y + rowH - 48, Math.max(24, Math.round(864 * pct)), 12, 6);
                     ctx.fill();
 
                     y += rowH;
