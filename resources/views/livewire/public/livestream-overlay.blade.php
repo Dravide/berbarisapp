@@ -3,9 +3,19 @@
      x-init="init()">
 <script>
     document.addEventListener('alpine:init', () => {
-        Alpine.data('cFade', (items) => ({
-            items, idx: 0,
-            init() { if(this.items.length>1) setInterval(()=>{ this.idx=(this.idx+1)%this.items.length }, 5000); }
+        Alpine.data('cFade', (items, delay = 9000) => ({
+            items, idx: 0, timer: null,
+            init() {
+                if (this.timer) clearInterval(this.timer);
+                if (this.items.length > 1) {
+                    this.timer = setInterval(() => {
+                        this.idx = (this.idx + 1) % this.items.length;
+                    }, delay);
+                }
+            },
+            destroy() {
+                if (this.timer) clearInterval(this.timer);
+            }
         }));
         Alpine.data('clock', () => ({
             time: '', date: '',
@@ -525,8 +535,9 @@
             <div style="position: absolute; bottom: 28px; right: 32px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; z-index: 20;">
                 @if(count($gsComments) > 0)
                     <div class="ov-panel ov-flip-wrap"
+                         wire:ignore
                          style="width: 260px; padding: 10px 14px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);"
-                         x-data="cFade({{ json_encode($gsComments) }})"
+                         x-data="cFade({{ json_encode($gsComments) }}, 9000)"
                          x-init="init()">
                         <template x-for="(c, i) in items" :key="c.id || i">
                             <div x-show="idx === i" class="ov-flip-in">
