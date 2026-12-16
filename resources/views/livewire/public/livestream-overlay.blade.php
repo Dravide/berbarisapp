@@ -988,6 +988,51 @@
         </main>
 
     {{-- ============================================================ --}}
+    {{-- SPONSOR MODE --}}
+    {{-- ============================================================ --}}
+    @elseif($mode === 'sponsor')
+        <main style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 88px; gap: 32px; overflow: hidden; background: var(--ov-bg);">
+            <div style="background: var(--ov-panel); border: 1px solid var(--ov-line); border-radius: 999px; padding: 10px 24px; font-size: 12px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ov-ink); display: inline-flex; align-items: center; gap: 8px;">
+                <i class="ti ti-star-filled" style="color: var(--ov-gold);"></i>
+                Sponsor &amp; Media Partner
+            </div>
+
+            @if(count($sponsorLogos) > 0)
+                @php
+                    $spCount = count($sponsorLogos);
+                    $cols = $spCount <= 2 ? $spCount : ($spCount <= 6 ? 3 : 4);
+                @endphp
+                <div style="display: grid; grid-template-columns: repeat({{ $cols }}, minmax(0, 1fr)); gap: 22px; width: 100%; max-width: 1520px;" data-ov-stagger>
+                    @foreach(array_slice($sponsorLogos, 0, 12) as $sp)
+                        <div class="ov-panel" style="padding: 26px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px;">
+                            @if(!empty($sp['logo']))
+                                <div style="width: 100%; height: 112px; background: #ffffff; border-radius: 10px; padding: 14px; display: flex; align-items: center; justify-content: center;">
+                                    <img src="{{ asset('storage/' . $sp['logo']) }}" alt="{{ $sp['name'] }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                                </div>
+                            @else
+                                <div style="width: 100%; height: 112px; background: var(--ov-panel-alt); border: 1px solid var(--ov-line); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                    <i class="ti ti-building-store" style="font-size: 36px; color: var(--ov-muted);"></i>
+                                </div>
+                            @endif
+                            <div style="min-width: 0; width: 100%;">
+                                <div style="font-size: 17px; font-weight: 800; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $sp['name'] }}</div>
+                                @if(!empty($sp['type']))
+                                    <span class="ov-kicker" style="display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 6px; font-size: 10px; background: rgba(var(--color-primary-rgb), 0.16); color: var(--ov-accent-text);">{{ $sp['type'] }}</span>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="ov-panel" style="padding: 48px 64px; text-align: center;">
+                    <i class="ti ti-star-off" style="font-size: 36px; color: var(--ov-muted); display: block; margin-bottom: 12px;"></i>
+                    <h3 style="font-size: 20px; font-weight: 700; color: var(--ov-ink); margin-bottom: 6px;">Belum Ada Sponsor</h3>
+                    <p style="font-size: 14px; color: var(--ov-muted);">Tambahkan sponsor atau media partner di menu Sponsor dashboard.</p>
+                </div>
+            @endif
+        </main>
+
+    {{-- ============================================================ --}}
     {{-- KEGIATAN MODE --}}
     {{-- ============================================================ --}}
     @elseif($mode === 'kegiatan')

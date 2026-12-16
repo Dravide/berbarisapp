@@ -219,6 +219,20 @@
                         <span class="text-xs text-on-surface-variant">Chroma Key Only</span>
                     </a>
                 </div>
+
+                <div class="col-6 col-lg-3">
+                    <a href="{{ event_url($eventner, 'overlay') }}?mode=sponsor" target="_blank"
+                       class="d-block p-4 rounded-2xl text-center text-decoration-none transition"
+                       style="background: #fdf2f8; border: 2px solid #f5d0e6;"
+                       onmouseover="this.style.borderColor='#ec4899';this.style.background='#fce7f3'"
+                       onmouseout="this.style.borderColor='#f5d0e6';this.style.background='#fdf2f8'">
+                        <span class="d-inline-flex align-items-center justify-center" style="width: 48px; height: 48px; border-radius: 14px; background: #ec489915; color: #ec4899; font-size: 24px; margin-bottom: 8px;">
+                            <i class="ti ti-star-filled"></i>
+                        </span>
+                        <h6 class="fw-bold text-deep-slate mb-0" style="font-size: 13px;">Sponsor</h6>
+                        <span class="text-xs text-on-surface-variant">Sponsor &amp; Partner</span>
+                    </a>
+                </div>
             </div>
         </div>
     </div>

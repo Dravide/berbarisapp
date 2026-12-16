@@ -4,7 +4,9 @@ namespace App\Livewire\Public;
 
 use App\Models\CompetitionCategory;
 use App\Models\Eventner;
+use App\Models\LandingPartner;
 use App\Models\Registration;
+use App\Models\Sponsor;
 use App\Models\VoteTransaction;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
@@ -27,13 +29,14 @@ class LivestreamOverlay extends Component
     public $activeRegistration = null;
     public string $stageStatus = 'hidden';
     public string $stageBreakLabel = '';
+    public array $sponsorLogos = [];
 
     protected $queryString = [
         'mode' => ['except' => 'full'],
         'selectedCategoryId' => ['except' => null],
     ];
 
-    protected $allowedModes = ['full', 'greenscreen', 'vote', 'comments', 'category', 'kegiatan', 'custom'];
+    protected $allowedModes = ['full', 'greenscreen', 'vote', 'comments', 'category', 'kegiatan', 'sponsor', 'custom'];
 
     public function mount($slug = null)
     {
@@ -107,6 +110,27 @@ class LivestreamOverlay extends Component
         if ($this->mode === 'category') {
             $this->loadComments($this->selectedCategoryId);
         }
+
+        // Load sponsors for sponsor mode
+        if ($this->mode === 'sponsor') {
+            $this->loadSponsors();
+        }
+    }
+
+    private function loadSponsors(): void
+    {
+        $event = Sponsor::where('eventner_id', $this->eventner->id)
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get()
+            ->map(fn ($s) => ['name' => $s->name, 'logo' => $s->logo, 'type' => $s->type]);
+
+        $platform = LandingPartner::where('is_active', true)
+            ->orderBy('sort_order')
+            ->get()
+            ->map(fn ($p) => ['name' => $p->name, 'logo' => $p->logo, 'type' => $p->type]);
+
+        $this->sponsorLogos = $event->merge($platform)->values()->all();
     }
 
     private function loadCategories(): void
