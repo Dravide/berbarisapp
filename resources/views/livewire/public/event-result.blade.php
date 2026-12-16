@@ -6,7 +6,7 @@
                 <i class="ti ti-trophy text-amber-400"></i>
                 Hasil Perlombaan
             </span>
-            <h1 class="font-display text-2xl font-extrabold tracking-tight sm:text-3xl md:text-4xl max-w-4xl leading-tight">
+            <h1 class="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl md:text-4xl max-w-4xl leading-tight">
                 Pengumuman Juara
             </h1>
             <p class="mt-2.5 text-xs font-medium text-white md:text-sm max-w-xl">

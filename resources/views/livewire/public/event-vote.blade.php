@@ -6,7 +6,7 @@
                 <i class="ti ti-heart-filled text-emerald-400"></i>
                 Voting Digital
             </span>
-            <h1 class="font-display text-2xl font-extrabold tracking-tight sm:text-3xl md:text-4xl max-w-4xl leading-tight">
+            <h1 class="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl md:text-4xl max-w-4xl leading-tight">
                 Dukung Tim Jagoan Anda!
             </h1>
             <p class="mt-2.5 text-xs font-medium text-white md:text-sm max-w-xl">

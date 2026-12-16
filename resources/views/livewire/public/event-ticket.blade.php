@@ -6,7 +6,7 @@
                 <i class="ti ti-ticket"></i>
                 Pembelian Tiket Online
             </span>
-            <h1 class="font-display text-2xl font-extrabold tracking-tight sm:text-3xl md:text-4xl max-w-4xl leading-tight">
+            <h1 class="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl md:text-4xl max-w-4xl leading-tight">
                 {{ $eventner->nama_event }}
             </h1>
             <p class="mt-2.5 text-xs font-medium text-white md:text-sm max-w-xl">
