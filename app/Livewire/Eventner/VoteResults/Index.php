@@ -74,9 +74,13 @@ class Index extends Component
             }
         }
 
+        $activeCategory = collect($this->categories)->firstWhere('id', $this->activeTab);
+
         return view('livewire.eventner.vote-results.index', [
             'results' => $results,
             'summary' => $summary,
+            'eventner' => $eventner,
+            'activeCategory' => $activeCategory,
             // Harga per vote yang berlaku — dipakai label konversi, bukan
             // angka 1.000 yang di-hardcode. Eventner boleh memasang harga lain.
             'votePrice' => $eventner?->vote_price ?: 1000,

@@ -58,8 +58,13 @@
                     <h5 class="card-title fw-semibold mb-1">Klasemen Voting Peserta</h5>
                     <p class="text-muted mb-0">Berdasarkan total nominal yang berhasil terverifikasi (PAID)</p>
                 </div>
-                <div class="text-end d-flex align-items-center gap-2">
+                <div class="text-end d-flex flex-wrap align-items-center gap-2">
                     <span class="badge bg-primary rounded-pill px-3 py-2">1 Vote = Rp {{ number_format($votePrice, 0, ',', '.') }}</span>
+                    @if(count($results) > 0)
+                        <button type="button" class="btn btn-dark btn-sm rounded-pill px-3" onclick="openVoteStoryModal()">
+                            <i class="ti ti-brand-instagram me-1"></i> Gambar Story IG / WA
+                        </button>
+                    @endif
                     <a href="{{ route('eventner.vote-results.pdf') }}" class="btn btn-danger btn-sm rounded-pill px-3">
                         <i class="ti ti-file-type-pdf me-1"></i> Rekap PDF
                     </a>
@@ -160,4 +165,314 @@
             </div>
         </div>
     </div>
+
+    {{-- Modal Generator Poster Story IG & WA (1080 x 1920) --}}
+    @if(count($results) > 0 && $eventner)
+        @php
+            $storyItems = collect($results)->take(8)->values()->map(fn($r) => [
+                'name' => $r->display_name,
+                'votes' => (int) ($r->total_votes ?? 0),
+            ])->all();
+            $storyEventName = $eventner->nama_event;
+            $storyEventLogo = $eventner->logo_event ? asset('storage/' . $eventner->logo_event) : null;
+            $storyAppLogoLight = get_setting('logo_light') ? Storage::url(get_setting('logo_light')) : asset('templates/assets/images/logos/light-logo.svg');
+            $storyAppLogoDark = get_setting('logo_dark') ? Storage::url(get_setting('logo_dark')) : asset('templates/assets/images/logos/dark-logo.svg');
+            $storyCatName = $activeCategory?->full_name ?? 'Voting';
+            $storyVoteUrl = str_replace(['https://', 'http://'], '', event_url($eventner, 'vote'));
+            $storyTimestamp = now()->translatedFormat('d M Y · H:i') . ' WIB';
+        @endphp
+        <div id="voteStoryModal" class="modal fade" tabindex="-1" aria-hidden="true" wire:ignore.self>
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-semibold">
+                            <i class="ti ti-brand-instagram me-1 text-primary"></i> Generator Gambar Story IG &amp; WA (9:16)
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row g-4 align-items-start">
+                            <div class="col-lg-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Kategori Lomba</label>
+                                    <input type="text" class="form-control bg-light" value="{{ $storyCatName }}" readonly>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold" for="vsLabelInput">Label Status Klasemen</label>
+                                    <input type="text" id="vsLabelInput" class="form-control" value="KLASEMEN VOTE SEMENTARA" oninput="renderVoteStoryPreview()">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Jumlah Peringkat Ditampilkan</label>
+                                    <div class="d-flex gap-2" id="vsTopGroup">
+                                        <button type="button" class="btn btn-sm btn-outline-primary" data-top="3" onclick="setVoteStoryTop(3, this)">Top 3</button>
+                                        <button type="button" class="btn btn-sm btn-primary" data-top="5" onclick="setVoteStoryTop(5, this)">Top 5</button>
+                                        <button type="button" class="btn btn-sm btn-outline-primary" data-top="8" onclick="setVoteStoryTop(8, this)">Top 8</button>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Tema Desain Poster</label>
+                                    <div class="d-flex flex-wrap gap-2" id="vsThemeGroup">
+                                        <button type="button" class="btn btn-sm btn-primary" data-theme="dark" onclick="setVoteStoryTheme('dark', this)">Dark Arena</button>
+                                        <button type="button" class="btn btn-sm btn-outline-primary" data-theme="blue" onclick="setVoteStoryTheme('blue', this)">Royal Blue</button>
+                                        <button type="button" class="btn btn-sm btn-outline-primary" data-theme="light" onclick="setVoteStoryTheme('light', this)">Clean Light</button>
+                                    </div>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="vsShowVotes" checked onchange="renderVoteStoryPreview()">
+                                    <label class="form-check-label" for="vsShowVotes">Tampilkan angka jumlah vote</label>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="vsShowSafe" onchange="toggleVoteStorySafe(this.checked)">
+                                    <label class="form-check-label" for="vsShowSafe">Tampilkan batas aman (Safe Zone IG/WA)</label>
+                                </div>
+                                <button type="button" class="btn btn-primary w-100 fw-semibold" onclick="downloadVoteStoryPng()">
+                                    <i class="ti ti-download me-1"></i> Unduh Gambar PNG (1080 &times; 1920)
+                                </button>
+                            </div>
+                            <div class="col-lg-6 d-flex flex-column align-items-center">
+                                <small class="text-muted mb-2">Preview 9:16 &middot; Output: 1080 &times; 1920 px</small>
+                                <div id="vsPreviewFrame" class="rounded-4 overflow-hidden position-relative d-flex flex-column justify-content-between p-3"
+                                     style="width: 100%; max-width: 280px; aspect-ratio: 9 / 16; background: #0b1120; color: #f8fafc; border: 3px solid #334155;">
+                                    <div id="vsSafeTop" class="d-none position-absolute top-0 start-0 end-0 px-2 py-1" style="height: 11%; background: rgba(239,68,68,0.18); border-bottom: 1px dashed rgba(239,68,68,0.7); font-size: 9px; color: #fca5a5;">Safe Zone Atas</div>
+                                    <div id="vsSafeBottom" class="d-none position-absolute bottom-0 start-0 end-0 px-2 py-1 align-items-end" style="height: 13%; background: rgba(239,68,68,0.18); border-top: 1px dashed rgba(239,68,68,0.7); font-size: 9px; color: #fca5a5;">Safe Zone Bawah</div>
+                                    <div class="text-center pt-2">
+                                        @if($storyEventLogo)
+                                            <img src="{{ $storyEventLogo }}" alt="{{ $storyEventName }}" class="rounded-3 mb-1 shadow-sm" style="width: 34px; height: 34px; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.25);">
+                                        @endif
+                                        <div class="fw-bold text-uppercase" style="font-size: 9px; opacity: 0.8;">{{ $storyEventName }}</div>
+                                        <span id="vsPreviewBadge" class="badge rounded-pill my-1" style="background: #b4f73c; color: #111827; font-size: 8px; font-weight: 800;">KLASEMEN VOTE SEMENTARA</span>
+                                        <div class="fw-bolder" style="font-size: 14px; line-height: 1.2;">{{ $storyCatName }}</div>
+                                        <div style="font-size: 8px; opacity: 0.7;">Update {{ $storyTimestamp }}</div>
+                                    </div>
+                                    <div id="vsPreviewBoard" class="d-flex flex-column gap-1 my-2"></div>
+                                    <div class="text-center pb-2">
+                                        <div class="rounded-3 px-2 py-1 fw-semibold" style="background: rgba(255,255,255,0.12); font-size: 9px;">Dukung tim favoritmu di {{ $storyVoteUrl }}</div>
+                                        <div class="d-flex justify-content-center align-items-center mt-1">
+                                            <img id="vsPreviewAppLogo" src="{{ $storyAppLogoLight }}" alt="{{ app_name() }}" style="height: 16px; width: auto; object-fit: contain;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            window.__voteStoryData = {
+                eventName: @json($storyEventName),
+                eventLogo: @json($storyEventLogo),
+                appLogoLight: @json($storyAppLogoLight),
+                appLogoDark: @json($storyAppLogoDark),
+                catName: @json($storyCatName),
+                voteUrl: @json($storyVoteUrl),
+                timestamp: @json($storyTimestamp),
+                items: @json($storyItems),
+                top: 5,
+                theme: 'dark'
+            };
+
+            function openVoteStoryModal() {
+                renderVoteStoryPreview();
+                var el = document.getElementById('voteStoryModal');
+                if (window.bootstrap && el) {
+                    bootstrap.Modal.getOrCreateInstance(el).show();
+                }
+            }
+
+            function setVoteStoryTop(n, btn) {
+                window.__voteStoryData.top = n;
+                document.querySelectorAll('#vsTopGroup button').forEach(b => {
+                    b.classList.toggle('btn-primary', b === btn);
+                    b.classList.toggle('btn-outline-primary', b !== btn);
+                });
+                renderVoteStoryPreview();
+            }
+
+            function setVoteStoryTheme(theme, btn) {
+                window.__voteStoryData.theme = theme;
+                document.querySelectorAll('#vsThemeGroup button').forEach(b => {
+                    b.classList.toggle('btn-primary', b === btn);
+                    b.classList.toggle('btn-outline-primary', b !== btn);
+                });
+                renderVoteStoryPreview();
+            }
+
+            function toggleVoteStorySafe(show) {
+                document.getElementById('vsSafeTop').classList.toggle('d-none', !show);
+                var bot = document.getElementById('vsSafeBottom');
+                bot.classList.toggle('d-none', !show);
+                bot.classList.toggle('d-flex', show);
+            }
+
+            function renderVoteStoryPreview() {
+                var d = window.__voteStoryData;
+                var frame = document.getElementById('vsPreviewFrame');
+                var board = document.getElementById('vsPreviewBoard');
+                var badge = document.getElementById('vsPreviewBadge');
+                var labelInput = document.getElementById('vsLabelInput');
+                var showVotes = document.getElementById('vsShowVotes').checked;
+
+                var palettes = {
+                    dark:  { bg: '#0b1120', text: '#f8fafc', card: 'rgba(255,255,255,0.08)', border: 'rgba(255,255,255,0.16)', accent: '#b4f73c', accentInk: '#111827' },
+                    blue:  { bg: '#0047cc', text: '#ffffff', card: 'rgba(255,255,255,0.12)', border: 'rgba(255,255,255,0.22)', accent: '#b4f73c', accentInk: '#111827' },
+                    light: { bg: '#f5f5f0', text: '#0f172a', card: '#ffffff', border: '#d6d7d2', accent: '#0057ff', accentInk: '#ffffff' }
+                };
+                var p = palettes[d.theme] || palettes.dark;
+
+                frame.style.background = p.bg;
+                frame.style.color = p.text;
+                badge.style.background = p.accent;
+                badge.style.color = p.accentInk;
+                badge.textContent = (labelInput.value || 'KLASEMEN VOTE SEMENTARA').toUpperCase();
+                var appLogoEl = document.getElementById('vsPreviewAppLogo');
+                if (appLogoEl) {
+                    appLogoEl.src = d.theme === 'light' ? d.appLogoDark : d.appLogoLight;
+                }
+
+                var list = d.items.slice(0, d.top);
+                var max = Math.max(1, list[0]?.votes || 1);
+
+                board.innerHTML = list.map(function(item, i) {
+                    var pct = Math.round((item.votes / max) * 100);
+                    var borderCol = i === 0 ? p.accent : p.border;
+                    var votesHtml = showVotes ? '<span style="font-family:monospace;font-weight:700;">' + item.votes.toLocaleString('id-ID') + '</span>' : '';
+                    return '<div style="border-radius:10px;padding:6px 8px;background:' + p.card + ';border:' + (i === 0 ? '1.5px' : '1px') + ' solid ' + borderCol + ';">'
+                        + '<div class="d-flex align-items-center justify-content-between gap-2" style="font-size:10px;">'
+                        + '<span style="font-family:monospace;font-weight:800;color:' + (i === 0 ? p.accent : p.text) + ';">#' + String(i + 1).padStart(2, '0') + '</span>'
+                        + '<span class="text-truncate fw-bold flex-grow-1">' + item.name + '</span>'
+                        + votesHtml
+                        + '</div>'
+                        + '<div style="height:4px;border-radius:999px;background:' + p.border + ';margin-top:4px;overflow:hidden;">'
+                        + '<div style="height:100%;width:' + pct + '%;background:' + p.accent + ';border-radius:999px;"></div>'
+                        + '</div></div>';
+                }).join('');
+            }
+
+            function loadStoryImage(src) {
+                return new Promise(function(resolve) {
+                    if (!src) return resolve(null);
+                    var img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    img.onload = function() { resolve(img); };
+                    img.onerror = function() { resolve(null); };
+                    img.src = src;
+                });
+            }
+
+            async function downloadVoteStoryPng() {
+                var d = window.__voteStoryData;
+                var labelText = (document.getElementById('vsLabelInput').value || 'KLASEMEN VOTE SEMENTARA').toUpperCase();
+                var showVotes = document.getElementById('vsShowVotes').checked;
+
+                var appLogoSrc = d.theme === 'light' ? d.appLogoDark : d.appLogoLight;
+                var loaded = await Promise.all([loadStoryImage(d.eventLogo), loadStoryImage(appLogoSrc)]);
+                var evImg = loaded[0];
+                var appImg = loaded[1];
+
+                var canvas = document.createElement('canvas');
+                canvas.width = 1080;
+                canvas.height = 1920;
+                var ctx = canvas.getContext('2d');
+
+                var palettes = {
+                    dark:  { bg: '#0b1120', text: '#f8fafc', card: 'rgba(255,255,255,0.08)', border: 'rgba(255,255,255,0.16)', accent: '#b4f73c', accentInk: '#111827' },
+                    blue:  { bg: '#0047cc', text: '#ffffff', card: 'rgba(255,255,255,0.12)', border: 'rgba(255,255,255,0.22)', accent: '#b4f73c', accentInk: '#111827' },
+                    light: { bg: '#f5f5f0', text: '#0f172a', card: '#ffffff', border: '#d6d7d2', accent: '#0057ff', accentInk: '#ffffff' }
+                };
+                var p = palettes[d.theme] || palettes.dark;
+
+                ctx.fillStyle = p.bg;
+                ctx.fillRect(0, 0, 1080, 1920);
+
+                if (evImg) {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.roundRect(496, 115, 88, 88, 20);
+                    ctx.clip();
+                    ctx.drawImage(evImg, 496, 115, 88, 88);
+                    ctx.restore();
+                }
+
+                ctx.fillStyle = p.text;
+                ctx.textAlign = 'center';
+                ctx.font = '700 30px Inter, sans-serif';
+                ctx.fillText(d.eventName.toUpperCase().slice(0, 38), 540, evImg ? 242 : 220);
+
+                ctx.fillStyle = p.accent;
+                ctx.beginPath();
+                ctx.roundRect(290, 266, 500, 54, 27);
+                ctx.fill();
+                ctx.fillStyle = p.accentInk;
+                ctx.font = '800 24px Inter, sans-serif';
+                ctx.fillText(labelText.slice(0, 30), 540, 301);
+
+                ctx.fillStyle = p.text;
+                ctx.font = '800 48px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText(d.catName.slice(0, 30), 540, 386);
+
+                ctx.font = '600 24px monospace';
+                ctx.fillText('Update ' + d.timestamp, 540, 434);
+
+                var list = d.items.slice(0, d.top);
+                var max = Math.max(1, list[0]?.votes || 1);
+                var y = 495;
+                var rowH = d.top <= 5 ? 175 : 122;
+
+                list.forEach(function(item, i) {
+                    var pct = item.votes / max;
+                    ctx.fillStyle = p.card;
+                    ctx.strokeStyle = i === 0 ? p.accent : p.border;
+                    ctx.lineWidth = i === 0 ? 5 : 2;
+                    ctx.beginPath();
+                    ctx.roundRect(72, y, 936, rowH - 22, 24);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = i === 0 ? p.accent : p.text;
+                    ctx.font = '800 34px monospace';
+                    ctx.fillText('#' + String(i + 1).padStart(2, '0'), 108, y + 64);
+
+                    ctx.fillStyle = p.text;
+                    ctx.font = '700 32px Inter, sans-serif';
+                    ctx.fillText(item.name.slice(0, 28), 210, y + 64);
+
+                    if (showVotes) {
+                        ctx.textAlign = 'right';
+                        ctx.font = '700 34px monospace';
+                        ctx.fillText(item.votes.toLocaleString('id-ID'), 972, y + 64);
+                    }
+
+                    ctx.fillStyle = p.border;
+                    ctx.beginPath();
+                    ctx.roundRect(108, y + rowH - 58, 864, 14, 7);
+                    ctx.fill();
+                    ctx.fillStyle = p.accent;
+                    ctx.beginPath();
+                    ctx.roundRect(108, y + rowH - 58, Math.max(24, Math.round(864 * pct)), 14, 7);
+                    ctx.fill();
+
+                    y += rowH;
+                });
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = p.text;
+                ctx.font = '700 28px Inter, sans-serif';
+                ctx.fillText('Dukung tim favoritmu di ' + d.voteUrl, 540, 1715);
+
+                if (appImg && appImg.width > 0 && appImg.height > 0) {
+                    var targetH = 48;
+                    var targetW = Math.min(280, Math.round((appImg.width / appImg.height) * targetH));
+                    ctx.drawImage(appImg, Math.round((1080 - targetW) / 2), 1755, targetW, targetH);
+                }
+
+                var link = document.createElement('a');
+                link.download = 'klasemen-vote-story.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }
+        </script>
+    @endif
 </div>
