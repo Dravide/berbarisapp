@@ -220,7 +220,11 @@
                                     <label class="form-label fw-semibold">Tema Desain Poster</label>
                                     <div class="d-flex flex-wrap gap-2" id="vsThemeGroup">
                                         <button type="button" class="btn btn-sm btn-primary" data-theme="dark" onclick="setVoteStoryTheme('dark', this)">Dark Arena</button>
+                                        <button type="button" class="btn btn-sm btn-outline-primary" data-theme="gold" onclick="setVoteStoryTheme('gold', this)">Championship Gold</button>
+                                        <button type="button" class="btn btn-sm btn-outline-primary" data-theme="emerald" onclick="setVoteStoryTheme('emerald', this)">Broadcast Emerald</button>
+                                        <button type="button" class="btn btn-sm btn-outline-primary" data-theme="crimson" onclick="setVoteStoryTheme('crimson', this)">Final Showdown</button>
                                         <button type="button" class="btn btn-sm btn-outline-primary" data-theme="blue" onclick="setVoteStoryTheme('blue', this)">Royal Blue</button>
+                                        <button type="button" class="btn btn-sm btn-outline-primary" data-theme="editorial" onclick="setVoteStoryTheme('editorial', this)">Editorial Pro</button>
                                         <button type="button" class="btn btn-sm btn-outline-primary" data-theme="light" onclick="setVoteStoryTheme('light', this)">Clean Light</button>
                                     </div>
                                 </div>
@@ -324,20 +328,24 @@
                 if (prevTime) prevTime.textContent = 'Update ' + (d.timestamp || '');
 
                 var palettes = {
-                    dark:  { bg: '#0b1120', text: '#f8fafc', card: 'rgba(255,255,255,0.08)', border: 'rgba(255,255,255,0.16)', accent: '#b4f73c', accentInk: '#111827' },
-                    blue:  { bg: '#0047cc', text: '#ffffff', card: 'rgba(255,255,255,0.12)', border: 'rgba(255,255,255,0.22)', accent: '#b4f73c', accentInk: '#111827' },
-                    light: { bg: '#f5f5f0', text: '#0f172a', card: '#ffffff', border: '#d6d7d2', accent: '#0057ff', accentInk: '#ffffff' }
+                    dark:      { bg: '#0b1120', bg2: '#131d36', glow: 'rgba(180,247,60,0.14)', text: '#f8fafc', card: 'rgba(255,255,255,0.08)', border: 'rgba(255,255,255,0.16)', accent: '#b4f73c', accentInk: '#111827', light: false },
+                    gold:      { bg: '#09090b', bg2: '#1c1917', glow: 'rgba(250,204,21,0.20)', text: '#fafaf9', card: 'rgba(255,255,255,0.07)', border: 'rgba(250,204,21,0.28)', accent: '#facc15', accentInk: '#111827', light: false },
+                    emerald:   { bg: '#041712', bg2: '#062c22', glow: 'rgba(52,211,153,0.20)', text: '#ecfdf5', card: 'rgba(255,255,255,0.08)', border: 'rgba(52,211,153,0.26)', accent: '#34d399', accentInk: '#042f2e', light: false },
+                    crimson:   { bg: '#16060b', bg2: '#2d0a16', glow: 'rgba(251,113,133,0.22)', text: '#fff1f2', card: 'rgba(255,255,255,0.08)', border: 'rgba(251,113,133,0.28)', accent: '#fb7185', accentInk: '#1f060d', light: false },
+                    blue:      { bg: '#0038a8', bg2: '#0055ff', glow: 'rgba(180,247,60,0.18)', text: '#ffffff', card: 'rgba(255,255,255,0.12)', border: 'rgba(255,255,255,0.22)', accent: '#b4f73c', accentInk: '#111827', light: false },
+                    editorial: { bg: '#f8fafc', bg2: '#e2e8f0', glow: 'rgba(37,99,235,0.10)',  text: '#0f172a', card: '#ffffff',                border: '#cbd5e1',                accent: '#2563eb', accentInk: '#ffffff', light: true },
+                    light:     { bg: '#f5f5f0', bg2: '#ecece4', glow: 'rgba(0,87,255,0.08)',   text: '#0f172a', card: '#ffffff',                border: '#d6d7d2',                accent: '#0057ff', accentInk: '#ffffff', light: true }
                 };
                 var p = palettes[d.theme] || palettes.dark;
 
-                frame.style.background = p.bg;
+                frame.style.background = 'radial-gradient(circle at 50% 12%, ' + p.glow + ', transparent 55%), linear-gradient(165deg, ' + p.bg + ' 0%, ' + p.bg2 + ' 100%)';
                 frame.style.color = p.text;
                 badge.style.background = p.accent;
                 badge.style.color = p.accentInk;
                 badge.textContent = (labelInput.value || 'KLASEMEN VOTE SEMENTARA').toUpperCase();
                 var appLogoEl = document.getElementById('vsPreviewAppLogo');
                 if (appLogoEl) {
-                    appLogoEl.src = d.theme === 'light' ? d.appLogoDark : d.appLogoLight;
+                    appLogoEl.src = p.light ? d.appLogoDark : d.appLogoLight;
                 }
 
                 var list = (d.items || []).slice(0, d.top);
@@ -375,7 +383,18 @@
                 var labelText = (document.getElementById('vsLabelInput').value || 'KLASEMEN VOTE SEMENTARA').toUpperCase();
                 var showVotes = document.getElementById('vsShowVotes').checked;
 
-                var appLogoSrc = d.theme === 'light' ? d.appLogoDark : d.appLogoLight;
+                var palettes = {
+                    dark:      { bg: '#0b1120', bg2: '#131d36', glow: 'rgba(180,247,60,0.16)', text: '#f8fafc', card: 'rgba(255,255,255,0.08)', border: 'rgba(255,255,255,0.16)', accent: '#b4f73c', accentInk: '#111827', light: false },
+                    gold:      { bg: '#09090b', bg2: '#1c1917', glow: 'rgba(250,204,21,0.22)', text: '#fafaf9', card: 'rgba(255,255,255,0.07)', border: 'rgba(250,204,21,0.28)', accent: '#facc15', accentInk: '#111827', light: false },
+                    emerald:   { bg: '#041712', bg2: '#062c22', glow: 'rgba(52,211,153,0.22)', text: '#ecfdf5', card: 'rgba(255,255,255,0.08)', border: 'rgba(52,211,153,0.26)', accent: '#34d399', accentInk: '#042f2e', light: false },
+                    crimson:   { bg: '#16060b', bg2: '#2d0a16', glow: 'rgba(251,113,133,0.24)', text: '#fff1f2', card: 'rgba(255,255,255,0.08)', border: 'rgba(251,113,133,0.28)', accent: '#fb7185', accentInk: '#1f060d', light: false },
+                    blue:      { bg: '#0038a8', bg2: '#0055ff', glow: 'rgba(180,247,60,0.18)', text: '#ffffff', card: 'rgba(255,255,255,0.12)', border: 'rgba(255,255,255,0.22)', accent: '#b4f73c', accentInk: '#111827', light: false },
+                    editorial: { bg: '#f8fafc', bg2: '#e2e8f0', glow: 'rgba(37,99,235,0.10)',  text: '#0f172a', card: '#ffffff',                border: '#cbd5e1',                accent: '#2563eb', accentInk: '#ffffff', light: true },
+                    light:     { bg: '#f5f5f0', bg2: '#ecece4', glow: 'rgba(0,87,255,0.08)',   text: '#0f172a', card: '#ffffff',                border: '#d6d7d2',                accent: '#0057ff', accentInk: '#ffffff', light: true }
+                };
+                var p = palettes[d.theme] || palettes.dark;
+
+                var appLogoSrc = p.light ? d.appLogoDark : d.appLogoLight;
                 var loaded = await Promise.all([loadStoryImage(d.eventLogo), loadStoryImage(appLogoSrc)]);
                 var evImg = loaded[0];
                 var appImg = loaded[1];
@@ -385,15 +404,17 @@
                 canvas.height = 1920;
                 var ctx = canvas.getContext('2d');
 
-                var palettes = {
-                    dark:  { bg: '#0b1120', text: '#f8fafc', card: 'rgba(255,255,255,0.08)', border: 'rgba(255,255,255,0.16)', accent: '#b4f73c', accentInk: '#111827' },
-                    blue:  { bg: '#0047cc', text: '#ffffff', card: 'rgba(255,255,255,0.12)', border: 'rgba(255,255,255,0.22)', accent: '#b4f73c', accentInk: '#111827' },
-                    light: { bg: '#f5f5f0', text: '#0f172a', card: '#ffffff', border: '#d6d7d2', accent: '#0057ff', accentInk: '#ffffff' }
-                };
-                var p = palettes[d.theme] || palettes.dark;
-
-                ctx.fillStyle = p.bg;
+                var bgGrad = ctx.createLinearGradient(0, 0, 1080, 1920);
+                bgGrad.addColorStop(0, p.bg);
+                bgGrad.addColorStop(1, p.bg2);
+                ctx.fillStyle = bgGrad;
                 ctx.fillRect(0, 0, 1080, 1920);
+
+                var radGlow = ctx.createRadialGradient(540, 260, 40, 540, 260, 680);
+                radGlow.addColorStop(0, p.glow);
+                radGlow.addColorStop(1, 'transparent');
+                ctx.fillStyle = radGlow;
+                ctx.fillRect(0, 0, 1080, 1000);
 
                 if (evImg) {
                     ctx.save();
@@ -468,10 +489,18 @@
                     y += rowH;
                 });
 
+                ctx.fillStyle = p.card;
+                ctx.strokeStyle = p.border;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(120, 1664, 840, 68, 34);
+                ctx.fill();
+                ctx.stroke();
+
                 ctx.textAlign = 'center';
                 ctx.fillStyle = p.text;
-                ctx.font = '700 28px Inter, sans-serif';
-                ctx.fillText('Dukung tim favoritmu di ' + (d.voteUrl || ''), 540, 1715);
+                ctx.font = '700 26px Inter, sans-serif';
+                ctx.fillText('Dukung tim favoritmu di ' + (d.voteUrl || ''), 540, 1707, 790);
 
                 if (appImg && appImg.width > 0 && appImg.height > 0) {
                     var targetH = 48;
