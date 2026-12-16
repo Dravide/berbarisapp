@@ -104,20 +104,24 @@ class Index extends Component
             return;
         }
 
-        // Batch: 25 transaksi per klik (sisanya klik lagi) — jaga request tidak kepanjangan
-        $batch = 25;
+        // Batch: hingga 150 transaksi per klik (dipecah per 50 ke HTTP pool)
+        // agar 85+ transaksi PENDING/EXPIRED bisa selesai dalam 1 klik.
+        $batch = 150;
         $voteBatch = $pending->take($batch);
         $voteLeft = $pending->count() - $voteBatch->count();
         $ticketBatch = $pendingTickets->take(max(0, $batch - $voteBatch->count()));
         $ticketLeft = $pendingTickets->count() - $ticketBatch->count();
 
-        // Cek status semua transaksi batch secara paralel (HTTP pool)
+        // Cek status semua transaksi batch secara paralel (HTTP pool per 50)
         $service = new AutoGoPay();
         $txnIds = $voteBatch->pluck('autogopay_transaction_id', 'autogopay_transaction_id')
             ->merge($ticketBatch->pluck('autogopay_transaction_id', 'autogopay_transaction_id'))
             ->all();
 
-        $statuses = $service->checkStatusMany($txnIds);
+        $statuses = [];
+        foreach (array_chunk($txnIds, 50, true) as $chunk) {
+            $statuses += $service->checkStatusMany($chunk);
+        }
 
         $synced = 0;
         $errors = 0;
