@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wireframe Redesign — /overlay (Semua Mode 1920×1080)</title>
+  <style>
+    :root {
+      --bg-app: #0a0c10;
+      --bg-bar: #12151c;
+      --border-bar: #232834;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.14);
+
+      /* Default: Broadcast Dark */
+      --ov-bg: #0f131a;
+      --ov-panel: #171c26;
+      --ov-panel-alt: #1d2330;
+      --ov-ink: #f1f5f9;
+      --ov-line: #272f3f;
+      --ov-muted: #8b95a7;
+      --ov-red: #dc2626;
+      --ov-gold: #eab308;
+      --ov-silver: #94a3b8;
+      --ov-bronze: #d97706;
+      --chroma: #00ff00;
+    }
+
+    body.theme-light {
+      --ov-bg: #f1f5f9;
+      --ov-panel: #ffffff;
+      --ov-panel-alt: #f8fafc;
+      --ov-ink: #0f172a;
+      --ov-line: #e2e8f0;
+      --ov-muted: #64748b;
+      --ov-red: #dc2626;
+      --ov-gold: #b45309;
+      --ov-silver: #475569;
+      --ov-bronze: #9a3412;
+      --accent-soft: rgba(37, 99, 235, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background: var(--bg-app);
+      color: #e5e7eb;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Control Bar */
+    .toolbar {
+      background: var(--bg-bar);
+      border-bottom: 1px solid var(--border-bar);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .toolbar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toolbar-title h1 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.01em;
+    }
+
+    .toolbar-title span {
+      font-size: 11px;
+      font-family: ui-monospace, monospace;
+      color: #9ca3af;
+      background: #1d222d;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid #2b3242;
+    }
+
+    .mode-tabs, .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-btn, .theme-btn {
+      background: #1d222d;
+      color: #cbd5e1;
+      border: 1px solid #2b3242;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn:hover, .theme-btn:hover {
+      background: #283040;
+      color: #fff;
+    }
+
+    .mode-btn.active, .theme-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .toggle-spec {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #9ca3af;
+      cursor: pointer;
+      user-select: none;
+      margin-left: 8px;
+    }
+
+    /* Stage Wrapper */
+    .stage-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .mode-meta {
+      width: 100%;
+      max-width: 1280px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .mode-meta strong { color: #fff; }
+
+    .canvas-outer {
+      width: 100%;
+      max-width: 1280px;
+      aspect-ratio: 16 / 9;
+      position: relative;
+      border: 1px solid #2a3140;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      background: var(--ov-bg);
+    }
+
+    /* Scaled 1920x1080 Canvas */
+    .canvas-1920 {
+      width: 1920px;
+      height: 1080px;
+      transform-origin: top left;
+      background: var(--ov-bg);
+      color: var(--ov-ink);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Clean Panel (no thick AI borders or offset shadows) */
+    .wf-panel {
+      background: var(--ov-panel);
+      border: 1px solid var(--ov-line);
+      border-radius: 12px;
+    }
+
+    .wf-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wf-kicker {
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .spec-badge {
+      position: absolute;
+      background: rgba(15, 19, 26, 0.9);
+      color: #93c5fd;
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      pointer-events: none;
+      z-index: 20;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+    }
+
+    body.hide-specs .spec-badge { display: none; }
+
+    /* Shared Overlay Header (clean, no top/bottom colored AI strip) */
+    .ov-header {
+      height: 76px;
+      background: var(--ov-panel);
+      border-bottom: 1px solid var(--ov-line);
+      padding: 0 36px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .ov-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      border: 1px solid var(--ov-line);
+      background: var(--ov-panel-alt);
+      color: var(--ov-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .ov-title-group { flex: 1; min-width: 0; }
+    .ov-title-group .sub { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; color: var(--accent); }
+    .ov-title-group h2 { font-size: 21px; font-weight: 800; line-height: 1.2; color: var(--ov-ink); }
+    .ov-title-group .meta { font-size: 12px; color: var(--ov-muted); margin-top: 2px; }
+
+    .ov-live-pill {
+      background: var(--ov-red);
+      color: #fff;
+      padding: 7px 15px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ov-live-dot {
+      width: 8px;
+      height: 8px;
+      background: #fff;
+      border-radius: 999px;
+    }
+
+    .ov-clock {
+      text-align: right;
+      border-left: 1px solid var(--ov-line);
+      padding-left: 20px;
+    }
+
+    .ov-clock .time { font-size: 25px; font-weight: 800; line-height: 1; color: var(--ov-ink); }
+    .ov-clock .date { font-size: 11px; color: var(--ov-muted); margin-top: 4px; }
+
+    /* Shared Footer */
+    .ov-footer {
+      height: 32px;
+      background: var(--ov-panel);
+      border-top: 1px solid var(--ov-line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--ov-muted);
+      flex-shrink: 0;
+    }
+
+    /* Mode Visibility */
+    .mode-view { display: none; flex: 1; flex-direction: column; overflow: hidden; position: relative; }
+    .mode-view.active { display: flex; }
+
+    /* Chroma Key Box */
+    .chroma-box {
+      background: var(--chroma);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .chroma-corner {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-color: rgba(255, 255, 255, 0.85);
+      border-style: solid;
+      border-width: 0;
+    }
+    .c-tl { top: 20px; left: 20px; border-top-width: 3px; border-left-width: 3px; }
+    .c-tr { top: 20px; right: 20px; border-top-width: 3px; border-right-width: 3px; }
+    .c-bl { bottom: 20px; left: 20px; border-bottom-width: 3px; border-left-width: 3px; }
+    .c-br { bottom: 20px; right: 20px; border-bottom-width: 3px; border-right-width: 3px; }
+
+    .chroma-label {
+      background: rgba(0, 0, 0, 0.45);
+      color: #fff;
+      padding: 14px 26px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      text-align: center;
+    }
+
+    .chroma-label .big { font-size: 17px; font-weight: 800; letter-spacing: 0.14em; }
+    .chroma-label .small { font-size: 12px; opacity: 0.88; margin-top: 4px; }
+
+    /* Rank & Comment rows (clean, no bottom AI progress line) */
+    .lb-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border: 1px solid var(--ov-line);
+      border-radius: 10px;
+      background: var(--ov-panel-alt);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lb-row.top-1 {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .rank-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+      border: 1px solid var(--ov-line);
+      background: var(--ov-panel);
+      color: var(--ov-muted);
+    }
+    .rank-badge.r1 { background: var(--ov-gold); color: #111; border-color: var(--ov-gold); }
+    .rank-badge.r2 { background: var(--ov-silver); color: #111; border-color: var(--ov-silver); }
+    .rank-badge.r3 { background: var(--ov-bronze); color: #fff; border-color: var(--ov-bronze); }
+
+    .avatar-sq {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--ov-panel);
+      border: 1px solid var(--ov-line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ov-muted);
+      flex-shrink: 0;
+    }
+
+    .comment-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--ov-panel-alt);
+      border: 1px solid var(--ov-line);
+    }
+
+    .avatar-init {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .vote-pill {
+      background: var(--ov-red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .panel-head {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--ov-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-foot {
+      padding: 13px 18px;
+      border-top: 1px solid var(--ov-line);
+      background: var(--ov-panel-alt);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-title">
+      <h1>Wireframe Redesign /overlay</h1>
+      <span>1920 × 1080</span>
+    </div>
+
+    <div class="mode-tabs" id="modeTabs">
+      <button class="mode-btn active" data-mode="full">1. full</button>
+      <button class="mode-btn" data-mode="greenscreen">2. greenscreen</button>
+      <button class="mode-btn" data-mode="vote">3. vote</button>
+      <button class="mode-btn" data-mode="comments">4. comments</button>
+      <button class="mode-btn" data-mode="category">5. category</button>
+      <button class="mode-btn" data-mode="kegiatan">6. kegiatan</button>
+      <button class="mode-btn" data-mode="custom">7. custom</button>
+    </div>
+
+    <div class="toolbar-actions">
+      <button class="theme-btn active" data-theme="dark">Broadcast Dark</button>
+      <button class="theme-btn" data-theme="light">Cool Slate Light</button>
+      <label class="toggle-spec">
+        <input type="checkbox" id="toggleSpecs" checked />
+        Label ukuran
+      </label>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="mode-meta">
+      <div id="modeDesc"><strong>?mode=full</strong> — Palet Broadcast bersih tanpa garis border dekoratif ala AI.</div>
+      <div class="wf-num" id="scaleLabel">Scale: —</div>
+    </div>
+
+    <div class="canvas-outer" id="canvasOuter">
+      <div class="canvas-1920" id="canvas1920">
+
+        <!-- SHARED HEADER -->
+        <header class="ov-header">
+          <span class="spec-badge" style="top: 8px; left: 50%; transform: translateX(-50%);">Header: 1920 × 76px</span>
+          <div class="ov-logo">LOGO</div>
+          <div class="ov-title-group">
+            <div class="sub">Live Streaming • Penyelenggara Event</div>
+            <h2>LKBB Nusantara Championship 2026</h2>
+            <div class="meta">📍 GOR Pajajaran, Bandung &nbsp;•&nbsp; 📅 16 Desember 2026</div>
+          </div>
+          <div class="ov-live-pill">
+            <span class="ov-live-dot"></span>
+            LIVE
+          </div>
+          <div class="ov-clock">
+            <div class="time wf-num">14:05:22</div>
+            <div class="date">Selasa, 16 Desember 2026</div>
+          </div>
+        </header>
+
+        <!-- ==================== 1. FULL MODE ==================== -->
+        <section class="mode-view active" data-view="full">
+          <div style="flex: 1; display: flex; gap: 16px; padding: 16px; overflow: hidden; position: relative;">
+            <span class="spec-badge" style="top: 22px; left: 22px;">Left: 320px</span>
+            <span class="spec-badge" style="top: 22px; left: 50%; transform: translateX(-50%);">Center Chroma: flex-1 (~1216px)</span>
+            <span class="spec-badge" style="top: 22px; right: 22px;">Right: 320px</span>
+
+            <!-- Left: Leaderboard -->
+            <aside class="wf-panel" style="width: 320px; flex-shrink: 0; display: flex; flex-direction: column; overflow: hidden;">
+              <div class="panel-head">
+                <div>
+                  <div style="font-size: 15px; font-weight: 800;">Leaderboard</div>
+                  <div style="font-size: 11px; color: var(--ov-muted);">Vote berbayar • real-time</div>
+                </div>
+                <span style="background: var(--accent); color: #fff; font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 6px;">TOP 7</span>
+              </div>
+              <div style="flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow: hidden;">
+                <div class="lb-row top-1"><div class="rank-badge r1">1</div><div class="avatar-sq">IMG</div><div style="flex:1; min-width:0;"><div style="font-size:13px; font-weight:800;">SMAN 1 Bandung</div><div style="font-size:10px; color:var(--ov-gold); font-weight:700;">JUARA SEMENTARA</div></div><div class="wf-num" style="font-size:15px; font-weight:800; color:var(--ov-gold);">1.250</div></div>
+                <div class="lb-row"><div class="rank-badge r2">2</div><div class="avatar-sq">IMG</div><div style="flex:1;"><div style="font-size:13px; font-weight:700;">SMAN 3 Bogor</div><div style="font-size:10px; color:var(--ov-silver); font-weight:700;">POSISI 2</div></div><div class="wf-num" style="font-size:14px; font-weight:800;">980</div></div>
+                <div class="lb-row"><div class="rank-badge r3">3</div><div class="avatar-sq">IMG</div><div style="flex:1;"><div style="font-size:13px; font-weight:700;">SMKN 2 Cimahi</div><div style="font-size:10px; color:var(--ov-bronze); font-weight:700;">POSISI 3</div></div><div class="wf-num" style="font-size:14px; font-weight:800;">840</div></div>
+                <div class="lb-row"><div class="rank-badge">4</div><div class="avatar-sq">IMG</div><div style="flex:1; font-size:13px; font-weight:600;">MAN 1 Bekasi</div><div class="wf-num" style="font-size:14px; font-weight:700; color:var(--ov-ink);">710</div></div>
+                <div class="lb-row"><div class="rank-badge">5</div><div class="avatar-sq">IMG</div><div style="flex:1; font-size:13px; font-weight:600;">SMPN 5 Depok</div><div class="wf-num" style="font-size:14px; font-weight:700; color:var(--ov-ink);">620</div></div>
+                <div class="lb-row"><div class="rank-badge">6</div><div class="avatar-sq">IMG</div><div style="flex:1; font-size:13px; font-weight:600;">SMAN 8 Jakarta</div><div class="wf-num" style="font-size:14px; font-weight:700; color:var(--ov-ink);">515</div></div>
+                <div class="lb-row"><div class="rank-badge">7</div><div class="avatar-sq">IMG</div><div style="flex:1; font-size:13px; font-weight:600;">SMK Telkom</div><div class="wf-num" style="font-size:14px; font-weight:700; color:var(--ov-ink);">430</div></div>
+              </div>
+              <div class="panel-foot">
+                <span class="wf-kicker" style="color: var(--ov-muted);">Total Suara</span>
+                <span class="wf-num" style="font-size: 16px; font-weight: 800; color: var(--accent);">12.450</span>
+              </div>
+            </aside>
+
+            <!-- Center: Chroma Key + Info Strip -->
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0;">
+              <div class="chroma-box" style="flex: 1; border-radius: 12px; border: 1px solid var(--ov-line);">
+                <div class="chroma-corner c-tl"></div>
+                <div class="chroma-corner c-tr"></div>
+                <div class="chroma-corner c-bl"></div>
+                <div class="chroma-corner c-br"></div>
+                <div class="chroma-label">
+                  <div class="big">CHROMA KEY #00FF00</div>
+                  <div class="small">Area Video Kamera Utama OBS</div>
+                </div>
+              </div>
+              <div class="wf-panel" style="height: 60px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <span style="background: var(--accent); color: #fff; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.1em;">SEDANG TAMPIL</span>
+                  <span style="font-size: 14px; font-weight: 700;">Kategori Utama SMA/SMK • Lapangan Utama</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 20px; font-size: 12px; color: var(--ov-muted);">
+                  <span>Kontingen: <strong style="color: var(--ov-ink);">48</strong></span>
+                  <span>Kategori: <strong style="color: var(--ov-ink);">6</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Comments Panel -->
+            <aside class="wf-panel" style="width: 320px; flex-shrink: 0; display: flex; flex-direction: column; overflow: hidden;">
+              <div class="panel-head">
+                <div>
+                  <div style="font-size: 15px; font-weight: 800;">Dukungan</div>
+                  <div style="font-size: 11px; color: var(--ov-muted);">Komentar & vote terbaru</div>
+                </div>
+                <span class="vote-pill">LIVE</span>
+              </div>
+              <div style="flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow: hidden;">
+                <div class="comment-card"><div class="avatar-init">A</div><div style="flex:1; min-width:0;"><div style="display:flex; justify-content:space-between; align-items:center;"><strong style="font-size:13px;">Andi Pratama</strong><span class="vote-pill">+50</span></div><p style="font-size:12px; color:var(--ov-muted); margin-top:4px; line-height:1.4;">"Semangat terus Paskibra SMAN 1, tampilkan formasi terbaik!"</p></div></div>
+                <div class="comment-card"><div class="avatar-init">B</div><div style="flex:1; min-width:0;"><div style="display:flex; justify-content:space-between; align-items:center;"><strong style="font-size:13px;">Budi Santoso</strong><span class="vote-pill">+20</span></div><p style="font-size:12px; color:var(--ov-muted); margin-top:4px; line-height:1.4;">"Keren banget PBB-nya rapi, salam dari alumni!"</p></div></div>
+                <div class="comment-card"><div class="avatar-init">C</div><div style="flex:1; min-width:0;"><div style="display:flex; justify-content:space-between; align-items:center;"><strong style="font-size:13px;">Citra Lestari</strong><span class="vote-pill">+100</span></div><p style="font-size:12px; color:var(--ov-muted); margin-top:4px; line-height:1.4;">"Bismillah juara umum tahun ini, gaspol!"</p></div></div>
+                <div class="comment-card"><div class="avatar-init">D</div><div style="flex:1; min-width:0;"><div style="display:flex; justify-content:space-between; align-items:center;"><strong style="font-size:13px;">Dimas Wijaya</strong><span class="vote-pill">+15</span></div><p style="font-size:12px; color:var(--ov-muted); margin-top:4px; line-height:1.4;">"Dantonnya mantap suaranya lantang."</p></div></div>
+                <div class="comment-card"><div class="avatar-init">E</div><div style="flex:1; min-width:0;"><div style="display:flex; justify-content:space-between; align-items:center;"><strong style="font-size:13px;">Eka Putri</strong><span class="vote-pill">+30</span></div><p style="font-size:12px; color:var(--ov-muted); margin-top:4px; line-height:1.4;">"Sukses untuk semua kontingen yang tampil hari ini."</p></div></div>
+              </div>
+              <div class="panel-foot" style="justify-content: center; font-size: 11px; color: var(--ov-muted);">
+                Kirim dukungan melalui halaman vote event
+              </div>
+            </aside>
+          </div>
+
+          <!-- Bottom Bar -->
+          <div style="height: 48px; background: var(--ov-panel); border-top: 1px solid var(--ov-line); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; position: relative;">
+            <span class="spec-badge" style="top: -12px; left: 32px;">Bottom Bar: 48px</span>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="wf-kicker" style="color: var(--ov-muted);">Kegiatan</span>
+              <span style="padding: 4px 12px; border-radius: 999px; background: var(--ov-panel-alt); border: 1px solid var(--ov-line); font-size: 12px; font-weight: 600;">LKBB SMA/SMK (16)</span>
+              <span style="padding: 4px 12px; border-radius: 999px; background: var(--ov-panel-alt); border: 1px solid var(--ov-line); font-size: 12px; font-weight: 600;">LKBB SMP (14)</span>
+              <span style="padding: 4px 12px; border-radius: 999px; background: var(--ov-panel-alt); border: 1px solid var(--ov-line); font-size: 12px; font-weight: 600;">Variasi Formasi (10)</span>
+              <span style="padding: 4px 12px; border-radius: 999px; background: var(--ov-panel-alt); border: 1px solid var(--ov-line); font-size: 12px; font-weight: 600;">Danton Terbaik (8)</span>
+            </div>
+            <div style="font-size: 12px; color: var(--ov-muted);">Powered by <strong style="color: var(--accent);">Berbaris App</strong></div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. GREENSCREEN MODE ==================== -->
+        <section class="mode-view" data-view="greenscreen">
+          <div class="chroma-box" style="flex: 1;">
+            <span class="spec-badge" style="top: 18px; left: 18px;">Chroma Area: 1920 × 972px</span>
+            <div class="chroma-corner c-tl"></div>
+            <div class="chroma-corner c-tr"></div>
+            <div class="chroma-corner c-bl"></div>
+            <div class="chroma-corner c-br"></div>
+            <div class="chroma-label">
+              <div class="big">CHROMA KEY ONLY (#00FF00)</div>
+              <div class="small">Fullscreen video OBS dengan header & footer minimal</div>
+            </div>
+          </div>
+          <footer class="ov-footer">Powered by <strong style="margin-left:4px; color:var(--ov-ink);">Berbaris App</strong></footer>
+        </section>
+
+        <!-- ==================== 3. VOTE MODE ==================== -->
+        <section class="mode-view" data-view="vote">
+          <div style="flex: 1; padding: 36px 80px; display: flex; flex-direction: column; gap: 26px; position: relative;">
+            <span class="spec-badge" style="top: 16px; left: 80px;">Stats Bar + Podium Top 3 + Rank 4+</span>
+
+            <div style="display: flex; justify-content: center; gap: 24px;">
+              <div class="wf-panel" style="padding: 20px 56px; text-align: center;"><div class="wf-num" style="font-size: 36px; font-weight: 800;">12.450</div><div class="wf-kicker" style="color: var(--ov-muted); margin-top: 6px;">Total Vote</div></div>
+              <div class="wf-panel" style="padding: 20px 56px; text-align: center;"><div class="wf-num" style="font-size: 36px; font-weight: 800;">10</div><div class="wf-kicker" style="color: var(--ov-muted); margin-top: 6px;">Kontingen</div></div>
+              <div class="wf-panel" style="padding: 20px 56px; text-align: center;"><div class="wf-num" style="font-size: 36px; font-weight: 800;">48</div><div class="wf-kicker" style="color: var(--ov-muted); margin-top: 6px;">Total Peserta</div></div>
+            </div>
+
+            <div style="display: flex; justify-content: center; align-items: stretch; gap: 24px;">
+              <div class="wf-panel" style="width: 280px; padding: 28px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <span style="background: var(--ov-silver); color: #111; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 6px; margin-bottom: 14px;">PERINGKAT 2</span>
+                <div style="width: 76px; height: 76px; border-radius: 999px; background: var(--ov-panel-alt); border: 1px solid var(--ov-line); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--ov-muted); margin-bottom:12px;">LOGO</div>
+                <div style="font-size: 16px; font-weight: 800;">SMAN 3 Bogor</div>
+                <div class="wf-num" style="font-size: 28px; font-weight: 800; color: var(--ov-silver); margin-top: 8px;">980</div>
+              </div>
+              <div class="wf-panel" style="width: 310px; padding: 32px; text-align: center; border-color: var(--accent); background: var(--accent-soft); display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <span style="background: var(--ov-gold); color: #111; font-size: 11px; font-weight: 800; padding: 4px 14px; border-radius: 6px; margin-bottom: 14px;">★ PERINGKAT 1 ★</span>
+                <div style="width: 88px; height: 88px; border-radius: 999px; background: var(--ov-panel); border: 2px solid var(--ov-gold); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--ov-muted); margin-bottom:12px;">LOGO</div>
+                <div style="font-size: 18px; font-weight: 800;">SMAN 1 Bandung</div>
+                <div class="wf-num" style="font-size: 32px; font-weight: 800; color: var(--ov-gold); margin-top: 8px;">1.250</div>
+              </div>
+              <div class="wf-panel" style="width: 280px; padding: 28px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <span style="background: var(--ov-bronze); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 6px; margin-bottom: 14px;">PERINGKAT 3</span>
+                <div style="width: 76px; height: 76px; border-radius: 999px; background: var(--ov-panel-alt); border: 1px solid var(--ov-line); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--ov-muted); margin-bottom:12px;">LOGO</div>
+                <div style="font-size: 16px; font-weight: 800;">SMKN 2 Cimahi</div>
+                <div class="wf-num" style="font-size: 28px; font-weight: 800; color: var(--ov-bronze); margin-top: 8px;">840</div>
+              </div>
+            </div>
+
+            <div class="wf-panel" style="flex: 1; max-width: 1200px; width: 100%; margin: 0 auto; padding: 8px 24px; display: flex; flex-direction: column; justify-content: space-around;">
+              <div style="display:flex; align-items:center; gap:16px; padding: 10px 0; border-bottom: 1px solid var(--ov-line);"><div class="rank-badge">4</div><div class="avatar-sq">IMG</div><div style="flex:1; font-weight:700;">MAN 1 Bekasi</div><div class="wf-num" style="font-size:18px; font-weight:800; color:var(--accent);">710 Vote</div></div>
+              <div style="display:flex; align-items:center; gap:16px; padding: 10px 0; border-bottom: 1px solid var(--ov-line);"><div class="rank-badge">5</div><div class="avatar-sq">IMG</div><div style="flex:1; font-weight:700;">SMPN 5 Depok</div><div class="wf-num" style="font-size:18px; font-weight:800; color:var(--accent);">620 Vote</div></div>
+              <div style="display:flex; align-items:center; gap:16px; padding: 10px 0;"><div class="rank-badge">6</div><div class="avatar-sq">IMG</div><div style="flex:1; font-weight:700;">SMAN 8 Jakarta</div><div class="wf-num" style="font-size:18px; font-weight:800; color:var(--accent);">515 Vote</div></div>
+            </div>
+          </div>
+          <footer class="ov-footer">Powered by <strong style="margin-left:4px; color:var(--ov-ink);">Berbaris App</strong></footer>
+        </section>
+
+        <!-- ==================== 4. COMMENTS MODE ==================== -->
+        <section class="mode-view" data-view="comments">
+          <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 48px 120px; gap: 16px; position: relative;">
+            <span class="spec-badge" style="top: 20px; left: 120px;">Floating Comment Stack (max 6 kartu, rata bawah)</span>
+
+            <div class="wf-panel" style="max-width: 760px; padding: 18px 24px; display:flex; gap:16px; align-items:flex-start;">
+              <div class="avatar-init" style="width:42px; height:42px; font-size:15px;">R</div>
+              <div style="flex:1;"><div style="display:flex; align-items:center; gap:10px;"><strong style="font-size:16px;">Rina Wijaya</strong><span class="vote-pill">+25</span></div><p style="font-size:15px; color:var(--ov-muted); margin-top:6px;">"Semangat terus Paskibra SMAN 1, tampilkan formasi terbaik kalian hari ini!"</p></div>
+            </div>
+            <div class="wf-panel" style="max-width: 760px; padding: 18px 24px; display:flex; gap:16px; align-items:flex-start;">
+              <div class="avatar-init" style="width:42px; height:42px; font-size:15px;">D</div>
+              <div style="flex:1;"><div style="display:flex; align-items:center; gap:10px;"><strong style="font-size:16px;">Dimas Pratama</strong><span class="vote-pill">+100</span></div><p style="font-size:15px; color:var(--ov-muted); margin-top:6px;">"Merinding lihat variasi barisannya, rapi banget!"</p></div>
+            </div>
+            <div class="wf-panel" style="max-width: 760px; padding: 18px 24px; display:flex; gap:16px; align-items:flex-start;">
+              <div class="avatar-init" style="width:42px; height:42px; font-size:15px;">S</div>
+              <div style="flex:1;"><div style="display:flex; align-items:center; gap:10px;"><strong style="font-size:16px;">Sari Indah</strong><span class="vote-pill">+50</span></div><p style="font-size:15px; color:var(--ov-muted); margin-top:6px;">"Bismillah juara umum tahun ini!"</p></div>
+            </div>
+          </div>
+          <footer class="ov-footer">Powered by <strong style="margin-left:4px; color:var(--ov-ink);">Berbaris App</strong></footer>
+        </section>
+
+        <!-- ==================== 5. CATEGORY MODE ==================== -->
+        <section class="mode-view" data-view="category">
+          <div style="flex: 1; padding: 30px 56px; display: flex; flex-direction: column; gap: 22px; position: relative;">
+            <span class="spec-badge" style="top: 12px; right: 56px;">Scoped ke 1 Kategori (?selectedCategoryId=...)</span>
+            <div style="display: flex; align-items: center; gap: 20px;">
+              <div style="width: 56px; height: 56px; border-radius: 10px; background: var(--accent); color: #fff; display:flex; align-items:center; justify-content:center; font-size:22px;">🏆</div>
+              <div style="flex: 1;">
+                <div class="wf-kicker" style="color: var(--accent);">Klasemen Vote Kategori</div>
+                <h2 style="font-size: 28px; font-weight: 800; margin-top: 2px;">Tingkat SMA/SMK — LKBB Utama</h2>
+              </div>
+              <div style="text-align: right;">
+                <div class="wf-num" style="font-size: 36px; font-weight: 800;">4.320</div>
+                <div class="wf-kicker" style="color: var(--ov-muted);">Total Vote</div>
+              </div>
+            </div>
+
+            <div style="flex: 1; display: flex; gap: 24px; overflow: hidden;">
+              <div class="wf-panel" style="flex: 1; display: flex; flex-direction: column;">
+                <div class="panel-head">
+                  <span class="wf-kicker">Peringkat Kategori</span>
+                  <span style="background: var(--accent); color:#fff; font-size:10px; font-weight:800; padding:4px 10px; border-radius:6px;">TOP 10</span>
+                </div>
+                <div style="flex: 1; padding: 16px 24px; display: flex; flex-direction: column; gap: 12px;">
+                  <div class="lb-row top-1"><div class="rank-badge r1">1</div><div class="avatar-sq">IMG</div><div style="flex:1; font-weight:800;">SMAN 1 Bandung</div><div class="wf-num" style="font-size:18px; font-weight:800; color:var(--ov-gold);">1.250</div></div>
+                  <div class="lb-row"><div class="rank-badge r2">2</div><div class="avatar-sq">IMG</div><div style="flex:1; font-weight:700;">SMAN 3 Bogor</div><div class="wf-num" style="font-size:18px; font-weight:800; color:var(--ov-silver);">980</div></div>
+                  <div class="lb-row"><div class="rank-badge r3">3</div><div class="avatar-sq">IMG</div><div style="flex:1; font-weight:700;">SMKN 2 Cimahi</div><div class="wf-num" style="font-size:18px; font-weight:800; color:var(--ov-bronze);">840</div></div>
+                  <div class="lb-row"><div class="rank-badge">4</div><div class="avatar-sq">IMG</div><div style="flex:1; font-weight:700;">MAN 1 Bekasi</div><div class="wf-num" style="font-size:18px; font-weight:800; color:var(--accent);">710</div></div>
+                  <div class="lb-row"><div class="rank-badge">5</div><div class="avatar-sq">IMG</div><div style="flex:1; font-weight:700;">SMAN 8 Jakarta</div><div class="wf-num" style="font-size:18px; font-weight:800; color:var(--accent);">540</div></div>
+                </div>
+              </div>
+
+              <div class="wf-panel" style="width: 400px; flex-shrink: 0; display: flex; flex-direction: column;">
+                <div class="panel-head">
+                  <span class="wf-kicker">Dukungan Kategori</span>
+                </div>
+                <div style="flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+                  <div class="comment-card"><div class="avatar-init">A</div><div style="flex:1;"><div style="display:flex; justify-content:space-between;"><strong>Andi</strong><span class="vote-pill">+50</span></div><p style="font-size:12px; color:var(--ov-muted); margin-top:4px;">"Keren banget penampilannya!"</p></div></div>
+                  <div class="comment-card"><div class="avatar-init">B</div><div style="flex:1;"><div style="display:flex; justify-content:space-between;"><strong>Budi</strong><span class="vote-pill">+20</span></div><p style="font-size:12px; color:var(--ov-muted); margin-top:4px;">"Semangat kontingen Bandung!"</p></div></div>
+                  <div class="comment-card"><div class="avatar-init">C</div><div style="flex:1;"><div style="display:flex; justify-content:space-between;"><strong>Citra</strong><span class="vote-pill">+100</span></div><p style="font-size:12px; color:var(--ov-muted); margin-top:4px;">"Formasi penutupnya juara!"</p></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <footer class="ov-footer">Powered by <strong style="margin-left:4px; color:var(--ov-ink);">Berbaris App</strong></footer>
+        </section>
+
+        <!-- ==================== 6. KEGIATAN MODE ==================== -->
+        <section class="mode-view" data-view="kegiatan">
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 100px; gap: 36px; position: relative;">
+            <span class="spec-badge" style="top: 20px; left: 100px;">Grid 2 Kolom + Highlight Card Total Peserta</span>
+            <div style="background: var(--ov-panel); border: 1px solid var(--ov-line); border-radius: 999px; padding: 10px 24px; font-size: 12px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase;">
+              ● Data Kegiatan
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 22px; width: 100%; max-width: 1460px;">
+              <div class="wf-panel" style="padding: 28px 36px; display:flex; justify-content:space-between; align-items:center;"><div><div style="font-size:22px; font-weight:800;">LKBB Utama — SMA/SMK</div><div style="font-size:13px; color:var(--ov-muted); margin-top:4px;">Tingkat SMA/SMK</div></div><div style="text-align:right;"><div class="wf-num" style="font-size:36px; font-weight:800; color:var(--accent);">16</div><div class="wf-kicker" style="color:var(--ov-muted);">Kontingen</div></div></div>
+              <div class="wf-panel" style="padding: 28px 36px; display:flex; justify-content:space-between; align-items:center;"><div><div style="font-size:22px; font-weight:800;">LKBB Utama — SMP/MTs</div><div style="font-size:13px; color:var(--ov-muted); margin-top:4px;">Tingkat SMP/MTs</div></div><div style="text-align:right;"><div class="wf-num" style="font-size:36px; font-weight:800; color:var(--accent);">14</div><div class="wf-kicker" style="color:var(--ov-muted);">Kontingen</div></div></div>
+              <div class="wf-panel" style="padding: 28px 36px; display:flex; justify-content:space-between; align-items:center;"><div><div style="font-size:22px; font-weight:800;">Variasi & Formasi Terbaik</div><div style="font-size:13px; color:var(--ov-muted); margin-top:4px;">Kategori Khusus</div></div><div style="text-align:right;"><div class="wf-num" style="font-size:36px; font-weight:800; color:var(--accent);">10</div><div class="wf-kicker" style="color:var(--ov-muted);">Kontingen</div></div></div>
+              <div class="wf-panel" style="padding: 28px 36px; display:flex; justify-content:space-between; align-items:center;"><div><div style="font-size:22px; font-weight:800;">Komandan Peleton (Danton)</div><div style="font-size:13px; color:var(--ov-muted); margin-top:4px;">Kategori Khusus</div></div><div style="text-align:right;"><div class="wf-num" style="font-size:36px; font-weight:800; color:var(--accent);">8</div><div class="wf-kicker" style="color:var(--ov-muted);">Kontingen</div></div></div>
+            </div>
+
+            <div style="background: var(--accent); color: #fff; border-radius: 12px; padding: 26px 52px; display: flex; align-items: center; gap: 22px;">
+              <div style="width: 52px; height: 52px; background: rgba(255,255,255,0.16); display:flex; align-items:center; justify-content:center; border-radius:8px; font-size:22px;">👥</div>
+              <div>
+                <div class="wf-num" style="font-size: 40px; font-weight: 800; line-height: 1;">48</div>
+                <div class="wf-kicker" style="color: rgba(255,255,255,0.8); margin-top: 6px;">Total Peserta</div>
+              </div>
+            </div>
+          </div>
+          <footer class="ov-footer">Powered by <strong style="margin-left:4px; color:var(--ov-ink);">Berbaris App</strong></footer>
+        </section>
+
+        <!-- ==================== 7. CUSTOM MODE ==================== -->
+        <section class="mode-view" data-view="custom">
+          <div style="flex: 1; display: flex; overflow: hidden; position: relative;">
+            <span class="spec-badge" style="top: 14px; left: 24px;">Modular via OverlaySetting</span>
+
+            <div style="flex: 1; padding: 36px; display: flex; flex-direction: column; gap: 24px;">
+              <div style="display: flex; justify-content: center; gap: 20px;">
+                <div class="wf-panel" style="padding: 16px 40px; text-align:center;"><div class="wf-num" style="font-size: 28px; font-weight: 800;">12.450</div><div class="wf-kicker" style="color:var(--ov-muted);">Total Vote</div></div>
+                <div class="wf-panel" style="padding: 16px 40px; text-align:center;"><div class="wf-num" style="font-size: 28px; font-weight: 800;">10</div><div class="wf-kicker" style="color:var(--ov-muted);">Kontingen</div></div>
+              </div>
+              <div style="display: flex; justify-content: center; gap: 20px;">
+                <div class="wf-panel" style="flex:1; max-width:300px; padding:24px; text-align:center; border-color:var(--accent); background:var(--accent-soft);"><span style="background:var(--ov-gold); color:#111; font-size:10px; font-weight:800; padding:3px 10px; border-radius:6px;">PERINGKAT 1</span><div style="font-size:16px; font-weight:800; margin-top:14px;">SMAN 1 Bandung</div><div class="wf-num" style="font-size:26px; font-weight:800; color:var(--ov-gold); margin-top:6px;">1.250</div></div>
+                <div class="wf-panel" style="flex:1; max-width:250px; padding:24px; text-align:center;"><span style="background:var(--ov-silver); color:#111; font-size:10px; font-weight:800; padding:3px 10px; border-radius:6px;">PERINGKAT 2</span><div style="font-size:15px; font-weight:800; margin-top:14px;">SMAN 3 Bogor</div><div class="wf-num" style="font-size:24px; font-weight:800; margin-top:6px;">980</div></div>
+                <div class="wf-panel" style="flex:1; max-width:250px; padding:24px; text-align:center;"><span style="background:var(--ov-bronze); color:#fff; font-size:10px; font-weight:800; padding:3px 10px; border-radius:6px;">PERINGKAT 3</span><div style="font-size:15px; font-weight:800; margin-top:14px;">SMKN 2 Cimahi</div><div class="wf-num" style="font-size:24px; font-weight:800; margin-top:6px;">840</div></div>
+              </div>
+              <div class="wf-panel" style="max-width: 840px; width: 100%; margin: 0 auto; padding: 12px 20px; display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;"><span>4. MAN 1 Bekasi</span><span class="wf-num" style="color:var(--accent);">710</span></div>
+                <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;"><span>5. SMPN 5 Depok</span><span class="wf-num" style="color:var(--accent);">620</span></div>
+              </div>
+            </div>
+
+            <aside style="width: 420px; border-left: 1px solid var(--ov-line); padding: 28px; display: flex; flex-direction: column; gap: 12px;">
+              <div class="wf-kicker" style="color: var(--ov-muted); margin-bottom: 6px;">Kegiatan (Opsional)</div>
+              <div class="wf-panel" style="padding: 14px 18px; display:flex; justify-content:space-between;"><span style="font-size:13px; font-weight:600;">LKBB Utama — SMA/SMK</span><strong class="wf-num" style="color:var(--accent);">16</strong></div>
+              <div class="wf-panel" style="padding: 14px 18px; display:flex; justify-content:space-between;"><span style="font-size:13px; font-weight:600;">LKBB Utama — SMP/MTs</span><strong class="wf-num" style="color:var(--accent);">14</strong></div>
+              <div class="wf-panel" style="padding: 14px 18px; display:flex; justify-content:space-between;"><span style="font-size:13px; font-weight:600;">Variasi & Formasi</span><strong class="wf-num" style="color:var(--accent);">10</strong></div>
+              <div class="wf-panel" style="padding: 14px 18px; display:flex; justify-content:space-between;"><span style="font-size:13px; font-weight:600;">Danton Terbaik</span><strong class="wf-num" style="color:var(--accent);">8</strong></div>
+            </aside>
+          </div>
+
+          <div style="background: var(--ov-panel-alt); color: var(--ov-ink); border-top: 1px solid var(--ov-line); padding: 10px 24px; font-size: 13px;">
+            ✦ Pengumuman Panitia: Penampilan sesi 2 dimulai pukul 14:30 WIB &nbsp;&nbsp;✦&nbsp;&nbsp; Dukung kontingen favoritmu melalui halaman vote resmi ✦
+          </div>
+
+          <div style="height: 52px; background: var(--ov-panel); border-top: 1px solid var(--ov-line); padding: 0 28px; display: flex; align-items: center; gap: 14px; font-size: 13px;">
+            <span class="wf-kicker" style="color: var(--ov-muted);">• Pesan</span>
+            <strong>Andi Pratama</strong>
+            <span style="color: var(--ov-muted);">—</span>
+            <span style="font-style: italic; flex: 1; color: var(--ov-muted);">“Semangat terus Paskibra SMAN 1, tampilkan formasi terbaik!”</span>
+            <span class="wf-num" style="font-weight: 800; color: var(--accent);">♥ 50</span>
+          </div>
+          <footer class="ov-footer">Powered by <strong style="margin-left:4px; color:var(--ov-ink);">Berbaris App</strong></footer>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const descriptions = {
+      full: '<strong>?mode=full</strong> — Palet Broadcast bersih tanpa garis border dekoratif ala AI.',
+      greenscreen: '<strong>?mode=greenscreen</strong> — Chroma Key Only (#00FF00) dengan header event dan footer minimal.',
+      vote: '<strong>?mode=vote</strong> — Leaderboard Fullscreen: 3 kartu statistik + Podium Top 3 + daftar Rank 4+.',
+      comments: '<strong>?mode=comments</strong> — Komentar Vote Only: feed kartu melayang rata bawah untuk OBS browser source.',
+      category: '<strong>?mode=category</strong> — Klasemen & komentar khusus 1 kategori lomba terpilih.',
+      kegiatan: '<strong>?mode=kegiatan</strong> — Grid 2 kolom data kategori lomba + total peserta.',
+      custom: '<strong>?mode=custom</strong> — Layout modular mengikuti pengaturan OverlaySetting.'
+    };
+
+    const canvasOuter = document.getElementById('canvasOuter');
+    const canvas1920 = document.getElementById('canvas1920');
+    const scaleLabel = document.getElementById('scaleLabel');
+    const modeDesc = document.getElementById('modeDesc');
+
+    function resizeCanvas() {
+      const scale = canvasOuter.clientWidth / 1920;
+      canvas1920.style.transform = `scale(${scale})`;
+      scaleLabel.textContent = `Preview Scale: ${(scale * 100).toFixed(1)}% (${Math.round(canvasOuter.clientWidth)}×${Math.round(canvasOuter.clientHeight)}px)`;
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    document.getElementById('modeTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.mode-btn');
+      if (!btn) return;
+      const mode = btn.dataset.mode;
+
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('.mode-view').forEach(v => v.classList.remove('active'));
+      document.querySelector(`.mode-view[data-view="${mode}"]`).classList.add('active');
+
+      modeDesc.innerHTML = descriptions[mode];
+    });
+
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.body.classList.toggle('theme-light', btn.dataset.theme === 'light');
+      });
+    });
+
+    document.getElementById('toggleSpecs').addEventListener('change', (e) => {
+      document.body.classList.toggle('hide-specs', !e.target.checked);
+    });
+  </script>
+</body>
+</html>
