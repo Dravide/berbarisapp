@@ -84,7 +84,7 @@ class LivestreamOverlay extends Component
         }
 
         // Load comments for full + comments + custom modes
-        if (in_array($this->mode, ['comments', 'custom'])) {
+        if (in_array($this->mode, ['comments', 'custom', 'greenscreen'])) {
             $this->loadComments();
         } elseif ($this->mode === 'full') {
             $this->loadComments($this->activeCategory?->id);
@@ -143,7 +143,7 @@ class LivestreamOverlay extends Component
         if (in_array($this->mode, ['vote', 'custom', 'comments'])) {
             $this->loadVoteData();
         }
-        if (in_array($this->mode, ['comments', 'custom'])) {
+        if (in_array($this->mode, ['comments', 'custom', 'greenscreen'])) {
             $this->loadComments();
         }
         if ($this->mode === 'comments') {
