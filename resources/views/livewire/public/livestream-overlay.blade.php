@@ -1,5 +1,4 @@
-<div class="overlay-container flex flex-col overflow-hidden overlay-root"
-     style="background: var(--ov-bg); color: var(--ov-ink);"
+<div class="overlay-container overlay-root"
      x-data="clock"
      x-init="init()">
 <script>
@@ -33,22 +32,12 @@
         document.querySelectorAll('[data-ov-stagger]').forEach((grup) => {
             anime({
                 targets: grup.children,
-                translateY: [12, 0],
+                translateY: [10, 0],
                 opacity: [0, 1],
-                delay: anime.stagger(55),
-                duration: 500,
+                delay: anime.stagger(50),
+                duration: 480,
                 easing: 'easeOutQuart',
             });
-        });
-
-        anime({
-            targets: '.ov-comment-float',
-            translateY: [0, -3],
-            direction: 'alternate',
-            delay: anime.stagger(150),
-            duration: 2400,
-            loop: true,
-            easing: 'easeInOutSine',
         });
 
         anime({
@@ -68,7 +57,7 @@
                 targets: obj,
                 v: target,
                 duration: 1200,
-                delay: 400,
+                delay: 350,
                 easing: 'easeOutQuart',
                 update: () => {
                     el.textContent = obj.v.toLocaleString('id-ID', { minimumFractionDigits: dec, maximumFractionDigits: dec });
@@ -92,37 +81,192 @@
         --ov-gold: #eab308;
         --ov-silver: #94a3b8;
         --ov-bronze: #d97706;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: var(--ov-bg);
+        color: var(--ov-ink);
         font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif !important;
     }
 
     .overlay-root *,
-    .overlay-root .font-display,
     .overlay-root h1,
     .overlay-root h2,
     .overlay-root h3,
-    .overlay-root h4 {
+    .overlay-root h4,
+    .overlay-root .font-display {
         font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif !important;
+        color: inherit;
     }
 
     @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
     @keyframes beat { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-    @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
     .ov-beat { animation: beat 1.6s ease-in-out infinite; }
-    .ov-rise { animation: rise .5s cubic-bezier(.2,.8,.2,1) both; }
-    .ov-stagger > * { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 70ms); }
-
+    .ov-num { font-variant-numeric: tabular-nums; }
     .ov-kicker {
         text-transform: uppercase;
-        letter-spacing: .16em;
+        letter-spacing: 0.16em;
         font-weight: 700;
+        font-size: 11px;
     }
-    .ov-num { font-variant-numeric: tabular-nums; }
 
     .ov-panel {
         background: var(--ov-panel);
         border: 1px solid var(--ov-line);
         border-radius: 12px;
+    }
+
+    /* Header */
+    .ov-header {
+        height: 76px;
+        background: var(--ov-panel);
+        border-bottom: 1px solid var(--ov-line);
+        padding: 0 36px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex-shrink: 0;
+    }
+
+    .ov-logo {
+        width: 46px;
+        height: 46px;
+        border-radius: 10px;
+        border: 1px solid var(--ov-line);
+        background: var(--ov-panel-alt);
+        object-fit: cover;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .ov-live-pill {
+        background: var(--ov-red);
+        color: #fff;
+        padding: 7px 15px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .ov-clock {
+        text-align: right;
+        border-left: 1px solid var(--ov-line);
+        padding-left: 20px;
+        flex-shrink: 0;
+    }
+
+    /* Panel header / footer */
+    .ov-panel-head {
+        padding: 15px 18px;
+        border-bottom: 1px solid var(--ov-line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+    }
+
+    .ov-panel-foot {
+        padding: 13px 18px;
+        border-top: 1px solid var(--ov-line);
+        background: var(--ov-panel-alt);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    /* Leaderboard rows */
+    .ov-lb-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 14px;
+        border: 1px solid var(--ov-line);
+        border-radius: 10px;
+        background: var(--ov-panel-alt);
+        transition: background-color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .ov-rank-badge {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 13px;
+        flex-shrink: 0;
+        border: 1px solid var(--ov-line);
+        background: var(--ov-panel);
+        color: var(--ov-muted);
+    }
+
+    /* Comments */
+    .ov-comment-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px;
+        border-radius: 10px;
+        background: var(--ov-panel-alt);
+        border: 1px solid var(--ov-line);
+    }
+
+    .ov-avatar-init {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: var(--color-primary);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .ov-vote-pill {
+        background: var(--ov-red);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 800;
+        padding: 2px 7px;
+        border-radius: 6px;
+        flex-shrink: 0;
+    }
+
+    /* Chroma corner marks */
+    .ov-chroma-corner {
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        border-color: rgba(255, 255, 255, 0.85);
+        border-style: solid;
+        border-width: 0;
+        pointer-events: none;
+    }
+
+    /* Footer */
+    .ov-footer {
+        height: 32px;
+        background: var(--ov-panel);
+        border-top: 1px solid var(--ov-line);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        color: var(--ov-muted);
+        flex-shrink: 0;
     }
 
     .leaderboard-scroll::-webkit-scrollbar { width: 4px; }
@@ -131,50 +275,47 @@
 </style>
 
     {{-- ============================================================ --}}
-    {{-- HEADER --}}
+    {{-- SHARED HEADER --}}
     {{-- ============================================================ --}}
-    <header class="shrink-0 flex items-center gap-5 px-9 h-[76px] relative overflow-hidden"
-            style="background: var(--ov-panel); border-bottom: 1px solid var(--ov-line);">
+    <header class="ov-header">
         @if($eventner->logo_event)
-            <img src="{{ asset('storage/' . $eventner->logo_event) }}" class="h-12 w-12 rounded-xl object-cover shrink-0" style="border: 1px solid var(--ov-line);">
+            <img src="{{ asset('storage/' . $eventner->logo_event) }}" class="ov-logo" alt="Logo">
         @else
-            <span class="flex h-12 w-12 items-center justify-center rounded-xl shrink-0" style="background: var(--ov-panel-alt); border: 1px solid var(--ov-line); color: var(--ov-ink);">
-                <i class="ti ti-calendar-event text-xl"></i>
+            <span class="ov-logo" style="color: var(--ov-ink);">
+                <i class="ti ti-calendar-event" style="font-size: 20px;"></i>
             </span>
         @endif
 
-        <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-2 mb-0.5">
-                <span class="ov-kicker text-[10px]" style="color: var(--color-primary);">Live Streaming</span>
+        <div style="flex: 1; min-width: 0;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; color: var(--color-primary);">Live Streaming</span>
                 @if($eventner->diselenggarakan_oleh)
-                    <span class="text-[11px] font-medium" style="color: var(--ov-muted);">• {{ \Illuminate\Support\Str::limit($eventner->diselenggarakan_oleh, 40) }}</span>
+                    <span style="font-size: 11px; color: var(--ov-muted);">• {{ \Illuminate\Support\Str::limit($eventner->diselenggarakan_oleh, 40) }}</span>
                 @endif
             </div>
-            <h1 class="text-xl font-extrabold tracking-tight truncate leading-tight" style="color: var(--ov-ink);">
+            <h1 style="font-size: 21px; font-weight: 800; line-height: 1.2; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                 {{ $eventner->nama_event }}
             </h1>
             @if($eventner->venue || $eventner->tanggal)
-                <p class="text-[11px] font-medium truncate flex items-center gap-3 mt-0.5" style="color: var(--ov-muted);">
+                <div style="font-size: 12px; color: var(--ov-muted); margin-top: 2px; display: flex; align-items: center; gap: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                     @if($eventner->venue)
-                        <span class="inline-flex items-center gap-1"><i class="ti ti-map-pin text-[11px]" style="color: var(--color-primary);"></i>{{ \Illuminate\Support\Str::limit($eventner->venue, 50) }}</span>
+                        <span style="display: inline-flex; align-items: center; gap: 4px;"><i class="ti ti-map-pin" style="color: var(--color-primary);"></i>{{ \Illuminate\Support\Str::limit($eventner->venue, 50) }}</span>
                     @endif
                     @if($eventner->tanggal)
-                        <span class="inline-flex items-center gap-1"><i class="ti ti-calendar text-[11px]" style="color: var(--color-primary);"></i>{{ \Carbon\Carbon::parse($eventner->tanggal)->translatedFormat('d F Y') }}</span>
+                        <span style="display: inline-flex; align-items: center; gap: 4px;"><i class="ti ti-calendar" style="color: var(--color-primary);"></i>{{ \Carbon\Carbon::parse($eventner->tanggal)->translatedFormat('d F Y') }}</span>
                     @endif
-                </p>
+                </div>
             @endif
         </div>
 
-        <div class="flex items-center gap-5 shrink-0">
-            <div class="flex items-center gap-2 px-4 py-1.5 rounded-lg text-white" style="background: var(--ov-red);">
-                <span class="h-2 w-2 rounded-full bg-white ov-beat"></span>
-                <span class="ov-kicker text-[10px]">Live</span>
-            </div>
-            <div class="h-8 w-px" style="background: var(--ov-line);"></div>
-            <div class="text-right">
-                <div class="ov-num text-[24px] font-extrabold leading-none tracking-tight" style="color: var(--ov-ink);" x-text="time"></div>
-                <div class="text-[10px] font-medium leading-tight mt-1" style="color: var(--ov-muted);" x-text="date"></div>
-            </div>
+        <div class="ov-live-pill">
+            <span class="ov-beat" style="width: 8px; height: 8px; background: #fff; border-radius: 999px;"></span>
+            LIVE
+        </div>
+
+        <div class="ov-clock">
+            <div class="ov-num" style="font-size: 25px; font-weight: 800; line-height: 1; color: var(--ov-ink);" x-text="time"></div>
+            <div style="font-size: 11px; color: var(--ov-muted); margin-top: 4px;" x-text="date"></div>
         </div>
     </header>
 
@@ -182,17 +323,14 @@
     {{-- GREENSCREEN MODE --}}
     {{-- ============================================================ --}}
     @if($mode === 'greenscreen')
-        <main class="flex-1 bg-[#00FF00] relative overflow-hidden">
-            <div class="absolute inset-0 opacity-[0.02]" style="background-image: linear-gradient(rgba(255,255,255,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.3) 1px, transparent 1px); background-size: 80px 80px;"></div>
-            <div class="absolute top-6 left-6 w-12 h-12 border-t-2 border-l-2 border-white/60"></div>
-            <div class="absolute top-6 right-6 w-12 h-12 border-t-2 border-r-2 border-white/60"></div>
-            <div class="absolute bottom-6 left-6 w-12 h-12 border-b-2 border-l-2 border-white/60"></div>
-            <div class="absolute bottom-6 right-6 w-12 h-12 border-b-2 border-r-2 border-white/60"></div>
-            <div class="absolute inset-0 flex items-center justify-center">
-                <div class="inline-flex items-center gap-3 px-7 py-3.5 rounded-xl" style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.2);">
-                    <i class="ti ti-camera text-xl text-white/70"></i>
-                    <span class="ov-kicker text-xs text-white/80">Chroma Key</span>
-                </div>
+        <main style="flex: 1; background: #00FF00; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+            <div class="ov-chroma-corner" style="top: 20px; left: 20px; border-top-width: 3px; border-left-width: 3px;"></div>
+            <div class="ov-chroma-corner" style="top: 20px; right: 20px; border-top-width: 3px; border-right-width: 3px;"></div>
+            <div class="ov-chroma-corner" style="bottom: 20px; left: 20px; border-bottom-width: 3px; border-left-width: 3px;"></div>
+            <div class="ov-chroma-corner" style="bottom: 20px; right: 20px; border-bottom-width: 3px; border-right-width: 3px;"></div>
+            <div style="background: rgba(0, 0, 0, 0.4); color: #fff; padding: 14px 26px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.25); display: flex; align-items: center; gap: 10px;">
+                <i class="ti ti-camera" style="font-size: 18px;"></i>
+                <span class="ov-kicker" style="font-size: 12px;">Chroma Key</span>
             </div>
         </main>
 
@@ -200,26 +338,24 @@
     {{-- COMMENTS MODE --}}
     {{-- ============================================================ --}}
     @elseif($mode === 'comments')
-        <main class="flex-1 flex flex-col justify-end items-stretch overflow-hidden" wire:poll.10s="refreshVoteData"
-              style="background: var(--ov-bg);">
+        <main style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 48px 120px; overflow: hidden; background: var(--ov-bg);" wire:poll.10s="refreshVoteData">
             @php $comsC = array_slice($overlayComments ?? [], 0, 6); @endphp
-            <div class="flex flex-col-reverse gap-3 px-20 pb-12 max-w-[1100px] w-full mx-auto" data-ov-stagger>
+            <div style="display: flex; flex-direction: column-reverse; gap: 16px; max-width: 760px; width: 100%;" data-ov-stagger>
                 @forelse($comsC as $c)
                     @php $initial = strtoupper(mb_substr(trim($c['voter_name'] ?? '?'), 0, 1)); @endphp
-                    <div class="flex items-start gap-3.5 px-5 py-4 self-start ov-panel ov-rise ov-comment-float"
-                         style="max-width: 760px;">
-                        <span class="shrink-0 flex items-center justify-center w-10 h-10 rounded-lg ov-num text-sm font-extrabold text-white" style="background: var(--color-primary);">{{ $initial }}</span>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span class="text-sm font-bold truncate" style="color: var(--ov-ink);">{{ $c['voter_name'] }}</span>
-                                <span class="shrink-0 ov-num text-[10px] font-bold px-2 py-0.5 rounded-md text-white" style="background: var(--ov-red);">+{{ number_format($c['votes_earned'] ?? 0, 0, ',', '.') }}</span>
+                    <div class="ov-panel" style="padding: 18px 24px; display: flex; align-items: flex-start; gap: 16px;">
+                        <span class="ov-avatar-init ov-num" style="width: 42px; height: 42px; font-size: 15px;">{{ $initial }}</span>
+                        <div style="flex: 1; min-width: 0;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <strong style="font-size: 16px; color: var(--ov-ink);">{{ $c['voter_name'] }}</strong>
+                                <span class="ov-vote-pill ov-num">+{{ number_format($c['votes_earned'] ?? 0, 0, ',', '.') }}</span>
                             </div>
-                            <p class="mt-1 text-sm leading-relaxed" style="color: var(--ov-muted);">"{{ $c['comment'] }}"</p>
+                            <p style="font-size: 15px; color: var(--ov-muted); margin-top: 6px; line-height: 1.45;">"{{ $c['comment'] }}"</p>
                         </div>
                     </div>
                 @empty
-                    <div class="self-start px-5 py-3 ov-panel">
-                        <p class="text-sm italic" style="color: var(--ov-muted);">Belum ada komentar dukungan</p>
+                    <div class="ov-panel" style="padding: 18px 24px;">
+                        <p style="font-size: 14px; font-style: italic; color: var(--ov-muted);">Belum ada komentar dukungan</p>
                     </div>
                 @endforelse
             </div>
@@ -229,34 +365,32 @@
     {{-- CATEGORY MODE --}}
     {{-- ============================================================ --}}
     @elseif($mode === 'category')
-        <main class="flex-1 flex flex-col px-14 py-7 overflow-hidden" wire:poll.10s="refreshVoteData"
-              style="background: var(--ov-bg);">
+        <main style="flex: 1; padding: 30px 56px; display: flex; flex-direction: column; gap: 22px; overflow: hidden; background: var(--ov-bg);" wire:poll.10s="refreshVoteData">
 
-            <div class="shrink-0 flex items-center gap-5 mb-6">
-                <span class="flex items-center justify-center w-13 h-13 shrink-0 rounded-xl text-white" style="background: var(--color-primary);">
-                    <i class="ti ti-award text-2xl"></i>
+            <div style="display: flex; align-items: center; gap: 20px; flex-shrink: 0;">
+                <span style="width: 56px; height: 56px; border-radius: 10px; background: var(--color-primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;">
+                    <i class="ti ti-award"></i>
                 </span>
-                <div class="flex-1 min-w-0">
-                    <span class="ov-kicker text-[10px] block mb-1" style="color: var(--color-primary);">Klasemen Vote Kategori</span>
-                    <h1 class="text-2xl font-extrabold leading-tight truncate" style="color: var(--ov-ink);">
+                <div style="flex: 1; min-width: 0;">
+                    <div class="ov-kicker" style="color: var(--color-primary);">Klasemen Vote Kategori</div>
+                    <h1 style="font-size: 28px; font-weight: 800; margin-top: 2px; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                         {{ $selectedCategory?->parent ? $selectedCategory->parent->name . ' / ' : '' }}{{ $selectedCategory?->name ?? 'Kategori' }}
                     </h1>
                 </div>
-                <div class="text-right shrink-0">
-                    <span class="ov-num text-3xl font-extrabold leading-none" style="color: var(--ov-ink);" data-ov-count="{{ $totalVoteCount }}">{{ number_format($totalVoteCount, 0, ',', '.') }}</span>
-                    <span class="ov-kicker text-[9px] block mt-1" style="color: var(--ov-muted);">Total Vote</span>
+                <div style="text-align: right; flex-shrink: 0;">
+                    <div class="ov-num" style="font-size: 36px; font-weight: 800; line-height: 1; color: var(--ov-ink);" data-ov-count="{{ $totalVoteCount }}">{{ number_format($totalVoteCount, 0, ',', '.') }}</div>
+                    <div class="ov-kicker" style="color: var(--ov-muted); margin-top: 4px; font-size: 10px;">Total Vote</div>
                 </div>
             </div>
 
-            <div class="flex-1 flex gap-6 overflow-hidden min-h-0" data-ov-stagger>
-                <div class="flex-1 flex flex-col overflow-hidden ov-panel">
-                    <div class="shrink-0 flex items-center gap-2.5 px-6 py-4" style="border-bottom: 1px solid var(--ov-line);">
-                        <i class="ti ti-trophy text-sm" style="color: var(--ov-gold);"></i>
-                        <span class="ov-kicker text-[10px]" style="color: var(--ov-ink);">Peringkat</span>
-                        <span class="ov-kicker text-[9px] px-2.5 py-0.5 rounded-md ml-auto text-white" style="background: var(--color-primary);">TOP {{ min(count($topVoteData), 10) }}</span>
+            <div style="flex: 1; display: flex; gap: 24px; overflow: hidden; min-height: 0;" data-ov-stagger>
+                <div class="ov-panel" style="flex: 1; display: flex; flex-direction: column; overflow: hidden;">
+                    <div class="ov-panel-head">
+                        <span class="ov-kicker" style="color: var(--ov-ink);">Peringkat Kategori</span>
+                        <span style="background: var(--color-primary); color: #fff; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 6px;">TOP {{ min(count($topVoteData), 10) }}</span>
                     </div>
                     @php $topCat = array_slice($topVoteData, 0, 10); @endphp
-                    <div class="flex-1 overflow-y-auto p-4 space-y-2.5 leaderboard-scroll">
+                    <div class="leaderboard-scroll" style="flex: 1; overflow-y: auto; padding: 16px 24px; display: flex; flex-direction: column; gap: 12px;">
                         @forelse($topCat as $i => $reg)
                             @php
                                 $rank = $i + 1;
@@ -264,50 +398,49 @@
                                 $medalBg = $rank === 1 ? 'var(--ov-gold)' : ($rank === 2 ? 'var(--ov-silver)' : ($rank === 3 ? 'var(--ov-bronze)' : null));
                                 $medalText = $rank <= 2 ? '#111827' : '#ffffff';
                             @endphp
-                            <div class="flex items-center gap-4 px-4 py-3 rounded-xl"
-                                 style="{{ $rank === 1 ? 'background: rgba(var(--color-primary-rgb), 0.14); border: 1px solid var(--color-primary);' : 'background: var(--ov-panel-alt); border: 1px solid var(--ov-line);' }}">
-                                <span class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-lg ov-num text-sm font-extrabold"
-                                      style="{{ $medalBg ? 'background: ' . $medalBg . '; color: ' . $medalText . ';' : 'background: var(--ov-panel); color: var(--ov-muted); border: 1px solid var(--ov-line);' }}">
+                            <div class="ov-lb-row"
+                                 style="{{ $rank === 1 ? 'background: rgba(var(--color-primary-rgb), 0.14); border-color: var(--color-primary);' : '' }}">
+                                <span class="ov-rank-badge ov-num"
+                                      style="{{ $medalBg ? 'background: ' . $medalBg . '; color: ' . $medalText . '; border-color: ' . $medalBg . ';' : '' }}">
                                     @if($rank === 1)<i class="ti ti-crown-filled"></i>@else{{ $rank }}@endif
                                 </span>
                                 @if($reg['logo_sekolah'])
-                                    <img src="{{ asset('storage/' . $reg['logo_sekolah']) }}" class="h-10 w-10 rounded-lg object-cover shrink-0" style="border: 1px solid var(--ov-line);">
+                                    <img src="{{ asset('storage/' . $reg['logo_sekolah']) }}" style="width: 36px; height: 36px; border-radius: 8px; object-fit: cover; border: 1px solid var(--ov-line); flex-shrink: 0;">
                                 @else
-                                    <span class="flex h-10 w-10 items-center justify-center rounded-lg shrink-0" style="color: var(--ov-muted); background: var(--ov-panel); border: 1px solid var(--ov-line);"><i class="ti ti-school text-lg"></i></span>
+                                    <span style="width: 36px; height: 36px; border-radius: 8px; background: var(--ov-panel); border: 1px solid var(--ov-line); color: var(--ov-muted); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><i class="ti ti-school"></i></span>
                                 @endif
-                                <span class="flex-1 text-sm font-bold truncate" style="color: var(--ov-ink);">{{ $reg['display_name'] ?? $reg['nama_sekolah'] }}</span>
-                                <span class="shrink-0 ov-num font-extrabold text-base" style="color: {{ $medalBg ?? 'var(--color-primary)' }};">{{ number_format($votes, 0, ',', '.') }}</span>
+                                <span style="flex: 1; font-size: 14px; font-weight: 700; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $reg['display_name'] ?? $reg['nama_sekolah'] }}</span>
+                                <span class="ov-num" style="font-size: 18px; font-weight: 800; color: {{ $medalBg ?? 'var(--color-primary)' }}; flex-shrink: 0;">{{ number_format($votes, 0, ',', '.') }}</span>
                             </div>
                         @empty
-                            <div class="flex-1 flex items-center justify-center py-12">
-                                <p class="text-sm" style="color: var(--ov-muted);">Belum ada vote di kategori ini</p>
+                            <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 48px 0;">
+                                <p style="font-size: 14px; color: var(--ov-muted);">Belum ada vote di kategori ini</p>
                             </div>
                         @endforelse
                     </div>
                 </div>
 
-                <div class="w-[380px] shrink-0 flex flex-col overflow-hidden ov-panel">
-                    <div class="shrink-0 flex items-center gap-2.5 px-6 py-4" style="border-bottom: 1px solid var(--ov-line);">
-                        <i class="ti ti-message-circle text-sm" style="color: var(--color-primary);"></i>
-                        <span class="ov-kicker text-[10px]" style="color: var(--ov-ink);">Dukungan</span>
+                <div class="ov-panel" style="width: 400px; flex-shrink: 0; display: flex; flex-direction: column; overflow: hidden;">
+                    <div class="ov-panel-head">
+                        <span class="ov-kicker" style="color: var(--ov-ink);">Dukungan Kategori</span>
                     </div>
                     @php $comsCat = array_slice($overlayComments ?? [], 0, 10); @endphp
-                    <div class="flex-1 overflow-y-auto p-4 space-y-3 leaderboard-scroll">
+                    <div class="leaderboard-scroll" style="flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px;">
                         @forelse($comsCat as $c)
                             @php $initial = strtoupper(mb_substr(trim($c['voter_name'] ?? '?'), 0, 1)); @endphp
-                            <div class="flex items-start gap-2.5 p-3 rounded-xl" style="background: var(--ov-panel-alt); border: 1px solid var(--ov-line);">
-                                <span class="shrink-0 flex items-center justify-center w-8 h-8 rounded-lg ov-num text-[11px] font-bold text-white" style="background: var(--color-primary);">{{ $initial }}</span>
-                                <div class="flex-1 min-w-0">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="text-xs font-bold truncate" style="color: var(--ov-ink);">{{ $c['voter_name'] }}</span>
-                                        <span class="shrink-0 ov-num text-[9px] font-bold px-1.5 py-0.5 rounded text-white" style="background: var(--ov-red);">+{{ number_format($c['votes_earned'] ?? 0, 0, ',', '.') }}</span>
+                            <div class="ov-comment-card">
+                                <span class="ov-avatar-init ov-num">{{ $initial }}</span>
+                                <div style="flex: 1; min-width: 0;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                                        <strong style="font-size: 13px; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $c['voter_name'] }}</strong>
+                                        <span class="ov-vote-pill ov-num">+{{ number_format($c['votes_earned'] ?? 0, 0, ',', '.') }}</span>
                                     </div>
-                                    <p class="mt-1 text-[11px] leading-relaxed" style="color: var(--ov-muted);">"{{ $c['comment'] }}"</p>
+                                    <p style="font-size: 12px; color: var(--ov-muted); margin-top: 4px; line-height: 1.4;">"{{ $c['comment'] }}"</p>
                                 </div>
                             </div>
                         @empty
-                            <div class="flex-1 flex items-center justify-center py-12">
-                                <p class="text-xs" style="color: var(--ov-muted);">Belum ada komentar</p>
+                            <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 48px 0;">
+                                <p style="font-size: 12px; color: var(--ov-muted);">Belum ada komentar</p>
                             </div>
                         @endforelse
                     </div>
@@ -319,104 +452,94 @@
     {{-- CUSTOM MODE --}}
     {{-- ============================================================ --}}
     @elseif($mode === 'custom')
-        <main class="flex-1 flex flex-col overflow-hidden" style="background: var(--ov-bg);">
-            <div class="flex-1 flex overflow-hidden">
+        <main style="flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--ov-bg);">
+            <div style="flex: 1; display: flex; overflow: hidden;">
                 @if($overlaySetting?->show_vote_leaderboard)
-                <div class="flex-1 flex flex-col p-8 overflow-hidden" wire:poll.10s="refreshVoteData">
-                    <div class="flex items-center justify-center gap-6 mb-7" data-ov-stagger>
-                        <div class="text-center px-10 py-4 ov-panel">
-                            <span class="ov-num text-2xl font-extrabold block" style="color: var(--ov-ink);" data-ov-count="{{ $totalVoteCount }}">{{ number_format($totalVoteCount, 0, ',', '.') }}</span>
-                            <span class="ov-kicker text-[9px] block mt-1" style="color: var(--ov-muted);">Total Vote</span>
+                <div style="flex: 1; display: flex; flex-direction: column; padding: 36px; gap: 24px; overflow: hidden;" wire:poll.10s="refreshVoteData">
+                    <div style="display: flex; justify-content: center; gap: 20px;" data-ov-stagger>
+                        <div class="ov-panel" style="padding: 16px 40px; text-align: center;">
+                            <span class="ov-num" style="font-size: 28px; font-weight: 800; display: block; color: var(--ov-ink);" data-ov-count="{{ $totalVoteCount }}">{{ number_format($totalVoteCount, 0, ',', '.') }}</span>
+                            <span class="ov-kicker" style="color: var(--ov-muted); font-size: 10px;">Total Vote</span>
                         </div>
-                        <div class="text-center px-10 py-4 ov-panel">
-                            <span class="ov-num text-2xl font-extrabold block" style="color: var(--ov-ink);" data-ov-count="{{ count($topVoteData) }}">{{ count($topVoteData) }}</span>
-                            <span class="ov-kicker text-[9px] block mt-1" style="color: var(--ov-muted);">Kontingen</span>
+                        <div class="ov-panel" style="padding: 16px 40px; text-align: center;">
+                            <span class="ov-num" style="font-size: 28px; font-weight: 800; display: block; color: var(--ov-ink);" data-ov-count="{{ count($topVoteData) }}">{{ count($topVoteData) }}</span>
+                            <span class="ov-kicker" style="color: var(--ov-muted); font-size: 10px;">Kontingen</span>
                         </div>
                     </div>
 
                     @if(count($topVoteData) > 0)
-                        <div class="flex items-stretch justify-center gap-5 flex-1 max-w-4xl mx-auto w-full mb-6" data-ov-stagger>
+                        <div style="display: flex; justify-content: center; align-items: stretch; gap: 20px; max-width: 840px; width: 100%; margin: 0 auto;" data-ov-stagger>
                             @foreach(array_slice($topVoteData, 0, 3) as $i => $r)
                                 @php
                                     $votes = $r['total_votes'] ?? 0;
                                     $rankBadgeBg = $i === 0 ? 'var(--ov-gold)' : ($i === 1 ? 'var(--ov-silver)' : 'var(--ov-bronze)');
                                     $rankBadgeText = $i <= 1 ? '#111827' : '#ffffff';
                                 @endphp
-                                <div class="flex-1 {{ $i === 0 ? 'max-w-[300px]' : 'max-w-[240px]' }} flex flex-col items-center justify-center p-6 ov-panel ov-rise"
-                                     style="animation-delay: {{ $i * 0.1 }}s; {{ $i === 0 ? 'border-color: var(--color-primary); background: rgba(var(--color-primary-rgb), 0.14);' : '' }}">
-                                    <span class="ov-kicker text-[10px] px-3 py-1 rounded-md mb-4 font-extrabold" style="background: {{ $rankBadgeBg }}; color: {{ $rankBadgeText }};">
+                                <div class="ov-panel"
+                                     style="flex: 1; {{ $i === 0 ? 'max-width: 300px; border-color: var(--color-primary); background: rgba(var(--color-primary-rgb), 0.14);' : 'max-width: 250px;' }} padding: 24px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                                    <span class="ov-kicker" style="background: {{ $rankBadgeBg }}; color: {{ $rankBadgeText }}; font-size: 10px; font-weight: 800; padding: 3px 10px; border-radius: 6px; margin-bottom: 14px;">
                                         {{ ['Peringkat 1', 'Peringkat 2', 'Peringkat 3'][$i] }}
                                     </span>
                                     @if($r['logo_sekolah'])
-                                        <img src="{{ asset('storage/' . $r['logo_sekolah']) }}" class="h-16 w-16 rounded-full object-cover mb-3" style="border: 2px solid {{ $i === 0 ? 'var(--ov-gold)' : 'var(--ov-line)' }};">
+                                        <img src="{{ asset('storage/' . $r['logo_sekolah']) }}" style="width: 64px; height: 64px; border-radius: 999px; object-fit: cover; margin-bottom: 12px; border: 2px solid {{ $i === 0 ? 'var(--ov-gold)' : 'var(--ov-line)' }};">
                                     @else
-                                        <span class="flex h-16 w-16 items-center justify-center rounded-full mb-3" style="background: var(--ov-panel-alt); border: 1px solid var(--ov-line); color: var(--ov-muted);"><i class="ti ti-school text-2xl"></i></span>
+                                        <span style="width: 64px; height: 64px; border-radius: 999px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; background: var(--ov-panel-alt); border: 1px solid var(--ov-line); color: var(--ov-muted);"><i class="ti ti-school" style="font-size: 24px;"></i></span>
                                     @endif
-                                    <h3 class="text-sm font-bold text-center leading-tight line-clamp-2 mb-2" style="color: var(--ov-ink);">{{ $r['display_name'] ?? $r['nama_sekolah'] }}</h3>
-                                    <span class="ov-num font-extrabold text-2xl" style="color: {{ $i === 0 ? 'var(--ov-gold)' : 'var(--ov-ink)' }};">{{ number_format($votes, 0, ',', '.') }}</span>
-                                    <span class="ov-kicker text-[9px] mt-1" style="color: var(--ov-muted);">suara</span>
+                                    <h3 style="font-size: 15px; font-weight: 800; color: var(--ov-ink); margin-bottom: 6px;">{{ $r['display_name'] ?? $r['nama_sekolah'] }}</h3>
+                                    <span class="ov-num" style="font-size: 26px; font-weight: 800; color: {{ $i === 0 ? 'var(--ov-gold)' : 'var(--ov-ink)' }};">{{ number_format($votes, 0, ',', '.') }}</span>
+                                    <span class="ov-kicker" style="font-size: 9px; color: var(--ov-muted); margin-top: 4px;">suara</span>
                                 </div>
                             @endforeach
                         </div>
 
                         @if(count($topVoteData) > 3)
-                        <div class="max-w-4xl mx-auto w-full ov-panel overflow-hidden">
+                        <div class="ov-panel" style="max-width: 840px; width: 100%; margin: 0 auto; padding: 12px 20px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto;">
                             @foreach(array_slice($topVoteData, 3) as $i => $r)
-                                <div class="flex items-center gap-3 px-5 py-3 {{ $i > 0 ? 'border-t' : '' }}" style="border-color: var(--ov-line);">
-                                    <span class="ov-num text-xs font-bold w-6 text-center" style="color: var(--ov-muted);">{{ $i + 4 }}</span>
-                                    <h4 class="text-xs font-bold flex-1 truncate" style="color: var(--ov-ink);">{{ $r['display_name'] ?? $r['nama_sekolah'] }}</h4>
-                                    <span class="ov-num text-xs font-bold" style="color: var(--color-primary);">{{ number_format($r['total_votes'] ?? 0, 0, ',', '.') }}</span>
+                                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700;">
+                                    <span style="color: var(--ov-ink);">{{ $i + 4 }}. {{ $r['display_name'] ?? $r['nama_sekolah'] }}</span>
+                                    <span class="ov-num" style="color: var(--color-primary);">{{ number_format($r['total_votes'] ?? 0, 0, ',', '.') }}</span>
                                 </div>
                             @endforeach
                         </div>
                         @endif
                     @else
-                        <div class="flex-1 flex items-center justify-center">
-                            <div class="text-center">
-                                <div class="flex h-14 w-14 items-center justify-center mx-auto mb-3 ov-panel">
-                                    <i class="ti ti-heart-off text-xl" style="color: var(--ov-muted);"></i>
-                                </div>
-                                <p class="text-sm font-medium" style="color: var(--ov-muted);">Belum ada data vote.</p>
-                            </div>
+                        <div style="flex: 1; display: flex; align-items: center; justify-content: center;">
+                            <p style="font-size: 14px; color: var(--ov-muted);">Belum ada data vote.</p>
                         </div>
                     @endif
                 </div>
                 @endif
 
                 @if($overlaySetting?->show_kegiatan)
-                <div class="w-[420px] shrink-0 flex flex-col p-6 overflow-hidden" style="border-left: 1px solid var(--ov-line);">
-                    <div class="flex items-center gap-2 mb-5">
-                        <span class="ov-kicker text-[10px]" style="color: var(--ov-muted);">Kegiatan</span>
-                    </div>
-                    <div class="flex flex-col gap-2.5 flex-1 overflow-y-auto leaderboard-scroll" data-ov-stagger>
+                <aside style="width: 420px; flex-shrink: 0; border-left: 1px solid var(--ov-line); padding: 28px; display: flex; flex-direction: column; gap: 12px; overflow: hidden;">
+                    <div class="ov-kicker" style="color: var(--ov-muted); margin-bottom: 6px;">Kegiatan</div>
+                    <div class="leaderboard-scroll" style="display: flex; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto;" data-ov-stagger>
                         @forelse($categoriesData as $cat)
-                            <div class="flex items-center justify-between px-4 py-3 rounded-xl" style="background: var(--ov-panel); border: 1px solid var(--ov-line);">
-                                <span class="text-xs font-semibold truncate" style="color: var(--ov-ink);">{{ $cat->full_name }}</span>
-                                <span class="ov-num text-xs font-bold shrink-0 ml-2" style="color: var(--color-primary);">{{ $cat->registrations_count ?? 0 }}</span>
+                            <div class="ov-panel" style="padding: 14px 18px; display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-size: 13px; font-weight: 600; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $cat->full_name }}</span>
+                                <strong class="ov-num" style="color: var(--color-primary); margin-left: 8px;">{{ $cat->registrations_count ?? 0 }}</strong>
                             </div>
                         @empty
-                            <p class="text-xs" style="color: var(--ov-muted);">Belum ada kategori</p>
+                            <p style="font-size: 12px; color: var(--ov-muted);">Belum ada kategori</p>
                         @endforelse
                     </div>
-                </div>
+                </aside>
                 @endif
             </div>
 
             @if($overlaySetting?->marquee_text)
-            <div class="shrink-0 py-2.5 px-6 overflow-hidden relative" style="background: var(--ov-panel-alt); border-top: 1px solid var(--ov-line);">
-                <div class="text-xs font-medium tracking-wide whitespace-nowrap" style="color: var(--ov-ink); animation: marquee 25s linear infinite;">
+            <div style="background: var(--ov-panel-alt); color: var(--ov-ink); border-top: 1px solid var(--ov-line); padding: 10px 24px; font-size: 13px; overflow: hidden; flex-shrink: 0;">
+                <div style="white-space: nowrap; animation: marquee 25s linear infinite;">
                     {{ $overlaySetting->marquee_text }} &nbsp;&nbsp;✦&nbsp;&nbsp; {{ $overlaySetting->marquee_text }} &nbsp;&nbsp;✦&nbsp;&nbsp; {{ $overlaySetting->marquee_text }}
                 </div>
             </div>
             @endif
 
             @if(count($overlayComments) > 0)
-            <div class="shrink-0 flex items-center gap-3 h-[52px] px-6 relative" style="background: var(--ov-panel); border-top: 1px solid var(--ov-line);"
+            <div style="height: 52px; background: var(--ov-panel); border-top: 1px solid var(--ov-line); padding: 0 28px; display: flex; align-items: center; gap: 14px; font-size: 13px; flex-shrink: 0;"
                  x-data="cFade({{ json_encode(array_map(fn($c) => ['n'=>$c['voter_name'],'t'=>$c['comment'],'v'=>$c['votes_earned']??0], $overlayComments)) }})" x-init="init()">
-                <span class="shrink-0 ov-kicker text-[9px] flex items-center gap-1.5" style="color: var(--ov-muted);">
-                    <span class="h-1.5 w-1.5 rounded-full" style="background: var(--color-primary);"></span> Pesan
-                </span>
-                <div class="flex-1 relative h-full overflow-hidden">
+                <span class="ov-kicker" style="color: var(--ov-muted); flex-shrink: 0; font-size: 10px;">• Pesan</span>
+                <div style="flex: 1; position: relative; height: 100%; overflow: hidden;">
                     <template x-for="(c,i) in items" :key="i">
                         <div x-show="idx===i"
                              x-transition:enter="transition ease-out duration-500"
@@ -425,11 +548,11 @@
                              x-transition:leave="transition ease-in duration-500"
                              x-transition:leave-start="opacity-100 translate-y-0"
                              x-transition:leave-end="opacity-0 -translate-y-3"
-                             class="absolute inset-0 flex items-center gap-2 text-xs" style="color: var(--ov-muted);">
-                            <span class="font-bold truncate" style="color: var(--ov-ink);" x-text="c.n"></span>
-                            <span>:</span>
-                            <span class="truncate italic" x-text="'“'+c.t+'”'"></span>
-                            <span class="shrink-0 ov-num font-bold ml-auto" style="color: var(--color-primary);" x-text="'♥ '+Number(c.v).toLocaleString('id-ID')"></span>
+                             style="position: absolute; inset: 0; display: flex; align-items: center; gap: 10px;">
+                            <strong style="color: var(--ov-ink); white-space: nowrap;" x-text="c.n"></strong>
+                            <span style="color: var(--ov-muted);">:</span>
+                            <span style="font-style: italic; flex: 1; color: var(--ov-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" x-text="'“'+c.t+'”'"></span>
+                            <span class="ov-num" style="font-weight: 800; color: var(--color-primary); flex-shrink: 0;" x-text="'♥ '+Number(c.v).toLocaleString('id-ID')"></span>
                         </div>
                     </template>
                 </div>
@@ -441,86 +564,70 @@
     {{-- VOTE FULLSCREEN MODE --}}
     {{-- ============================================================ --}}
     @elseif($mode === 'vote')
-        <main class="flex-1 flex flex-col px-16 py-8 overflow-hidden" wire:poll.10s="refreshVoteData"
-              style="background: var(--ov-bg);">
+        <main style="flex: 1; padding: 36px 80px; display: flex; flex-direction: column; gap: 26px; overflow: hidden; background: var(--ov-bg);" wire:poll.10s="refreshVoteData">
 
-            <div class="flex items-center justify-center gap-6 mb-7 shrink-0" data-ov-stagger>
-                <div class="text-center px-12 py-5 ov-panel">
-                    <span class="ov-num text-4xl font-extrabold block leading-none" style="color: var(--ov-ink);" data-ov-count="{{ $totalVoteCount }}">{{ number_format($totalVoteCount, 0, ',', '.') }}</span>
-                    <span class="ov-kicker text-[10px] block mt-2" style="color: var(--ov-muted);">Total Vote</span>
+            <div style="display: flex; justify-content: center; gap: 24px; flex-shrink: 0;" data-ov-stagger>
+                <div class="ov-panel" style="padding: 20px 56px; text-align: center;">
+                    <div class="ov-num" style="font-size: 36px; font-weight: 800; line-height: 1; color: var(--ov-ink);" data-ov-count="{{ $totalVoteCount }}">{{ number_format($totalVoteCount, 0, ',', '.') }}</div>
+                    <div class="ov-kicker" style="color: var(--ov-muted); margin-top: 6px; font-size: 10px;">Total Vote</div>
                 </div>
-                <div class="text-center px-12 py-5 ov-panel">
-                    <span class="ov-num text-4xl font-extrabold block leading-none" style="color: var(--ov-ink);" data-ov-count="{{ count($topVoteData) }}">{{ count($topVoteData) }}</span>
-                    <span class="ov-kicker text-[10px] block mt-2" style="color: var(--ov-muted);">Kontingen</span>
+                <div class="ov-panel" style="padding: 20px 56px; text-align: center;">
+                    <div class="ov-num" style="font-size: 36px; font-weight: 800; line-height: 1; color: var(--ov-ink);" data-ov-count="{{ count($topVoteData) }}">{{ count($topVoteData) }}</div>
+                    <div class="ov-kicker" style="color: var(--ov-muted); margin-top: 6px; font-size: 10px;">Kontingen</div>
                 </div>
-                <div class="text-center px-12 py-5 ov-panel">
-                    <span class="ov-num text-4xl font-extrabold block leading-none" style="color: var(--ov-ink);" data-ov-count="{{ $totalParticipants }}">{{ number_format($totalParticipants) }}</span>
-                    <span class="ov-kicker text-[10px] block mt-2" style="color: var(--ov-muted);">Total Peserta</span>
+                <div class="ov-panel" style="padding: 20px 56px; text-align: center;">
+                    <div class="ov-num" style="font-size: 36px; font-weight: 800; line-height: 1; color: var(--ov-ink);" data-ov-count="{{ $totalParticipants }}">{{ number_format($totalParticipants) }}</div>
+                    <div class="ov-kicker" style="color: var(--ov-muted); margin-top: 6px; font-size: 10px;">Total Peserta</div>
                 </div>
             </div>
 
             @if(count($topVoteData) > 0)
-                <div class="max-w-[1300px] mx-auto w-full mb-7 shrink-0">
-                    <div class="flex items-stretch justify-center gap-6 px-6 py-4" data-ov-stagger>
-                        @foreach([1, 0, 2] as $posisi)
-                            @php
-                                $r = $topVoteData[$posisi] ?? null;
-                                if (! $r) continue;
-                                $badgeBg = $posisi === 0 ? 'var(--ov-gold)' : ($posisi === 1 ? 'var(--ov-silver)' : 'var(--ov-bronze)');
-                                $badgeText = $posisi <= 1 ? '#111827' : '#ffffff';
-                            @endphp
-                            <div class="flex-1 {{ $posisi === 0 ? 'max-w-[310px]' : 'max-w-[270px]' }} flex flex-col items-center justify-center p-6 ov-panel ov-rise"
-                                 style="animation-delay: {{ $posisi * 0.1 }}s; {{ $posisi === 0 ? 'border-color: var(--color-primary); background: rgba(var(--color-primary-rgb), 0.14);' : '' }}">
-                                <span class="ov-kicker text-[10px] px-3 py-1 rounded-md mb-4 font-extrabold" style="background: {{ $badgeBg }}; color: {{ $badgeText }};">
-                                    {{ ['Peringkat 1', 'Peringkat 2', 'Peringkat 3'][$posisi] }}
-                                </span>
-                                @if($r['logo_sekolah'])
-                                    <img src="{{ asset('storage/' . $r['logo_sekolah']) }}" class="h-20 w-20 rounded-full object-cover mb-3" style="border: 2px solid {{ $posisi === 0 ? 'var(--ov-gold)' : 'var(--ov-line)' }};">
-                                @else
-                                    <span class="flex h-20 w-20 items-center justify-center rounded-full mb-3" style="background: var(--ov-panel-alt); border: 1px solid var(--ov-line); color: var(--ov-muted);"><i class="ti ti-school text-3xl"></i></span>
-                                @endif
-                                <h3 class="text-sm font-bold text-center leading-tight line-clamp-2 mb-2" style="color: var(--ov-ink);">{{ $r['display_name'] ?? $r['nama_sekolah'] }}</h3>
-                                <span class="ov-num font-extrabold text-2xl" style="color: {{ $badgeBg }};">{{ number_format($r['total_votes'] ?? 0, 0, ',', '.') }}</span>
-                                <span class="ov-kicker text-[9px] mt-1" style="color: var(--ov-muted);">suara</span>
-                            </div>
-                        @endforeach
-                    </div>
+                <div style="display: flex; justify-content: center; align-items: stretch; gap: 24px; flex-shrink: 0;" data-ov-stagger>
+                    @foreach([1, 0, 2] as $posisi)
+                        @php
+                            $r = $topVoteData[$posisi] ?? null;
+                            if (! $r) continue;
+                            $badgeBg = $posisi === 0 ? 'var(--ov-gold)' : ($posisi === 1 ? 'var(--ov-silver)' : 'var(--ov-bronze)');
+                            $badgeText = $posisi <= 1 ? '#111827' : '#ffffff';
+                        @endphp
+                        <div class="ov-panel"
+                             style="{{ $posisi === 0 ? 'width: 310px; padding: 32px; border-color: var(--color-primary); background: rgba(var(--color-primary-rgb), 0.14);' : 'width: 280px; padding: 28px;' }} text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                            <span class="ov-kicker" style="background: {{ $badgeBg }}; color: {{ $badgeText }}; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 6px; margin-bottom: 14px;">
+                                {{ $posisi === 0 ? '★ Peringkat 1 ★' : 'Peringkat ' . ($posisi + 1) }}
+                            </span>
+                            @if($r['logo_sekolah'])
+                                <img src="{{ asset('storage/' . $r['logo_sekolah']) }}" style="{{ $posisi === 0 ? 'width: 88px; height: 88px; border: 2px solid var(--ov-gold);' : 'width: 76px; height: 76px; border: 1px solid var(--ov-line);' }} border-radius: 999px; object-fit: cover; margin-bottom: 12px;">
+                            @else
+                                <span style="{{ $posisi === 0 ? 'width: 88px; height: 88px;' : 'width: 76px; height: 76px;' }} border-radius: 999px; background: var(--ov-panel-alt); border: 1px solid var(--ov-line); display: flex; align-items: center; justify-content: center; color: var(--ov-muted); margin-bottom: 12px;"><i class="ti ti-school" style="font-size: 28px;"></i></span>
+                            @endif
+                            <h3 style="font-size: {{ $posisi === 0 ? '18px' : '16px' }}; font-weight: 800; color: var(--ov-ink);">{{ $r['display_name'] ?? $r['nama_sekolah'] }}</h3>
+                            <div class="ov-num" style="font-size: {{ $posisi === 0 ? '32px' : '28px' }}; font-weight: 800; color: {{ $badgeBg }}; margin-top: 8px;">{{ number_format($r['total_votes'] ?? 0, 0, ',', '.') }}</div>
+                        </div>
+                    @endforeach
                 </div>
 
                 @php $rest = array_slice($topVoteData, 3); @endphp
                 @if(count($rest) > 0)
-                    <div class="max-w-[1300px] mx-auto w-full flex-1 min-h-0 flex flex-col ov-panel overflow-hidden">
-                        <div class="divide-y leaderboard-scroll overflow-y-auto flex-1" style="border-color: var(--ov-line);">
-                            @foreach($rest as $i => $reg)
-                                <div class="flex items-center gap-5 px-8 py-4">
-                                    <span class="shrink-0">
-                                        <span class="inline-flex items-center justify-center h-10 w-10 rounded-lg ov-num text-sm font-bold" style="background: var(--ov-panel-alt); color: var(--ov-muted); border: 1px solid var(--ov-line);">{{ $i + 4 }}</span>
-                                    </span>
-                                    @if($reg['logo_sekolah'])
-                                        <img src="{{ asset('storage/' . $reg['logo_sekolah']) }}" class="h-11 w-11 rounded-lg object-cover shrink-0" style="border: 1px solid var(--ov-line);">
-                                    @else
-                                        <span class="flex h-11 w-11 items-center justify-center rounded-lg shrink-0" style="background: var(--ov-panel-alt); border: 1px solid var(--ov-line); color: var(--ov-muted);"><i class="ti ti-school text-lg"></i></span>
-                                    @endif
-                                    <div class="flex-1 min-w-0">
-                                        <h4 class="text-sm font-bold leading-tight truncate" style="color: var(--ov-ink);">{{ $reg['display_name'] ?? $reg['nama_sekolah'] }}</h4>
-                                    </div>
-                                    <div class="shrink-0 text-right">
-                                        <span class="ov-num font-extrabold text-lg" style="color: var(--color-primary);">{{ number_format($reg['total_votes'] ?? 0, 0, ',', '.') }}</span>
-                                        <span class="ov-kicker text-[9px] block" style="color: var(--ov-muted);">Vote</span>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
+                    <div class="ov-panel leaderboard-scroll" style="flex: 1; max-width: 1200px; width: 100%; margin: 0 auto; padding: 8px 24px; display: flex; flex-direction: column; overflow-y: auto;">
+                        @foreach($rest as $i => $reg)
+                            <div style="display: flex; align-items: center; gap: 16px; padding: 12px 0; {{ $i > 0 ? 'border-top: 1px solid var(--ov-line);' : '' }}">
+                                <span class="ov-rank-badge ov-num">{{ $i + 4 }}</span>
+                                @if($reg['logo_sekolah'])
+                                    <img src="{{ asset('storage/' . $reg['logo_sekolah']) }}" style="width: 36px; height: 36px; border-radius: 8px; object-fit: cover; border: 1px solid var(--ov-line); flex-shrink: 0;">
+                                @else
+                                    <span style="width: 36px; height: 36px; border-radius: 8px; background: var(--ov-panel-alt); border: 1px solid var(--ov-line); display: flex; align-items: center; justify-content: center; color: var(--ov-muted); flex-shrink: 0;"><i class="ti ti-school"></i></span>
+                                @endif
+                                <div style="flex: 1; font-weight: 700; font-size: 15px; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $reg['display_name'] ?? $reg['nama_sekolah'] }}</div>
+                                <div class="ov-num" style="font-size: 18px; font-weight: 800; color: var(--color-primary); flex-shrink: 0;">{{ number_format($reg['total_votes'] ?? 0, 0, ',', '.') }} Vote</div>
+                            </div>
+                        @endforeach
                     </div>
                 @endif
             @else
-                <div class="flex-1 flex items-center justify-center">
-                    <div class="text-center">
-                        <div class="flex h-20 w-20 items-center justify-center mx-auto mb-5 ov-panel">
-                            <i class="ti ti-heart-off text-3xl" style="color: var(--ov-muted);"></i>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2" style="color: var(--ov-ink);">Belum Ada Vote</h3>
-                        <p class="text-sm" style="color: var(--ov-muted);">Data vote akan muncul saat pemilih mulai memberikan dukungan.</p>
+                <div style="flex: 1; display: flex; align-items: center; justify-content: center;">
+                    <div style="text-align: center;">
+                        <h3 style="font-size: 20px; font-weight: 700; color: var(--ov-ink); margin-bottom: 8px;">Belum Ada Vote</h3>
+                        <p style="font-size: 14px; color: var(--ov-muted);">Data vote akan muncul saat pemilih mulai memberikan dukungan.</p>
                     </div>
                 </div>
             @endif
@@ -530,48 +637,42 @@
     {{-- KEGIATAN MODE --}}
     {{-- ============================================================ --}}
     @elseif($mode === 'kegiatan')
-        <main class="flex-1 flex flex-col items-center justify-center px-20" style="background: var(--ov-bg);">
-            <div class="text-center mb-10">
-                <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full" style="background: var(--ov-panel); border: 1px solid var(--ov-line);">
-                    <span class="h-1.5 w-1.5 rounded-full" style="background: var(--color-primary);"></span>
-                    <span class="ov-kicker text-[10px]" style="color: var(--ov-ink);">Data Kegiatan</span>
-                </div>
+        <main style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 100px; gap: 36px; background: var(--ov-bg);">
+            <div style="background: var(--ov-panel); border: 1px solid var(--ov-line); border-radius: 999px; padding: 10px 24px; font-size: 12px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ov-ink);">
+                ● Data Kegiatan
             </div>
 
             @if(count($categoriesData) > 0)
-                <div class="grid grid-cols-2 gap-5 w-full max-w-[1500px] mb-10" data-ov-stagger>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 22px; width: 100%; max-width: 1460px;" data-ov-stagger>
                     @foreach($categoriesData as $cat)
-                        <div class="flex items-center gap-6 px-8 py-6 ov-panel ov-stagger" style="--i: {{ $loop->index % 8 }};">
-                            <div class="flex-1 min-w-0">
-                                <h3 class="text-xl font-bold truncate" style="color: var(--ov-ink);">{{ $cat->full_name }}</h3>
+                        <div class="ov-panel" style="padding: 28px 36px; display: flex; justify-content: space-between; align-items: center;">
+                            <div style="min-width: 0;">
+                                <div style="font-size: 22px; font-weight: 800; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $cat->full_name }}</div>
                                 @if($cat->parent)
-                                    <p class="text-[11px] font-medium mt-0.5 truncate" style="color: var(--ov-muted);">{{ $cat->parent->name }}</p>
+                                    <div style="font-size: 13px; color: var(--ov-muted); margin-top: 4px;">{{ $cat->parent->name }}</div>
                                 @endif
                             </div>
-                            <div class="shrink-0 text-right">
-                                <span class="ov-num text-3xl font-extrabold" style="color: var(--color-primary);" data-ov-count="{{ $cat->registrations_count ?? 0 }}">{{ number_format($cat->registrations_count ?? 0) }}</span>
-                                <span class="ov-kicker text-[9px] block mt-0.5" style="color: var(--ov-muted);">Kontingen</span>
+                            <div style="text-align: right; flex-shrink: 0; margin-left: 16px;">
+                                <div class="ov-num" style="font-size: 36px; font-weight: 800; color: var(--color-primary);" data-ov-count="{{ $cat->registrations_count ?? 0 }}">{{ number_format($cat->registrations_count ?? 0) }}</div>
+                                <div class="ov-kicker" style="color: var(--ov-muted); font-size: 10px;">Kontingen</div>
                             </div>
                         </div>
                     @endforeach
                 </div>
 
-                <div class="inline-flex items-center gap-5 px-12 py-6 rounded-xl" data-ov-stagger style="background: var(--color-primary);">
-                    <span class="flex h-12 w-12 items-center justify-center rounded-lg" style="background: rgba(255,255,255,0.16); color: #fff;">
-                        <i class="ti ti-users text-xl"></i>
-                    </span>
+                <div style="background: var(--color-primary); color: #fff; border-radius: 12px; padding: 26px 52px; display: flex; align-items: center; gap: 22px;" data-ov-stagger>
+                    <div style="width: 52px; height: 52px; background: rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 22px;">
+                        <i class="ti ti-users"></i>
+                    </div>
                     <div>
-                        <span class="ov-num font-extrabold text-4xl block leading-none text-white" data-ov-count="{{ $totalParticipants }}">{{ number_format($totalParticipants) }}</span>
-                        <span class="ov-kicker text-[10px] block mt-1 text-white/80">Total Peserta</span>
+                        <div class="ov-num" style="font-size: 40px; font-weight: 800; line-height: 1; color: #fff;" data-ov-count="{{ $totalParticipants }}">{{ number_format($totalParticipants) }}</div>
+                        <div class="ov-kicker" style="color: rgba(255,255,255,0.8); margin-top: 6px; font-size: 10px;">Total Peserta</div>
                     </div>
                 </div>
             @else
-                <div class="text-center">
-                    <div class="flex h-20 w-20 items-center justify-center mx-auto mb-5 ov-panel">
-                        <i class="ti ti-folder-off text-3xl" style="color: var(--ov-muted);"></i>
-                    </div>
-                    <h3 class="text-xl font-bold mb-2" style="color: var(--ov-ink);">Belum Ada Data</h3>
-                    <p class="text-sm" style="color: var(--ov-muted);">Kategori lomba belum tersedia.</p>
+                <div style="text-align: center;">
+                    <h3 style="font-size: 20px; font-weight: 700; color: var(--ov-ink); margin-bottom: 8px;">Belum Ada Data</h3>
+                    <p style="font-size: 14px; color: var(--ov-muted);">Kategori lomba belum tersedia.</p>
                 </div>
             @endif
         </main>
@@ -580,23 +681,20 @@
     {{-- FULL MODE (default) --}}
     {{-- ============================================================ --}}
     @else
-        <main class="flex-1 flex gap-4 p-4 overflow-hidden" style="background: var(--ov-bg);" wire:poll.10s="refreshVoteData">
+        <main style="flex: 1; display: flex; gap: 16px; padding: 16px; overflow: hidden; background: var(--ov-bg);" wire:poll.10s="refreshVoteData">
 
             {{-- LEFT: Leaderboard Sidebar --}}
-            <aside class="w-[320px] shrink-0 flex flex-col ov-panel overflow-hidden">
-                <div class="shrink-0 flex items-center gap-2.5 px-5 py-4" style="border-bottom: 1px solid var(--ov-line);">
-                    <span class="flex items-center justify-center w-8 h-8 rounded-lg text-white" style="background: var(--color-primary);">
-                        <i class="ti ti-trophy text-sm"></i>
-                    </span>
-                    <div class="min-w-0">
-                        <span class="text-sm font-extrabold block leading-tight" style="color: var(--ov-ink);">Leaderboard</span>
-                        <span class="text-[10px] font-medium" style="color: var(--ov-muted);">Vote berbayar • real-time</span>
+            <aside class="ov-panel" style="width: 320px; flex-shrink: 0; display: flex; flex-direction: column; overflow: hidden;">
+                <div class="ov-panel-head">
+                    <div>
+                        <div style="font-size: 15px; font-weight: 800; color: var(--ov-ink);">Leaderboard</div>
+                        <div style="font-size: 11px; color: var(--ov-muted);">Vote berbayar • real-time</div>
                     </div>
-                    <span class="ov-kicker text-[9px] px-2.5 py-0.5 rounded-md ml-auto shrink-0 text-white" style="background: var(--color-primary);">TOP 7</span>
+                    <span style="background: var(--color-primary); color: #fff; font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 6px;">TOP 7</span>
                 </div>
 
                 @php $top7 = array_slice($topVoteData, 0, 7); @endphp
-                <div class="flex-1 overflow-y-auto p-3 gap-2 flex flex-col leaderboard-scroll"
+                <div class="leaderboard-scroll" style="flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto;"
                      data-ov-stagger
                      x-data="{ h: -1 }"
                      x-init="setInterval(() => h = (h + 1) % {{ max(count($top7), 1) }}, 5000)">
@@ -607,65 +705,62 @@
                             $medalBg = $rank === 1 ? 'var(--ov-gold)' : ($rank === 2 ? 'var(--ov-silver)' : ($rank === 3 ? 'var(--ov-bronze)' : null));
                             $medalText = $rank <= 2 ? '#111827' : '#ffffff';
                         @endphp
-                        <div class="relative overflow-hidden rounded-xl transition-colors duration-500 ov-comment-float"
+                        <div class="ov-lb-row"
                              :style="h === {{ $i }}
-                                ? 'background: rgba(var(--color-primary-rgb), 0.14); border: 1px solid var(--color-primary);'
-                                : '{{ $rank === 1 ? 'background: rgba(var(--color-primary-rgb), 0.08); border: 1px solid rgba(var(--color-primary-rgb), 0.45);' : 'background: var(--ov-panel-alt); border: 1px solid var(--ov-line);' }}'">
-                            <div class="flex items-center gap-3 px-3 py-3">
-                                <span class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-lg ov-num text-xs font-extrabold"
-                                      style="{{ $medalBg ? 'background: ' . $medalBg . '; color: ' . $medalText . ';' : 'background: var(--ov-panel); color: var(--ov-muted); border: 1px solid var(--ov-line);' }}">
-                                    @if($rank === 1)<i class="ti ti-crown-filled text-sm"></i>@else{{ $rank }}@endif
-                                </span>
-                                @if($reg['logo_sekolah'])
-                                    <img src="{{ asset('storage/' . $reg['logo_sekolah']) }}" class="h-9 w-9 rounded-lg object-cover shrink-0" style="border: 1px solid var(--ov-line);">
-                                @else
-                                    <span class="flex h-9 w-9 items-center justify-center rounded-lg shrink-0" style="background: var(--ov-panel); color: var(--ov-muted); border: 1px solid var(--ov-line);"><i class="ti ti-school text-xs"></i></span>
+                                ? 'background: rgba(var(--color-primary-rgb), 0.14); border-color: var(--color-primary);'
+                                : '{{ $rank === 1 ? 'background: rgba(var(--color-primary-rgb), 0.14); border-color: var(--color-primary);' : '' }}'">
+                            <span class="ov-rank-badge ov-num"
+                                  style="{{ $medalBg ? 'background: ' . $medalBg . '; color: ' . $medalText . '; border-color: ' . $medalBg . ';' : '' }}">
+                                @if($rank === 1)<i class="ti ti-crown-filled"></i>@else{{ $rank }}@endif
+                            </span>
+                            @if($reg['logo_sekolah'])
+                                <img src="{{ asset('storage/' . $reg['logo_sekolah']) }}" style="width: 36px; height: 36px; border-radius: 8px; object-fit: cover; border: 1px solid var(--ov-line); flex-shrink: 0;">
+                            @else
+                                <span style="width: 36px; height: 36px; border-radius: 8px; background: var(--ov-panel); border: 1px solid var(--ov-line); color: var(--ov-muted); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><i class="ti ti-school"></i></span>
+                            @endif
+                            <div style="flex: 1; min-width: 0;">
+                                <div style="font-size: 13px; font-weight: {{ $rank <= 3 ? '800' : '600' }}; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $reg['display_name'] ?? $reg['nama_sekolah'] }}</div>
+                                @if($medalBg)
+                                    <div style="font-size: 10px; font-weight: 700; color: {{ $medalBg }}; text-transform: uppercase;">
+                                        {{ $rank === 1 ? 'Juara Sementara' : 'Posisi ' . $rank }}
+                                    </div>
                                 @endif
-                                <div class="flex-1 min-w-0">
-                                    <span class="block text-xs font-bold whitespace-nowrap truncate leading-tight" style="color: var(--ov-ink);">{{ $reg['display_name'] ?? $reg['nama_sekolah'] }}</span>
-                                    @if($medalBg)
-                                        <span class="block text-[9px] font-bold uppercase tracking-wider mt-0.5" style="color: {{ $medalBg }};">
-                                            {{ $rank === 1 ? 'Juara Sementara' : 'Posisi ' . $rank }}
-                                        </span>
-                                    @endif
-                                </div>
-                                <div class="shrink-0 text-right">
-                                    <span class="block ov-num text-sm font-extrabold leading-none" style="color: {{ $medalBg ?? 'var(--ov-ink)' }};">{{ number_format($votes, 0, ',', '.') }}</span>
-                                    <span class="block text-[9px] font-medium mt-0.5" style="color: var(--ov-muted);">suara</span>
-                                </div>
+                            </div>
+                            <div class="ov-num" style="font-size: {{ $rank === 1 ? '15px' : '14px' }}; font-weight: 800; color: {{ $medalBg ?? 'var(--ov-ink)' }}; flex-shrink: 0;">
+                                {{ number_format($votes, 0, ',', '.') }}
                             </div>
                         </div>
                     @empty
-                        <div class="flex-1 flex items-center justify-center py-12"><p class="text-xs font-medium" style="color: var(--ov-muted);">Belum ada data</p></div>
+                        <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 48px 0;">
+                            <p style="font-size: 12px; color: var(--ov-muted);">Belum ada data</p>
+                        </div>
                     @endforelse
                 </div>
 
-                @if(count($top7) > 0)
-                    <div class="shrink-0 flex items-center justify-between px-5 py-3.5" style="border-top: 1px solid var(--ov-line); background: var(--ov-panel-alt);">
-                        <span class="ov-kicker text-[10px]" style="color: var(--ov-muted);">Total Suara</span>
-                        <span class="ov-num text-sm font-extrabold" style="color: var(--color-primary);">{{ number_format($totalVoteCount, 0, ',', '.') }}</span>
-                    </div>
-                @endif
+                <div class="ov-panel-foot">
+                    <span class="ov-kicker" style="color: var(--ov-muted);">Total Suara</span>
+                    <span class="ov-num" style="font-size: 16px; font-weight: 800; color: var(--color-primary);">{{ number_format($totalVoteCount, 0, ',', '.') }}</span>
+                </div>
             </aside>
 
-            {{-- CENTER: Greenscreen + Info Strip --}}
-            <div class="flex-1 flex flex-col gap-3 min-w-0">
-                <div class="flex-1 bg-[#00FF00] relative overflow-hidden rounded-xl" id="ov-chroma" style="border: 1px solid var(--ov-line);">
-                    <div class="absolute top-5 left-5 w-10 h-10 border-t-2 border-l-2 border-white/80"></div>
-                    <div class="absolute top-5 right-5 w-10 h-10 border-t-2 border-r-2 border-white/80"></div>
-                    <div class="absolute bottom-5 left-5 w-10 h-10 border-b-2 border-l-2 border-white/80"></div>
-                    <div class="absolute bottom-5 right-5 w-10 h-10 border-b-2 border-r-2 border-white/80"></div>
+            {{-- CENTER: Chroma Key + Info Strip --}}
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0;">
+                <div id="ov-chroma" style="flex: 1; background: #00FF00; border-radius: 12px; border: 1px solid var(--ov-line); position: relative; overflow: hidden;">
+                    <div class="ov-chroma-corner" style="top: 20px; left: 20px; border-top-width: 3px; border-left-width: 3px;"></div>
+                    <div class="ov-chroma-corner" style="top: 20px; right: 20px; border-top-width: 3px; border-right-width: 3px;"></div>
+                    <div class="ov-chroma-corner" style="bottom: 20px; left: 20px; border-bottom-width: 3px; border-left-width: 3px;"></div>
+                    <div class="ov-chroma-corner" style="bottom: 20px; right: 20px; border-bottom-width: 3px; border-right-width: 3px;"></div>
                     @if($eventner->logo_event)
-                        <img src="{{ asset('storage/' . $eventner->logo_event) }}" id="ov-chroma-logo" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-20 w-20 opacity-[0.06] rounded-xl object-cover">
+                        <img src="{{ asset('storage/' . $eventner->logo_event) }}" id="ov-chroma-logo" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 80px; height: 80px; opacity: 0.06; border-radius: 12px; object-fit: cover;">
                     @endif
                 </div>
 
-                <div class="shrink-0 h-[56px] px-5 flex items-center justify-between ov-panel">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <span class="ov-kicker text-[9px] px-2.5 py-1 rounded-md text-white shrink-0" style="background: var(--color-primary);">Sedang Tampil</span>
-                        <span class="text-sm font-bold truncate" style="color: var(--ov-ink);">{{ $eventner->nama_event }}</span>
+                <div class="ov-panel" style="height: 60px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;">
+                    <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                        <span style="background: var(--color-primary); color: #fff; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.1em; text-transform: uppercase; flex-shrink: 0;">Sedang Tampil</span>
+                        <span style="font-size: 14px; font-weight: 700; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $eventner->nama_event }}</span>
                     </div>
-                    <div class="flex items-center gap-5 shrink-0 text-xs" style="color: var(--ov-muted);">
+                    <div style="display: flex; align-items: center; gap: 20px; font-size: 12px; color: var(--ov-muted); flex-shrink: 0;">
                         <span>Kontingen: <strong class="ov-num" style="color: var(--ov-ink);">{{ number_format($totalParticipants) }}</strong></span>
                         <span>Kategori: <strong class="ov-num" style="color: var(--ov-ink);">{{ count($categoriesData ?? []) }}</strong></span>
                     </div>
@@ -673,61 +768,60 @@
             </div>
 
             {{-- RIGHT: Comments Panel --}}
-            <aside class="w-[320px] shrink-0 flex flex-col ov-panel overflow-hidden">
-                <div class="shrink-0 flex items-center gap-2.5 px-5 py-4" style="border-bottom: 1px solid var(--ov-line);">
-                    <span class="flex items-center justify-center w-8 h-8 rounded-lg text-white" style="background: var(--color-primary);">
-                        <i class="ti ti-message-circle text-sm"></i>
-                    </span>
-                    <div class="min-w-0">
-                        <span class="text-sm font-extrabold block leading-tight" style="color: var(--ov-ink);">Dukungan</span>
-                        <span class="text-[10px] font-medium" style="color: var(--ov-muted);">Komentar & vote terbaru</span>
+            <aside class="ov-panel" style="width: 320px; flex-shrink: 0; display: flex; flex-direction: column; overflow: hidden;">
+                <div class="ov-panel-head">
+                    <div>
+                        <div style="font-size: 15px; font-weight: 800; color: var(--ov-ink);">Dukungan</div>
+                        <div style="font-size: 11px; color: var(--ov-muted);">Komentar & vote terbaru</div>
                     </div>
-                    <span class="shrink-0 ov-num text-[10px] font-bold px-2 py-0.5 rounded-md ml-auto text-white" style="background: var(--ov-red);">LIVE</span>
+                    <span class="ov-vote-pill">LIVE</span>
                 </div>
 
                 @php $coms3 = array_slice($this->overlayComments ?? [], 0, 5); @endphp
-                <div class="flex-1 overflow-y-auto p-3.5 space-y-2.5 leaderboard-scroll" data-ov-stagger>
+                <div class="leaderboard-scroll" style="flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto;" data-ov-stagger>
                     @forelse($coms3 as $c)
                         @php $initial = strtoupper(mb_substr(trim($c['voter_name'] ?? '?'), 0, 1)); @endphp
-                        <div class="flex items-start gap-2.5 p-3 rounded-xl" style="background: var(--ov-panel-alt); border: 1px solid var(--ov-line);">
-                            <span class="shrink-0 flex items-center justify-center w-8 h-8 rounded-lg ov-num text-[11px] font-extrabold text-white" style="background: var(--color-primary);">{{ $initial }}</span>
-                            <div class="flex-1 min-w-0">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-xs font-bold truncate" style="color: var(--ov-ink);">{{ $c['voter_name'] }}</span>
-                                    <span class="shrink-0 ov-num text-[10px] font-bold px-1.5 py-0.5 rounded text-white" style="background: var(--ov-red);">+{{ number_format($c['votes_earned'] ?? 0, 0, ',', '.') }}</span>
+                        <div class="ov-comment-card">
+                            <span class="ov-avatar-init ov-num">{{ $initial }}</span>
+                            <div style="flex: 1; min-width: 0;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                                    <strong style="font-size: 13px; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $c['voter_name'] }}</strong>
+                                    <span class="ov-vote-pill ov-num">+{{ number_format($c['votes_earned'] ?? 0, 0, ',', '.') }}</span>
                                 </div>
-                                <p class="mt-1 text-[11px] leading-relaxed" style="color: var(--ov-muted);">"{{ $c['comment'] }}"</p>
+                                <p style="font-size: 12px; color: var(--ov-muted); margin-top: 4px; line-height: 1.4;">"{{ $c['comment'] }}"</p>
                             </div>
                         </div>
                     @empty
-                        <div class="flex items-center justify-center py-12"><p class="text-sm" style="color: var(--ov-muted);">Belum ada komentar</p></div>
+                        <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 48px 0;">
+                            <p style="font-size: 13px; color: var(--ov-muted);">Belum ada komentar</p>
+                        </div>
                     @endforelse
                 </div>
 
-                <div class="shrink-0 flex items-center justify-center px-5 py-3.5" style="border-top: 1px solid var(--ov-line); background: var(--ov-panel-alt);">
-                    <span class="text-[11px] font-medium" style="color: var(--ov-muted);">Kirim dukungan melalui halaman vote event</span>
+                <div class="ov-panel-foot" style="justify-content: center; font-size: 11px; color: var(--ov-muted);">
+                    Kirim dukungan melalui halaman vote event
                 </div>
             </aside>
         </main>
 
         {{-- BOTTOM BAR --}}
-        <div class="shrink-0 flex items-center justify-between h-[48px] px-8 gap-6" style="background: var(--ov-panel); border-top: 1px solid var(--ov-line);">
-            <div class="flex items-center gap-3 min-w-0 overflow-hidden">
-                <span class="ov-kicker text-[10px] shrink-0" style="color: var(--ov-muted);">Kegiatan</span>
+        <div style="height: 48px; background: var(--ov-panel); border-top: 1px solid var(--ov-line); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;">
+            <div style="display: flex; align-items: center; gap: 10px; min-width: 0; overflow: hidden;">
+                <span class="ov-kicker" style="color: var(--ov-muted); flex-shrink: 0;">Kegiatan</span>
                 @forelse($categoriesData->take(4) as $cat)
-                    <span class="text-[11px] px-3 py-1 rounded-full font-semibold whitespace-nowrap" style="background: var(--ov-panel-alt); color: var(--ov-ink); border: 1px solid var(--ov-line);">{{ $cat->full_name }} <span style="color: var(--ov-muted);">({{ $cat->registrations_count ?? 0 }})</span></span>
+                    <span style="padding: 4px 12px; border-radius: 999px; background: var(--ov-panel-alt); border: 1px solid var(--ov-line); font-size: 12px; font-weight: 600; color: var(--ov-ink); white-space: nowrap;">{{ $cat->full_name }} <span style="color: var(--ov-muted);">({{ $cat->registrations_count ?? 0 }})</span></span>
                 @empty
-                    <span class="text-xs italic" style="color: var(--ov-muted);">Belum ada kategori</span>
+                    <span style="font-size: 12px; font-style: italic; color: var(--ov-muted);">Belum ada kategori</span>
                 @endforelse
             </div>
-            <span class="shrink-0 text-[11px] font-medium" style="color: var(--ov-muted);">Powered by <span class="font-bold" style="color: var(--color-primary);">{{ app_name() }}</span></span>
+            <div style="font-size: 12px; color: var(--ov-muted); flex-shrink: 0;">Powered by <strong style="color: var(--color-primary);">{{ app_name() }}</strong></div>
         </div>
     @endif
 
     {{-- FOOTER (non-full modes) --}}
     @if($mode !== 'full')
-    <footer class="shrink-0 flex items-center justify-center h-[32px] relative" style="background: var(--ov-panel); border-top: 1px solid var(--ov-line);">
-        <span class="text-[10px] font-medium tracking-[0.08em]" style="color: var(--ov-muted);">Powered by <strong class="font-bold" style="color: var(--ov-ink);">{{ app_name() }}</strong></span>
+    <footer class="ov-footer">
+        Powered by <strong style="margin-left: 4px; color: var(--ov-ink);">{{ app_name() }}</strong>
     </footer>
     @endif
 </div>
