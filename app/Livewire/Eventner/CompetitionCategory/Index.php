@@ -3,12 +3,17 @@
 namespace App\Livewire\Eventner\CompetitionCategory;
 
 use Livewire\Component;
+use App\Models\AssessmentScore;
 use App\Models\CompetitionCategory;
 use App\Models\CompetitionGroup;
 use App\Models\CompetitionRound;
+use App\Models\CompetitionRoundRegistration;
 use App\Models\EventnerVenue;
+use App\Models\Registration;
+use App\Models\ScoreDeduction;
 use App\Livewire\Concerns\MelaporKePengguna;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Computed;
@@ -31,6 +36,14 @@ class Index extends Component
 
     /** Modal form Tambah/Edit Kategori sedang terbuka. */
     public $showCategoryForm = false;
+
+    /** Modal Gabungkan Tingkat Lomba sedang terbuka. */
+    public $showMergeModal = false;
+    public $mergeParentId = null;
+    public $mergeSourceIds = [];
+    public $mergeTargetId = null;
+    public $mergeNewName = '';
+    public $mergeClearKuota = false;
 
     public $expandedParents = [];
 
@@ -279,6 +292,198 @@ class Index extends Component
     {
         $this->reset(['name', 'parentId', 'kuota', 'max_registrations_per_school', 'tanggal_pelaksanaan', 'registration_fee', 'venueId', 'isEditMode', 'editingId']);
         $this->max_registrations_per_school = 1;
+    }
+
+    #[Computed]
+    public function mergeParent()
+    {
+        if (!$this->mergeParentId) {
+            return null;
+        }
+
+        return CompetitionCategory::where('eventner_id', $this->eventnerId)
+            ->whereNull('parent_id')
+            ->with(['children' => fn($q) => $q->with('judges', 'venue')->withCount('registrations')->orderBy('sort_order')])
+            ->find($this->mergeParentId);
+    }
+
+    public function openMergeModal(int $parentId)
+    {
+        $this->resetMergeModal();
+
+        $parent = CompetitionCategory::where('eventner_id', $this->eventnerId)
+            ->whereNull('parent_id')
+            ->with(['children' => fn($q) => $q->withCount('registrations')->orderBy('sort_order')])
+            ->findOrFail($parentId);
+
+        if ($parent->children->count() < 2) {
+            $this->gagal('Minimal harus ada 2 tingkat lomba untuk digabungkan.');
+            return;
+        }
+
+        $this->mergeParentId = $parent->id;
+
+        if ($parent->children->count() === 2) {
+            $this->mergeSourceIds = $parent->children->pluck('id')->map(fn($id) => (string) $id)->values()->all();
+        } else {
+            $this->mergeSourceIds = $parent->children->take(2)->pluck('id')->map(fn($id) => (string) $id)->values()->all();
+        }
+
+        $this->syncMergeTarget();
+        $this->mergeNewName = 'UMUM';
+        $this->showMergeModal = true;
+    }
+
+    public function closeMergeModal()
+    {
+        $this->resetMergeModal();
+        $this->showMergeModal = false;
+    }
+
+    public function updatedMergeSourceIds()
+    {
+        $this->syncMergeTarget();
+    }
+
+    private function syncMergeTarget(): void
+    {
+        $parent = $this->mergeParent;
+        if (!$parent) {
+            $this->mergeTargetId = null;
+            return;
+        }
+
+        $selectedIds = array_map('intval', (array) $this->mergeSourceIds);
+        if (empty($selectedIds)) {
+            $this->mergeTargetId = null;
+            return;
+        }
+
+        if ($this->mergeTargetId && in_array((int) $this->mergeTargetId, $selectedIds, true)) {
+            return;
+        }
+
+        $best = $parent->children
+            ->whereIn('id', $selectedIds)
+            ->sortByDesc('registrations_count')
+            ->first();
+
+        $this->mergeTargetId = $best ? (string) $best->id : null;
+    }
+
+    private function resetMergeModal(): void
+    {
+        $this->reset(['mergeParentId', 'mergeSourceIds', 'mergeTargetId', 'mergeNewName', 'mergeClearKuota']);
+        $this->resetErrorBag();
+        unset($this->mergeParent);
+    }
+
+    public function executeMerge()
+    {
+        $this->validate([
+            'mergeParentId' => [
+                'required',
+                Rule::exists('competition_categories', 'id')
+                    ->where('eventner_id', $this->eventnerId)
+                    ->whereNull('parent_id'),
+            ],
+            'mergeSourceIds' => 'required|array|min:2',
+            'mergeSourceIds.*' => [
+                'required',
+                Rule::exists('competition_categories', 'id')
+                    ->where('eventner_id', $this->eventnerId)
+                    ->where('parent_id', $this->mergeParentId),
+            ],
+            'mergeTargetId' => [
+                'required',
+                Rule::exists('competition_categories', 'id')
+                    ->where('eventner_id', $this->eventnerId)
+                    ->where('parent_id', $this->mergeParentId),
+            ],
+            'mergeNewName' => 'required|string|max:255',
+        ], [
+            'mergeSourceIds.min' => 'Pilih minimal 2 tingkat lomba untuk digabungkan.',
+            'mergeTargetId.required' => 'Pilih tingkat utama sebagai tujuan penggabungan.',
+            'mergeNewName.required' => 'Nama tingkat hasil gabungan wajib diisi.',
+        ]);
+
+        $selectedIds = array_values(array_unique(array_map('intval', $this->mergeSourceIds)));
+        $targetId = (int) $this->mergeTargetId;
+
+        if (count($selectedIds) < 2) {
+            $this->addError('mergeSourceIds', 'Pilih minimal 2 tingkat lomba untuk digabungkan.');
+            return;
+        }
+
+        if (!in_array($targetId, $selectedIds, true)) {
+            $this->addError('mergeTargetId', 'Tingkat utama harus termasuk dalam tingkat yang dipilih.');
+            return;
+        }
+
+        $movingIds = array_values(array_diff($selectedIds, [$targetId]));
+        $movingRegIds = Registration::where('eventner_id', $this->eventnerId)
+            ->whereIn('competition_category_id', $movingIds)
+            ->pluck('id');
+
+        if ($movingRegIds->isNotEmpty()) {
+            if (AssessmentScore::whereIn('registration_id', $movingRegIds)->exists()) {
+                $this->addError('mergeSourceIds', 'Tidak bisa menggabungkan: peserta di tingkat yang akan dipindahkan sudah memiliki nilai juri. Hapus nilainya terlebih dahulu di halaman Input Nilai.');
+                return;
+            }
+
+            if (ScoreDeduction::whereIn('registration_id', $movingRegIds)->exists()) {
+                $this->addError('mergeSourceIds', 'Tidak bisa menggabungkan: peserta di tingkat yang akan dipindahkan sudah memiliki catatan potongan nilai.');
+                return;
+            }
+
+            if (CompetitionRoundRegistration::whereIn('registration_id', $movingRegIds)->exists()) {
+                $this->addError('mergeSourceIds', 'Tidak bisa menggabungkan: peserta di tingkat yang akan dipindahkan sudah masuk daftar babak final.');
+                return;
+            }
+        }
+
+        $newName = strip_tags(trim($this->mergeNewName));
+        if ($newName === '') {
+            $this->addError('mergeNewName', 'Nama tingkat hasil gabungan wajib diisi.');
+            return;
+        }
+
+        $movedCount = 0;
+
+        DB::transaction(function () use ($targetId, $movingIds, $newName, &$movedCount) {
+            $target = CompetitionCategory::where('eventner_id', $this->eventnerId)
+                ->where('parent_id', $this->mergeParentId)
+                ->lockForUpdate()
+                ->findOrFail($targetId);
+
+            // Pindahkan seluruh pendaftar dari tingkat asal ke tingkat tujuan.
+            // Nomor undian, grup, dan seri di-reset agar tidak bentrok dengan tingkat tujuan.
+            $movedCount = Registration::where('eventner_id', $this->eventnerId)
+                ->whereIn('competition_category_id', $movingIds)
+                ->update([
+                    'competition_category_id' => $target->id,
+                    'urutan_tampil' => null,
+                    'competition_group_id' => null,
+                    'competition_series_id' => null,
+                ]);
+
+            $targetUpdate = ['name' => $newName];
+            if ($this->mergeClearKuota) {
+                $targetUpdate['kuota'] = null;
+            }
+            $target->update($targetUpdate);
+
+            CompetitionCategory::where('eventner_id', $this->eventnerId)
+                ->where('parent_id', $this->mergeParentId)
+                ->whereIn('id', $movingIds)
+                ->delete();
+        });
+
+        $mergedCount = count($selectedIds);
+        $this->closeMergeModal();
+        unset($this->parentCategories, $this->orphanChildren, $this->allParents, $this->groupsByCategory, $this->roundsByCategory);
+
+        $this->toast("Berhasil menggabungkan {$mergedCount} tingkat menjadi \"{$newName}\" ({$movedCount} peserta dipindahkan).");
     }
 
     public function render()

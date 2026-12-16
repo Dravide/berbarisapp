@@ -56,6 +56,11 @@
                                             <h6 class="fw-bold mb-0 text-primary">{{ $parent->name }}</h6>
                                             <span class="text-muted fs-2">{{ $parent->children->count() }} tingkat lomba</span>
                                         </div>
+                                        @if($parent->children->count() >= 2)
+                                            <button class="btn btn-sm btn-outline-secondary p-1 me-1" wire:click="openMergeModal({{ $parent->id }})" title="Gabungkan Tingkat Lomba">
+                                                <i class="ti ti-git-merge fs-4"></i>
+                                            </button>
+                                        @endif
                                         <button class="btn btn-sm btn-outline-primary p-1 me-1" wire:click="openCategoryForm({{ $parent->id }})" title="Edit Jenis">
                                             <i class="ti ti-edit fs-4"></i>
                                         </button>
@@ -286,6 +291,109 @@
                                 <button type="button" class="btn btn-secondary flex-fill" wire:click="closeCategoryForm">Batal</button>
                                 <button type="submit" class="btn btn-primary flex-fill" wire:loading.attr="disabled">
                                     <i class="ti ti-{{ $isEditMode ? 'device-floppy' : 'plus' }}"></i> {{ $isEditMode ? 'Simpan' : 'Tambahkan' }}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- ── Modal Gabungkan Tingkat Lomba ───────────────────────────────── --}}
+    @if($showMergeModal && $this->mergeParent)
+        @php
+            $mergeChildren = $this->mergeParent->children;
+            $selectedIntIds = array_map('intval', (array) $mergeSourceIds);
+            $selectedChildren = $mergeChildren->whereIn('id', $selectedIntIds);
+            $targetChild = $selectedChildren->firstWhere('id', (int) $mergeTargetId);
+            $totalMergedParticipants = $selectedChildren->sum('registrations_count');
+            $movedParticipants = $targetChild ? ($totalMergedParticipants - $targetChild->registrations_count) : 0;
+        @endphp
+        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,.5); z-index:1050;">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-semibold">
+                            <i class="ti ti-git-merge me-1"></i> Gabungkan Tingkat Lomba &mdash; {{ $this->mergeParent->name }}
+                        </h5>
+                        <button type="button" class="btn-close" wire:click="closeMergeModal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form wire:submit="executeMerge">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">1. Pilih Tingkat yang Akan Digabungkan (min. 2)</label>
+                                <div class="list-group">
+                                    @foreach($mergeChildren as $child)
+                                        <label class="list-group-item d-flex align-items-center justify-content-between" style="cursor: pointer;">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <input class="form-check-input mt-0" type="checkbox" value="{{ $child->id }}" wire:model.live="mergeSourceIds">
+                                                <div>
+                                                    <span class="fw-semibold">{{ $child->name }}</span>
+                                                    <div class="text-muted fs-2">
+                                                        {{ $child->registrations_count }} peserta
+                                                        @if($child->kuota) / {{ $child->kuota }} kuota @endif
+                                                        @if($child->judges->isNotEmpty())
+                                                            &bull; {{ $child->judges->pluck('name')->implode(', ') }}
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            @if((int) $mergeTargetId === $child->id && in_array($child->id, $selectedIntIds, true))
+                                                <span class="badge bg-primary-subtle text-primary">Tingkat Utama</span>
+                                            @endif
+                                        </label>
+                                    @endforeach
+                                </div>
+                                @error('mergeSourceIds') <span class="text-danger fs-2 d-block mt-1">{{ $message }}</span> @enderror
+                            </div>
+
+                            @if($selectedChildren->count() >= 2)
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">2. Tingkat Utama (Tujuan)</label>
+                                    <select class="form-select" wire:model.live="mergeTargetId">
+                                        @foreach($selectedChildren as $child)
+                                            <option value="{{ $child->id }}">{{ $child->name }} ({{ $child->registrations_count }} peserta)</option>
+                                        @endforeach
+                                    </select>
+                                    <small class="form-text text-muted">
+                                        Format nilai, juri, grup, gelombang biaya, jadwal, dan tempat milik tingkat utama akan dipertahankan. Tingkat lain yang dipilih akan dihapus setelah pesertanya dipindahkan.
+                                    </small>
+                                    @error('mergeTargetId') <span class="text-danger fs-2 d-block mt-1">{{ $message }}</span> @enderror
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">3. Nama Tingkat Hasil Gabungan</label>
+                                    <input type="text" class="form-control" wire:model="mergeNewName" placeholder="Misal: UMUM" required>
+                                    @error('mergeNewName') <span class="text-danger fs-2 d-block mt-1">{{ $message }}</span> @enderror
+                                </div>
+
+                                <div class="alert alert-info bg-primary-subtle text-primary border-0 fs-2 mb-3">
+                                    <div class="fw-semibold mb-1"><i class="ti ti-info-circle"></i> Ringkasan Penggabungan</div>
+                                    <ul class="mb-0 ps-3">
+                                        <li>Total peserta setelah digabung: <strong>{{ $totalMergedParticipants }} peserta</strong> ({{ $movedParticipants }} peserta dipindahkan ke tingkat utama).</li>
+                                        <li>Tagihan dan riwayat pembayaran tiap peserta yang sudah terdaftar tetap aman.</li>
+                                        <li>Nomor undian, grup, dan seri milik peserta yang dipindahkan akan di-reset agar tidak bentrok dengan tingkat utama.</li>
+                                    </ul>
+                                </div>
+
+                                @if($targetChild && $targetChild->kuota && $totalMergedParticipants > $targetChild->kuota)
+                                    <div class="alert alert-warning border-0 fs-2 mb-3">
+                                        <div class="fw-semibold mb-1"><i class="ti ti-alert-triangle"></i> Total peserta ({{ $totalMergedParticipants }}) melebihi batas kuota tingkat utama ({{ $targetChild->kuota }})</div>
+                                        <div class="form-check mt-1">
+                                            <input class="form-check-input" type="checkbox" id="mergeClearKuota" wire:model="mergeClearKuota">
+                                            <label class="form-check-label" for="mergeClearKuota">
+                                                Hapus batas kuota tingkat utama (ubah menjadi tanpa batas)
+                                            </label>
+                                        </div>
+                                    </div>
+                                @endif
+                            @endif
+
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-secondary flex-fill" wire:click="closeMergeModal">Batal</button>
+                                <button type="submit" class="btn btn-primary flex-fill" wire:loading.attr="disabled" @if($selectedChildren->count() < 2) disabled @endif>
+                                    <i class="ti ti-git-merge"></i> Gabungkan Tingkat
                                 </button>
                             </div>
                         </form>
