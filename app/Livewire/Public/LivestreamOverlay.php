@@ -24,6 +24,9 @@ class LivestreamOverlay extends Component
     public $selectedCategory = null;
     public $activeCategory = null;
     public $vipSpotlight = null;
+    public $activeRegistration = null;
+    public string $stageStatus = 'hidden';
+    public string $stageBreakLabel = '';
 
     protected $queryString = [
         'mode' => ['except' => 'full'],
@@ -61,14 +64,17 @@ class LivestreamOverlay extends Component
             }
         }
 
-        // Load overlay settings (full & custom modes)
-        if (in_array($this->mode, ['full', 'custom'])) {
+        // Load overlay settings (full, custom, greenscreen, comments modes)
+        if (in_array($this->mode, ['full', 'custom', 'greenscreen', 'comments'])) {
             $this->overlaySetting = \App\Models\OverlaySetting::where('eventner_id', $this->eventner->id)->first();
         }
 
-        // Resolve active category filter for full mode from control panel
+        // Resolve active category filter & stage state for full & greenscreen modes
         if ($this->mode === 'full') {
             $this->resolveActiveCategory();
+            $this->resolveStageState();
+        } elseif ($this->mode === 'greenscreen') {
+            $this->resolveStageState();
         }
 
         // Load vote data for modes that need it
@@ -120,6 +126,27 @@ class LivestreamOverlay extends Component
         $this->activeCategory = $activeId ? $this->categories->firstWhere('id', $activeId) : null;
     }
 
+    private function resolveStageState(): void
+    {
+        if (!$this->overlaySetting) {
+            $this->overlaySetting = \App\Models\OverlaySetting::where('eventner_id', $this->eventner->id)->first();
+        }
+
+        $this->stageStatus = $this->overlaySetting?->stage_status ?: 'hidden';
+        $this->stageBreakLabel = $this->overlaySetting?->stage_break_label ?: 'Sedang Istirahat — Sesi berikutnya segera dimulai';
+
+        $regId = $this->overlaySetting?->active_registration_id;
+        if ($this->stageStatus === 'performing' && $regId) {
+            $this->activeRegistration = Registration::where('eventner_id', $this->eventner->id)
+                ->where('id', $regId)
+                ->with('competitionCategory.parent')
+                ->withSum(['voteTransactions as total_votes' => fn ($q) => $q->where('status', 'PAID')], 'votes_earned')
+                ->first();
+        } else {
+            $this->activeRegistration = null;
+        }
+    }
+
     public function switchCategory($categoryId)
     {
         $this->selectedCategoryId = $categoryId;
@@ -135,9 +162,16 @@ class LivestreamOverlay extends Component
         }
         if ($this->mode === 'full') {
             $this->resolveActiveCategory();
+            $this->resolveStageState();
             $this->loadVoteData($this->activeCategory?->id);
             $this->loadComments($this->activeCategory?->id);
             $this->loadVipSpotlight($this->activeCategory?->id);
+            return;
+        }
+        if ($this->mode === 'greenscreen') {
+            $this->overlaySetting = \App\Models\OverlaySetting::where('eventner_id', $this->eventner->id)->first();
+            $this->resolveStageState();
+            $this->loadComments();
             return;
         }
         if (in_array($this->mode, ['vote', 'custom', 'comments'])) {
@@ -251,6 +285,9 @@ class LivestreamOverlay extends Component
             'selectedCategory' => $this->selectedCategory,
             'activeCategory' => $this->activeCategory,
             'vipSpotlight' => $this->vipSpotlight,
+            'activeRegistration' => $this->activeRegistration,
+            'stageStatus' => $this->stageStatus,
+            'stageBreakLabel' => $this->stageBreakLabel,
             'voteUrl' => $voteUrl,
             'voteQrUri' => $voteQrUri,
         ])->title('Livestream Overlay - ' . $this->eventner->nama_event);

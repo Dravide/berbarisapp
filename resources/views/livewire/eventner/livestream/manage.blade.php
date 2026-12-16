@@ -62,6 +62,76 @@
                     {{ $enable_vote_fancam ? 'Fan Cam Aktif' : 'Fan Cam Nonaktif' }}
                 </button>
             </div>
+
+            {{-- Kontrol Kontingen Sedang Tampil / Istirahat (Kiri Bawah Overlay) --}}
+            <div class="mt-4 pt-4 border-top">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <div>
+                        <span class="fw-semibold text-deep-slate d-inline-flex align-items-center gap-1.5" style="font-size: 13.5px;">
+                            <i class="ti ti-podium text-primary"></i> Kontingen Sedang Tampil (Kiri Bawah Overlay)
+                        </span>
+                        <p class="text-xs text-on-surface-variant mb-0">
+                            Pilih sekolah yang sedang tampil atau aktifkan mode <strong>Istirahat</strong> untuk ditampilkan di pojok kiri bawah <code>/overlay?mode=greenscreen</code> &amp; <code>mode=full</code>.
+                        </p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-1.5">
+                        <button type="button" wire:click="setStageStatus('performing')" class="btn btn-sm {{ $stage_status === 'performing' ? 'btn-primary' : 'btn-outline-secondary' }}" style="border-radius: 9px; font-size: 12px; font-weight: 600;">
+                            <i class="ti ti-player-play me-1"></i> Sedang Tampil
+                        </button>
+                        <button type="button" wire:click="setStageStatus('break')" class="btn btn-sm {{ $stage_status === 'break' ? 'btn-warning text-dark' : 'btn-outline-secondary' }}" style="border-radius: 9px; font-size: 12px; font-weight: 600;">
+                            <i class="ti ti-coffee me-1"></i> Sedang Istirahat
+                        </button>
+                        <button type="button" wire:click="setStageStatus('hidden')" class="btn btn-sm {{ $stage_status === 'hidden' ? 'btn-dark' : 'btn-outline-secondary' }}" style="border-radius: 9px; font-size: 12px; font-weight: 600;">
+                            <i class="ti ti-eye-off me-1"></i> Sembunyikan
+                        </button>
+                    </div>
+                </div>
+
+                @if($stage_status === 'break')
+                    <div class="p-3 rounded-xl bg-warning-subtle border border-warning mb-3">
+                        <label class="fw-semibold text-deep-slate mb-1.5 d-block" style="font-size: 12.5px;">Pesan Istirahat</label>
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            @foreach(['Istirahat / ISHOMA', 'Jeda Sesi — Segera Dilanjutkan', 'Penilaian Dewan Juri'] as $presetBreak)
+                                <button type="button" wire:click="saveBreakLabel('{{ $presetBreak }}')" class="btn btn-sm btn-light border" style="font-size: 11.5px; border-radius: 8px;">{{ $presetBreak }}</button>
+                            @endforeach
+                        </div>
+                        <div class="d-flex gap-2">
+                            <input type="text" wire:model="stage_break_label" class="form-control form-control-sm" placeholder="Contoh: Istirahat 15 menit, sesi berikutnya pukul 13:00">
+                            <button type="button" wire:click="saveBreakLabel()" class="btn btn-sm btn-warning fw-semibold text-dark px-3" style="white-space: nowrap;">Terapkan</button>
+                        </div>
+                    </div>
+                @endif
+
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2.5">
+                    <input type="text" wire:model.live="stageSearch" class="form-control form-control-sm" placeholder="Cari nama sekolah / kontingen..." style="max-width: 280px;">
+                    <button type="button" wire:click="nextRegistration" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" style="border-radius: 9px; font-weight: 600; font-size: 12px;">
+                        Berikutnya <i class="ti ti-arrow-right"></i>
+                    </button>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2" style="max-height: 180px; overflow-y: auto;">
+                    @php
+                        $needle = mb_strtolower(trim($stageSearch));
+                        $filteredRegs = collect($registrations)->filter(function ($r) use ($needle) {
+                            if ($needle === '') return true;
+                            $name = mb_strtolower(($r->display_name ?? $r->nama_sekolah) . ' ' . $r->nama_sekolah);
+                            return str_contains($name, $needle);
+                        });
+                    @endphp
+                    @forelse($filteredRegs as $reg)
+                        @php $isOnStage = $stage_status === 'performing' && (int) $active_registration_id === (int) $reg->id; @endphp
+                        <button type="button"
+                                wire:click="setActiveRegistration({{ $reg->id }})"
+                                class="btn btn-sm d-inline-flex align-items-center gap-1.5 px-3 py-1.5 {{ $isOnStage ? 'btn-primary' : 'btn-outline-secondary' }}"
+                                style="border-radius: 9px; font-weight: 600; font-size: 12px;">
+                            @if($isOnStage)<i class="ti ti-live-photo"></i>@endif
+                            {{ $reg->display_name ?? $reg->nama_sekolah }}
+                        </button>
+                    @empty
+                        <span class="text-xs text-muted">Tidak ada kontingen yang cocok.</span>
+                    @endforelse
+                </div>
+            </div>
         </div>
     </div>
 

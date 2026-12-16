@@ -214,6 +214,29 @@
 
     .ov-beat { animation: beat 1.6s ease-in-out infinite; }
     .ov-num { font-variant-numeric: tabular-nums; }
+    .ov-flip-wrap { perspective: 900px; }
+    .ov-flip-in { animation: ovFlipIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: center bottom; }
+    @keyframes ovFlipIn {
+        0% { opacity: 0; transform: rotateX(-75deg) translateY(6px); }
+        100% { opacity: 1; transform: rotateX(0deg) translateY(0); }
+    }
+    .ov-stage-in { animation: ovStageIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; position: relative; overflow: hidden; }
+    @keyframes ovStageIn {
+        0% { opacity: 0; transform: translateX(-28px) scale(0.97); }
+        100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    .ov-stage-in::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.08) 50%, transparent 65%);
+        transform: translateX(-100%);
+        animation: ovSweep 1.2s ease-out 0.15s 1;
+        pointer-events: none;
+    }
+    @keyframes ovSweep {
+        100% { transform: translateX(120%); }
+    }
     .ov-kicker {
         text-transform: uppercase;
         letter-spacing: 0.16em;
@@ -443,54 +466,89 @@
                 <span class="ov-kicker" style="font-size: 12px;">Chroma Key</span>
             </div>
 
-            {{-- Floating Bottom-Right: Comment 1-by-1 + QR Vote --}}
+            {{-- Floating Bottom-Left: Kontingen Sedang Tampil / Sedang Istirahat --}}
+            @if($stageStatus === 'performing' && $activeRegistration)
+                <div class="ov-panel ov-stage-in"
+                     wire:key="gs-stage-{{ $activeRegistration->id }}"
+                     style="position: absolute; bottom: 28px; left: 32px; z-index: 20; padding: 12px 18px; display: flex; align-items: center; gap: 14px; max-width: 480px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);">
+                    @if($activeRegistration->logo_sekolah)
+                        <img src="{{ asset('storage/' . $activeRegistration->logo_sekolah) }}" alt="Logo" style="width: 48px; height: 48px; border-radius: 10px; object-fit: cover; border: 1px solid var(--ov-line); flex-shrink: 0;">
+                    @else
+                        <span style="width: 48px; height: 48px; border-radius: 10px; background: var(--ov-panel-alt); border: 1px solid var(--ov-line); color: var(--ov-accent-text); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="ti ti-school" style="font-size: 22px;"></i>
+                        </span>
+                    @endif
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="display: inline-flex; align-items: center; gap: 5px; background: var(--color-primary); color: #fff; font-size: 9px; font-weight: 800; padding: 2px 8px; border-radius: 6px; letter-spacing: 0.12em; text-transform: uppercase;">
+                                <span class="ov-beat" style="width: 6px; height: 6px; border-radius: 999px; background: #fff;"></span>
+                                Sedang Tampil
+                            </span>
+                            @if($activeRegistration->competitionCategory)
+                                <span style="font-size: 11px; font-weight: 600; color: var(--ov-accent-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    {{ $activeRegistration->competitionCategory->name }}
+                                </span>
+                            @endif
+                        </div>
+                        <div style="font-size: 16px; font-weight: 800; color: var(--ov-ink); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            {{ $activeRegistration->display_name ?? $activeRegistration->nama_sekolah }}
+                        </div>
+                    </div>
+                    <div style="text-align: right; border-left: 1px solid var(--ov-line); padding-left: 14px; flex-shrink: 0;">
+                        <div class="ov-num" style="font-size: 18px; font-weight: 800; color: var(--ov-gold); line-height: 1;">{{ number_format($activeRegistration->total_votes ?? 0, 0, ',', '.') }}</div>
+                        <div class="ov-kicker" style="font-size: 9px; color: var(--ov-muted); margin-top: 3px;">Suara</div>
+                    </div>
+                </div>
+            @elseif($stageStatus === 'break')
+                <div class="ov-panel ov-stage-in"
+                     wire:key="gs-break-{{ md5($stageBreakLabel) }}"
+                     style="position: absolute; bottom: 28px; left: 32px; z-index: 20; padding: 14px 20px; display: flex; align-items: center; gap: 14px; max-width: 500px; border-color: rgba(250, 204, 21, 0.45); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);">
+                    <span style="width: 44px; height: 44px; border-radius: 10px; background: rgba(250, 204, 21, 0.16); color: var(--ov-gold); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <i class="ti ti-coffee ov-beat" style="font-size: 22px;"></i>
+                    </span>
+                    <div style="min-width: 0;">
+                        <div class="ov-kicker" style="color: var(--ov-gold); font-size: 10px;">Sedang Istirahat</div>
+                        <div style="font-size: 15px; font-weight: 800; color: var(--ov-ink); margin-top: 2px;">{{ $stageBreakLabel }}</div>
+                    </div>
+                </div>
+            @endif
+
+            {{-- Floating Bottom-Right: Compact Flip Comment above QR Vote --}}
             @php
                 $gsComments = array_map(fn($c) => [
                     'id' => $c['id'] ?? null,
                     'n' => $c['voter_name'] ?? 'Anonim',
                     't' => $c['comment'] ?? '',
                     'v' => (int) ($c['votes_earned'] ?? 0),
-                    'r' => $c['registration']['display_name'] ?? ($c['registration']['nama_sekolah'] ?? ''),
                 ], array_slice($overlayComments ?? [], 0, 15));
             @endphp
-            <div style="position: absolute; bottom: 28px; right: 32px; display: flex; align-items: flex-end; gap: 14px; z-index: 20; max-width: calc(100% - 64px);">
+            <div style="position: absolute; bottom: 28px; right: 32px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; z-index: 20;">
                 @if(count($gsComments) > 0)
-                    <div class="ov-panel"
-                         style="width: 420px; min-height: 96px; padding: 14px 18px; position: relative; overflow: hidden; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);"
+                    <div class="ov-panel ov-flip-wrap"
+                         style="width: 260px; padding: 10px 14px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);"
                          x-data="cFade({{ json_encode($gsComments) }})"
                          x-init="init()">
                         <template x-for="(c, i) in items" :key="c.id || i">
-                            <div x-show="idx === i"
-                                 x-transition:enter="transition ease-out duration-500"
-                                 x-transition:enter-start="opacity-0 translate-y-3"
-                                 x-transition:enter-end="opacity-100 translate-y-0"
-                                 x-transition:leave="transition ease-in duration-300"
-                                 x-transition:leave-start="opacity-100 translate-y-0"
-                                 x-transition:leave-end="opacity-0 -translate-y-3"
-                                 style="display: flex; align-items: flex-start; gap: 12px;">
-                                <span class="ov-avatar-init ov-num" style="width: 36px; height: 36px; font-size: 13px;" x-text="(c.n || '?').charAt(0).toUpperCase()"></span>
-                                <div style="flex: 1; min-width: 0;">
-                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                                        <strong style="font-size: 14px; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" x-text="c.n"></strong>
-                                        <span class="ov-vote-pill ov-num" x-text="'+' + Number(c.v).toLocaleString('id-ID')"></span>
-                                    </div>
-                                    <div x-show="c.r" style="font-size: 11px; font-weight: 700; color: var(--ov-accent-text); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" x-text="c.r"></div>
-                                    <p style="font-size: 13px; color: var(--ov-muted); margin-top: 4px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;" x-text="'“' + c.t + '”'"></p>
+                            <div x-show="idx === i" class="ov-flip-in">
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                                    <strong style="font-size: 12px; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" x-text="c.n"></strong>
+                                    <span class="ov-vote-pill ov-num" style="font-size: 10px; padding: 1px 6px;" x-text="'+' + Number(c.v).toLocaleString('id-ID')"></span>
                                 </div>
+                                <p style="font-size: 11px; color: var(--ov-muted); margin-top: 4px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;" x-text="'“' + c.t + '”'"></p>
                             </div>
                         </template>
                     </div>
                 @endif
 
                 @if($voteQrUri)
-                    <div class="ov-panel" style="padding: 12px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); flex-shrink: 0;">
-                        <div style="background: #ffffff; padding: 5px; border-radius: 8px; flex-shrink: 0;">
-                            <img src="{{ $voteQrUri }}" alt="QR Vote" style="width: 72px; height: 72px; display: block;">
+                    <div class="ov-panel" style="width: 260px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);">
+                        <div style="background: #ffffff; padding: 4px; border-radius: 8px; flex-shrink: 0;">
+                            <img src="{{ $voteQrUri }}" alt="QR Vote" style="width: 64px; height: 64px; display: block;">
                         </div>
-                        <div>
+                        <div style="min-width: 0;">
                             <div class="ov-kicker" style="color: var(--ov-accent-text); font-size: 10px;">Scan Vote</div>
                             <div style="font-size: 13px; font-weight: 800; color: var(--ov-ink); margin-top: 2px;">Dukung Tim</div>
-                            <div style="font-size: 10px; color: var(--ov-muted); margin-top: 2px;">{{ parse_url($voteUrl, PHP_URL_HOST) }}</div>
+                            <div style="font-size: 10px; color: var(--ov-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ parse_url($voteUrl, PHP_URL_HOST) }}</div>
                         </div>
                     </div>
                 @endif
@@ -1061,10 +1119,23 @@
 
                 <div class="ov-panel" style="height: 60px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;">
                     <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
-                        <span style="background: var(--color-primary); color: #fff; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.1em; text-transform: uppercase; flex-shrink: 0;">Sedang Tampil</span>
-                        <span style="font-size: 14px; font-weight: 700; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                            {{ $activeCategory ? ($activeCategory->parent ? $activeCategory->parent->name . ' / ' : '') . $activeCategory->name : $eventner->nama_event }}
-                        </span>
+                        @if($stageStatus === 'break')
+                            <span style="background: var(--ov-gold); color: #111827; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.1em; text-transform: uppercase; flex-shrink: 0;">Istirahat</span>
+                            <span style="font-size: 14px; font-weight: 700; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $stageBreakLabel }}</span>
+                        @elseif($stageStatus === 'performing' && $activeRegistration)
+                            <span style="background: var(--color-primary); color: #fff; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.1em; text-transform: uppercase; flex-shrink: 0;">Sedang Tampil</span>
+                            <span style="font-size: 14px; font-weight: 700; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                {{ $activeRegistration->display_name ?? $activeRegistration->nama_sekolah }}
+                                @if($activeRegistration->competitionCategory)
+                                    <span style="color: var(--ov-muted); font-weight: 600;"> • {{ $activeRegistration->competitionCategory->name }}</span>
+                                @endif
+                            </span>
+                        @else
+                            <span style="background: var(--color-primary); color: #fff; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.1em; text-transform: uppercase; flex-shrink: 0;">Sedang Tampil</span>
+                            <span style="font-size: 14px; font-weight: 700; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                {{ $activeCategory ? ($activeCategory->parent ? $activeCategory->parent->name . ' / ' : '') . $activeCategory->name : $eventner->nama_event }}
+                            </span>
+                        @endif
                     </div>
                     <div style="display: flex; align-items: center; gap: 20px; font-size: 12px; color: var(--ov-muted); flex-shrink: 0;">
                         <span>Kontingen: <strong class="ov-num" style="color: var(--ov-ink);">{{ number_format($activeCategory ? ($activeCategory->registrations_count ?? 0) : $totalParticipants) }}</strong></span>

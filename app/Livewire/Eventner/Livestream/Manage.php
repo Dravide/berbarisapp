@@ -35,6 +35,11 @@ class Manage extends Component
     public $marquee_text = '';
     public $components = [];
     public $active_category_id = null;
+    public $active_registration_id = null;
+    public string $stage_status = 'hidden';
+    public string $stage_break_label = 'Sedang Istirahat — Sesi berikutnya segera dimulai';
+    public string $stageSearch = '';
+    public $registrations = [];
     public $enable_vote_fancam = false;
 
     public function mount()
@@ -67,6 +72,17 @@ class Manage extends Component
         foreach ($categories as $cat) {
             $this->totalParticipants += $cat->registrations_count ?? 0;
         }
+
+        $this->loadRegistrations();
+    }
+
+    private function loadRegistrations(): void
+    {
+        $this->registrations = Registration::where('eventner_id', $this->eventner->id)
+            ->when($this->active_category_id, fn ($q) => $q->where('competition_category_id', $this->active_category_id))
+            ->with('competitionCategory.parent')
+            ->orderBy('nama_sekolah')
+            ->get();
     }
 
     private function loadSettings()
@@ -89,7 +105,68 @@ class Manage extends Component
         $this->show_footer = $this->overlaySetting->show_footer;
         $this->marquee_text = $this->overlaySetting->marquee_text ?? '';
         $this->active_category_id = $this->overlaySetting->active_category_id;
+        $this->active_registration_id = $this->overlaySetting->active_registration_id;
+        $this->stage_status = $this->overlaySetting->stage_status ?: 'hidden';
+        $this->stage_break_label = $this->overlaySetting->stage_break_label ?: 'Sedang Istirahat — Sesi berikutnya segera dimulai';
         $this->enable_vote_fancam = (bool) ($this->overlaySetting->enable_vote_fancam ?? false);
+    }
+
+    public function setStageStatus(string $status): void
+    {
+        if (!in_array($status, ['performing', 'break', 'hidden'], true)) {
+            return;
+        }
+        $this->overlaySetting->update(['stage_status' => $status]);
+        $this->stage_status = $status;
+    }
+
+    public function saveBreakLabel(?string $preset = null): void
+    {
+        if ($preset !== null) {
+            $this->stage_break_label = $preset;
+        }
+        $label = trim($this->stage_break_label) ?: 'Sedang Istirahat — Sesi berikutnya segera dimulai';
+        $this->stage_break_label = $label;
+        $this->overlaySetting->update([
+            'stage_status' => 'break',
+            'stage_break_label' => $label,
+        ]);
+        $this->stage_status = 'break';
+    }
+
+    public function setActiveRegistration($registrationId = null): void
+    {
+        $validId = null;
+        if ($registrationId !== null && $registrationId !== '') {
+            $exists = Registration::where('eventner_id', $this->eventner->id)
+                ->where('id', (int) $registrationId)
+                ->exists();
+            if ($exists) {
+                $validId = (int) $registrationId;
+            }
+        }
+
+        $nextStatus = $validId ? 'performing' : 'hidden';
+        $this->overlaySetting->update([
+            'active_registration_id' => $validId,
+            'stage_status' => $nextStatus,
+        ]);
+        $this->active_registration_id = $validId;
+        $this->stage_status = $nextStatus;
+    }
+
+    public function nextRegistration(): void
+    {
+        $this->loadRegistrations();
+        if ($this->registrations->isEmpty()) {
+            return;
+        }
+
+        $ids = $this->registrations->pluck('id')->values()->all();
+        $idx = array_search((int) $this->active_registration_id, $ids, true);
+        $nextId = ($idx === false || $idx + 1 >= count($ids)) ? $ids[0] : $ids[$idx + 1];
+
+        $this->setActiveRegistration($nextId);
     }
 
     public function toggleFancam()

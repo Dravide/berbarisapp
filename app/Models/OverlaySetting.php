@@ -9,6 +9,9 @@ class OverlaySetting extends Model
     protected $fillable = [
         'eventner_id',
         'active_category_id',
+        'active_registration_id',
+        'stage_status',
+        'stage_break_label',
         'enable_vote_fancam',
         'components',
         'show_header',
@@ -35,5 +38,10 @@ class OverlaySetting extends Model
     public function activeCategory()
     {
         return $this->belongsTo(CompetitionCategory::class, 'active_category_id');
+    }
+
+    public function activeRegistration()
+    {
+        return $this->belongsTo(Registration::class, 'active_registration_id');
     }
 }
