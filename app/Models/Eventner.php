@@ -503,9 +503,7 @@ class Eventner extends Model
      */
     public function computeRegistrationStatus(): string
     {
-        $tglPendaftaran = $this->tanggal_pendaftaran
-            ? \Carbon\Carbon::parse($this->tanggal_pendaftaran)
-            : null;
+        $tglPendaftaran = $this->parseBatasTanggal($this->tanggal_pendaftaran);
 
         if (!$tglPendaftaran) {
             return 'closed';
@@ -517,13 +515,9 @@ class Eventner extends Model
             return 'closed';
         }
 
-        $tglEvent = $this->tanggal ? \Carbon\Carbon::parse($this->tanggal) : null;
-        if ($tglEvent && $now->gt($tglEvent)) {
-            return 'closed';
-        }
-
-        $tglEventAkhir = $this->tanggal_akhir ? \Carbon\Carbon::parse($this->tanggal_akhir) : null;
-        if ($tglEventAkhir && $now->gt($tglEventAkhir)) {
+        // Untuk event multi-hari, batas akhir adalah tanggal_akhir; jika kosong pakai tanggal.
+        $tglSelesaiEvent = $this->parseBatasTanggal($this->tanggal_akhir ?: $this->tanggal);
+        if ($tglSelesaiEvent && $now->gt($tglSelesaiEvent)) {
             return 'closed';
         }
 
@@ -533,6 +527,27 @@ class Eventner extends Model
         }
 
         return 'open';
+    }
+
+    /**
+     * Tanggal tanpa jam (YYYY-MM-DD) dianggap berlaku hingga akhir hari (23:59:59),
+     * sehingga pendaftaran yang ditutup pada "16 Des 2026" tetap buka sepanjang tanggal 16.
+     */
+    private function parseBatasTanggal(mixed $nilai): ?\Carbon\Carbon
+    {
+        if (!$nilai) {
+            return null;
+        }
+
+        if ($nilai instanceof \DateTimeInterface) {
+            $carbon = \Carbon\Carbon::instance($nilai);
+            return $carbon->format('H:i:s') === '00:00:00' ? $carbon->copy()->endOfDay() : $carbon;
+        }
+
+        $str = trim((string) $nilai);
+        $carbon = \Carbon\Carbon::parse($str);
+
+        return preg_match('/^\d{4}-\d{2}-\d{2}$/', $str) ? $carbon->endOfDay() : $carbon;
     }
 
     /**

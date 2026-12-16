@@ -66,7 +66,7 @@ class Create extends Component
         $this->isiNilaiAwal();
         $this->muatWilayahTersimpan($this->fields);
 
-        if ($this->eventner->tanggal_pendaftaran && now()->isAfter($this->eventner->tanggal_pendaftaran)) {
+        if ($this->eventner->registration_status === 'closed' && $this->eventner->tanggal_pendaftaran) {
             session()->flash('error', 'Pendaftaran sudah ditutup.');
         }
     }
