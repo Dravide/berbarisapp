@@ -41,7 +41,7 @@ class Ticket extends Model
 
         static::creating(function ($model) {
             if (!$model->order_code) {
-                $model->order_code = 'TKT-' . strtoupper(Str::random(8));
+                $model->order_code = 'tkt-' . strtolower(Str::random(40));
             }
         });
     }

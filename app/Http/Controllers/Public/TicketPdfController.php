@@ -34,7 +34,7 @@ class TicketPdfController extends Controller
     private function renderTicketPdf(Eventner $eventner, ?string $orderCode)
     {
         $ticket = Ticket::where('eventner_id', $eventner->id)
-            ->where('order_code', strtoupper(trim((string) $orderCode)))
+            ->whereRaw('LOWER(order_code) = ?', [strtolower(trim((string) $orderCode))])
             ->whereIn('status', ['PAID', 'CHECKED_IN'])
             ->firstOrFail();
 

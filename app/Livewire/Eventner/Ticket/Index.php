@@ -179,7 +179,7 @@ class Index extends Component
         $this->validate(['checkInCode' => 'required|string']);
 
         $ticket = Ticket::where('eventner_id', $this->eventner->id)
-            ->where('order_code', strtoupper(trim($this->checkInCode)))
+            ->whereRaw('LOWER(order_code) = ?', [strtolower(trim($this->checkInCode))])
             ->first();
 
         if (!$ticket) {

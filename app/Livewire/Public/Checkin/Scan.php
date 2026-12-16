@@ -103,11 +103,11 @@ class Scan extends Component
 
         $ticket = Ticket::with('venue')
             ->where('eventner_id', $this->eventner->id)
-            ->where('order_code', strtoupper($code))
+            ->whereRaw('LOWER(order_code) = ?', [strtolower(trim($code))])
             ->first();
 
         if (!$ticket) {
-            $this->result = ['kind' => 'not_found', 'code' => strtoupper($code)];
+            $this->result = ['kind' => 'not_found', 'code' => trim($code)];
             return;
         }
 
