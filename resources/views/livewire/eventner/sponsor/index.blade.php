@@ -26,7 +26,7 @@
                     <h5 class="mb-0 text-white fw-semibold">Daftar Sponsor</h5>
                 </div>
                 <div class="card-body p-4">
-                    @if($this->sponsors->isEmpty())
+                    @if($sponsors->isEmpty())
                         <div class="text-center py-5">
                             <h5 class="fw-semibold text-muted">Belum ada Sponsor / Media Partner</h5>
                             <p>Tambahkan logo perusahaan, link sosmed/website, dan posisikan di urutan yang tepat.</p>
@@ -45,8 +45,8 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach($this->sponsors as $sponsor)
-                                        <tr>
+                                    @foreach($sponsors as $sponsor)
+                                        <tr wire:key="sponsor-{{ $sponsor->id }}">
                                             <td class="ps-0">
                                                 @if($sponsor->logo)
                                                     <img src="{{ asset('storage/' . $sponsor->logo) }}" alt="{{ $sponsor->name }}" class="object-fit-contain rounded border border-light" style="width: 48px; height: 48px;">
@@ -91,6 +91,9 @@
                                     @endforeach
                                 </tbody>
                             </table>
+                        </div>
+                        <div class="mt-3">
+                            {{ $sponsors->links() }}
                         </div>
                     @endif
                 </div>

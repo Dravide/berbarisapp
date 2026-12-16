@@ -5,19 +5,22 @@ namespace App\Livewire\Eventner\Sponsor;
 use App\Traits\FeatureGatedComponent;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Livewire\WithPagination;
 use App\Models\Sponsor;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Computed;
 
 #[Layout('layouts.admin')]
 class Index extends Component
 {
     use WithFileUploads;
+    use WithPagination;
     use FeatureGatedComponent;
 
     protected string $requiredFeature = 'sponsors';
+
+    protected string $paginationTheme = 'bootstrap';
 
     public $name = '';
     public $type = 'sponsor'; // sponsor, medpart, partner, supporting
@@ -45,13 +48,16 @@ class Index extends Component
         $this->eventnerId = $eventner->id;
     }
 
-    #[Computed]
-    public function sponsors()
+    public function render()
     {
-        return Sponsor::where('eventner_id', $this->eventnerId)
+        $sponsors = Sponsor::where('eventner_id', $this->eventnerId)
             ->orderBy('sort_order', 'asc')
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
+
+        return view('livewire.eventner.sponsor.index', [
+            'sponsors' => $sponsors,
+        ])->title('Sponsor & Media Partner - ' . app_name());
     }
 
     public function save()
@@ -98,6 +104,7 @@ class Index extends Component
                 'logo' => $logoPath,
                 'sort_order' => $this->sort_order,
             ]);
+            $this->resetPage();
             session()->flash('success', 'Sponsor / Media Partner baru berhasil ditambahkan.');
         }
 
@@ -137,11 +144,5 @@ class Index extends Component
     public function resetForm()
     {
         $this->reset(['name', 'type', 'link', 'logo', 'currentLogoPath', 'sort_order', 'isEditMode', 'editingId']);
-    }
-
-    public function render()
-    {
-        return view('livewire.eventner.sponsor.index')
-            ->title('Sponsor & Media Partner - ' . app_name());
     }
 }
