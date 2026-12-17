@@ -12,6 +12,7 @@ class EventRundown extends Model
     protected $fillable = [
         'eventner_id',
         'title',
+        'location',
         'description',
         'start_time',
         'end_time',

@@ -106,17 +106,38 @@
 
     <div class="container-landing py-8 arena-enter-d1">
         @if($rundowns->isNotEmpty())
-            <div class="surface-card overflow-hidden">
-                <div class="flex items-center justify-between bg-surface-container px-6 py-4 border-b border-outline-variant/40">
+            @php $rundownLocations = $rundowns->pluck('location')->filter()->unique()->values(); @endphp
+            <div class="surface-card overflow-hidden" x-data="{ loc: 'all' }">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-surface-container px-6 py-4 border-b border-outline-variant/40">
                     <h3 class="font-display text-base font-bold text-deep-slate inline-flex items-center gap-2">
                         <i class="ti ti-list-details text-primary text-lg"></i>
                         Susunan Acara Lengkap
                     </h3>
                     <span class="chip py-0.5 px-2.5 text-xs font-bold leading-normal bg-primary/10">{{ $rundowns->count() }} item</span>
                 </div>
+                @if($rundownLocations->isNotEmpty())
+                    <div class="px-6 py-3 bg-surface-container-low border-b border-outline-variant/30 flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-bold text-on-surface-variant inline-flex items-center gap-1 mr-1">
+                            <i class="ti ti-map-pin text-primary"></i> Lokasi:
+                        </span>
+                        <button type="button" x-on:click="loc = 'all'"
+                                :class="loc === 'all' ? 'bg-primary text-white border-primary' : 'bg-surface-container-lowest text-deep-slate border-outline-variant/60 hover:border-primary/40'"
+                                class="rounded-full border px-3 py-1 text-xs font-bold transition cursor-pointer">
+                            Semua ({{ $rundowns->count() }})
+                        </button>
+                        @foreach($rundownLocations as $rLoc)
+                            <button type="button" x-on:click="loc = '{{ addslashes($rLoc) }}'"
+                                    :class="loc === '{{ addslashes($rLoc) }}' ? 'bg-primary text-white border-primary' : 'bg-surface-container-lowest text-deep-slate border-outline-variant/60 hover:border-primary/40'"
+                                    class="rounded-full border px-3 py-1 text-xs font-bold transition cursor-pointer">
+                                {{ $rLoc }} ({{ $rundowns->where('location', $rLoc)->count() }})
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
                 <div class="divide-y divide-outline-variant/30">
                     @foreach($rundowns as $i => $item)
-                        <div class="flex flex-wrap sm:flex-nowrap items-start gap-3 sm:gap-4 px-4 sm:px-6 py-4 hover:bg-surface-container-lowest transition duration-150">
+                        <div x-show="loc === 'all' || loc === '{{ addslashes($item->location ?? '') }}'"
+                             class="flex flex-wrap sm:flex-nowrap items-start gap-3 sm:gap-4 px-4 sm:px-6 py-4 hover:bg-surface-container-lowest transition duration-150">
                             {{-- Urutan --}}
                             <span class="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-extrabold border border-outline-variant/30 shrink-0">
                                 {{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}
@@ -133,6 +154,11 @@
                                 <h4 class="text-sm font-bold text-deep-slate leading-tight mb-0.5 flex items-center gap-2 flex-wrap">
                                     {{ $item->title }}
                                 </h4>
+                                @if($item->location)
+                                    <span class="inline-flex items-center gap-1 rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary border border-primary/20 mr-1">
+                                        <i class="ti ti-map-pin"></i> {{ $item->location }}
+                                    </span>
+                                @endif
                                 @if($item->sourceCategory)
                                     <span class="inline-flex items-center rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold text-amber-600 border border-amber-500/20">
                                         <i class="ti ti-arrows-shuffle"></i> {{ $item->sourceCategory->parent?->name ? $item->sourceCategory->parent->name . ' — ' . $item->sourceCategory->name : $item->sourceCategory->name }}

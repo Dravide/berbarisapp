@@ -237,7 +237,7 @@
         </div>
 
         <!-- TITLE -->
-        <div class="title">Rundown Acara</div>
+        <div class="title">Rundown Acara{{ !empty($location) ? ' — ' . $location : '' }}</div>
 
         <!-- TABLE -->
         <table class="table-rundown">
@@ -263,6 +263,9 @@
                         </td>
                         <td>
                             <strong>{{ $item->title }}</strong>
+                            @if($item->location && empty($location))
+                                <span class="source-tag">{{ $item->location }}</span>
+                            @endif
                             @if($item->sourceCategory)
                                 <span class="source-tag undian">{{ $item->sourceCategory->parent?->name ? $item->sourceCategory->parent->name . ' — ' . $item->sourceCategory->name : $item->sourceCategory->name }}</span>
                             @endif

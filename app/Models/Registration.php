@@ -35,6 +35,7 @@ class Registration extends Model
         'danton_nisn',
         'danton_foto',
         'status_berkas',
+        'is_active',
         'bukti_pendaftaran',
         'is_finalized',
         'urutan_tampil',
@@ -56,6 +57,7 @@ class Registration extends Model
     protected function casts(): array
     {
         return [
+            'is_active' => 'boolean',
             'total_fee' => 'decimal:2',
             'amount_paid' => 'decimal:2',
             'dp_deadline' => 'datetime',
@@ -63,6 +65,13 @@ class Registration extends Model
             'daftar_ulang_at' => 'datetime',
             'verified_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope('active', function (Builder $builder) {
+            $builder->where('registrations.is_active', true);
+        });
     }
 
     /**
@@ -164,6 +173,9 @@ class Registration extends Model
         parent::boot();
 
         static::creating(function ($model) {
+            if (!isset($model->attributes['is_active'])) {
+                $model->is_active = true;
+            }
             if (!$model->magic_token) {
                 $model->magic_token = \Illuminate\Support\Str::random(16);
             }

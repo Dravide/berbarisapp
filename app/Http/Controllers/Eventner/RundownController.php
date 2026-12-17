@@ -16,8 +16,11 @@ class RundownController extends Controller
             abort(403, 'Anda bukan Eventner yang sah.');
         }
 
+        $location = trim((string) $request->query('location', ''));
+
         $rundowns = EventRundown::with('sourceCategory.parent')
             ->where('eventner_id', $eventner->id)
+            ->when($location !== '', fn ($q) => $q->where('location', $location))
             ->orderBy('sort_order')
             ->get();
 
@@ -28,6 +31,7 @@ class RundownController extends Controller
         return view('eventner.rundown.print_rundown', [
             'eventner' => $eventner,
             'rundowns' => $rundowns,
+            'location' => $location !== '' ? $location : null,
         ]);
     }
 }

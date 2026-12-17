@@ -20,8 +20,12 @@ class Index extends Component
     public $eventner;
     public $categories = [];
 
+    // Filter lokasi / lapangan
+    public string $activeLocation = '';
+
     // CRUD manual state
     public $title = '';
+    public $location = '';
     public $description = '';
     public $startTime = '';
     public $endTime = '';
@@ -29,11 +33,16 @@ class Index extends Component
 
     // Generate dari undian state
     public $importCategoryId = '';
+    public $importLocation = '';
     public $importStartTime = '08:00';
     public $importDefaultDuration = 10;
 
     // Durasi per pasukan (edit inline)
     public $durations = [];
+
+    // Sisipkan istirahat di tengah rundown
+    public int $breakDuration = 30;
+    public string $breakTitle = 'Istirahat / ISHOMA';
 
     public function mount()
     {
@@ -51,10 +60,20 @@ class Index extends Component
             ->toArray();
     }
 
+    public function selectLocation(string $loc = ''): void
+    {
+        $this->activeLocation = $loc;
+        if ($loc !== '') {
+            $this->location = $loc;
+            $this->importLocation = $loc;
+        }
+    }
+
     public function save()
     {
         $this->validate([
             'title' => 'required|string|max:255',
+            'location' => 'nullable|string|max:80',
             'startTime' => 'required|date_format:H:i',
             'endTime' => 'nullable|date_format:H:i|after:startTime',
             'description' => 'nullable|string|max:2000',
@@ -66,19 +85,24 @@ class Index extends Component
             'endTime.after' => 'Jam selesai harus setelah jam mulai.',
         ]);
 
+        $cleanLocation = trim((string) $this->location) !== '' ? strip_tags(trim((string) $this->location)) : null;
+
         if ($this->editingId) {
             $item = EventRundown::where('eventner_id', $this->eventner->id)->findOrFail($this->editingId);
             $item->update([
                 'title' => strip_tags($this->title),
+                'location' => $cleanLocation,
                 'description' => $this->description ? strip_tags($this->description) : null,
                 'start_time' => $this->startTime,
                 'end_time' => $this->endTime ?: null,
             ]);
+            $this->recomputeLocationChain($cleanLocation);
             session()->flash('success', 'Item rundown berhasil diperbarui.');
         } else {
             EventRundown::create([
                 'eventner_id' => $this->eventner->id,
                 'title' => strip_tags($this->title),
+                'location' => $cleanLocation,
                 'description' => $this->description ? strip_tags($this->description) : null,
                 'start_time' => $this->startTime,
                 'end_time' => $this->endTime ?: null,
@@ -88,6 +112,7 @@ class Index extends Component
         }
 
         $this->reset(['title', 'description', 'startTime', 'endTime', 'editingId']);
+        $this->location = $this->activeLocation;
     }
 
     public function edit($id)
@@ -95,6 +120,7 @@ class Index extends Component
         $item = EventRundown::where('eventner_id', $this->eventner->id)->findOrFail($id);
         $this->editingId = $item->id;
         $this->title = $item->title;
+        $this->location = $item->location ?? '';
         $this->description = $item->description ?? '';
         $this->startTime = $item->start_time?->format('H:i');
         $this->endTime = $item->end_time?->format('H:i');
@@ -102,8 +128,43 @@ class Index extends Component
 
     public function delete($id)
     {
-        EventRundown::where('eventner_id', $this->eventner->id)->findOrFail($id)->delete();
-        session()->flash('success', 'Item rundown dihapus.');
+        $item = EventRundown::where('eventner_id', $this->eventner->id)->findOrFail($id);
+        $loc = $item->location;
+        $item->delete();
+        $this->recomputeLocationChain($loc);
+        session()->flash('success', 'Item rundown dihapus dan jadwal disesuaikan ulang.');
+    }
+
+    public function insertBreakAfter(int $afterId): void
+    {
+        $minutes = max(1, min(300, (int) $this->breakDuration));
+        $title = trim(strip_tags($this->breakTitle)) ?: 'Istirahat / ISHOMA';
+
+        $afterItem = EventRundown::where('eventner_id', $this->eventner->id)->findOrFail($afterId);
+        $loc = $afterItem->location;
+
+        // Geser sort_order semua item setelahnya (+1) agar istirahat masuk tepat di tengah
+        EventRundown::where('eventner_id', $this->eventner->id)
+            ->where('sort_order', '>', $afterItem->sort_order)
+            ->increment('sort_order');
+
+        $startStr = ($afterItem->end_time ?? $afterItem->start_time)->format('H:i');
+        $start = Carbon::createFromFormat('H:i', $startStr);
+        $end = $start->copy()->addMinutes($minutes);
+
+        EventRundown::create([
+            'eventner_id' => $this->eventner->id,
+            'title' => $title,
+            'location' => $loc,
+            'description' => "Jeda {$minutes} menit — rundown di bawah otomatis bergeser",
+            'start_time' => $start->format('H:i'),
+            'end_time' => $end->format('H:i'),
+            'duration_minutes' => $minutes,
+            'sort_order' => $afterItem->sort_order + 1,
+        ]);
+
+        $this->recomputeLocationChain($loc);
+        session()->flash('success', "{$title} ({$minutes} menit) disisipkan setelah {$afterItem->title}. Jam berikutnya otomatis bergeser.");
     }
 
     public function moveUp($id)
@@ -119,7 +180,10 @@ class Index extends Component
     private function swapSort($id, $direction)
     {
         $item = EventRundown::where('eventner_id', $this->eventner->id)->findOrFail($id);
-        $all = EventRundown::where('eventner_id', $this->eventner->id)->orderBy('sort_order')->get();
+        $all = EventRundown::where('eventner_id', $this->eventner->id)
+            ->when($this->activeLocation !== '', fn ($q) => $q->where('location', $this->activeLocation))
+            ->orderBy('sort_order')
+            ->get();
         $index = $all->search(fn ($r) => $r->id === $item->id);
 
         $targetIndex = $direction === 'up' ? $index - 1 : $index + 1;
@@ -132,6 +196,8 @@ class Index extends Component
         $itemOrder = $item->sort_order;
         $item->update(['sort_order' => $neighbor->sort_order]);
         $neighbor->update(['sort_order' => $itemOrder]);
+
+        $this->recomputeLocationChain($item->location);
     }
 
     public function generateFromDrawing()
@@ -165,9 +231,12 @@ class Index extends Component
             return;
         }
 
-        // Hapus item generate lama dari kategori yang sama (item manual aman)
+        $cleanImportLoc = trim((string) $this->importLocation) !== '' ? strip_tags(trim((string) $this->importLocation)) : null;
+
+        // Hapus item generate lama dari kategori & lokasi yang sama
         EventRundown::where('eventner_id', $this->eventner->id)
             ->where('source_category_id', $this->importCategoryId)
+            ->when($cleanImportLoc !== null, fn ($q) => $q->where('location', $cleanImportLoc), fn ($q) => $q->whereNull('location'))
             ->delete();
 
         $sort = EventRundown::where('eventner_id', $this->eventner->id)->max('sort_order') ?? 0;
@@ -180,6 +249,7 @@ class Index extends Component
             EventRundown::create([
                 'eventner_id' => $this->eventner->id,
                 'title' => "{$categoryName} — Urutan {$reg->urutan_tampil} — {$reg->nama_sekolah}{$label}",
+                'location' => $cleanImportLoc,
                 'start_time' => $cursor->format('H:i'),
                 'end_time' => $cursor->copy()->addMinutes($duration)->format('H:i'),
                 'duration_minutes' => $duration,
@@ -190,7 +260,11 @@ class Index extends Component
             $cursor->addMinutes($duration);
         }
 
-        session()->flash('success', "Rundown berhasil dibuat dari undian kategori ini ({$drawn->count()} pasukan, {$duration} menit per pasukan). Ubah kolom durasi untuk atur menit tampil tiap pasukan.");
+        if ($cleanImportLoc) {
+            $this->activeLocation = $cleanImportLoc;
+        }
+
+        session()->flash('success', "Rundown berhasil dibuat dari undian kategori ini ({$drawn->count()} pasukan, {$duration} menit per pasukan)" . ($cleanImportLoc ? " di {$cleanImportLoc}" : '') . '.');
     }
 
     public function updateDuration($id)
@@ -211,21 +285,51 @@ class Index extends Component
         }
 
         $item->update(['duration_minutes' => $minutes]);
-        $this->recomputeChain($item->source_category_id);
+        $this->recomputeLocationChain($item->location);
     }
 
-    /** Recompute jam berantai: start pasukan berikut = end pasukan sebelumnya. */
-    private function recomputeChain($categoryId)
+    /**
+     * Recompute jam berantai per lokasi:
+     * - Item manual (seperti Istirahat/ISHOMA) di tengah rundown membelah jadwal
+     *   dan menggeser jam pasukan-pasukan setelahnya secara otomatis.
+     */
+    private function recomputeLocationChain(?string $location = null)
     {
-        $chain = EventRundown::where('eventner_id', $this->eventner->id)
-            ->where('source_category_id', $categoryId)
+        $items = EventRundown::where('eventner_id', $this->eventner->id)
+            ->when($location !== null, fn ($q) => $q->where('location', $location), fn ($q) => $q->whereNull('location'))
             ->orderBy('sort_order')
             ->get();
 
         $cursor = null;
-        foreach ($chain as $item) {
+        foreach ($items as $item) {
+            if (!$item->source_category_id) {
+                // Item manual (misal Istirahat): jika punya durasi/jam, geser mengikuti cursor jika berada di tengah
+                if ($cursor !== null) {
+                    $manualDur = $item->duration_minutes
+                        ?: ($item->end_time ? $item->start_time->diffInMinutes($item->end_time) : 0);
+
+                    if ($manualDur > 0) {
+                        $newEnd = $cursor->copy()->addMinutes($manualDur);
+                        $item->update([
+                            'start_time' => $cursor->format('H:i'),
+                            'end_time' => $newEnd->format('H:i'),
+                        ]);
+                        $cursor = $newEnd;
+                        continue;
+                    }
+                }
+
+                // Fallback: kalau manual item tidak punya durasi, pakai end_time-nya sebagai titik lanjut
+                if ($item->end_time) {
+                    $endCarbon = Carbon::createFromFormat('H:i', $item->end_time->format('H:i'));
+                    if ($cursor === null || $endCarbon->gt($cursor)) {
+                        $cursor = $endCarbon;
+                    }
+                }
+                continue;
+            }
+
             if ($cursor === null) {
-                // Pertahankan start_time pasukan pertama
                 $cursor = Carbon::createFromFormat('H:i', $item->start_time->format('H:i'));
             }
 
@@ -240,16 +344,28 @@ class Index extends Component
 
     public function render()
     {
-        $items = EventRundown::with('sourceCategory.parent')
+        $allItems = EventRundown::with('sourceCategory.parent')
             ->where('eventner_id', $this->eventner->id)
             ->orderBy('sort_order')
             ->get();
+
+        $locations = collect(['Lapang A', 'Lapang B'])
+            ->merge($allItems->pluck('location')->filter())
+            ->unique()
+            ->values();
+
+        $items = $this->activeLocation !== ''
+            ? $allItems->where('location', $this->activeLocation)->values()
+            : $allItems;
 
         // Sync state durasi untuk input inline
         $this->durations = $items->where('source_category_id')->pluck('duration_minutes', 'id')->toArray();
 
         return view('livewire.eventner.rundown.index', [
             'items' => $items,
+            'allCount' => $allItems->count(),
+            'locations' => $locations,
+            'locationCounts' => $allItems->whereNotNull('location')->groupBy('location')->map->count(),
         ])->title('Rundown Acara - ' . $this->eventner->nama_event);
     }
 }

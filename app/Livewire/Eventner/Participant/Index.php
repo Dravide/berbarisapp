@@ -292,7 +292,7 @@ class Index extends Component
     public function edit($id)
     {
         $eventner = auth()->user()->eventner;
-        $reg = Registration::where('eventner_id', $eventner->id)->findOrFail($id);
+        $reg = Registration::withoutGlobalScope('active')->where('eventner_id', $eventner->id)->findOrFail($id);
         $this->editId = $reg->id;
         $this->nama_sekolah = $reg->nama_sekolah;
         $this->npsn = $reg->npsn;
@@ -307,22 +307,34 @@ class Index extends Component
     public function delete($id)
     {
         $eventner = auth()->user()->eventner;
-        $reg = Registration::where('eventner_id', $eventner->id)->findOrFail($id);
+        $reg = Registration::withoutGlobalScope('active')->where('eventner_id', $eventner->id)->findOrFail($id);
 
-        // vote_transactions.registration_id cascade — menghapus pendaftar ikut
-        // membuang transaksi vote yang SUDAH DIBAYAR, sehingga pendapatan yang
-        // sudah masuk hilang dari rekap dan tidak bisa dipulihkan.
         $voteBerbayar = \App\Models\VoteTransaction::where('registration_id', $reg->id)
             ->where('status', 'PAID')
             ->count();
 
         if ($voteBerbayar > 0) {
-            session()->flash('error', 'Tidak bisa menghapus: ada ' . $voteBerbayar . ' transaksi vote yang sudah dibayar untuk pendaftar ini. Menghapusnya akan membuang pendapatan tersebut dari rekap.');
+            session()->flash('error', 'Tidak bisa menghapus: ada ' . $voteBerbayar . ' transaksi vote yang sudah dibayar untuk pendaftar ini. Gunakan fitur Nonaktifkan agar tidak tampil di mana pun.');
             return;
         }
 
         $reg->delete();
         session()->flash('success', 'Data pendaftar berhasil dihapus.');
+    }
+
+    public function toggleActive($id)
+    {
+        $eventner = auth()->user()->eventner;
+        $reg = Registration::withoutGlobalScope('active')
+            ->where('eventner_id', $eventner->id)
+            ->findOrFail($id);
+
+        $next = ! $reg->is_active;
+        $reg->update(['is_active' => $next]);
+
+        session()->flash('success', $next
+            ? "{$reg->display_name} diaktifkan kembali."
+            : "{$reg->display_name} dinonaktifkan — tidak lagi tampil di vote, undian, daftar ulang, overlay, maupun penilaian.");
     }
 
     public function openVerifyModal($id)
@@ -682,7 +694,8 @@ class Index extends Component
     {
         $eventner = auth()->user()->eventner;
         $registrations = $eventner
-            ? Registration::with('participants')
+            ? Registration::withoutGlobalScope('active')
+                ->with('participants')
                 ->where('eventner_id', $eventner->id)
                 ->where('competition_category_id', $this->activeTab)
                 ->when($this->search !== '', fn ($q) => $q->where(fn ($q) => $q
@@ -700,7 +713,7 @@ class Index extends Component
 
         // Summary stats across all registrations in the event
         $allRegs = $eventner
-            ? Registration::with('participants')->where('eventner_id', $eventner->id)->get()
+            ? Registration::withoutGlobalScope('active')->with('participants')->where('eventner_id', $eventner->id)->get()
             : collect();
 
         $summary = [

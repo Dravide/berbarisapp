@@ -208,7 +208,12 @@
                                     <tr>
                                         <td>{{ $idx + 1 }}</td>
                                         <td>
-                                            <h6 class="fw-semibold mb-1">{{ $reg->display_name }}</h6>
+                                            <h6 class="fw-semibold mb-1 {{ !$reg->is_active ? 'text-muted text-decoration-line-through' : '' }}">
+                                                {{ $reg->display_name }}
+                                                @if(!$reg->is_active)
+                                                    <span class="badge bg-dark text-white ms-1" style="font-size: 10px;">Nonaktif</span>
+                                                @endif
+                                            </h6>
                                             <span class="fw-normal text-muted">NPSN: {{ $reg->npsn }}</span>
                                         </td>
                                         <td>
@@ -302,6 +307,11 @@
                                                         <li>
                                                             <button type="button" class="dropdown-item" wire:click="edit({{ $reg->id }})">
                                                                 <i class="ti ti-edit me-2"></i>Edit Identitas
+                                                            </button>
+                                                        </li>
+                                                        <li>
+                                                            <button type="button" class="dropdown-item {{ $reg->is_active ? 'text-warning' : 'text-success' }}" wire:click="toggleActive({{ $reg->id }})">
+                                                                <i class="ti {{ $reg->is_active ? 'ti-ban' : 'ti-check' }} me-2"></i>{{ $reg->is_active ? 'Nonaktifkan' : 'Aktifkan Kembali' }}
                                                             </button>
                                                         </li>
                                                         <li>

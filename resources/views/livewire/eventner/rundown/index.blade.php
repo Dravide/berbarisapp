@@ -31,7 +31,7 @@
                     </h5>
                     @if($items->count() > 0)
                         <div class="d-flex gap-2">
-                            <a href="{{ route('eventner.rundown.print') }}" target="_blank" class="btn btn-sm btn-light">
+                            <a href="{{ route('eventner.rundown.print', $activeLocation !== '' ? ['location' => $activeLocation] : []) }}" target="_blank" class="btn btn-sm btn-light">
                                 <i class="ti ti-file-type-pdf me-1"></i> Unduh PDF
                             </a>
                             <a href="{{ event_url($eventner, 'rundown') }}" target="_blank" class="btn btn-sm btn-light">
@@ -39,6 +39,34 @@
                             </a>
                         </div>
                     @endif
+                </div>
+                {{-- Tab Lokasi / Lapangan --}}
+                <div class="px-4 py-3 bg-light border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="text-muted fw-semibold me-1" style="font-size: 12px;">
+                            <i class="ti ti-map-pin text-primary me-1"></i> Lokasi:
+                        </span>
+                        <button type="button"
+                                wire:click="selectLocation('')"
+                                class="btn btn-sm {{ $activeLocation === '' ? 'btn-primary' : 'btn-outline-secondary' }}"
+                                style="border-radius: 999px; font-size: 12px; font-weight: 600;">
+                            Semua ({{ $allCount }})
+                        </button>
+                        @foreach($locations as $loc)
+                            <button type="button"
+                                    wire:click="selectLocation('{{ $loc }}')"
+                                    class="btn btn-sm {{ $activeLocation === $loc ? 'btn-primary' : 'btn-outline-secondary' }}"
+                                    style="border-radius: 999px; font-size: 12px; font-weight: 600;">
+                                {{ $loc }} ({{ $locationCounts[$loc] ?? 0 }})
+                            </button>
+                        @endforeach
+                    </div>
+                    <div class="d-flex align-items-center gap-2" title="Atur durasi default saat klik tombol ikon kopi di baris rundown">
+                        <span class="text-muted" style="font-size: 11.5px;"><i class="ti ti-coffee text-warning me-1"></i>Jeda Istirahat:</span>
+                        <input type="text" wire:model="breakTitle" class="form-control form-control-sm" style="width: 140px; font-size: 11.5px;" placeholder="Istirahat / ISHOMA">
+                        <input type="number" min="1" max="300" wire:model="breakDuration" class="form-control form-control-sm text-center" style="width: 64px; font-size: 11.5px;">
+                        <span class="text-muted" style="font-size: 11.5px;">mnt</span>
+                    </div>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
@@ -70,15 +98,22 @@
                                                 @if($item->description)
                                                     <span class="text-muted small">{{ $item->description }}</span>
                                                 @endif
-                                                @if($item->source_category_id)
-                                                    <span class="badge bg-warning-subtle text-warning-emphasis mt-1 py-0 px-2" style="font-size: 0.65rem;">
-                                                        <i class="ti ti-arrows-shuffle me-1"></i>{{ $item->sourceCategory?->parent?->name ? $item->sourceCategory->parent->name . ' — ' . $item->sourceCategory->name : $item->sourceCategory?->name ?? 'Undian' }}
-                                                    </span>
-                                                @else
-                                                    <span class="badge bg-light text-muted mt-1 py-0 px-2 border" style="font-size: 0.65rem;">
-                                                        <i class="ti ti-edit me-1"></i>Manual
-                                                    </span>
-                                                @endif
+                                                <div class="d-flex flex-wrap gap-1 mt-1">
+                                                    @if($item->location)
+                                                        <span class="badge bg-info-subtle text-info-emphasis py-0 px-2" style="font-size: 0.65rem;">
+                                                            <i class="ti ti-map-pin me-1"></i>{{ $item->location }}
+                                                        </span>
+                                                    @endif
+                                                    @if($item->source_category_id)
+                                                        <span class="badge bg-warning-subtle text-warning-emphasis py-0 px-2" style="font-size: 0.65rem;">
+                                                            <i class="ti ti-arrows-shuffle me-1"></i>{{ $item->sourceCategory?->parent?->name ? $item->sourceCategory->parent->name . ' — ' . $item->sourceCategory->name : $item->sourceCategory?->name ?? 'Undian' }}
+                                                        </span>
+                                                    @else
+                                                        <span class="badge bg-light text-muted py-0 px-2 border" style="font-size: 0.65rem;">
+                                                            <i class="ti ti-edit me-1"></i>Manual
+                                                        </span>
+                                                    @endif
+                                                </div>
                                             </td>
                                             <td>
                                                 @if($item->source_category_id)
@@ -102,6 +137,11 @@
                                                     <button class="btn btn-sm btn-outline-secondary p-1" wire:click="moveDown({{ $item->id }})" title="Turun" @if($i === $items->count() - 1) disabled @endif>
                                                         <i class="ti ti-arrow-down"></i>
                                                     </button>
+                                                    @if($item->source_category_id)
+                                                        <button class="btn btn-sm btn-outline-info p-1" wire:click="insertBreakAfter({{ $item->id }})" title="Sisipkan Istirahat setelah ini (otomatis belah & geser jam)">
+                                                            <i class="ti ti-coffee"></i>
+                                                        </button>
+                                                    @endif
                                                     <button class="btn btn-sm btn-outline-warning p-1" wire:click="edit({{ $item->id }})" title="Edit">
                                                         <i class="ti ti-pencil"></i>
                                                     </button>
@@ -140,6 +180,16 @@
                             <label class="form-label fw-semibold">Judul <span class="text-danger">*</span></label>
                             <input type="text" class="form-control form-control-sm" wire:model="title" placeholder="Misal: Pembukaan">
                             @error('title') <span class="text-danger fs-2">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Lokasi / Lapangan</label>
+                            <input type="text" class="form-control form-control-sm" wire:model="location" placeholder="Misal: Lapang A atau Lapang B">
+                            <div class="d-flex flex-wrap gap-1 mt-1.5">
+                                @foreach(['Lapang A', 'Lapang B'] as $presetLoc)
+                                    <button type="button" wire:click="$set('location', '{{ $presetLoc }}')" class="btn btn-xs btn-outline-secondary py-0 px-2" style="font-size: 11px;">{{ $presetLoc }}</button>
+                                @endforeach
+                                <button type="button" wire:click="$set('location', '')" class="btn btn-xs btn-outline-secondary py-0 px-2" style="font-size: 11px;">Umum</button>
+                            </div>
                         </div>
                         <div class="row g-2 mb-3">
                             <div class="col-6">
@@ -191,6 +241,15 @@
                             @endforeach
                         </select>
                         @error('importCategoryId') <span class="text-danger fs-2">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Lokasi / Lapangan</label>
+                        <input type="text" class="form-control form-control-sm" wire:model="importLocation" placeholder="Misal: Lapang A (LOBB) / Lapang B (RUKIBRA)">
+                        <div class="d-flex flex-wrap gap-1 mt-1.5">
+                            @foreach(['Lapang A', 'Lapang B'] as $presetLoc)
+                                <button type="button" wire:click="$set('importLocation', '{{ $presetLoc }}')" class="btn btn-xs btn-outline-secondary py-0 px-2" style="font-size: 11px;">{{ $presetLoc }}</button>
+                            @endforeach
+                        </div>
                     </div>
                     <div class="row g-2 mb-3">
                         <div class="col-6">
