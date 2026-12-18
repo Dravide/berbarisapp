@@ -62,6 +62,8 @@ class Index extends Component
         return view('livewire.eventner.magic-links.index', [
             'registrations' => $registrations,
             'daftarUlangUrl' => $this->eventner->daftarUlangScanUrl(),
+            'dp1Url' => $this->eventner->dpPosUrl('dp1'),
+            'dp2Url' => $this->eventner->dpPosUrl('dp2'),
             'checkinUrl' => $this->eventner->checkin_token
                 ? event_url($this->eventner, 'checkin.scan', ['token' => $this->eventner->checkin_token])
                 : null,

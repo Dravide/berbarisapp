@@ -289,6 +289,15 @@
             </a>
           </li>
           <li class="sidebar-item">
+            <a class="sidebar-link {{ request()->routeIs('eventner.dp-absensi.*') ? 'active' : '' }}"
+              href="{{ route('eventner.dp-absensi.index') }}" aria-expanded="false">
+              <span>
+                <i class="ti ti-camera-check"></i>
+              </span>
+              <span class="hide-menu">Absensi DP 1 &amp; 2</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
             <a class="sidebar-link {{ request()->routeIs('eventner.judges.*') ? 'active' : '' }}"
               href="{{ route('eventner.judges.index') }}" aria-expanded="false">
               <span>

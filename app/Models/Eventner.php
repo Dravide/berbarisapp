@@ -73,6 +73,7 @@ class Eventner extends Model
         'checkin_token',
         'checkin_pin',
         'daftar_ulang_token',
+        'dp_token',
         'panitia_token',
         'panitia_pin',
         'active_signature_id',
@@ -631,6 +632,30 @@ class Eventner extends Model
         }
 
         return route('daftar-ulang.scan', ['token' => $token]);
+    }
+
+    public function getOrCreateDpToken(): string
+    {
+        if (!$this->dp_token) {
+            $this->dp_token = \Illuminate\Support\Str::random(32);
+            $this->save();
+        }
+
+        return $this->dp_token;
+    }
+
+    public function dpPosUrl(string $pos = 'dp1'): string
+    {
+        $pos = in_array($pos, ['dp1', 'dp2'], true) ? $pos : 'dp1';
+        $token = $this->getOrCreateDpToken();
+
+        if ($this->subdomain) {
+            $root = parse_url(config('app.url'), PHP_URL_HOST);
+            $scheme = parse_url(config('app.url'), PHP_URL_SCHEME) ?: 'http';
+            return "{$scheme}://{$this->subdomain}.{$root}/dp-pos/{$pos}/{$token}";
+        }
+
+        return route('dp.pos', ['pos' => $pos, 'token' => $token]);
     }
 
     public function approvedBy()

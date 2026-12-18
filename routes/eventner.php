@@ -30,6 +30,7 @@ Route::get('participants', App\Livewire\Eventner\Participant\Index::class)->name
 Route::get('daftar-ulang', App\Livewire\Eventner\DaftarUlang\Index::class)->name('eventner.daftar-ulang.index');
 // Scan QR kartu peserta di meja yang sama — pengganti mencari manual di tabel.
 Route::get('daftar-ulang/scan', App\Livewire\Eventner\DaftarUlang\Scan::class)->name('eventner.daftar-ulang.scan');
+Route::get('dp-absensi', App\Livewire\Eventner\DpAbsensi\Index::class)->name('eventner.dp-absensi.index');
 // Didaftarkan SEBELUM rute {registration} — kalau tidak, "daftar-ulang" akan
 // ditangkap sebagai id registrasi dan berakhir 404.
 Route::get('participants/daftar-ulang', [App\Http\Controllers\Eventner\ParticipantController::class, 'downloadDaftarUlang'])->name('eventner.participants.daftar-ulang');

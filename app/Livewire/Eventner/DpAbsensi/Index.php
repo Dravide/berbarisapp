@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Livewire\Eventner\DpAbsensi;
+
+use App\Models\CompetitionCategory;
+use App\Models\Registration;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+
+#[Layout('layouts.admin')]
+class Index extends Component
+{
+    public $eventner;
+    public string $activeCategoryId = '';
+    public string $search = '';
+    public ?string $previewPhotoUrl = null;
+    public string $previewPhotoTitle = '';
+
+    public function mount(): void
+    {
+        $this->eventner = Auth::user()->eventner;
+        if (! $this->eventner) {
+            abort(403, 'Anda belum memiliki data Event terdaftar.');
+        }
+
+        $this->eventner->getOrCreateDpToken();
+    }
+
+    public function resetDpToken(): void
+    {
+        $this->eventner->update(['dp_token' => Str::random(32)]);
+        $this->eventner->refresh();
+        session()->flash('success', 'Magic Link DP 1 & DP 2 berhasil direset.');
+    }
+
+    public function openPhoto(string $url, string $title): void
+    {
+        $this->previewPhotoUrl = $url;
+        $this->previewPhotoTitle = $title;
+    }
+
+    public function closePhoto(): void
+    {
+        $this->previewPhotoUrl = null;
+        $this->previewPhotoTitle = '';
+    }
+
+    public function render()
+    {
+        $categories = CompetitionCategory::where('eventner_id', $this->eventner->id)
+            ->whereNotNull('parent_id')
+            ->with('parent')
+            ->orderBy('name')
+            ->get();
+
+        $registrations = Registration::with(['participants', 'competitionCategory.parent'])
+            ->where('eventner_id', $this->eventner->id)
+            ->when($this->activeCategoryId !== '', fn ($q) => $q->where('competition_category_id', $this->activeCategoryId))
+            ->when(trim($this->search) !== '', function ($q) {
+                $needle = '%' . trim($this->search) . '%';
+                $q->where(function ($w) use ($needle) {
+                    $w->where('nama_sekolah', 'like', $needle)
+                        ->orWhere('label_pasukan', 'like', $needle)
+                        ->orWhere('urutan_tampil', 'like', $needle);
+                });
+            })
+            ->orderByRaw('CASE WHEN urutan_tampil IS NULL THEN 1 ELSE 0 END, urutan_tampil ASC, nama_sekolah ASC')
+            ->get();
+
+        return view('livewire.eventner.dp-absensi.index', [
+            'categories' => $categories,
+            'registrations' => $registrations,
+            'dp1Url' => $this->eventner->dpPosUrl('dp1'),
+            'dp2Url' => $this->eventner->dpPosUrl('dp2'),
+        ])->title('Absensi DP 1 & DP 2 - ' . $this->eventner->nama_event);
+    }
+}

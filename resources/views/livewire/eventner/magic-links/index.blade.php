@@ -46,6 +46,38 @@
                         </div>
                     </div>
 
+                    {{-- Pos DP 1 (Foto Pasukan) --}}
+                    <div class="p-3 rounded-3 border bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-semibold text-dark"><i class="ti ti-camera text-warning me-1"></i> Pos DP 1 (Foto Pasukan)</span>
+                        </div>
+                        <code class="d-block text-truncate small mb-2">{{ $dp1Url }}</code>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ $dp1Url }}'); this.innerHTML='<i class=\'ti ti-check me-1\'></i>Tersalin!'">
+                                <i class="ti ti-copy me-1"></i> Salin
+                            </button>
+                            <a href="{{ $dp1Url }}" target="_blank" class="btn btn-sm btn-warning text-dark">
+                                <i class="ti ti-external-link me-1"></i> Buka
+                            </a>
+                        </div>
+                    </div>
+
+                    {{-- Pos DP 2 (Absen Siswa) --}}
+                    <div class="p-3 rounded-3 border bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-semibold text-dark"><i class="ti ti-user-check text-success me-1"></i> Pos DP 2 (Absen Siswa)</span>
+                        </div>
+                        <code class="d-block text-truncate small mb-2">{{ $dp2Url }}</code>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ $dp2Url }}'); this.innerHTML='<i class=\'ti ti-check me-1\'></i>Tersalin!'">
+                                <i class="ti ti-copy me-1"></i> Salin
+                            </button>
+                            <a href="{{ $dp2Url }}" target="_blank" class="btn btn-sm btn-success">
+                                <i class="ti ti-external-link me-1"></i> Buka
+                            </a>
+                        </div>
+                    </div>
+
                     {{-- Check-in Tiket --}}
                     <div class="p-3 rounded-3 border bg-light">
                         <div class="d-flex justify-content-between align-items-center mb-1">

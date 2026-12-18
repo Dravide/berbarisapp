@@ -14,6 +14,7 @@ class Participant extends Model
         'nama',
         'nisn',
         'foto',
+        'dp2_status',
     ];
 
     public function registration()

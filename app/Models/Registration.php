@@ -40,6 +40,12 @@ class Registration extends Model
         'is_finalized',
         'urutan_tampil',
         'daftar_ulang_at',
+        'dp1_at',
+        'dp1_photo_path',
+        'dp1_notes',
+        'dp2_at',
+        'dp2_danton_status',
+        'dp2_notes',
         'total_fee',
         'amount_paid',
         'dp_deadline',
@@ -63,6 +69,8 @@ class Registration extends Model
             'dp_deadline' => 'datetime',
             'payment_verified_at' => 'datetime',
             'daftar_ulang_at' => 'datetime',
+            'dp1_at' => 'datetime',
+            'dp2_at' => 'datetime',
             'verified_at' => 'datetime',
         ];
     }
