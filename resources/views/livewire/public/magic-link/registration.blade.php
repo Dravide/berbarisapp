@@ -227,6 +227,106 @@
                 @endif
             @endif
 
+            {{-- ========== FOTO & ABSENSI POS DP (DP 1 & DP 2) ========== --}}
+            @if($registration->dp1_at || $registration->dp2_at)
+                @php
+                    $dpParticipants = $registration->participants;
+                    $dpHadirCount = $dpParticipants->where('dp2_status', 'hadir')->count();
+                    $dpCadanganCount = $dpParticipants->where('dp2_status', 'cadangan')->count();
+                    $dpAbsenCount = $dpParticipants->where('dp2_status', 'absen')->count();
+                @endphp
+                <div class="rounded-2xl border border-outline-variant/70 bg-white p-5 sm:p-6 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-2">
+                            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                                <i class="ti ti-camera-check text-lg"></i>
+                            </span>
+                            <div>
+                                <h2 class="font-display text-sm sm:text-base font-extrabold text-deep-slate m-0">Dokumentasi &amp; Absensi Pos DP</h2>
+                                <p class="text-[11px] text-on-surface-variant m-0">Hasil foto pasukan di DP 1 dan verifikasi kehadiran di DP 2</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            @if($registration->dp1_at)
+                                <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold">
+                                    <i class="ti ti-camera"></i> DP 1 Selesai
+                                </span>
+                            @endif
+                            @if($registration->dp2_at)
+                                <span class="inline-flex items-center gap-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-0.5 text-[11px] font-bold">
+                                    <i class="ti ti-user-check"></i> DP 2 Selesai
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 {{ $registration->dp1_photo_path && $registration->dp2_at ? 'md:grid-cols-2' : '' }} gap-4 items-start">
+                        @if($registration->dp1_photo_path)
+                            <div class="rounded-xl border border-outline-variant/60 bg-surface-container-low p-3">
+                                <a href="{{ asset('storage/' . $registration->dp1_photo_path) }}" target="_blank" class="block overflow-hidden rounded-lg border border-outline-variant/50 bg-slate-900 group relative">
+                                    <img src="{{ asset('storage/' . $registration->dp1_photo_path) }}"
+                                         alt="Foto Pasukan DP 1 — {{ $registration->display_name }}"
+                                         class="w-full h-52 object-cover group-hover:scale-[1.02] transition-transform">
+                                    <span class="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-md bg-black/70 text-white px-2 py-1 text-[11px] font-semibold">
+                                        <i class="ti ti-maximize"></i> Perbesar
+                                    </span>
+                                </a>
+                                <div class="mt-2.5 flex items-center justify-between gap-2">
+                                    <div class="text-[11px] text-on-surface-variant">
+                                        <div class="font-semibold text-deep-slate">Foto Pasukan (DP 1)</div>
+                                        <div>{{ \Carbon\Carbon::parse($registration->dp1_at)->translatedFormat('d M Y, H:i') }} WIB</div>
+                                    </div>
+                                    <a href="{{ asset('storage/' . $registration->dp1_photo_path) }}"
+                                       download="foto-dp1-{{ \Illuminate\Support\Str::slug($registration->display_name) }}.jpg"
+                                       class="btn-secondary px-3 py-1.5 text-xs font-bold inline-flex items-center gap-1.5 shrink-0">
+                                        <i class="ti ti-download"></i> Unduh Foto
+                                    </a>
+                                </div>
+                                @if($registration->dp1_notes)
+                                    <p class="mt-2 mb-0 text-[11px] text-on-surface-variant bg-white rounded-lg border border-outline-variant/50 px-2.5 py-1.5">
+                                        <strong class="text-deep-slate">Catatan DP 1:</strong> {{ $registration->dp1_notes }}
+                                    </p>
+                                @endif
+                            </div>
+                        @endif
+
+                        @if($registration->dp2_at)
+                            <div class="rounded-xl border border-outline-variant/60 bg-surface-container-low p-3.5 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-deep-slate">Hasil Absensi DP 2</span>
+                                    <span class="text-[11px] text-on-surface-variant">{{ \Carbon\Carbon::parse($registration->dp2_at)->translatedFormat('d M Y, H:i') }} WIB</span>
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                                    <div class="rounded-lg bg-white border border-outline-variant/50 p-2">
+                                        <div class="text-[10px] font-bold uppercase text-on-surface-variant">Danton</div>
+                                        <div class="text-xs font-extrabold mt-0.5 {{ ($registration->dp2_danton_status ?? 'hadir') === 'hadir' ? 'text-emerald-700' : 'text-rose-700' }}">
+                                            {{ ucfirst($registration->dp2_danton_status ?? 'hadir') }}
+                                        </div>
+                                    </div>
+                                    <div class="rounded-lg bg-white border border-outline-variant/50 p-2">
+                                        <div class="text-[10px] font-bold uppercase text-on-surface-variant">Hadir</div>
+                                        <div class="text-xs font-extrabold text-emerald-700 mt-0.5">{{ $dpHadirCount }}</div>
+                                    </div>
+                                    <div class="rounded-lg bg-white border border-outline-variant/50 p-2">
+                                        <div class="text-[10px] font-bold uppercase text-on-surface-variant">Cadangan</div>
+                                        <div class="text-xs font-extrabold text-amber-700 mt-0.5">{{ $dpCadanganCount }}</div>
+                                    </div>
+                                    <div class="rounded-lg bg-white border border-outline-variant/50 p-2">
+                                        <div class="text-[10px] font-bold uppercase text-on-surface-variant">Absen</div>
+                                        <div class="text-xs font-extrabold text-rose-700 mt-0.5">{{ $dpAbsenCount }}</div>
+                                    </div>
+                                </div>
+                                @if($registration->dp2_notes)
+                                    <p class="mb-0 text-[11px] text-on-surface-variant bg-white rounded-lg border border-outline-variant/50 px-2.5 py-1.5">
+                                        <strong class="text-deep-slate">Catatan DP 2:</strong> {{ $registration->dp2_notes }}
+                                    </p>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            @endif
+
             {{-- ========== TARIK DATA EVENT SEBELUMNYA ========== --}}
             @if(!$registration->is_finalized && $registration->status_berkas !== 'Terverifikasi' && $this->previousRegistrations->isNotEmpty())
                 <div class="rounded-2xl border border-primary/25 bg-primary/5 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
