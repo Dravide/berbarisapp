@@ -260,9 +260,17 @@
                                 <h2 class="font-display text-lg font-extrabold text-deep-slate m-0">{{ $activeReg->display_name }}</h2>
                             </div>
 
-                            <button type="button" wire:click="markAllPresent" class="btn-secondary py-2 px-3.5 text-xs font-bold cursor-pointer">
-                                <i class="ti ti-checks"></i> Tandai Semua Hadir
-                            </button>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" wire:click="markAllPresent" class="btn-secondary py-2 px-3.5 text-xs font-bold cursor-pointer">
+                                    <i class="ti ti-checks"></i> Tandai Semua Hadir
+                                </button>
+                                <button type="button"
+                                        wire:click="resetDp2"
+                                        wire:confirm="Reset seluruh kehadiran DP 2 untuk pasukan {{ addslashes($activeReg->display_name) }}?"
+                                        class="rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-700 py-2 px-3.5 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 transition-colors">
+                                    <i class="ti ti-rotate-clockwise"></i> Reset Kehadiran
+                                </button>
+                            </div>
                         </div>
 
                         {{-- Ringkasan Kehadiran + Thumbnail DP 1 --}}

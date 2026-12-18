@@ -180,6 +180,33 @@ class Pos extends Component
         session()->flash('success', "Absensi DP 2 {$reg->display_name} tersimpan — Siap masuk lapangan!");
     }
 
+    public function resetDp2(): void
+    {
+        if ($this->pos !== 'dp2' || ! $this->activeRegistrationId) {
+            return;
+        }
+
+        $reg = Registration::with('participants')
+            ->where('eventner_id', $this->eventner->id)
+            ->findOrFail($this->activeRegistrationId);
+
+        foreach ($reg->participants as $p) {
+            $p->update(['dp2_status' => 'hadir']);
+            $this->memberStatuses[$p->id] = 'hadir';
+        }
+
+        $reg->update([
+            'dp2_at' => null,
+            'dp2_danton_status' => 'hadir',
+            'dp2_notes' => null,
+        ]);
+
+        $this->dp2DantonStatus = 'hadir';
+        $this->dp2Notes = '';
+
+        session()->flash('success', "Kehadiran DP 2 {$reg->display_name} berhasil direset.");
+    }
+
     public function openZoom(string $url, string $title): void
     {
         $this->zoomPhotoUrl = $url;

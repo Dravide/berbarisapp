@@ -292,7 +292,7 @@
             <a class="sidebar-link {{ request()->routeIs('eventner.dp-absensi.*') ? 'active' : '' }}"
               href="{{ route('eventner.dp-absensi.index') }}" aria-expanded="false">
               <span>
-                <i class="ti ti-camera-check"></i>
+                <i class="ti ti-camera"></i>
               </span>
               <span class="hide-menu">Absensi DP 1 &amp; 2</span>
             </a>
