@@ -227,6 +227,33 @@
                 @endif
             @endif
 
+            {{-- ========== TARIK DATA EVENT SEBELUMNYA ========== --}}
+            @if(!$registration->is_finalized && $registration->status_berkas !== 'Terverifikasi' && $this->previousRegistrations->isNotEmpty())
+                <div class="rounded-2xl border border-primary/25 bg-primary/5 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3.5 min-w-0">
+                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white shrink-0">
+                            <i class="ti ti-history text-xl"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2 class="font-display text-sm sm:text-base font-extrabold text-deep-slate m-0">Pernah ikut lomba sebelumnya?</h2>
+                                <span class="inline-flex items-center rounded-full bg-primary/15 text-primary px-2.5 py-0.5 text-[11px] font-bold">
+                                    {{ $this->previousRegistrations->count() }} Riwayat Ditemukan
+                                </span>
+                            </div>
+                            <p class="text-xs text-on-surface-variant mt-1 mb-0 leading-relaxed">
+                                Tarik otomatis <strong>Logo, Data Pelatih, Danton, dan Daftar Anggota (+ Foto)</strong> dari event sebelumnya tanpa perlu upload ulang.
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button"
+                            wire:click="openReuseModal"
+                            class="btn-secondary px-4 py-2.5 text-xs font-bold shrink-0 cursor-pointer inline-flex items-center justify-center gap-1.5">
+                        <i class="ti ti-download"></i> Tarik Data Sebelumnya
+                    </button>
+                </div>
+            @endif
+
             {{-- ========== DOKUMEN & UNDUHAN ==========
                  Tiga berkas yang dulu tersebar di kartu sertifikat, kotak
                  pembayaran, dan tabel data terverifikasi kini satu kartu.
@@ -1703,4 +1730,93 @@
             FilePond.registerPlugin(FilePondPluginImagePreview, FilePondPluginFileValidateType);
         </script>
     @endpush
+
+    {{-- ========== MODAL TARIK DATA EVENT SEBELUMNYA ========== --}}
+    @if($showReuseModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" style="backdrop-filter: blur(2px);">
+            <div class="w-full max-w-2xl rounded-2xl bg-surface-container-lowest border border-outline-variant shadow-2xl overflow-hidden">
+                <div class="flex items-center justify-between px-5 py-4 border-b border-outline-variant/50 bg-surface-container-low">
+                    <div>
+                        <h3 class="font-display text-base font-extrabold text-deep-slate m-0">Tarik Data dari Event Sebelumnya</h3>
+                        <p class="text-[11px] text-on-surface-variant m-0 mt-0.5">Surat tugas tetap diunggah terpisah khusus event ini.</p>
+                    </div>
+                    <button type="button" wire:click="closeReuseModal" class="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container cursor-pointer">
+                        <i class="ti ti-x text-lg"></i>
+                    </button>
+                </div>
+
+                <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-2">1. Pilih Sumber Event</div>
+                        <div class="space-y-2">
+                            @foreach($this->previousRegistrations as $prev)
+                                @php $isSel = (int) $reuseSourceId === (int) $prev->id; @endphp
+                                <button type="button"
+                                        wire:click="$set('reuseSourceId', {{ $prev->id }})"
+                                        class="w-full text-left rounded-xl border p-3.5 transition cursor-pointer flex items-center justify-between gap-3 {{ $isSel ? 'border-primary bg-primary/5' : 'border-outline-variant/60 hover:border-primary/40' }}">
+                                    <div class="min-w-0">
+                                        <div class="text-sm font-bold text-deep-slate truncate">
+                                            {{ $prev->eventner?->nama_event ?? 'Event Sebelumnya' }}
+                                            @if($prev->label_pasukan)
+                                                <span class="text-primary"> — Pasukan {{ $prev->label_pasukan }}</span>
+                                            @endif
+                                        </div>
+                                        <div class="text-[11px] text-on-surface-variant mt-0.5">
+                                            {{ $prev->competitionCategory?->full_name ?? '-' }}
+                                            &middot; <strong>{{ $prev->participants->count() }} Anggota</strong>
+                                            @if($prev->danton_nama) &middot; Danton: {{ $prev->danton_nama }} @endif
+                                        </div>
+                                    </div>
+                                    <span class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold {{ $isSel ? 'bg-primary text-white' : 'bg-surface-container text-on-surface-variant' }}">
+                                        {{ $isSel ? 'Dipilih' : 'Pilih' }}
+                                    </span>
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-2">2. Data yang Akan Ditarik</div>
+                        <div class="space-y-2">
+                            <label class="flex items-center justify-between gap-3 rounded-xl border border-outline-variant/60 px-3.5 py-2.5 cursor-pointer bg-surface-container-low">
+                                <span class="flex items-center gap-2.5 text-xs font-semibold text-deep-slate">
+                                    <input type="checkbox" wire:model="reuseIdentity" class="rounded border-outline-variant text-primary">
+                                    Identitas &amp; Logo Sekolah (Logo, Nama Pelatih, Foto Pelatih, Kontak)
+                                </span>
+                            </label>
+                            <label class="flex items-center justify-between gap-3 rounded-xl border border-outline-variant/60 px-3.5 py-2.5 cursor-pointer bg-surface-container-low">
+                                <span class="flex items-center gap-2.5 text-xs font-semibold text-deep-slate">
+                                    <input type="checkbox" wire:model="reuseDanton" class="rounded border-outline-variant text-primary">
+                                    Data Danton (Nama, NISN, Foto Danton)
+                                </span>
+                            </label>
+                            <label class="flex items-center justify-between gap-3 rounded-xl border border-outline-variant/60 px-3.5 py-2.5 cursor-pointer bg-surface-container-low">
+                                <span class="flex items-center gap-2.5 text-xs font-semibold text-deep-slate">
+                                    <input type="checkbox" wire:model="reuseParticipants" class="rounded border-outline-variant text-primary">
+                                    Daftar Anggota Pasukan (Nama, NISN, Foto)
+                                </span>
+                            </label>
+                            <label class="flex items-center justify-between gap-3 rounded-xl border border-amber-200 px-3.5 py-2.5 cursor-pointer bg-amber-50/70">
+                                <span class="flex items-center gap-2.5 text-xs font-semibold text-amber-900">
+                                    <input type="checkbox" wire:model="reuseOverwrite" class="rounded border-amber-400 text-amber-600">
+                                    Timpa data yang sudah sempat diisi di event ini
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="px-5 py-4 border-t border-outline-variant/50 bg-surface-container-low flex flex-wrap items-center justify-between gap-3">
+                    <span class="text-[11px] text-on-surface-variant">File foto di-copy aman (event lama tidak berubah).</span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" wire:click="closeReuseModal" class="btn-ghost px-4 py-2 text-xs font-semibold cursor-pointer">Batal</button>
+                        <button type="button" wire:click="pullFromPreviousEvent" wire:loading.attr="disabled" class="btn-secondary px-5 py-2 text-xs font-bold cursor-pointer">
+                            <span wire:loading.remove wire:target="pullFromPreviousEvent"><i class="ti ti-check me-1"></i> Tarik Data Sekarang</span>
+                            <span wire:loading wire:target="pullFromPreviousEvent">Menyalin data...</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>

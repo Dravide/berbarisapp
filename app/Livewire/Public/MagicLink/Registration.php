@@ -12,6 +12,8 @@ use App\Models\RegistrationField;
 use App\Models\RegistrationFieldValue;
 use App\Models\RegistrationPayment;
 use App\Services\PaymentRecorder;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 
 #[Layout('layouts.frontend')]
@@ -39,6 +41,14 @@ class Registration extends Component
     /** Edit inline nama pasukan (label_pasukan) dari header portal. */
     public string $labelPasukanDraft = '';
     public bool $editingLabelPasukan = false;
+
+    /** Tarik data dari event sebelumnya. */
+    public bool $showReuseModal = false;
+    public ?int $reuseSourceId = null;
+    public bool $reuseIdentity = true;
+    public bool $reuseDanton = true;
+    public bool $reuseParticipants = true;
+    public bool $reuseOverwrite = false;
 
     /**
      * Field yang di portal punya properti Livewire sendiri, bukan lewat
@@ -1607,6 +1617,179 @@ class Registration extends Component
             ->where('payment_status', 'paid')
             ->where('status_berkas', '!=', 'dibatalkan')
             ->count();
+    }
+
+    #[Computed]
+    public function previousRegistrations()
+    {
+        $reg = $this->registration;
+        if (! $reg || $reg->is_finalized || $reg->status_berkas === 'Terverifikasi') {
+            return collect();
+        }
+
+        $hasContact = ! empty($reg->school_email) || ! empty($reg->no_hp);
+        if (! $reg->npsn && ! $hasContact) {
+            return collect();
+        }
+
+        return RegistrationModel::with([
+            'eventner:id,nama_event,tanggal',
+            'competitionCategory.parent',
+            'participants',
+        ])
+            ->where('eventner_id', '!=', $reg->eventner_id)
+            ->where(function ($q) use ($reg, $hasContact) {
+                if ($reg->npsn) {
+                    $q->where('npsn', $reg->npsn);
+                } else {
+                    $q->where('nama_sekolah', $reg->nama_sekolah);
+                }
+
+                if ($hasContact) {
+                    $q->where(function ($c) use ($reg) {
+                        if (! empty($reg->school_email)) {
+                            $c->where('school_email', $reg->school_email);
+                        }
+                        if (! empty($reg->no_hp)) {
+                            $c->orWhere('no_hp', $reg->no_hp);
+                        }
+                    });
+                }
+            })
+            ->where(function ($q) {
+                $q->whereHas('participants')
+                    ->orWhereNotNull('danton_nama')
+                    ->orWhereNotNull('logo_sekolah')
+                    ->orWhereNotNull('foto_pelatih');
+            })
+            ->orderByDesc('created_at')
+            ->limit(8)
+            ->get();
+    }
+
+    public function openReuseModal(): void
+    {
+        $first = $this->previousRegistrations->first();
+        $this->reuseSourceId = $first?->id;
+        $this->showReuseModal = true;
+    }
+
+    public function closeReuseModal(): void
+    {
+        $this->showReuseModal = false;
+    }
+
+    public function pullFromPreviousEvent(): void
+    {
+        $reg = $this->registration;
+        if (! $reg || $reg->is_finalized || $reg->status_berkas === 'Terverifikasi') {
+            session()->flash('error', 'Pendaftaran sudah difinalisasi atau terverifikasi.');
+            return;
+        }
+
+        $source = $this->previousRegistrations->firstWhere('id', (int) $this->reuseSourceId);
+        if (! $source) {
+            session()->flash('error', 'Riwayat event sumber tidak ditemukan.');
+            return;
+        }
+
+        $updates = [];
+
+        if ($this->reuseIdentity) {
+            if (($this->reuseOverwrite || empty($reg->nama_pelatih)) && ! empty($source->nama_pelatih)) {
+                $updates['nama_pelatih'] = $source->nama_pelatih;
+            }
+            if (($this->reuseOverwrite || empty($reg->no_hp)) && ! empty($source->no_hp)) {
+                $updates['no_hp'] = $source->no_hp;
+            }
+            if (($this->reuseOverwrite || empty($reg->school_email)) && ! empty($source->school_email)) {
+                $updates['school_email'] = $source->school_email;
+            }
+            if (($this->reuseOverwrite || empty($reg->logo_sekolah)) && ! empty($source->logo_sekolah)) {
+                $copiedLogo = $this->copyPublicFile($source->logo_sekolah, 'registrations/logos');
+                if ($copiedLogo) {
+                    $updates['logo_sekolah'] = $copiedLogo;
+                }
+            }
+            if (($this->reuseOverwrite || empty($reg->foto_pelatih)) && ! empty($source->foto_pelatih)) {
+                $copiedPelatih = $this->copyPublicFile($source->foto_pelatih, 'registrations/pelatih');
+                if ($copiedPelatih) {
+                    $updates['foto_pelatih'] = $copiedPelatih;
+                }
+            }
+        }
+
+        if ($this->reuseDanton) {
+            if (($this->reuseOverwrite || empty($reg->danton_nama)) && ! empty($source->danton_nama)) {
+                $updates['danton_nama'] = $source->danton_nama;
+                $this->dantonNama = $source->danton_nama;
+            }
+            if (($this->reuseOverwrite || empty($reg->danton_nisn)) && ! empty($source->danton_nisn)) {
+                $updates['danton_nisn'] = $source->danton_nisn;
+                $this->dantonNisn = $source->danton_nisn;
+            }
+            if (($this->reuseOverwrite || empty($reg->danton_foto)) && ! empty($source->danton_foto)) {
+                $copiedDanton = $this->copyPublicFile($source->danton_foto, 'registrations/danton');
+                if ($copiedDanton) {
+                    $updates['danton_foto'] = $copiedDanton;
+                }
+            }
+        }
+
+        if (! empty($updates)) {
+            $reg->update($updates);
+        }
+
+        $copiedCount = 0;
+        if ($this->reuseParticipants && $source->participants->isNotEmpty()) {
+            if ($this->reuseOverwrite) {
+                $reg->participants()->delete();
+            }
+
+            $existingCount = $reg->participants()->count();
+            $maxAllowed = $reg->competitionCategory?->max_participants;
+
+            if ($this->reuseOverwrite || $existingCount === 0) {
+                foreach ($source->participants as $p) {
+                    if ($maxAllowed && $copiedCount >= $maxAllowed) {
+                        break;
+                    }
+                    $copiedFoto = $this->copyPublicFile($p->foto, 'participants');
+                    Participant::create([
+                        'registration_id' => $reg->id,
+                        'nama' => $p->nama,
+                        'nisn' => $p->nisn,
+                        'foto' => $copiedFoto,
+                    ]);
+                    $copiedCount++;
+                }
+            }
+        }
+
+        $this->registration = $reg->fresh(['participants', 'competitionCategory.parent', 'eventner']);
+        $this->participants = $this->registration->participants->toArray();
+        $this->showReuseModal = false;
+
+        $eventLabel = $source->eventner?->nama_event ?? 'event sebelumnya';
+        session()->flash('success', "Data berhasil ditarik dari {$eventLabel}" . ($copiedCount > 0 ? " ({$copiedCount} anggota disalin)." : '.'));
+    }
+
+    private function copyPublicFile(?string $oldPath, string $targetDir): ?string
+    {
+        if (! $oldPath) {
+            return null;
+        }
+
+        $disk = Storage::disk('public');
+        if (! $disk->exists($oldPath)) {
+            return null;
+        }
+
+        $ext = pathinfo($oldPath, PATHINFO_EXTENSION) ?: 'jpg';
+        $newPath = trim($targetDir, '/') . '/' . Str::uuid() . '.' . $ext;
+        $disk->copy($oldPath, $newPath);
+
+        return $newPath;
     }
 
     public function render()
