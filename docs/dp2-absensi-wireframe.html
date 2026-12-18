@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wireframe — Digital DP 1 (Foto Pasukan) &amp; DP 2 (Absen Siswa)</title>
+  <style>
+    :root {
+      --bg: #f3f4f7;
+      --panel: #ffffff;
+      --panel-2: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #dbe2ea;
+      --primary: #0062ff;
+      --primary-soft: #eff6ff;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 20px 16px 64px;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .topbar {
+      background: #0f172a; color: #fff; border-radius: 14px; padding: 14px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .topbar h1 { font-size: 15px; font-weight: 800; }
+    .topbar span { font-size: 11px; color: #94a3b8; font-family: ui-monospace, monospace; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+      padding: 7px 13px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .pane { display: none; flex-direction: column; gap: 16px; }
+    .pane.active { display: flex; }
+
+    /* Mobile Frame */
+    .mobile-shell {
+      max-width: 460px; width: 100%; margin: 0 auto;
+      background: var(--bg); border: 2px solid #cbd5e1; border-radius: 26px;
+      overflow: hidden; box-shadow: 0 24px 50px rgba(15, 23, 42, 0.14);
+    }
+    /* Tablet Frame */
+    .tablet-shell {
+      width: 100%;
+      background: var(--bg); border: 2px solid #cbd5e1; border-radius: 22px;
+      overflow: hidden; box-shadow: 0 24px 50px rgba(15, 23, 42, 0.12);
+    }
+
+    .pos-head {
+      background: #0f172a; color: #fff; padding: 16px 20px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .mobile-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .tablet-grid { display: grid; grid-template-columns: 340px 1fr; gap: 16px; padding: 16px; }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      border: 1px solid transparent; cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-outline { background: #fff; color: var(--ink); border-color: var(--line); }
+
+    .queue-item {
+      border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; background: #fff;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .queue-num {
+      width: 32px; height: 32px; border-radius: 8px; background: var(--primary-soft); color: var(--primary);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; flex-shrink: 0;
+      font-family: ui-monospace, monospace;
+    }
+
+    .cam-box {
+      background: #0f172a; border-radius: 14px; aspect-ratio: 4 / 3;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #cbd5e1; gap: 8px; border: 2px dashed #334155;
+    }
+
+    .member-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff;
+    }
+    .member-photo {
+      width: 44px; height: 44px; border-radius: 10px; background: #e2e8f0;
+      display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: var(--muted);
+      flex-shrink: 0; border: 1px solid var(--line);
+    }
+    .status-group { display: flex; gap: 4px; flex-shrink: 0; }
+    .st-pill {
+      padding: 5px 8px; border-radius: 7px; font-size: 10px; font-weight: 800;
+      border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); cursor: pointer;
+    }
+    .st-pill.on-hadir { background: var(--green-soft); color: var(--green); border-color: #86efac; }
+    .st-pill.on-cadangan { background: var(--amber-soft); color: var(--amber); border-color: #fcd34d; }
+    .st-pill.on-absen { background: var(--red-soft); color: var(--red); border-color: #fca5a5; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; padding: 10px 12px; background: var(--panel-2); color: var(--muted); font-size: 11px; text-transform: uppercase; border-bottom: 1px solid var(--line); }
+    td { padding: 11px 12px; border-bottom: 1px solid #f1f5f9; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1>Wireframe — Digital Pos DP 1 (Foto) &amp; DP 2 (Absen Siswa)</h1>
+        <span>Responsif HP &amp; Tablet • Tanpa Login</span>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showPane('dp1', this)">1. DP 1: Foto Pasukan (HP)</button>
+        <button class="tab-btn" onclick="showPane('dp2', this)">2. DP 2: Absen Siswa (HP)</button>
+        <button class="tab-btn" onclick="showPane('tablet', this)">3. Tampilan Tablet (Split)</button>
+        <button class="tab-btn" onclick="showPane('admin', this)">4. Dashboard Panitia</button>
+      </div>
+    </div>
+
+    <!-- ==================== PANE 1: DP 1 FOTO PASUKAN (HP) ==================== -->
+    <div class="pane active" id="dp1">
+      <div class="mobile-shell">
+        <div class="pos-head">
+          <div>
+            <div style="font-size: 10px; color: #c4b5fd; font-weight: 800; letter-spacing: 0.12em;">POS DP 1 • DOKUMENTASI</div>
+            <div style="font-size: 16px; font-weight: 800; margin-top: 2px;">Foto Pasukan</div>
+          </div>
+          <span class="badge" style="background: rgba(124,58,237,0.25); color: #ddd6fe; border: 1px solid rgba(196,181,253,0.4);">DP 1</span>
+        </div>
+
+        <div class="mobile-body">
+          <div class="card" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+            <div>
+              <div style="font-size: 10.5px; color: var(--muted); font-weight: 700;">URUTAN #02 • LOBB SMA/SMK</div>
+              <div style="font-size: 15px; font-weight: 800;">SMAN 3 Bogor</div>
+            </div>
+            <button class="btn btn-outline" style="font-size: 11px; padding: 6px 10px;">📷 Scan QR</button>
+          </div>
+
+          <div class="card" style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="font-size: 12px; font-weight: 800;">1. Ambil Foto Barisan di DP 1</div>
+            <div class="cam-box">
+              <div style="font-size: 28px;">📸</div>
+              <div style="font-size: 12px; font-weight: 700;">Preview Kamera Langsung</div>
+              <div style="font-size: 10.5px; color: #94a3b8;">Arahkan ke barisan pasukan di DP 1</div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-purple" style="flex: 1;">📸 Potret Sekarang</button>
+              <button class="btn btn-outline">🖼 Unggah</button>
+            </div>
+          </div>
+
+          <div class="card" style="display: flex; flex-direction: column; gap: 8px;">
+            <label style="font-size: 11.5px; font-weight: 700; color: var(--muted);">Catatan Awal DP 1 (Opsional)</label>
+            <input type="text" placeholder="Contoh: Pasukan lengkap, atribut rapi" style="padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; font-size: 12px;">
+            <button class="btn btn-green" style="width: 100%; padding: 12px; font-size: 13px; margin-top: 4px;">
+              ✓ Simpan Foto DP 1 &amp; Kirim ke DP 2 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PANE 2: DP 2 ABSEN SISWA (HP) ==================== -->
+    <div class="pane" id="dp2">
+      <div class="mobile-shell">
+        <div class="pos-head">
+          <div>
+            <div style="font-size: 10px; color: #93c5fd; font-weight: 800; letter-spacing: 0.12em;">POS DP 2 • VERIFIKASI WAJAH</div>
+            <div style="font-size: 16px; font-weight: 800; margin-top: 2px;">SMAN 3 Bogor (#02)</div>
+          </div>
+          <span class="badge" style="background: rgba(22,163,74,0.25); color: #86efac; border: 1px solid rgba(134,239,172,0.4);">✓ Lolos DP 1</span>
+        </div>
+
+        <div class="mobile-body">
+          <div class="card" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+            <div>
+              <div style="font-size: 11px; color: var(--muted);">Total Hadir</div>
+              <div style="font-size: 18px; font-weight: 800; color: var(--green);">15 / 16 <span style="font-size: 11px; color: var(--muted);">(1 Cadangan)</span></div>
+            </div>
+            <button class="btn btn-primary" style="font-size: 11px; padding: 8px 12px;">✓ Tandai Semua Hadir</button>
+          </div>
+
+          <div style="font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase;">Danton (Ketuk foto untuk zoom)</div>
+          <div class="member-row" style="border-color: #bfdbfe; background: var(--primary-soft);">
+            <div class="member-photo">FOTO 🔍</div>
+            <div style="flex: 1; min-width: 0;">
+              <div style="font-size: 12.5px; font-weight: 800;">Rizky Maulana</div>
+              <div style="font-size: 10.5px; color: var(--muted);">NISN: 0081234567</div>
+            </div>
+            <div class="status-group">
+              <button class="st-pill on-hadir">Hadir</button>
+              <button class="st-pill">Absen</button>
+            </div>
+          </div>
+
+          <div style="font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase;">Anggota Pasukan</div>
+          <div class="member-row">
+            <div class="member-photo">FOTO 🔍</div>
+            <div style="flex: 1; min-width: 0;">
+              <div style="font-size: 12.5px; font-weight: 700;">1. Aditya Pratama</div>
+              <div style="font-size: 10.5px; color: var(--muted);">NISN: 0081112233</div>
+            </div>
+            <div class="status-group">
+              <button class="st-pill on-hadir">Hadir</button>
+              <button class="st-pill">Cad</button>
+              <button class="st-pill">Abs</button>
+            </div>
+          </div>
+
+          <div class="member-row">
+            <div class="member-photo">FOTO 🔍</div>
+            <div style="flex: 1; min-width: 0;">
+              <div style="font-size: 12.5px; font-weight: 700;">2. Bagus Setiawan</div>
+              <div style="font-size: 10.5px; color: var(--muted);">NISN: 0084445566</div>
+            </div>
+            <div class="status-group">
+              <button class="st-pill">Hadir</button>
+              <button class="st-pill on-cadangan">Cad</button>
+              <button class="st-pill">Abs</button>
+            </div>
+          </div>
+
+          <div class="card" style="display: flex; flex-direction: column; gap: 8px;">
+            <textarea rows="2" placeholder="Catatan DP 2 (misal: No. 2 diganti cadangan)..." style="width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; font-size: 12px; font-family: inherit;"></textarea>
+            <button class="btn btn-green" style="width: 100%; padding: 12px; font-size: 13px;">
+              ✓ Selesai Absen DP 2 &amp; Siap Tampil
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PANE 3: TABLET SPLIT VIEW ==================== -->
+    <div class="pane" id="tablet">
+      <div class="tablet-shell">
+        <div class="pos-head">
+          <div>
+            <div style="font-size: 10px; color: #93c5fd; font-weight: 800; letter-spacing: 0.12em;">TAMPILAN TABLET • POS DP 2</div>
+            <div style="font-size: 16px; font-weight: 800; margin-top: 2px;">Absensi Wajah &amp; Kehadiran Pasukan</div>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <select style="background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700;">
+              <option>LOBB — SMA/SMK (Lapang A)</option>
+              <option>RUKIBRA — UMUM (Lapang B)</option>
+            </select>
+            <button class="btn btn-primary" style="font-size: 12px;">📷 Scan QR</button>
+          </div>
+        </div>
+
+        <div class="tablet-grid">
+          <!-- Kiri: Antrean -->
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <input type="text" placeholder="Cari sekolah / nomor urut..." style="padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 12px; background: #fff;">
+            <div class="queue-item" style="border-color: #86efac; background: var(--green-soft);">
+              <div class="queue-num" style="background: var(--green); color: #fff;">01</div>
+              <div style="flex: 1;"><div style="font-size: 12.5px; font-weight: 800;">SMAN 1 Bandung</div><div style="font-size: 10.5px; color: var(--green); font-weight: 700;">✓ Siap Tampil (16/16)</div></div>
+            </div>
+            <div class="queue-item" style="border-color: var(--primary); background: var(--primary-soft);">
+              <div class="queue-num">02</div>
+              <div style="flex: 1;"><div style="font-size: 12.5px; font-weight: 800;">SMAN 3 Bogor</div><div style="font-size: 10.5px; color: var(--primary); font-weight: 700;">● Lolos DP 1 • Sedang Absen</div></div>
+            </div>
+            <div class="queue-item">
+              <div class="queue-num" style="background: #f1f5f9; color: var(--muted);">03</div>
+              <div style="flex: 1;"><div style="font-size: 12.5px; font-weight: 700;">SMKN 2 Cimahi</div><div style="font-size: 10.5px; color: var(--muted);">✓ Lolos DP 1 • Menunggu</div></div>
+            </div>
+            <div class="queue-item">
+              <div class="queue-num" style="background: #f1f5f9; color: var(--muted);">04</div>
+              <div style="flex: 1;"><div style="font-size: 12.5px; font-weight: 700;">MAN 1 Bekasi</div><div style="font-size: 10.5px; color: var(--muted);">Belum masuk DP 1</div></div>
+            </div>
+          </div>
+
+          <!-- Kanan: Grid 2 Kolom Foto Anggota -->
+          <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 10px;">
+              <div>
+                <div style="font-size: 15px; font-weight: 800;">#02 — SMAN 3 Bogor</div>
+                <div style="font-size: 11.5px; color: var(--muted);">15 Anggota + 1 Danton &middot; Foto DP 1: <strong style="color: var(--purple);">Tersimpan (08:02)</strong></div>
+              </div>
+              <button class="btn btn-primary" style="font-size: 11.5px;">✓ Tandai Semua Hadir</button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div class="member-row" style="background: var(--primary-soft); border-color: #bfdbfe;"><div class="member-photo">FOTO</div><div style="flex:1; min-width:0;"><div style="font-size:12px; font-weight:800;">Rizky (Danton)</div><div style="font-size:10px; color:var(--muted);">0081234567</div></div><button class="st-pill on-hadir">Hadir</button></div>
+              <div class="member-row"><div class="member-photo">FOTO</div><div style="flex:1; min-width:0;"><div style="font-size:12px; font-weight:700;">1. Aditya P.</div><div style="font-size:10px; color:var(--muted);">0081112233</div></div><button class="st-pill on-hadir">Hadir</button></div>
+              <div class="member-row"><div class="member-photo">FOTO</div><div style="flex:1; min-width:0;"><div style="font-size:12px; font-weight:700;">2. Bagus S.</div><div style="font-size:10px; color:var(--muted);">0084445566</div></div><button class="st-pill on-cadangan">Cad</button></div>
+              <div class="member-row"><div class="member-photo">FOTO</div><div style="flex:1; min-width:0;"><div style="font-size:12px; font-weight:700;">3. Citra D.</div><div style="font-size:10px; color:var(--muted);">0087778899</div></div><button class="st-pill on-hadir">Hadir</button></div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line);">
+              <input type="text" placeholder="Catatan DP 2..." style="flex: 1; padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 12px;">
+              <button class="btn btn-green">✓ Selesai Absen DP 2</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PANE 4: DASHBOARD PANITIA ==================== -->
+    <div class="pane" id="admin">
+      <div class="card" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+        <div style="padding: 12px; border: 1px solid #ddd6fe; background: var(--purple-soft); border-radius: 12px;">
+          <div style="font-size: 11px; font-weight: 800; color: var(--purple);">MAGIC LINK PETUGAS DP 1 (FOTO PASUKAN)</div>
+          <div style="font-size: 12px; font-family: ui-monospace, monospace; margin: 6px 0;">https://event.berbaris.app/dp-pos/dp1/x8k2m9...</div>
+          <button class="btn btn-purple" style="font-size: 11px; padding: 6px 12px;">Salin Link DP 1</button>
+        </div>
+        <div style="padding: 12px; border: 1px solid #bfdbfe; background: var(--primary-soft); border-radius: 12px;">
+          <div style="font-size: 11px; font-weight: 800; color: var(--primary);">MAGIC LINK PETUGAS DP 2 (ABSEN SISWA)</div>
+          <div style="font-size: 12px; font-family: ui-monospace, monospace; margin: 6px 0;">https://event.berbaris.app/dp-pos/dp2/x8k2m9...</div>
+          <button class="btn btn-primary" style="font-size: 11px; padding: 6px 12px;">Salin Link DP 2</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <table>
+          <thead>
+            <tr>
+              <th>Urut</th>
+              <th>Sekolah / Pasukan</th>
+              <th>DP 1 (Foto Pasukan)</th>
+              <th>DP 2 (Absen Siswa)</th>
+              <th>Catatan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>#01</strong></td>
+              <td><strong>SMAN 1 Bandung — Pasukan A</strong></td>
+              <td><span class="badge" style="background: var(--purple-soft); color: var(--purple);">✓ Foto Tersimpan (07:55)</span></td>
+              <td><span class="badge" style="background: var(--green-soft); color: var(--green);">✓ 16/16 Hadir (08:05)</span></td>
+              <td style="color: var(--muted);">Lengkap</td>
+            </tr>
+            <tr>
+              <td><strong>#02</strong></td>
+              <td><strong>SMAN 3 Bogor</strong></td>
+              <td><span class="badge" style="background: var(--purple-soft); color: var(--purple);">✓ Foto Tersimpan (08:02)</span></td>
+              <td><span class="badge" style="background: var(--primary-soft); color: var(--primary);">● Sedang Absen (15/16)</span></td>
+              <td style="color: var(--muted);">No. 2 diganti cadangan</td>
+            </tr>
+            <tr>
+              <td><strong>#03</strong></td>
+              <td><strong>SMKN 2 Cimahi</strong></td>
+              <td><span class="badge" style="background: var(--purple-soft); color: var(--purple);">✓ Foto Tersimpan (08:10)</span></td>
+              <td><span class="badge" style="background: #f1f5f9; color: var(--muted);">Menunggu DP 2</span></td>
+              <td style="color: var(--muted);">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showPane(id, btn) {
+      document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>

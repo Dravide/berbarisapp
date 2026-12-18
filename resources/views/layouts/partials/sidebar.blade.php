@@ -280,6 +280,15 @@
             </a>
           </li>
           <li class="sidebar-item">
+            <a class="sidebar-link {{ request()->routeIs('eventner.magic-links.*') ? 'active' : '' }}"
+              href="{{ route('eventner.magic-links.index') }}" aria-expanded="false">
+              <span>
+                <i class="ti ti-link"></i>
+              </span>
+              <span class="hide-menu">Pusat Magic Link</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
             <a class="sidebar-link {{ request()->routeIs('eventner.judges.*') ? 'active' : '' }}"
               href="{{ route('eventner.judges.index') }}" aria-expanded="false">
               <span>
