@@ -325,7 +325,7 @@
                         <div class="card-body">
                             <div class="d-flex align-items-center">
                                 <div class="bg-danger text-white rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
-                                    <i class="ti ti-heart-filled fs-6"></i>
+                                    <i class="ti ti-heart fs-6"></i>
                                 </div>
                                 <div class="ms-3">
                                     <h6 class="mb-0 text-muted">Voting</h6>

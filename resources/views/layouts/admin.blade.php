@@ -29,6 +29,8 @@
 
   <!-- Core Css -->
   <link rel="stylesheet" href="{{ asset('templates/assets/css/styles.css') }}" />
+  <!-- Tabler Icons latest (fallback for icons newer than bundled v1.112.0) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
 
   <title>@yield('title', ($title ?? get_setting('site_title', 'Berbaris App')) . ' - Dashboard')</title>
   <!-- Owl Carousel  -->
