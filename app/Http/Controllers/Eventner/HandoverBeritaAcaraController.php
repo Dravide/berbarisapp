@@ -83,6 +83,28 @@ class HandoverBeritaAcaraController extends Controller
 
         $grandTotalAmount = (int) ($voteSummary->total_amount ?? 0) + (int) ($ticketSummary->total_amount ?? 0);
 
+        // 3. Custom Potongan Pajak & Potongan Aplikasi
+        $taxType = $request->query('tax_type', 'percent') === 'nominal' ? 'nominal' : 'percent';
+        $taxValue = max(0, (float) $request->query('tax_value', 0));
+        $taxLabel = trim(strip_tags((string) $request->query('tax_label', 'Potongan Pajak'))) ?: 'Potongan Pajak';
+
+        $appFeeType = $request->query('app_fee_type', 'percent') === 'nominal' ? 'nominal' : 'percent';
+        $appFeeValue = max(0, (float) $request->query('app_fee_value', 0));
+        $appFeeLabel = trim(strip_tags((string) $request->query('app_fee_label', 'Potongan Aplikasi Berbaris.app'))) ?: 'Potongan Aplikasi Berbaris.app';
+
+        $taxAmount = $taxType === 'percent'
+            ? (int) round($grandTotalAmount * min(100, $taxValue) / 100)
+            : (int) round($taxValue);
+
+        $appFeeAmount = $appFeeType === 'percent'
+            ? (int) round($grandTotalAmount * min(100, $appFeeValue) / 100)
+            : (int) round($appFeeValue);
+
+        $netTotalAmount = max(0, $grandTotalAmount - $taxAmount - $appFeeAmount);
+
+        $firstPartyName = trim(strip_tags((string) $request->query('first_party_name', 'Tim Berbaris.app'))) ?: 'Tim Berbaris.app';
+        $customNotes = trim(strip_tags((string) $request->query('notes', '')));
+
         $signature = EventnerSignature::where('eventner_id', $eventner->id)->latest()->first();
 
         $docNumber = sprintf(
@@ -95,6 +117,8 @@ class HandoverBeritaAcaraController extends Controller
         $data = [
             'eventner' => $eventner,
             'picName' => Auth::user()->name,
+            'firstPartyName' => $firstPartyName,
+            'customNotes' => $customNotes,
             'docNumber' => $docNumber,
             'printedAt' => now(),
             'pricePerVote' => $pricePerVote,
@@ -105,6 +129,15 @@ class HandoverBeritaAcaraController extends Controller
             'ticketCheckedInQty' => $ticketCheckedInQty,
             'ticketByVenue' => $ticketByVenue,
             'grandTotalAmount' => $grandTotalAmount,
+            'taxType' => $taxType,
+            'taxValue' => $taxValue,
+            'taxLabel' => $taxLabel,
+            'taxAmount' => $taxAmount,
+            'appFeeType' => $appFeeType,
+            'appFeeValue' => $appFeeValue,
+            'appFeeLabel' => $appFeeLabel,
+            'appFeeAmount' => $appFeeAmount,
+            'netTotalAmount' => $netTotalAmount,
             'signature' => $signature,
         ];
 

@@ -355,36 +355,70 @@
     @endif
 
     {{-- BAGIAN III: RINGKASAN GABUNGAN --}}
-    <div class="judul-bagian">III. Ringkasan Total Serah Terima Data Keuangan (Bruto)</div>
+    <div class="judul-bagian">III. Ringkasan Keuangan &amp; Potongan Serah Terima</div>
 
     <table class="rekap">
         <thead>
             <tr>
-                <th>Sumber Penerimaan</th>
-                <th class="text-right" style="width: 140px;">Volume</th>
-                <th class="text-right" style="width: 150px;">Total Nominal Bruto (Rp)</th>
+                <th>Uraian</th>
+                <th class="text-right" style="width: 140px;">Keterangan / Volume</th>
+                <th class="text-right" style="width: 150px;">Nominal (Rp)</th>
             </tr>
         </thead>
         <tbody>
             <tr>
-                <td class="fw-bold">1. Voting Digital (PAID)</td>
+                <td class="fw-bold">1. Pendapatan Voting Digital (PAID)</td>
                 <td class="text-right">{{ number_format((int) ($voteSummary->total_votes ?? 0), 0, ',', '.') }} Vote</td>
                 <td class="text-right">Rp {{ number_format((int) ($voteSummary->total_amount ?? 0), 0, ',', '.') }}</td>
             </tr>
             <tr>
-                <td class="fw-bold">2. Penjualan Tiket (PAID &amp; CHECKED_IN)</td>
+                <td class="fw-bold">2. Pendapatan Penjualan Tiket (PAID &amp; CHECKED_IN)</td>
                 <td class="text-right">{{ number_format((int) ($ticketSummary->total_qty ?? 0), 0, ',', '.') }} Tiket</td>
                 <td class="text-right">Rp {{ number_format((int) ($ticketSummary->total_amount ?? 0), 0, ',', '.') }}</td>
             </tr>
+            <tr style="background: #f1f5f9;">
+                <td colspan="2" class="fw-bold">TOTAL PENDAPATAN BRUTO (VOTING + TIKET)</td>
+                <td class="text-right fw-bold">Rp {{ number_format($grandTotalAmount, 0, ',', '.') }}</td>
+            </tr>
+            <tr>
+                <td>
+                    <strong>3. {{ $taxLabel }}</strong>
+                    @if($taxType === 'percent' && $taxValue > 0)
+                        <span style="color:#64748b;">({{ rtrim(rtrim(number_format($taxValue, 2, ',', '.'), '0'), ',') }}%)</span>
+                    @endif
+                </td>
+                <td class="text-right" style="color:#64748b;">
+                    {{ $taxType === 'percent' ? rtrim(rtrim(number_format($taxValue, 2, ',', '.'), '0'), ',') . '%' : 'Nominal Tetap' }}
+                </td>
+                <td class="text-right" style="color:#b91c1c;">- Rp {{ number_format($taxAmount, 0, ',', '.') }}</td>
+            </tr>
+            <tr>
+                <td>
+                    <strong>4. {{ $appFeeLabel }}</strong>
+                    @if($appFeeType === 'percent' && $appFeeValue > 0)
+                        <span style="color:#64748b;">({{ rtrim(rtrim(number_format($appFeeValue, 2, ',', '.'), '0'), ',') }}%)</span>
+                    @endif
+                </td>
+                <td class="text-right" style="color:#64748b;">
+                    {{ $appFeeType === 'percent' ? rtrim(rtrim(number_format($appFeeValue, 2, ',', '.'), '0'), ',') . '%' : 'Nominal Tetap' }}
+                </td>
+                <td class="text-right" style="color:#b91c1c;">- Rp {{ number_format($appFeeAmount, 0, ',', '.') }}</td>
+            </tr>
             <tr class="total-row">
-                <td colspan="2">TOTAL PENDAPATAN BRUTO (VOTING + TIKET)</td>
-                <td class="text-right">Rp {{ number_format($grandTotalAmount, 0, ',', '.') }}</td>
+                <td colspan="2">TOTAL BERSIH DITERIMA PENYELENGGARA (NETTO)</td>
+                <td class="text-right">Rp {{ number_format($netTotalAmount, 0, ',', '.') }}</td>
             </tr>
         </tbody>
     </table>
 
+    @if(!empty($customNotes))
+        <div class="legal-box" style="margin-top: 6px;">
+            <strong>Catatan Tambahan:</strong> {{ $customNotes }}
+        </div>
+    @endif
+
     <div class="legal-closing">
-        Demikian Berita Acara Serah Terima ini dibuat dengan sebenar-benarnya berdasarkan data transaksi riil yang tercatat pada sistem <strong>Berbaris.app</strong>. Nominal di atas merupakan nilai transaksi bruto terverifikasi; perhitungan biaya administrasi/payment gateway maupun jadwal pencairan dana (settlement) mengikuti ketentuan kerjasama yang berlaku antara kedua belah pihak.
+        Demikian Berita Acara Serah Terima ini dibuat dengan sebenar-benarnya berdasarkan data transaksi riil yang tercatat pada sistem <strong>Berbaris.app</strong> beserta rincian potongan pajak dan biaya aplikasi yang telah disepakati oleh kedua belah pihak.
     </div>
 
     {{-- TANDA TANGAN --}}
@@ -394,7 +428,7 @@
                 <div class="ttd-role">Yang Menyerahkan (Pihak Pertama),</div>
                 <div class="ttd-org">Pengelola Aplikasi Berbaris.app</div>
                 <div class="ttd-space"></div>
-                <div class="ttd-name">Tim Berbaris.app</div>
+                <div class="ttd-name">{{ $firstPartyName }}</div>
             </td>
             <td>
                 <div class="ttd-role">Yang Menerima (Pihak Kedua),</div>
