@@ -207,8 +207,16 @@
         <table>
             <tr>
                 <td style="width: 58px;">
-                    @if($eventner->logo && file_exists(public_path('storage/' . $eventner->logo)))
-                        <img src="{{ public_path('storage/' . $eventner->logo) }}" class="kop-logo" alt="Logo">
+                    @php
+                        $logoPath = null;
+                        if ($eventner->logo_event) {
+                            $publicLogo = public_path('storage/' . $eventner->logo_event);
+                            $storageLogo = storage_path('app/public/' . $eventner->logo_event);
+                            $logoPath = file_exists($publicLogo) ? $publicLogo : (file_exists($storageLogo) ? $storageLogo : null);
+                        }
+                    @endphp
+                    @if($logoPath)
+                        <img src="{{ $logoPath }}" class="kop-logo" alt="Logo">
                     @else
                         <div style="width:48px;height:48px;border-radius:6px;background:#1a1a2e;color:#f1c40f;font-weight:bold;font-size:14px;text-align:center;line-height:48px;">B</div>
                     @endif
@@ -434,11 +442,19 @@
                 <div class="ttd-role">Yang Menerima (Pihak Kedua),</div>
                 <div class="ttd-org">Penyelenggara {{ $eventner->nama_event }}</div>
                 <div class="ttd-space">
-                    @if($signature && $signature->signature_image && file_exists(public_path('storage/' . $signature->signature_image)))
-                        <img src="{{ public_path('storage/' . $signature->signature_image) }}" class="ttd-img" alt="TTD">
+                    @php
+                        $sigPath = null;
+                        if ($signature && $signature->image) {
+                            $publicSig = public_path('storage/' . $signature->image);
+                            $storageSig = storage_path('app/public/' . $signature->image);
+                            $sigPath = file_exists($publicSig) ? $publicSig : (file_exists($storageSig) ? $storageSig : null);
+                        }
+                    @endphp
+                    @if($sigPath)
+                        <img src="{{ $sigPath }}" class="ttd-img" alt="TTD">
                     @endif
                 </div>
-                <div class="ttd-name">{{ $signature?->signer_name ?: $picName }}</div>
+                <div class="ttd-name">{{ $signature?->name ?: $picName }}</div>
             </td>
         </tr>
     </table>
