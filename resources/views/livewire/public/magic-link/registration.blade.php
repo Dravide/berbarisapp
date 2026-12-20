@@ -1,4 +1,24 @@
-<div class="min-h-screen bg-surface">
+@php
+    $isHardcopy = $registration->verification_method === 'hardcopy';
+    $statusConfig = [
+        'booking' => ['bg-amber-50 text-amber-700 border-amber-200', 'ti-clock', 'Booking Slot'],
+        'confirmed' => ['bg-sky-50 text-sky-700 border-sky-200', 'ti-send', 'Menunggu Verifikasi'],
+        'Terverifikasi' => [
+            'bg-emerald-50 text-emerald-700 border-emerald-200',
+            $isHardcopy ? 'ti-shield-check' : 'ti-circle-check',
+            $isHardcopy ? 'Terverifikasi (Hardcopy)' : 'Terverifikasi'
+        ],
+        'Ditolak' => ['bg-red-50 text-red-700 border-red-200', 'ti-alert-triangle', 'Perlu Revisi'],
+    ];
+    $sc = $statusConfig[$registration->status_berkas] ?? $statusConfig['booking'];
+    $bisaUbahNamaPasukan = $registration->status_berkas !== 'Terverifikasi'
+        && !($registration->is_finalized && $registration->status_berkas !== 'Ditolak')
+        && !(($registration->eventner->registration_status ?? 'open') === 'closed' && $registration->eventner->hasEventDayStarted());
+    $hasUnpaidFee = ($registration->total_fee > 0) && !$registration->isPaid();
+    $defaultPortalTab = $registration->status_berkas === 'Terverifikasi' ? 'dokumen' : 'data';
+@endphp
+
+<div class="min-h-screen bg-slate-50 pb-24 md:pb-10" x-data="{ activeTab: '{{ $defaultPortalTab }}' }">
     @push('styles')
         <link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
         <link href="https://unpkg.com/filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css" rel="stylesheet">
@@ -6,129 +26,133 @@
             .filepond--root { font-family: 'Inter', sans-serif; margin-bottom: 0; }
             .filepond--panel-root { border-radius: 12px; background-color: #fff; border: 1px solid var(--color-outline-variant); }
             .filepond--drop-label { color: var(--color-on-surface-variant); }
+            [x-cloak] { display: none !important; }
         </style>
     @endpush
 
-    {{-- ========== EDITORIAL ARENA HERO PORTAL KONTINGEN ========== --}}
-    <div class="arena-subhero text-white">
-        <div class="container-landing py-7 md:py-9">
-            <div class="max-w-4xl mx-auto arena-enter">
-                @if($registration->eventner->header_banner)
-                    <div class="relative w-full aspect-[21/9] md:aspect-[3/1] rounded-2xl overflow-hidden border border-white/15 bg-black/20 mb-5 shadow-lg">
-                        <img src="{{ asset('storage/' . $registration->eventner->header_banner) }}" alt="Banner {{ $registration->eventner->nama_event }}" class="w-full h-full object-cover">
+    {{-- ========== STICKY PORTAL TOP BAR (TERPISAH DARI LANDING EVENT) ========== --}}
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-outline-variant/60 shadow-2xs">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                @if($registration->logo_sekolah)
+                    <img src="{{ asset('storage/' . $registration->logo_sekolah) }}" alt="{{ $registration->nama_sekolah }}" class="h-10 w-10 rounded-xl object-cover border border-outline-variant/60 shrink-0">
+                @elseif($registration->eventner->logo_event)
+                    <img src="{{ asset('storage/' . $registration->eventner->logo_event) }}" alt="{{ $registration->eventner->nama_event }}" class="h-10 w-10 rounded-xl object-cover border border-outline-variant/60 shrink-0">
+                @else
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-amber-400 shrink-0">
+                        <i class="ti ti-school text-xl"></i>
                     </div>
                 @endif
-
-                <div class="rounded-2xl bg-slate-900/90 border border-white/15 p-5 md:p-6 shadow-xl">
-                    {{-- Baris 1: Identitas & Status --}}
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            @if($registration->logo_sekolah)
-                                <img src="{{ asset('storage/' . $registration->logo_sekolah) }}" alt="{{ $registration->nama_sekolah }}" class="h-12 w-12 sm:h-14 sm:w-14 rounded-xl object-cover border border-white/15 shrink-0 shadow-sm">
-                            @elseif($registration->eventner->logo_event)
-                                <img src="{{ asset('storage/' . $registration->eventner->logo_event) }}" alt="{{ $registration->eventner->nama_event }}" class="h-12 w-12 sm:h-14 sm:w-14 rounded-xl object-cover border border-white/15 shrink-0 shadow-sm">
-                            @else
-                                <div class="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-xl bg-white/10 text-secondary border border-white/15 shrink-0">
-                                    <i class="ti ti-school text-2xl"></i>
-                                </div>
-                            @endif
-                            <div class="min-w-0">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-secondary block">Portal Kontingen</span>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <h1 class="font-display text-lg sm:text-xl md:text-2xl font-extrabold text-white m-0 truncate leading-tight">
-                                        {{ $registration->display_name }}
-                                    </h1>
-                                    @php
-                                        $bisaUbahNamaPasukan = $registration->status_berkas !== 'Terverifikasi'
-                                            && !($registration->is_finalized && $registration->status_berkas !== 'Ditolak')
-                                            && !(($registration->eventner->registration_status ?? 'open') === 'closed' && $registration->eventner->hasEventDayStarted());
-                                    @endphp
-                                    @if($bisaUbahNamaPasukan && !$editingLabelPasukan)
-                                        <button type="button"
-                                                wire:click="bukaEditNamaPasukan"
-                                                class="inline-flex items-center gap-1 rounded-lg bg-white/10 hover:bg-white/20 text-white/90 px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer shrink-0"
-                                                title="Ubah nama pasukan">
-                                            <i class="ti ti-pencil text-xs"></i>
-                                            <span>Ubah Nama Pasukan</span>
-                                        </button>
-                                    @endif
-                                </div>
-                                @if($editingLabelPasukan)
-                                    <form wire:submit="simpanNamaPasukan" class="mt-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-md">
-                                        <input type="text"
-                                               wire:model="labelPasukanDraft"
-                                               placeholder="Misal: Garuda, Regu Inti, A"
-                                               maxlength="253"
-                                               class="w-full min-w-0 rounded-lg bg-white/10 border border-white/25 px-3 py-1.5 text-xs font-semibold text-white placeholder:text-white/50 focus:outline-none focus:border-secondary">
-                                        <div class="flex items-center gap-1.5 shrink-0">
-                                            <button type="submit" class="rounded-lg bg-secondary text-deep-slate px-3 py-1.5 text-xs font-bold cursor-pointer hover:brightness-95 transition">
-                                                Simpan
-                                            </button>
-                                            <button type="button" wire:click="batalEditNamaPasukan" class="rounded-lg bg-white/10 text-white px-3 py-1.5 text-xs font-semibold cursor-pointer hover:bg-white/20 transition">
-                                                Batal
-                                            </button>
-                                        </div>
-                                    </form>
-                                    @error('labelPasukanDraft') <span class="text-red-300 text-[11px] font-semibold block mt-1">{{ $message }}</span> @enderror
-                                @endif
-                                <p class="text-xs text-white/75 font-medium m-0 mt-0.5 break-words">
-                                    Event: <strong class="text-white">{{ $registration->eventner->nama_event }}</strong>
-                                    &middot; {{ $registration->competitionCategory->full_name }}
-                                </p>
-                            </div>
-                        </div>
-
-                        {{-- Status Badge --}}
-                        @php
-                            $isHardcopy = $registration->verification_method === 'hardcopy';
-                            $statusConfig = [
-                                'booking' => ['bg-amber-500/20 text-amber-300 border-amber-400/40', 'ti-clock', 'Booking Slot'],
-                                'confirmed' => ['bg-sky-500/20 text-sky-300 border-sky-400/40', 'ti-send', 'Menunggu Verifikasi'],
-                                'Terverifikasi' => [
-                                    'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
-                                    $isHardcopy ? 'ti-shield-check' : 'ti-circle-check',
-                                    $isHardcopy ? 'Terverifikasi (Hardcopy)' : 'Terverifikasi'
-                                ],
-                                'Ditolak' => ['bg-red-500/20 text-red-300 border-red-400/40', 'ti-alert-triangle', 'Perlu Revisi'],
-                            ];
-                            $sc = $statusConfig[$registration->status_berkas] ?? $statusConfig['booking'];
-                        @endphp
-                        <div class="shrink-0 self-start sm:self-center">
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border {{ $sc[0] }}">
-                                <i class="ti {{ $sc[1] }} text-sm"></i>
-                                <span>{{ $sc[2] }}</span>
-                            </span>
-                        </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant truncate">
+                        <span class="text-primary">Portal Kontingen</span>
+                        <span>&middot;</span>
+                        <span class="truncate">{{ $registration->eventner->nama_event }}</span>
                     </div>
-
-                    {{-- Baris 2: Link Akses & NPSN --}}
-                    <div class="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                        <div class="flex items-center gap-2 min-w-0 flex-1 bg-white/5 px-3 py-2 rounded-xl border border-white/10">
-                            <i class="ti ti-link text-secondary shrink-0"></i>
-                            <span class="text-[11px] font-bold text-white/70 shrink-0 hidden sm:inline">Link Portal:</span>
-                            <input type="text" value="{{ $portalUrl }}" readonly class="w-full min-w-0 bg-transparent border-0 text-xs font-mono text-white outline-none truncate" onclick="this.select()">
-                            <div x-data="{ copied: false }" class="shrink-0">
-                                <button type="button" x-on:click="navigator.clipboard.writeText('{{ $portalUrl }}').then(() => { copied = true; setTimeout(() => copied = false, 2000); })" class="rounded-lg bg-white/10 hover:bg-white/20 text-white py-1 px-2.5 text-[11px] font-bold leading-normal inline-flex items-center gap-1 cursor-pointer transition-colors">
-                                    <i class="ti" :class="copied ? 'ti-check text-secondary' : 'ti-copy'"></i>
-                                    <span x-text="copied ? 'Tersalin' : 'Salin'">Salin</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        @if($registration->npsn)
-                            <div class="shrink-0 text-white/70 font-medium text-xs sm:text-right">
-                                NPSN: <strong class="font-mono text-white">{{ $registration->npsn }}</strong>
-                            </div>
+                    <div class="flex items-center gap-2 min-w-0">
+                        <h1 class="font-display text-sm sm:text-base font-extrabold text-deep-slate m-0 truncate leading-tight">
+                            {{ $registration->display_name }}
+                        </h1>
+                        @if($bisaUbahNamaPasukan && !$editingLabelPasukan)
+                            <button type="button"
+                                    wire:click="bukaEditNamaPasukan"
+                                    class="inline-flex items-center gap-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 px-1.5 py-0.5 text-[10px] font-bold transition-colors cursor-pointer shrink-0"
+                                    title="Ubah nama pasukan">
+                                <i class="ti ti-pencil text-xs"></i>
+                                <span class="hidden sm:inline">Ubah Nama</span>
+                            </button>
                         @endif
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
 
-    {{-- ========== MAIN CONTENT PORTAL ========== --}}
-    <div class="container-landing py-6 arena-enter-d1">
-        <div class="max-w-4xl mx-auto flex flex-col gap-5">
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border {{ $sc[0] }}">
+                    <i class="ti {{ $sc[1] }} text-xs"></i>
+                    <span class="hidden sm:inline">{{ $sc[2] }}</span>
+                </span>
+                <div x-data="{ copied: false }" class="hidden sm:block">
+                    <button type="button"
+                            x-on:click="navigator.clipboard.writeText('{{ $portalUrl }}').then(() => { copied = true; setTimeout(() => copied = false, 2000); })"
+                            class="inline-flex items-center gap-1 rounded-lg border border-outline-variant/60 bg-slate-50 hover:bg-slate-100 text-deep-slate px-2.5 py-1.5 text-[11px] font-bold cursor-pointer transition-colors"
+                            title="Salin link portal kontingen">
+                        <i class="ti" :class="copied ? 'ti-check text-emerald-600' : 'ti-link'"></i>
+                        <span x-text="copied ? 'Tersalin' : 'Salin Link'">Salin Link</span>
+                    </button>
+                </div>
+                <a href="{{ event_url($registration->eventner, 'detail') }}"
+                   target="_blank"
+                   class="inline-flex items-center gap-1 rounded-lg border border-outline-variant/60 bg-white hover:bg-slate-50 text-on-surface-variant px-2.5 py-1.5 text-[11px] font-semibold transition-colors"
+                   title="Buka halaman info event utama">
+                    <i class="ti ti-external-link text-xs"></i>
+                    <span class="hidden md:inline">Info Event</span>
+                </a>
+            </div>
+        </div>
+
+        @if($editingLabelPasukan)
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-3">
+                <form wire:submit="simpanNamaPasukan" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-md">
+                    <input type="text"
+                           wire:model="labelPasukanDraft"
+                           placeholder="Misal: Garuda, Regu Inti, A"
+                           maxlength="253"
+                           class="w-full min-w-0 rounded-lg bg-slate-50 border border-outline-variant px-3 py-1.5 text-xs font-semibold text-deep-slate focus:outline-none focus:border-primary">
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="submit" class="rounded-lg bg-primary text-white px-3 py-1.5 text-xs font-bold cursor-pointer">Simpan</button>
+                        <button type="button" wire:click="batalEditNamaPasukan" class="rounded-lg bg-slate-200 text-slate-700 px-3 py-1.5 text-xs font-semibold cursor-pointer">Batal</button>
+                    </div>
+                </form>
+                @error('labelPasukanDraft') <span class="text-red-600 text-[11px] font-semibold block mt-1">{{ $message }}</span> @enderror
+            </div>
+        @endif
+    </header>
+
+    {{-- ========== MAIN PORTAL SHELL (DESKTOP SIDEBAR + KONTEN) ========== --}}
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col md:flex-row gap-6 items-start">
+        {{-- Desktop Left Navigation Rail --}}
+        <aside class="hidden md:flex flex-col gap-1.5 w-60 shrink-0 sticky top-20 bg-white rounded-2xl border border-outline-variant/60 p-3 shadow-2xs">
+            <div class="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Menu Kontingen</div>
+            <button type="button"
+                    @click="activeTab = 'data'; window.scrollTo({ top: 0, behavior: 'smooth' })"
+                    :class="activeTab === 'data' ? 'bg-primary/10 text-primary font-bold' : 'text-on-surface-variant hover:bg-slate-50 font-semibold'"
+                    class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-left cursor-pointer transition-colors">
+                <i class="ti ti-forms text-base"></i>
+                <span>Input Data &amp; Berkas</span>
+            </button>
+            <button type="button"
+                    @click="activeTab = 'bayar'; window.scrollTo({ top: 0, behavior: 'smooth' })"
+                    :class="activeTab === 'bayar' ? 'bg-primary/10 text-primary font-bold' : 'text-on-surface-variant hover:bg-slate-50 font-semibold'"
+                    class="w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs text-left cursor-pointer transition-colors">
+                <span class="flex items-center gap-2.5"><i class="ti ti-wallet text-base"></i> Pembayaran</span>
+                @if($hasUnpaidFee)
+                    <span class="h-2 w-2 rounded-full bg-amber-500" title="Menunggu pelunasan"></span>
+                @endif
+            </button>
+            <button type="button"
+                    @click="activeTab = 'dokumen'; window.scrollTo({ top: 0, behavior: 'smooth' })"
+                    :class="activeTab === 'dokumen' ? 'bg-primary/10 text-primary font-bold' : 'text-on-surface-variant hover:bg-slate-50 font-semibold'"
+                    class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-left cursor-pointer transition-colors">
+                <i class="ti ti-qrcode text-base"></i>
+                <span>QR, Foto DP &amp; Dokumen</span>
+            </button>
+            <button type="button"
+                    @click="activeTab = 'nilai'; window.scrollTo({ top: 0, behavior: 'smooth' })"
+                    :class="activeTab === 'nilai' ? 'bg-primary/10 text-primary font-bold' : 'text-on-surface-variant hover:bg-slate-50 font-semibold'"
+                    class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-left cursor-pointer transition-colors">
+                <i class="ti ti-award text-base"></i>
+                <span>Nilai &amp; Status</span>
+            </button>
+
+            <div class="mt-2 pt-2.5 border-t border-outline-variant/50 px-2.5 text-[11px] text-on-surface-variant space-y-1">
+                <div class="truncate"><strong>Kategori:</strong> {{ $registration->competitionCategory->full_name }}</div>
+                @if($registration->npsn)
+                    <div class="font-mono"><strong>NPSN:</strong> {{ $registration->npsn }}</div>
+                @endif
+            </div>
+        </aside>
+
+        <div class="flex-1 min-w-0 w-full flex flex-col gap-5">
 
             {{-- ========== PEMILIH PASUKAN ==========
                  Satu magic_token dipakai bersama semua pasukan sekolah ini.
@@ -187,6 +211,8 @@
                 </div>
             @endif
 
+            {{-- ========== TAB DOKUMEN: QR DAFTAR ULANG & FOTO POS DP ========== --}}
+            <div x-show="activeTab === 'dokumen'" x-cloak class="flex flex-col gap-5">
             {{-- ========== KARTU QR DAFTAR ULANG ========== --}}
             @if($registration->qr_token && ($registration->is_finalized || $registration->status_berkas === 'Terverifikasi'))
                 @php $portalQrUri = qr_data_uri($registration->qr_token, 8, 'M'); @endphp
@@ -326,7 +352,10 @@
                     </div>
                 </div>
             @endif
+            </div>
 
+            {{-- ========== TAB DATA: TARIK DATA EVENT SEBELUMNYA ========== --}}
+            <div x-show="activeTab === 'data'" x-cloak>
             {{-- ========== TARIK DATA EVENT SEBELUMNYA ========== --}}
             @if(!$registration->is_finalized && $registration->status_berkas !== 'Terverifikasi' && $this->previousRegistrations->isNotEmpty())
                 <div class="rounded-2xl border border-primary/25 bg-primary/5 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -353,7 +382,10 @@
                     </button>
                 </div>
             @endif
+            </div>
 
+            {{-- ========== TAB DOKUMEN: DOKUMEN & UNDUHAN ========== --}}
+            <div x-show="activeTab === 'dokumen'" x-cloak class="flex flex-col gap-5">
             {{-- ========== DOKUMEN & UNDUHAN ==========
                  Tiga berkas yang dulu tersebar di kartu sertifikat, kotak
                  pembayaran, dan tabel data terverifikasi kini satu kartu.
@@ -574,6 +606,10 @@
                 </div>
             @endif
 
+            </div>
+
+            {{-- ========== TAB NILAI & STATUS ========== --}}
+            <div x-show="activeTab === 'nilai'" x-cloak class="flex flex-col gap-5">
             {{-- ========== EVALUASI & CATATAN SUARA DEWAN JURI ========== --}}
             @if($this->judgeNotes->isNotEmpty())
                 <div class="surface-card p-6">
@@ -716,7 +752,10 @@
                     </div>
                 </div>
             </div>
+            </div>
 
+            {{-- ========== TAB PEMBAYARAN ========== --}}
+            <div x-show="activeTab === 'bayar'" x-cloak class="flex flex-col gap-5">
             {{-- Payment Section --}}
             @if($registration->total_fee > 0 || $registration->payment_status === 'unpaid' || $registration->payment_status === 'pending_verification' || $registration->payment_status === 'dp_paid')
                 <div class="surface-card overflow-hidden border-t-4 border-t-emerald-500">
@@ -931,8 +970,19 @@
                         @endif
                     </div>
                 </div>
+            @else
+                <div class="surface-card p-6 text-center">
+                    <div class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 mb-3">
+                        <i class="ti ti-circle-check text-2xl"></i>
+                    </div>
+                    <h3 class="font-display text-base font-bold text-deep-slate mb-1">Tidak Ada Tagihan Pembayaran</h3>
+                    <p class="text-xs text-on-surface-variant mb-0">Pendaftaran kategori ini gratis atau pembayaran Anda sudah selesai diverifikasi.</p>
+                </div>
             @endif
+            </div>
 
+            {{-- ========== TAB DATA: FORM INPUT & BERKAS ========== --}}
+            <div x-show="activeTab === 'data'" x-cloak class="flex flex-col gap-5">
             {{-- BOOKING STATE: TM Info Box --}}
             @if($registration->status_berkas === 'booking')
                 <div class="surface-card p-5 border border-primary/20">
@@ -1727,6 +1777,7 @@
                 @endif
                 @endif
             @endif
+            </div>
 
         </div>
     </div>
@@ -1919,4 +1970,46 @@
             </div>
         </div>
     @endif
+
+    {{-- ========== DEDICATED MOBILE BOTTOM BAR PORTAL KONTINGEN ========== --}}
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-outline-variant/60 shadow-[0_-6px_24px_rgba(15,23,42,0.08)]"
+         style="padding-bottom: env(safe-area-inset-bottom);" aria-label="Navigasi Portal Kontingen">
+        <div class="grid grid-cols-4 h-16">
+            <button type="button"
+                    @click="activeTab = 'data'; window.scrollTo({ top: 0, behavior: 'smooth' })"
+                    :class="activeTab === 'data' ? 'text-primary' : 'text-on-surface-variant'"
+                    class="relative flex flex-col items-center justify-center gap-1 px-1 cursor-pointer transition-colors">
+                <span x-show="activeTab === 'data'" class="absolute top-0 left-1/2 -translate-x-1/2 h-[3px] w-8 rounded-b-full bg-primary"></span>
+                <i class="ti ti-forms text-xl"></i>
+                <span class="text-[10px] font-bold leading-none">Input Data</span>
+            </button>
+            <button type="button"
+                    @click="activeTab = 'bayar'; window.scrollTo({ top: 0, behavior: 'smooth' })"
+                    :class="activeTab === 'bayar' ? 'text-primary' : 'text-on-surface-variant'"
+                    class="relative flex flex-col items-center justify-center gap-1 px-1 cursor-pointer transition-colors">
+                <span x-show="activeTab === 'bayar'" class="absolute top-0 left-1/2 -translate-x-1/2 h-[3px] w-8 rounded-b-full bg-primary"></span>
+                @if($hasUnpaidFee)
+                    <span class="absolute top-2.5 right-[24%] h-2 w-2 rounded-full bg-amber-500"></span>
+                @endif
+                <i class="ti ti-wallet text-xl"></i>
+                <span class="text-[10px] font-bold leading-none">Bayar</span>
+            </button>
+            <button type="button"
+                    @click="activeTab = 'dokumen'; window.scrollTo({ top: 0, behavior: 'smooth' })"
+                    :class="activeTab === 'dokumen' ? 'text-primary' : 'text-on-surface-variant'"
+                    class="relative flex flex-col items-center justify-center gap-1 px-1 cursor-pointer transition-colors">
+                <span x-show="activeTab === 'dokumen'" class="absolute top-0 left-1/2 -translate-x-1/2 h-[3px] w-8 rounded-b-full bg-primary"></span>
+                <i class="ti ti-qrcode text-xl"></i>
+                <span class="text-[10px] font-bold leading-none">Dokumen</span>
+            </button>
+            <button type="button"
+                    @click="activeTab = 'nilai'; window.scrollTo({ top: 0, behavior: 'smooth' })"
+                    :class="activeTab === 'nilai' ? 'text-primary' : 'text-on-surface-variant'"
+                    class="relative flex flex-col items-center justify-center gap-1 px-1 cursor-pointer transition-colors">
+                <span x-show="activeTab === 'nilai'" class="absolute top-0 left-1/2 -translate-x-1/2 h-[3px] w-8 rounded-b-full bg-primary"></span>
+                <i class="ti ti-award text-xl"></i>
+                <span class="text-[10px] font-bold leading-none">Nilai</span>
+            </button>
+        </div>
+    </nav>
 </div>

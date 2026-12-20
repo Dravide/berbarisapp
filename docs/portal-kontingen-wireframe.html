@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wireframe Portal Kontingen (/reg/{token}) — Terpisah dari Landing Event</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --primary: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --success: #059669;
+            --success-soft: #ecfdf5;
+            --warning: #d97706;
+            --warning-soft: #fffbeb;
+            --danger: #dc2626;
+            --radius: 14px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            background: #e2e8f0;
+            color: var(--ink);
+            min-height: 100vh;
+            padding: 20px 16px 48px;
+        }
+
+        /* Wireframe Control Toolbar */
+        .wf-toolbar {
+            max-width: 1120px;
+            margin: 0 auto 20px;
+            background: #0f172a;
+            color: #fff;
+            padding: 14px 18px;
+            border-radius: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .wf-toolbar h1 {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+        }
+        .wf-toolbar p {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+        .wf-device-toggle {
+            display: inline-flex;
+            background: #1e293b;
+            padding: 4px;
+            border-radius: 10px;
+            gap: 4px;
+        }
+        .wf-device-btn {
+            border: 0;
+            background: transparent;
+            color: #cbd5e1;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 7px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .wf-device-btn.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* Preview Frame */
+        .preview-stage {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .app-frame {
+            width: 100%;
+            max-width: 412px;
+            min-height: 780px;
+            background: var(--bg);
+            border-radius: 28px;
+            border: 8px solid #0f172a;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: max-width 0.25s ease, border-radius 0.25s ease;
+        }
+        .app-frame.desktop-mode {
+            max-width: 1120px;
+            min-height: 720px;
+            border-radius: 16px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 18px 48px rgba(15, 23, 42, 0.12);
+        }
+
+        /* Portal Top App Bar (Separate from Event Landing!) */
+        .portal-topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+        .portal-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .portal-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #0f172a;
+            color: #fbbf24;
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-weight: 800;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .portal-brand-text { min-width: 0; }
+        .portal-event-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .portal-school-name {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--ink);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .portal-topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--warning-soft);
+            color: var(--warning);
+            border: 1px solid #fde68a;
+        }
+        .status-pill.verified {
+            background: var(--success-soft);
+            color: var(--success);
+            border-color: #a7f3d0;
+        }
+        .btn-back-event {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted);
+            text-decoration: none;
+            padding: 5px 9px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface-soft);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Progress Strip */
+        .progress-strip {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .progress-bar-wrap {
+            flex: 1;
+            height: 7px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            width: 75%;
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb, #10b981);
+            border-radius: 999px;
+        }
+        .progress-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--ink);
+            white-space: nowrap;
+        }
+
+        /* Body Layout (Sidebar on Desktop, Stack on Mobile) */
+        .portal-body {
+            flex: 1;
+            display: flex;
+            min-height: 0;
+        }
+        .desktop-sidebar {
+            display: none;
+            width: 240px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 16px 12px;
+            flex-direction: column;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .app-frame.desktop-mode .desktop-sidebar {
+            display: flex;
+        }
+        .sidebar-nav-btn {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            text-align: left;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .sidebar-nav-btn:hover { background: var(--surface-soft); color: var(--ink); }
+        .sidebar-nav-btn.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-weight: 700;
+        }
+        .sidebar-nav-btn .badge-mini {
+            margin-left: auto;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        /* Main Scroll Area */
+        .portal-main {
+            flex: 1;
+            padding: 14px 14px 92px;
+            overflow-y: auto;
+        }
+        .app-frame.desktop-mode .portal-main {
+            padding: 22px 26px 32px;
+        }
+
+        /* Pasukan Switcher */
+        .pasukan-switcher {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 14px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+        }
+        .pasukan-chip {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--muted);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .pasukan-chip.active {
+            background: var(--ink);
+            color: #fff;
+            border-color: var(--ink);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .card-title {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .card-sub {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        /* Checklist */
+        .checklist { display: flex; flex-direction: column; gap: 8px; }
+        .check-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface-soft);
+            cursor: pointer;
+        }
+        .check-left { display: flex; align-items: center; gap: 10px; }
+        .check-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+        }
+        .check-icon.done { background: var(--success-soft); color: var(--success); }
+        .check-icon.todo { background: var(--warning-soft); color: var(--warning); }
+        .check-title { font-size: 12.5px; font-weight: 700; }
+        .check-meta { font-size: 11px; color: var(--muted); }
+
+        /* Reuse Banner */
+        .reuse-banner {
+            background: var(--primary-soft);
+            border: 1px dashed #93c5fd;
+            border-radius: var(--radius);
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .reuse-banner strong { font-size: 12.5px; display: block; color: #1e3a8a; }
+        .reuse-banner span { font-size: 11px; color: #3b82f6; }
+
+        /* Buttons */
+        .btn {
+            border: 0;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-dark { background: var(--ink); color: #fff; }
+        .btn-outline { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+        .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
+        .btn-full { width: 100%; padding: 11px; font-size: 13px; }
+
+        /* Member List */
+        .member-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 10px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+        .avatar-box {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #e2e8f0;
+            color: #475569;
+            font-weight: 800;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* File Upload Slot */
+        .upload-slot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+        .upload-slot.missing {
+            border-style: dashed;
+            border-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        /* QR Card */
+        .qr-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 18px 14px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--surface-soft);
+            margin-bottom: 12px;
+        }
+        .qr-placeholder {
+            width: 132px;
+            height: 132px;
+            border-radius: 12px;
+            background: #fff;
+            border: 2px solid var(--ink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 56px;
+            color: var(--ink);
+            margin-bottom: 10px;
+        }
+
+        /* Grid on Desktop */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        .app-frame.desktop-mode .grid-2 {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        /* Tab Panels */
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* Dedicated Bottom Navigation Bar (Mobile Only) */
+        .portal-bottom-nav {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            padding: 6px 6px 10px;
+            z-index: 30;
+            box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.06);
+        }
+        .app-frame.desktop-mode .portal-bottom-nav {
+            display: none;
+        }
+        .bnav-item {
+            border: 0;
+            background: transparent;
+            font-family: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 6px 4px;
+            border-radius: 10px;
+            color: var(--muted);
+            cursor: pointer;
+            position: relative;
+        }
+        .bnav-item i { font-size: 20px; }
+        .bnav-item span { font-size: 10.5px; font-weight: 700; }
+        .bnav-item.active {
+            color: var(--primary);
+            background: var(--primary-soft);
+        }
+        .bnav-dot {
+            position: absolute;
+            top: 5px;
+            right: 22%;
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: var(--warning);
+        }
+
+        /* Annotation Legend */
+        .wf-notes {
+            max-width: 1120px;
+            margin: 22px auto 0;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+        }
+        .wf-note h3 {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 4px;
+            color: var(--ink);
+        }
+        .wf-note p {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wf-toolbar">
+        <div>
+            <h1>Wireframe Portal Kontingen (/reg/{token}/{pasukan})</h1>
+            <p>Layout terpisah dari Landing Event utama — fokus input data, upload berkas, dan bottom bar khusus kontingen.</p>
+        </div>
+        <div class="wf-device-toggle">
+            <button type="button" class="wf-device-btn active" onclick="setDevice('mobile', this)">
+                <i class="ti ti-device-mobile"></i> Mobile (HP)
+            </button>
+            <button type="button" class="wf-device-btn" onclick="setDevice('desktop', this)">
+                <i class="ti ti-device-desktop"></i> Desktop
+            </button>
+        </div>
+    </div>
+
+    <div class="preview-stage">
+        <div class="app-frame" id="appFrame">
+
+            <!-- TOP BAR KHUSUS PORTAL (BUKAN NAVBAR LANDING EVENT) -->
+            <header class="portal-topbar">
+                <div class="portal-brand">
+                    <div class="portal-logo">PB</div>
+                    <div class="portal-brand-text">
+                        <div class="portal-event-label">Portal Kontingen • LKBB 2026</div>
+                        <div class="portal-school-name">SMAN 1 Ciamis — Pasukan A</div>
+                    </div>
+                </div>
+                <div class="portal-topbar-actions">
+                    <span class="status-pill"><i class="ti ti-clock"></i> Draft</span>
+                    <a href="#" class="btn-back-event" onclick="return false;" title="Kembali ke laman info event">
+                        <i class="ti ti-external-link"></i> Info Event
+                    </a>
+                </div>
+            </header>
+
+            <!-- PROGRESS BAR KELENGKAPAN -->
+            <div class="progress-strip">
+                <span class="progress-label">Kelengkapan 75%</span>
+                <div class="progress-bar-wrap">
+                    <div class="progress-bar-fill"></div>
+                </div>
+                <span style="font-size:11px; color:#d97706; font-weight:700;">1 berkas kurang</span>
+            </div>
+
+            <div class="portal-body">
+                <!-- SIDEBAR KHUSUS DESKTOP -->
+                <aside class="desktop-sidebar">
+                    <button type="button" class="sidebar-nav-btn active" data-tab="ringkasan" onclick="switchTab('ringkasan')">
+                        <i class="ti ti-layout-dashboard"></i> Ringkasan
+                    </button>
+                    <button type="button" class="sidebar-nav-btn" data-tab="pasukan" onclick="switchTab('pasukan')">
+                        <i class="ti ti-users"></i> Data Pasukan
+                    </button>
+                    <button type="button" class="sidebar-nav-btn" data-tab="berkas" onclick="switchTab('berkas')">
+                        <i class="ti ti-file-upload"></i> Berkas &amp; Bayar
+                        <span class="badge-mini">1</span>
+                    </button>
+                    <button type="button" class="sidebar-nav-btn" data-tab="dokumen" onclick="switchTab('dokumen')">
+                        <i class="ti ti-qrcode"></i> QR, Foto &amp; Nilai
+                    </button>
+                </aside>
+
+                <!-- KONTEN UTAMA -->
+                <main class="portal-main">
+
+                    <!-- SWITCHER PASUKAN -->
+                    <div class="pasukan-switcher">
+                        <button type="button" class="pasukan-chip active">Pasukan A (SMA)</button>
+                        <button type="button" class="pasukan-chip">Pasukan B (SMA)</button>
+                    </div>
+
+                    <!-- TAB 1: RINGKASAN -->
+                    <section class="tab-panel active" id="tab-ringkasan">
+                        <div class="reuse-banner">
+                            <div>
+                                <strong>Pernah ikut lomba sebelumnya?</strong>
+                                <span>Tarik otomatis Logo, Pelatih, Danton &amp; Anggota (+ Foto)</span>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm"><i class="ti ti-download"></i> Tarik Data</button>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title"><i class="ti ti-checklist"></i> Checklist Pendaftaran</div>
+                                    <div class="card-sub">Ketuk item untuk langsung melengkapi data</div>
+                                </div>
+                            </div>
+                            <div class="checklist">
+                                <div class="check-item" onclick="switchTab('pasukan')">
+                                    <div class="check-left">
+                                        <span class="check-icon done"><i class="ti ti-check"></i></span>
+                                        <div>
+                                            <div class="check-title">Identitas, Pelatih &amp; Danton</div>
+                                            <div class="check-meta">Logo &amp; foto danton sudah terisi</div>
+                                        </div>
+                                    </div>
+                                    <i class="ti ti-chevron-right" style="color:#94a3b8;"></i>
+                                </div>
+                                <div class="check-item" onclick="switchTab('pasukan')">
+                                    <div class="check-left">
+                                        <span class="check-icon done"><i class="ti ti-check"></i></span>
+                                        <div>
+                                            <div class="check-title">Daftar Anggota Pasukan</div>
+                                            <div class="check-meta">15 anggota + foto terdaftar</div>
+                                        </div>
+                                    </div>
+                                    <i class="ti ti-chevron-right" style="color:#94a3b8;"></i>
+                                </div>
+                                <div class="check-item" onclick="switchTab('berkas')">
+                                    <div class="check-left">
+                                        <span class="check-icon todo"><i class="ti ti-alert-circle"></i></span>
+                                        <div>
+                                            <div class="check-title">Upload Berkas &amp; Pembayaran</div>
+                                            <div class="check-meta" style="color:#d97706;">Surat Tugas belum diunggah</div>
+                                        </div>
+                                    </div>
+                                    <i class="ti ti-chevron-right" style="color:#94a3b8;"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title"><i class="ti ti-lock-check"></i> Finalisasi Data Pasukan</div>
+                            </div>
+                            <p style="font-size:12px; color:#64748b; margin-bottom:12px; line-height:1.5;">
+                                Setelah semua data dan berkas lengkap, klik tombol di bawah agar panitia segera melakukan verifikasi.
+                            </p>
+                            <button type="button" class="btn btn-dark btn-full">
+                                <i class="ti ti-send"></i> Finalisasi &amp; Kirim ke Panitia
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- TAB 2: DATA PASUKAN -->
+                    <section class="tab-panel" id="tab-pasukan">
+                        <div class="grid-2">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="card-title"><i class="ti ti-school"></i> Identitas &amp; Pelatih</div>
+                                    <button type="button" class="btn btn-outline btn-sm"><i class="ti ti-pencil"></i> Edit</button>
+                                </div>
+                                <div style="font-size:12px; line-height:1.7; color:#334155;">
+                                    <div><strong>Sekolah:</strong> SMAN 1 Ciamis</div>
+                                    <div><strong>Kategori:</strong> LOBB — SMA/SMK/MA</div>
+                                    <div><strong>Pelatih:</strong> Budi Santoso (0812-xxxx-xxxx)</div>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="card-title"><i class="ti ti-user-star"></i> Data Danton</div>
+                                    <button type="button" class="btn btn-outline btn-sm"><i class="ti ti-pencil"></i> Edit</button>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <div class="avatar-box">DN</div>
+                                    <div style="font-size:12px;">
+                                        <div style="font-weight:700;">Raka Pratama</div>
+                                        <div style="color:#64748b; font-size:11px;">NISN: 0081234567 • Foto tersimpan</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title"><i class="ti ti-users"></i> Anggota Pasukan (15 Orang)</div>
+                                    <div class="card-sub">Tambah/edit nama, NISN, dan foto siswa untuk absensi DP 2</div>
+                                </div>
+                                <button type="button" class="btn btn-primary btn-sm"><i class="ti ti-plus"></i> Tambah</button>
+                            </div>
+                            <div class="member-row">
+                                <div class="avatar-box">01</div>
+                                <div style="flex:1;">
+                                    <div style="font-size:12.5px; font-weight:700;">Ahmad Fauzi</div>
+                                    <div style="font-size:11px; color:#64748b;">NISN: 0081112233 • Foto OK</div>
+                                </div>
+                                <button type="button" class="btn btn-outline btn-sm"><i class="ti ti-pencil"></i></button>
+                            </div>
+                            <div class="member-row">
+                                <div class="avatar-box">02</div>
+                                <div style="flex:1;">
+                                    <div style="font-size:12.5px; font-weight:700;">Nadia Putri</div>
+                                    <div style="font-size:11px; color:#64748b;">NISN: 0081112244 • Foto OK</div>
+                                </div>
+                                <button type="button" class="btn btn-outline btn-sm"><i class="ti ti-pencil"></i></button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- TAB 3: BERKAS & PEMBAYARAN -->
+                    <section class="tab-panel" id="tab-berkas">
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title"><i class="ti ti-file-upload"></i> Persyaratan Berkas</div>
+                                    <div class="card-sub">Unggah berkas PDF / JPG sesuai ketentuan event</div>
+                                </div>
+                            </div>
+                            <div class="upload-slot missing">
+                                <div>
+                                    <div style="font-size:12.5px; font-weight:700;">Surat Tugas Sekolah <span style="color:#dc2626;">*</span></div>
+                                    <div style="font-size:11px; color:#b45309;">Belum diunggah</div>
+                                </div>
+                                <button type="button" class="btn btn-primary btn-sm"><i class="ti ti-upload"></i> Upload</button>
+                            </div>
+                            <div class="upload-slot">
+                                <div>
+                                    <div style="font-size:12.5px; font-weight:700;">Kartu Pelajar Kolektif</div>
+                                    <div style="font-size:11px; color:#059669;"><i class="ti ti-circle-check"></i> Sudah diunggah</div>
+                                </div>
+                                <button type="button" class="btn btn-outline btn-sm">Ganti</button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title"><i class="ti ti-wallet"></i> Pembayaran Pendaftaran</div>
+                                    <div class="card-sub">Tagihan: Rp 350.000 • Lunas</div>
+                                </div>
+                                <span class="status-pill verified">Lunas</span>
+                            </div>
+                            <button type="button" class="btn btn-outline btn-full">
+                                <i class="ti ti-receipt"></i> Lihat Riwayat &amp; Upload Bukti Transfer
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- TAB 4: DOKUMEN, QR, FOTO DP & NILAI -->
+                    <section class="tab-panel" id="tab-dokumen">
+                        <div class="grid-2">
+                            <div class="qr-box">
+                                <div class="qr-placeholder"><i class="ti ti-qrcode"></i></div>
+                                <div style="font-size:13px; font-weight:800;">QR Daftar Ulang &amp; Pos DP</div>
+                                <div style="font-size:11px; color:#64748b; margin-top:2px;">Tunjukkan ke panitia saat daftar ulang &amp; DP 1/2</div>
+                                <div style="margin-top:8px; font-family:monospace; font-size:11px; background:#fff; border:1px solid #cbd5e1; padding:4px 10px; border-radius:8px;">
+                                    QR-451-SMAN1CMS
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="card-title"><i class="ti ti-download"></i> Unduh Dokumen Resmi</div>
+                                </div>
+                                <div style="display:flex; flex-direction:column; gap:8px;">
+                                    <button type="button" class="btn btn-outline btn-full" style="justify-content:space-between;">
+                                        <span><i class="ti ti-file-type-pdf"></i> Formulir Pendaftaran (PDF)</span>
+                                        <i class="ti ti-download"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline btn-full" style="justify-content:space-between;">
+                                        <span><i class="ti ti-file-invoice"></i> Kwitansi / Invoice</span>
+                                        <i class="ti ti-download"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline btn-full" style="justify-content:space-between;">
+                                        <span><i class="ti ti-certificate"></i> E-Sertifikat Peserta</span>
+                                        <i class="ti ti-download"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title"><i class="ti ti-camera"></i> Dokumentasi DP 1 &amp; Absensi DP 2</div>
+                                <span class="status-pill verified">Selesai</span>
+                            </div>
+                            <p style="font-size:12px; color:#64748b;">
+                                Foto pasukan dari Pos DP 1 (plus tombol unduh foto) dan ringkasan kehadiran DP 2 tampil rapi di tab ini.
+                            </p>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title"><i class="ti ti-award"></i> Evaluasi &amp; Nilai Dewan Juri</div>
+                            </div>
+                            <p style="font-size:12px; color:#64748b;">
+                                Rekap nilai &amp; catatan suara juri tampil di sini setelah penilaian dipublikasikan.
+                            </p>
+                        </div>
+                    </section>
+
+                </main>
+            </div>
+
+            <!-- BOTTOM NAVIGATION BAR KHUSUS PORTAL KONTINGEN (MOBILE) -->
+            <nav class="portal-bottom-nav" aria-label="Navigasi Portal Kontingen">
+                <button type="button" class="bnav-item active" data-tab="ringkasan" onclick="switchTab('ringkasan')">
+                    <i class="ti ti-layout-dashboard"></i>
+                    <span>Ringkasan</span>
+                </button>
+                <button type="button" class="bnav-item" data-tab="pasukan" onclick="switchTab('pasukan')">
+                    <i class="ti ti-users"></i>
+                    <span>Pasukan</span>
+                </button>
+                <button type="button" class="bnav-item" data-tab="berkas" onclick="switchTab('berkas')">
+                    <span class="bnav-dot" title="Ada berkas belum diunggah"></span>
+                    <i class="ti ti-file-upload"></i>
+                    <span>Berkas</span>
+                </button>
+                <button type="button" class="bnav-item" data-tab="dokumen" onclick="switchTab('dokumen')">
+                    <i class="ti ti-qrcode"></i>
+                    <span>Dokumen</span>
+                </button>
+            </nav>
+
+        </div>
+    </div>
+
+    <div class="wf-notes">
+        <div class="wf-note">
+            <h3>1. Layout Terpisah (layouts.portal)</h3>
+            <p>Tidak lagi memakai <code>layouts.frontend</code> (tanpa navbar landing event, tanpa footer besar, tanpa menu Vote/Tiket/Rundown).</p>
+        </div>
+        <div class="wf-note">
+            <h3>2. Top Bar Fokus Identitas</h3>
+            <p>Menampilkan nama sekolah/pasukan aktif, badge status verifikasi, progress bar kelengkapan, dan 1 tombol kecil ke Info Event.</p>
+        </div>
+        <div class="wf-note">
+            <h3>3. Bottom Bar Khusus Kontingen</h3>
+            <p>4 tab khusus tugas kontingen di HP: <strong>Ringkasan</strong>, <strong>Pasukan</strong>, <strong>Berkas</strong> (dengan titik notif jika kurang), dan <strong>Dokumen &amp; QR</strong>.</p>
+        </div>
+        <div class="wf-note">
+            <h3>4. Adaptif Desktop &amp; HP</h3>
+            <p>Di HP memakai bottom bar sticky; di Desktop otomatis menjadi sidebar navigasi kiri agar input tabel anggota &amp; upload berkas lebih lega.</p>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+
+            document.querySelectorAll('[data-tab]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
+        }
+
+        function setDevice(mode, btn) {
+            const frame = document.getElementById('appFrame');
+            frame.classList.toggle('desktop-mode', mode === 'desktop');
+            document.querySelectorAll('.wf-device-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+    </script>
+</body>
+</html>

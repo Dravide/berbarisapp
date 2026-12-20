@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 
-#[Layout('layouts.frontend')]
+#[Layout('layouts.portal')]
 class Registration extends Component
 {
     use WithFileUploads;
