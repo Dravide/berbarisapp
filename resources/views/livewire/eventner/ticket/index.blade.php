@@ -169,6 +169,9 @@
         <div class="card-header bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
             <h5 class="mb-0 fw-semibold"><i class="ti ti-ticket me-2"></i>Daftar Tiket</h5>
             <div class="d-flex gap-2">
+                <a href="{{ route('eventner.handover.berita-acara-pdf') }}" class="btn btn-sm btn-outline-primary">
+                    <i class="ti ti-file-certificate me-1"></i> Berita Acara Serah Terima
+                </a>
                 <a href="{{ route('eventner.tickets.csv', [
                     'search' => $search,
                     'filterStatus' => $filterStatus,

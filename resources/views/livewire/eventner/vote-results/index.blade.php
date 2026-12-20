@@ -68,6 +68,9 @@
                     <a href="{{ route('eventner.vote-results.pdf') }}" class="btn btn-danger btn-sm rounded-pill px-3">
                         <i class="ti ti-file-type-pdf me-1"></i> Rekap PDF
                     </a>
+                    <a href="{{ route('eventner.handover.berita-acara-pdf') }}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                        <i class="ti ti-file-certificate me-1"></i> Berita Acara Serah Terima
+                    </a>
                 </div>
             </div>
 
