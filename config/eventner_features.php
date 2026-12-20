@@ -82,4 +82,8 @@ return [
         'label' => 'Sertifikat',
         'locked_free' => true,
     ],
+    'fcm_broadcast' => [
+        'label' => 'Kirim Notifikasi Push (FCM)',
+        'locked_free' => true,
+    ],
 ];

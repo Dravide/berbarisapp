@@ -29,9 +29,32 @@ class PricingSettings extends Component
     // [key => bool] fitur premium yang masuk paket (hanya relevan untuk paket berbayar)
     public array $plan_features = [];
 
+    // Pengaturan batas minimum harga & kuota broadcast global (Admin-only)
+    public $min_vote_price = 0;
+    public $min_ticket_price = 0;
+    public $fcm_daily_limit = 0;
+
     public function mount()
     {
         $this->loadFeatureDefaults();
+        $this->min_vote_price = (int) Setting::get('min_vote_price', 0);
+        $this->min_ticket_price = (int) Setting::get('min_ticket_price', 0);
+        $this->fcm_daily_limit = (int) Setting::get('fcm_daily_limit', 0);
+    }
+
+    public function saveGlobalLimits()
+    {
+        $this->validate([
+            'min_vote_price' => 'required|integer|min:0',
+            'min_ticket_price' => 'required|integer|min:0',
+            'fcm_daily_limit' => 'required|integer|min:0|max:500',
+        ]);
+
+        Setting::set('min_vote_price', (int) $this->min_vote_price);
+        Setting::set('min_ticket_price', (int) $this->min_ticket_price);
+        Setting::set('fcm_daily_limit', (int) $this->fcm_daily_limit);
+
+        session()->flash('success', 'Batas harga minimum & kuota broadcast FCM berhasil disimpan.');
     }
 
     private function loadFeatureDefaults(): void

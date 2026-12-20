@@ -3,6 +3,7 @@
 namespace App\Livewire\Eventner\VoteSettings;
 
 use App\Models\OverlaySetting;
+use App\Models\Setting;
 use App\Traits\FeatureGatedComponent;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
@@ -49,19 +50,24 @@ class Index extends Component
      */
     public function rules(): array
     {
+        $minVotePrice = max(0, (int) Setting::get('min_vote_price', 0));
+
         return [
-            'vote_price' => 'required|numeric|min:0',
+            'vote_price' => 'required|numeric|min:' . $minVotePrice,
             'vote_max_per_order' => 'required|integer|min:1|max:100000',
         ];
     }
 
     public function messages(): array
     {
+        $minVotePrice = max(0, (int) Setting::get('min_vote_price', 0));
+
         return [
             'vote_max_per_order.required' => 'Batas jumlah vote per transaksi wajib diisi.',
             'vote_max_per_order.min' => 'Batas jumlah vote minimal 1.',
             'vote_max_per_order.max' => 'Batas jumlah vote maksimal 100.000 — di atas itu nominal QRIS satu transaksi jadi tidak masuk akal.',
             'vote_price.required' => 'Harga per vote wajib diisi.',
+            'vote_price.min' => 'Harga per vote minimal Rp ' . number_format($minVotePrice, 0, ',', '.') . ' sesuai kebijakan platform.',
         ];
     }
 

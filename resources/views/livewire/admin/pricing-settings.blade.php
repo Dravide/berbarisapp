@@ -143,6 +143,42 @@
         </div>
     </div>
 
+    {{-- Pengaturan Batas Harga Minimum & Kuota Global --}}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="card-title fw-semibold mb-0"><i class="ti ti-shield-lock me-1 text-primary"></i> Batas Harga Minimum &amp; Kuota Broadcast Global</h5>
+                    <p class="text-muted fs-3 mb-0 mt-1">Aturan global yang membatasi pengaturan harga vote, harga tiket, dan kuota kirim notifikasi push (FCM) oleh Eventner.</p>
+                </div>
+                <div class="card-body">
+                    <form wire:submit="saveGlobalLimits" class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Harga Minimum Vote (Rp)</label>
+                            <input type="number" min="0" class="form-control" wire:model="min_vote_price" placeholder="0">
+                            <div class="form-text">0 = tidak dibatasi. Eventner tidak bisa pasang harga vote di bawah angka ini.</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Harga Minimum Tiket (Rp)</label>
+                            <input type="number" min="0" class="form-control" wire:model="min_ticket_price" placeholder="0">
+                            <div class="form-text">0 = boleh gratis. Berlaku untuk harga tiket default event.</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Batas Broadcast FCM / Hari</label>
+                            <input type="number" min="0" max="500" class="form-control" wire:model="fcm_daily_limit" placeholder="0">
+                            <div class="form-text">0 = tanpa batas. Membatasi jumlah kirim push notification per event per hari.</div>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="saveGlobalLimits">
+                                <i class="ti ti-device-floppy me-1"></i> Simpan Batas Global
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     {{-- Modal form paket --}}
     @if($showModal)
         <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,.5);">

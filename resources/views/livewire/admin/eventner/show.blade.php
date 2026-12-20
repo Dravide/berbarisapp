@@ -606,6 +606,99 @@
                         </div>
                     </div>
 
+                    <!-- Rekonsiliasi Transaksi Vote & Tiket (Admin) -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <h5 class="card-title fw-semibold mb-0"><i class="ti ti-refresh me-1 text-primary"></i> Rekonsiliasi Vote &amp; Tiket</h5>
+                            <button type="button" class="btn btn-sm btn-warning" wire:click="syncPendingTransactions" wire:loading.attr="disabled" wire:target="syncPendingTransactions">
+                                <i class="ti ti-refresh me-1" wire:loading.remove wire:target="syncPendingTransactions"></i>
+                                <span wire:loading.remove wire:target="syncPendingTransactions">Sinkron AutoGoPay</span>
+                                <span wire:loading wire:target="syncPendingTransactions">Mengecek...</span>
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-2 text-center mb-2">
+                                <div class="col-6">
+                                    <div class="p-2 rounded border bg-light">
+                                        <div class="text-muted fs-2">Vote PAID ({{ $votePaidCount }} trx)</div>
+                                        <div class="fw-bold text-primary">Rp {{ number_format((int) $totalRevenue, 0, ',', '.') }}</div>
+                                        <div class="fs-2 {{ $votePendingCount > 0 ? 'text-warning fw-semibold' : 'text-muted' }}">{{ $votePendingCount }} PENDING/EXP</div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="p-2 rounded border bg-light">
+                                        <div class="text-muted fs-2">Tiket PAID ({{ $ticketPaidCount }} order)</div>
+                                        <div class="fw-bold text-success">Rp {{ number_format($ticketRevenue, 0, ',', '.') }}</div>
+                                        <div class="fs-2 {{ $ticketPendingCount > 0 ? 'text-warning fw-semibold' : 'text-muted' }}">{{ $ticketPendingCount }} PENDING/EXP</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Berita Acara Serah Terima & Potongan (Admin-only) -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <h5 class="card-title fw-semibold mb-0"><i class="ti ti-file-certificate me-1 text-primary"></i> Berita Acara Serah Terima</h5>
+                            <a href="{{ route('admin.eventner.berita-acara-pdf', $eventner->id) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="ti ti-download me-1"></i> Unduh PDF
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            <form wire:submit="saveHandoverSettings">
+                                <div class="mb-2">
+                                    <label class="form-label fs-2 fw-semibold mb-1">Potongan Pajak</label>
+                                    <div class="row g-2">
+                                        <div class="col-12">
+                                            <input type="text" class="form-control form-control-sm" wire:model="handover_tax_label" placeholder="Label Pajak">
+                                        </div>
+                                        <div class="col-5">
+                                            <select class="form-select form-select-sm" wire:model="handover_tax_type">
+                                                <option value="percent">Persen (%)</option>
+                                                <option value="nominal">Nominal (Rp)</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-7">
+                                            <input type="number" step="0.01" min="0" class="form-control form-control-sm" wire:model="handover_tax_value">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-2">
+                                    <label class="form-label fs-2 fw-semibold mb-1">Potongan Aplikasi (Berbaris.app)</label>
+                                    <div class="row g-2">
+                                        <div class="col-12">
+                                            <input type="text" class="form-control form-control-sm" wire:model="handover_app_fee_label" placeholder="Label Potongan Aplikasi">
+                                        </div>
+                                        <div class="col-5">
+                                            <select class="form-select form-select-sm" wire:model="handover_app_fee_type">
+                                                <option value="percent">Persen (%)</option>
+                                                <option value="nominal">Nominal (Rp)</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-7">
+                                            <input type="number" step="0.01" min="0" class="form-control form-control-sm" wire:model="handover_app_fee_value">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-2">
+                                    <label class="form-label fs-2 fw-semibold mb-1">Penanda Tangan Pihak Pertama</label>
+                                    <input type="text" class="form-control form-control-sm" wire:model="handover_first_party_name">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fs-2 fw-semibold mb-1">Catatan Berita Acara (Opsional)</label>
+                                    <textarea rows="2" class="form-control form-control-sm" wire:model="handover_notes" placeholder="Catatan settlement / rekening..."></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-sm w-100" wire:loading.attr="disabled" wire:target="saveHandoverSettings">
+                                    <i class="ti ti-device-floppy me-1"></i> Simpan Potongan Resmi
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
                     <!-- Social Links -->
                     <div class="card">
                         <div class="card-header bg-white">

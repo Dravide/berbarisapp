@@ -77,6 +77,14 @@ class Eventner extends Model
         'panitia_token',
         'panitia_pin',
         'active_signature_id',
+        'handover_tax_label',
+        'handover_tax_type',
+        'handover_tax_value',
+        'handover_app_fee_label',
+        'handover_app_fee_type',
+        'handover_app_fee_value',
+        'handover_first_party_name',
+        'handover_notes',
     ];
 
     protected $casts = [

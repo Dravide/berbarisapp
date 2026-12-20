@@ -3,6 +3,7 @@
 namespace App\Livewire\Eventner\Ticket;
 
 use App\Models\EventnerVenue;
+use App\Models\Setting;
 use App\Traits\FeatureGatedComponent;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -112,13 +113,15 @@ class Settings extends Component
 
     public function save()
     {
+        $minTicketPrice = max(0, (int) Setting::get('min_ticket_price', 0));
+
         $this->validate([
-            'ticket_price' => ($this->butuhHargaDefault() ? 'required' : 'nullable') . '|numeric|min:0',
+            'ticket_price' => ($this->butuhHargaDefault() ? 'required' : 'nullable') . '|numeric|min:' . $minTicketPrice,
             'ticket_max_per_order' => 'required|integer|min:1|max:100',
             'ticket_description' => 'nullable|string|max:1000',
         ], [
             'ticket_price.required' => 'Harga default wajib diisi selama masih ada tempat yang belum punya harga sendiri.',
-            'ticket_price.min' => 'Harga tiket minimal 0.',
+            'ticket_price.min' => 'Harga tiket minimal Rp ' . number_format($minTicketPrice, 0, ',', '.') . ' sesuai kebijakan platform.',
         ]);
 
         $this->eventner->update([

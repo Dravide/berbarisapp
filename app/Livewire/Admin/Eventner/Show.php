@@ -6,6 +6,8 @@ use Livewire\Component;
 use App\Models\Eventner;
 use App\Models\SaasPlan;
 use App\Models\Registration;
+use App\Models\Ticket;
+use App\Services\AutoGoPay;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use App\Models\VoteTransaction;
@@ -29,6 +31,23 @@ class Show extends Component
     /** Paket yang sedang dipilih di kartu "Paket SaaS" ('' = legacy). */
     public $planId = '';
 
+    // Pengaturan Berita Acara Serah Terima (Admin-only)
+    public string $handover_tax_label = 'Potongan Pajak';
+    public string $handover_tax_type = 'percent';
+    public $handover_tax_value = 0;
+    public string $handover_app_fee_label = 'Potongan Aplikasi Berbaris.app';
+    public string $handover_app_fee_type = 'percent';
+    public $handover_app_fee_value = 0;
+    public string $handover_first_party_name = 'Tim Berbaris.app';
+    public string $handover_notes = '';
+
+    // Ringkasan transaksi voting & tiket untuk rekonsiliasi Admin
+    public int $votePaidCount = 0;
+    public int $votePendingCount = 0;
+    public int $ticketPaidCount = 0;
+    public int $ticketRevenue = 0;
+    public int $ticketPendingCount = 0;
+
     public function mount($id)
     {
         $this->eventnerId = $id;
@@ -42,10 +61,38 @@ class Show extends Component
 
         $this->planId = $this->eventner->saas_plan_id ?? '';
 
+        $this->handover_tax_label = (string) ($this->eventner->handover_tax_label ?: 'Potongan Pajak');
+        $this->handover_tax_type = $this->eventner->handover_tax_type === 'nominal' ? 'nominal' : 'percent';
+        $this->handover_tax_value = (float) ($this->eventner->handover_tax_value ?? 0);
+        $this->handover_app_fee_label = (string) ($this->eventner->handover_app_fee_label ?: 'Potongan Aplikasi Berbaris.app');
+        $this->handover_app_fee_type = $this->eventner->handover_app_fee_type === 'nominal' ? 'nominal' : 'percent';
+        $this->handover_app_fee_value = (float) ($this->eventner->handover_app_fee_value ?? 0);
+        $this->handover_first_party_name = (string) ($this->eventner->handover_first_party_name ?: 'Tim Berbaris.app');
+        $this->handover_notes = (string) ($this->eventner->handover_notes ?? '');
+
         // Stats
         $this->totalRevenue = VoteTransaction::where('eventner_id', $this->eventnerId)
             ->where('status', 'PAID')
             ->sum('amount');
+
+        $this->votePaidCount = VoteTransaction::where('eventner_id', $this->eventnerId)
+            ->where('status', 'PAID')
+            ->count();
+        $this->votePendingCount = VoteTransaction::where('eventner_id', $this->eventnerId)
+            ->whereIn('status', ['PENDING', 'EXPIRED'])
+            ->whereNotNull('autogopay_transaction_id')
+            ->count();
+
+        $this->ticketPaidCount = Ticket::where('eventner_id', $this->eventnerId)
+            ->whereIn('status', ['PAID', 'CHECKED_IN'])
+            ->count();
+        $this->ticketRevenue = (int) Ticket::where('eventner_id', $this->eventnerId)
+            ->whereIn('status', ['PAID', 'CHECKED_IN'])
+            ->sum('total_amount');
+        $this->ticketPendingCount = Ticket::where('eventner_id', $this->eventnerId)
+            ->whereIn('status', ['PENDING', 'EXPIRED'])
+            ->whereNotNull('autogopay_transaction_id')
+            ->count();
 
         $this->totalRegistrations = Registration::where('eventner_id', $this->eventnerId)->count();
         $this->totalCategories = $this->eventner->competitionCategories()->count();
@@ -337,6 +384,115 @@ class Show extends Component
             session()->flash('success', 'Penyelenggara berhasil diverifikasi.');
         }
 
+        $this->loadData();
+    }
+
+    public function saveHandoverSettings()
+    {
+        abort_unless(auth()->user()?->role === 'Admin', 403);
+
+        $this->validate([
+            'handover_tax_label' => 'required|string|max:120',
+            'handover_tax_type' => 'required|in:percent,nominal',
+            'handover_tax_value' => 'required|numeric|min:0',
+            'handover_app_fee_label' => 'required|string|max:120',
+            'handover_app_fee_type' => 'required|in:percent,nominal',
+            'handover_app_fee_value' => 'required|numeric|min:0',
+            'handover_first_party_name' => 'required|string|max:120',
+            'handover_notes' => 'nullable|string|max:1000',
+        ]);
+
+        $eventner = Eventner::findOrFail($this->eventnerId);
+        $eventner->update([
+            'handover_tax_label' => trim($this->handover_tax_label),
+            'handover_tax_type' => $this->handover_tax_type,
+            'handover_tax_value' => (float) $this->handover_tax_value,
+            'handover_app_fee_label' => trim($this->handover_app_fee_label),
+            'handover_app_fee_type' => $this->handover_app_fee_type,
+            'handover_app_fee_value' => (float) $this->handover_app_fee_value,
+            'handover_first_party_name' => trim($this->handover_first_party_name),
+            'handover_notes' => trim($this->handover_notes) ?: null,
+        ]);
+
+        session()->flash('success', 'Pengaturan potongan pajak, potongan aplikasi & Berita Acara berhasil disimpan.');
+        $this->loadData();
+    }
+
+    public function syncPendingTransactions()
+    {
+        abort_unless(auth()->user()?->role === 'Admin', 403);
+
+        $pendingVotes = VoteTransaction::where('eventner_id', $this->eventnerId)
+            ->whereIn('status', ['PENDING', 'EXPIRED'])
+            ->whereNotNull('autogopay_transaction_id')
+            ->orderByDesc('id')
+            ->take(100)
+            ->get();
+
+        $pendingTickets = Ticket::where('eventner_id', $this->eventnerId)
+            ->whereIn('status', ['PENDING', 'EXPIRED'])
+            ->whereNotNull('autogopay_transaction_id')
+            ->orderByDesc('id')
+            ->take(50)
+            ->get();
+
+        if ($pendingVotes->isEmpty() && $pendingTickets->isEmpty()) {
+            session()->flash('success', 'Tidak ada transaksi Vote atau Tiket PENDING/EXPIRED untuk disinkronkan.');
+            return;
+        }
+
+        $service = new AutoGoPay();
+        $txnIds = $pendingVotes->pluck('autogopay_transaction_id', 'autogopay_transaction_id')
+            ->merge($pendingTickets->pluck('autogopay_transaction_id', 'autogopay_transaction_id'))
+            ->all();
+
+        $statuses = [];
+        foreach (array_chunk($txnIds, 50, true) as $chunk) {
+            $statuses += $service->checkStatusMany($chunk);
+        }
+
+        $synced = 0;
+        $errors = 0;
+
+        foreach ($pendingVotes as $tx) {
+            $status = $statuses[$tx->autogopay_transaction_id] ?? null;
+            if ($status === null) {
+                $errors++;
+                continue;
+            }
+            if ($status === 'settlement') {
+                if ($tx->claimPaid()) {
+                    $synced++;
+                }
+            } elseif ($tx->status === 'PENDING' && in_array($status, ['expire', 'cancel'])) {
+                if (VoteTransaction::where('id', $tx->id)->where('status', 'PENDING')->update(['status' => AutoGoPay::mapStatus($status)])) {
+                    $synced++;
+                }
+            }
+        }
+
+        foreach ($pendingTickets as $ticket) {
+            $status = $statuses[$ticket->autogopay_transaction_id] ?? null;
+            if ($status === null) {
+                $errors++;
+                continue;
+            }
+            if ($status === 'settlement') {
+                if ($ticket->claimPaid()) {
+                    $synced++;
+                }
+            } elseif ($ticket->status === 'PENDING' && in_array($status, ['expire', 'cancel'])) {
+                if (Ticket::where('id', $ticket->id)->where('status', 'PENDING')->update(['status' => AutoGoPay::mapStatus($status)])) {
+                    $synced++;
+                }
+            }
+        }
+
+        $msg = "Rekonsiliasi AutoGoPay selesai: {$synced} transaksi diperbarui";
+        if ($errors > 0) {
+            $msg .= ", {$errors} gagal dicek";
+        }
+        session()->flash('success', $msg . '.');
         $this->loadData();
     }
 

@@ -3,20 +3,32 @@
 namespace App\Livewire\Eventner\Notification;
 
 use App\Models\Registration;
+use App\Models\Setting;
 use App\Services\FcmService;
+use App\Traits\FeatureGatedComponent;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Spatie\Activitylog\Models\Activity;
 
 #[Layout('layouts.admin')]
 class Index extends Component
 {
+    use FeatureGatedComponent;
+
+    protected string $requiredFeature = 'fcm_broadcast';
+
     public $title = '';
     public $body = '';
     public $target = 'broadcast'; // 'broadcast' | 'registration'
     public $registrationId = null;
     public $sending = false;
+
+    public function mount()
+    {
+        $this->bootFeatureGate();
+    }
 
     public function send()
     {
@@ -36,6 +48,20 @@ class Index extends Component
             abort(403);
         }
 
+        $dailyLimit = max(0, (int) Setting::get('fcm_daily_limit', 0));
+        if ($dailyLimit > 0) {
+            $sentToday = Activity::where('log_name', 'fcm_broadcast')
+                ->where('subject_type', get_class($eventner))
+                ->where('subject_id', $eventner->id)
+                ->whereDate('created_at', today())
+                ->count();
+
+            if ($sentToday >= $dailyLimit) {
+                session()->flash('error', "Batas pengiriman notifikasi harian ({$dailyLimit}x/hari) telah tercapai.");
+                return;
+            }
+        }
+
         $fcm = app(FcmService::class);
         $data = ['type' => 'broadcast', 'event_slug' => $eventner->slug];
 
@@ -53,6 +79,17 @@ class Index extends Component
 
             if ($sent === 0) {
                 $message = 'Tidak ada device terdaftar untuk target ini.';
+            } else {
+                activity('fcm_broadcast')
+                    ->performedOn($eventner)
+                    ->causedBy(Auth::user())
+                    ->withProperties([
+                        'target' => $this->target,
+                        'registration_id' => $this->registrationId,
+                        'title' => $this->title,
+                        'sent_devices' => $sent,
+                    ])
+                    ->log("Kirim notifikasi push ({$this->target}): {$this->title}");
             }
 
             $this->reset(['title', 'body', 'registrationId']);

@@ -572,6 +572,7 @@
                 <i class="ti ti-bell"></i>
               </span>
               <span class="hide-menu">Kirim Notifikasi</span>
+              @if($ev && !$ev->canAccessFeature('fcm_broadcast')) <i class="ti ti-lock text-muted ms-auto" style="font-size: 0.7rem;"></i> @endif
             </a>
           </li>
           <li class="sidebar-item">
