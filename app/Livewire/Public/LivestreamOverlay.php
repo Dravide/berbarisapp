@@ -36,7 +36,20 @@ class LivestreamOverlay extends Component
         'selectedCategoryId' => ['except' => null],
     ];
 
-    protected $allowedModes = ['full', 'greenscreen', 'vote', 'comments', 'category', 'kegiatan', 'sponsor', 'custom'];
+    protected $allowedModes = [
+        'full',
+        'greenscreen',
+        'vote',
+        'comments',
+        'category',
+        'kegiatan',
+        'sponsor',
+        'custom',
+        'vertical-full',
+        'vertical-greenscreen',
+        'vertical-vote',
+        'vertical-break',
+    ];
 
     public function mount($slug = null)
     {
@@ -53,7 +66,7 @@ class LivestreamOverlay extends Component
         }
 
         // Load competition categories (except greenscreen + comments mode)
-        if (!in_array($this->mode, ['greenscreen', 'comments'])) {
+        if (!in_array($this->mode, ['greenscreen', 'comments', 'vertical-greenscreen'])) {
             $this->loadCategories();
         }
 
@@ -67,23 +80,23 @@ class LivestreamOverlay extends Component
             }
         }
 
-        // Load overlay settings (full, custom, greenscreen, comments modes)
-        if (in_array($this->mode, ['full', 'custom', 'greenscreen', 'comments'])) {
+        // Load overlay settings (full, custom, greenscreen, comments, vertical modes)
+        if (in_array($this->mode, ['full', 'custom', 'greenscreen', 'comments', 'vertical-full', 'vertical-greenscreen', 'vertical-vote', 'vertical-break'])) {
             $this->overlaySetting = \App\Models\OverlaySetting::where('eventner_id', $this->eventner->id)->first();
         }
 
-        // Resolve active category filter & stage state for full & greenscreen modes
-        if ($this->mode === 'full') {
+        // Resolve active category filter & stage state for full, greenscreen, and vertical modes
+        if (in_array($this->mode, ['full', 'vertical-full', 'vertical-vote'])) {
             $this->resolveActiveCategory();
             $this->resolveStageState();
-        } elseif ($this->mode === 'greenscreen') {
+        } elseif (in_array($this->mode, ['greenscreen', 'vertical-greenscreen', 'vertical-break'])) {
             $this->resolveStageState();
         }
 
         // Load vote data for modes that need it
         if (in_array($this->mode, ['vote', 'custom', 'comments'])) {
             $this->loadVoteData();
-        } elseif ($this->mode === 'full') {
+        } elseif (in_array($this->mode, ['full', 'vertical-full', 'vertical-vote'])) {
             $this->loadVoteData($this->activeCategory?->id);
         }
 
@@ -92,17 +105,17 @@ class LivestreamOverlay extends Component
             $this->loadVoteData($this->selectedCategoryId);
         }
 
-        // Load comments for full + comments + custom modes
-        if (in_array($this->mode, ['comments', 'custom', 'greenscreen'])) {
+        // Load comments for full + comments + custom + vertical modes
+        if (in_array($this->mode, ['comments', 'custom', 'greenscreen', 'vertical-greenscreen'])) {
             $this->loadComments();
-        } elseif ($this->mode === 'full') {
+        } elseif (in_array($this->mode, ['full', 'vertical-full'])) {
             $this->loadComments($this->activeCategory?->id);
         }
 
         if ($this->mode === 'comments') {
             $this->overlaySetting = \App\Models\OverlaySetting::where('eventner_id', $this->eventner->id)->first();
             $this->loadVipSpotlight();
-        } elseif ($this->mode === 'full') {
+        } elseif (in_array($this->mode, ['full', 'vertical-full'])) {
             $this->loadVipSpotlight($this->activeCategory?->id);
         }
 
@@ -111,8 +124,8 @@ class LivestreamOverlay extends Component
             $this->loadComments($this->selectedCategoryId);
         }
 
-        // Load sponsors for sponsor mode
-        if ($this->mode === 'sponsor') {
+        // Load sponsors for sponsor & vertical-break modes
+        if (in_array($this->mode, ['sponsor', 'vertical-break'])) {
             $this->loadSponsors();
         }
     }
@@ -183,10 +196,10 @@ class LivestreamOverlay extends Component
 
     public function refreshVoteData()
     {
-        if (!in_array($this->mode, ['greenscreen', 'comments'])) {
+        if (!in_array($this->mode, ['greenscreen', 'comments', 'vertical-greenscreen'])) {
             $this->loadCategories();
         }
-        if ($this->mode === 'full') {
+        if (in_array($this->mode, ['full', 'vertical-full'])) {
             $this->resolveActiveCategory();
             $this->resolveStageState();
             $this->loadVoteData($this->activeCategory?->id);
@@ -194,7 +207,19 @@ class LivestreamOverlay extends Component
             $this->loadVipSpotlight($this->activeCategory?->id);
             return;
         }
-        if ($this->mode === 'greenscreen') {
+        if ($this->mode === 'vertical-vote') {
+            $this->resolveActiveCategory();
+            $this->resolveStageState();
+            $this->loadVoteData($this->activeCategory?->id);
+            return;
+        }
+        if ($this->mode === 'vertical-break') {
+            $this->overlaySetting = \App\Models\OverlaySetting::where('eventner_id', $this->eventner->id)->first();
+            $this->resolveStageState();
+            $this->loadSponsors();
+            return;
+        }
+        if (in_array($this->mode, ['greenscreen', 'vertical-greenscreen'])) {
             $this->overlaySetting = \App\Models\OverlaySetting::where('eventner_id', $this->eventner->id)->first();
             $this->resolveStageState();
             $this->loadComments();

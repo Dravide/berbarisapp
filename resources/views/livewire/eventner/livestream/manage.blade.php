@@ -237,6 +237,55 @@
         </div>
     </div>
 
+    {{-- ========== OVERLAY VERTIKAL 9:16 (INSTAGRAM & TIKTOK LIVE) ========== --}}
+    <div class="card border-0 shadow-sm mb-5">
+        <div class="card-body p-5">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                <div>
+                    <h5 class="fs-6 fw-bold text-deep-slate mb-1"><i class="ti ti-device-mobile me-1 text-primary"></i> Overlay Vertikal (Instagram &amp; TikTok Live — 9:16)</h5>
+                    <p class="text-xs text-on-surface-variant mb-0">Kanvas <strong>1080 × 1920</strong> untuk TikTok Live Studio, OBS Vertical, atau PRISM Live. Otomatis sinkron dengan Kategori Aktif, Kontingen Sedang Tampil &amp; Mode Istirahat.</p>
+                </div>
+                <span class="badge bg-primary-subtle text-primary px-3 py-2">9:16 Portrait</span>
+            </div>
+
+            <div class="row g-3">
+                @php
+                    $verticalModes = [
+                        ['mode' => 'vertical-full', 'title' => 'Vertical Full', 'desc' => 'Top 5 + Stage + QR', 'icon' => 'ti-layout-rows', 'color' => '#2563eb', 'bg' => '#eff6ff', 'border' => '#bfdbfe'],
+                        ['mode' => 'vertical-greenscreen', 'title' => 'Vertical Greenscreen', 'desc' => 'Chroma Key #00FF00', 'icon' => 'ti-color-picker', 'color' => '#16a34a', 'bg' => '#f0fdf4', 'border' => '#bbf7d0'],
+                        ['mode' => 'vertical-vote', 'title' => 'Vertical Vote', 'desc' => 'Top 8 + QR Fancam', 'icon' => 'ti-heart', 'color' => '#e11d48', 'bg' => '#fff1f2', 'border' => '#fecdd3'],
+                        ['mode' => 'vertical-break', 'title' => 'Vertical Istirahat', 'desc' => 'Jeda + Sponsor + QR', 'icon' => 'ti-coffee', 'color' => '#d97706', 'bg' => '#fffbeb', 'border' => '#fde68a'],
+                    ];
+                @endphp
+                @foreach($verticalModes as $vm)
+                    @php $vUrl = event_url($eventner, 'overlay') . '?mode=' . $vm['mode']; @endphp
+                    <div class="col-6 col-lg-3">
+                        <div class="p-4 rounded-2xl text-center h-100 d-flex flex-column justify-content-between"
+                             style="background: {{ $vm['bg'] }}; border: 2px solid {{ $vm['border'] }};">
+                            <div>
+                                <span class="d-inline-flex align-items-center justify-center" style="width: 48px; height: 48px; border-radius: 14px; background: {{ $vm['color'] }}18; color: {{ $vm['color'] }}; font-size: 24px; margin-bottom: 8px;">
+                                    <i class="ti {{ $vm['icon'] }}"></i>
+                                </span>
+                                <h6 class="fw-bold text-deep-slate mb-1" style="font-size: 13px;">{{ $vm['title'] }}</h6>
+                                <span class="text-xs text-on-surface-variant d-block mb-3">{{ $vm['desc'] }}</span>
+                            </div>
+                            <div class="d-flex gap-2 justify-content-center">
+                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                        onclick="navigator.clipboard.writeText('{{ $vUrl }}'); this.innerHTML='<i class=\'ti ti-check\'></i>'; setTimeout(() => this.innerHTML='<i class=\'ti ti-copy\'></i>', 1500);"
+                                        title="Salin URL {{ $vm['title'] }}">
+                                    <i class="ti ti-copy"></i>
+                                </button>
+                                <a href="{{ $vUrl }}" target="_blank" class="btn btn-sm btn-dark">
+                                    <i class="ti ti-external-link me-1"></i> Buka
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
     {{-- ========== PER KATEGORI OVERLAYS ========== --}}
     @if($categories->isNotEmpty())
     <div class="card border-0 shadow-sm mb-5">

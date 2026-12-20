@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wireframe Overlay Vertikal 9:16 — Instagram &amp; TikTok Live</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --border: rgba(255, 255, 255, 0.12);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --blue: #2563eb;
+            --lime: #a3e635;
+            --amber: #f59e0b;
+            --pink: #ec4899;
+            --chroma: #00b140;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 20px 16px 56px;
+        }
+
+        /* Header Toolbar */
+        .toolbar {
+            max-width: 1220px;
+            margin: 0 auto 22px;
+            background: rgba(30, 41, 59, 0.92);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+        }
+        .toolbar h1 {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+        }
+        .toolbar p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .mode-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            background: #0f172a;
+            padding: 5px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        .mode-btn {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 7px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .mode-btn.active { background: #fff; color: #0f172a; }
+        .toggle-safe {
+            border: 1px solid rgba(245, 158, 11, 0.5);
+            background: rgba(245, 158, 11, 0.14);
+            color: #fcd34d;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 7px 12px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        /* Main Grid */
+        .workspace {
+            max-width: 1220px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        /* 9:16 Phone Canvas (360 x 640 represents 1080 x 1920) */
+        .phone-shell {
+            width: 360px;
+            height: 640px;
+            margin: 0 auto;
+            border-radius: 30px;
+            border: 8px solid #020617;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+            position: relative;
+            background: linear-gradient(180deg, #111827 0%, #1e293b 50%, #0b1120 100%);
+        }
+        .phone-shell.is-chroma {
+            background: var(--chroma) !important;
+        }
+        .phone-shell.is-break {
+            background: radial-gradient(circle at top right, #1e3a8a, #0f172a 65%);
+        }
+
+        /* Simulated Live Camera Feed */
+        .cam-bg {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.25);
+            flex-direction: column;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            pointer-events: none;
+        }
+        .phone-shell.is-chroma .cam-bg,
+        .phone-shell.is-break .cam-bg { display: none; }
+
+        /* IG / TikTok Dead Zones (Toggleable) */
+        .safe-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 40;
+            display: none;
+        }
+        .phone-shell.show-safe .safe-overlay { display: block; }
+        .dead-top {
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 74px;
+            background: rgba(239, 68, 68, 0.30);
+            border-bottom: 2px dashed #fca5a5;
+            display: flex; align-items: flex-end; justify-content: center;
+            padding-bottom: 6px; font-size: 10px; font-weight: 800; color: #fee2e2;
+        }
+        .dead-bottom {
+            position: absolute;
+            bottom: 0; left: 0; right: 0; height: 158px;
+            background: rgba(239, 68, 68, 0.30);
+            border-top: 2px dashed #fca5a5;
+            display: flex; align-items: flex-start; justify-content: center;
+            padding-top: 8px; font-size: 10px; font-weight: 800; color: #fee2e2;
+            text-align: center;
+        }
+        .dead-right {
+            position: absolute;
+            right: 0; bottom: 158px; width: 46px; height: 170px;
+            background: rgba(239, 68, 68, 0.25);
+            border-left: 2px dashed #fca5a5;
+            display: flex; align-items: center; justify-content: center;
+            writing-mode: vertical-rl; font-size: 9px; font-weight: 800; color: #fee2e2;
+        }
+
+        /* Overlay Content Inside Safe Zone (top: 78px to bottom: 166px) */
+        .ov-safe {
+            position: absolute;
+            top: 78px;
+            left: 12px;
+            right: 12px;
+            bottom: 166px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            z-index: 20;
+        }
+        .ov-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: rgba(15, 23, 42, 0.86);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 12px;
+            padding: 8px 10px;
+        }
+        .ov-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .ov-logo {
+            width: 30px; height: 30px; border-radius: 8px;
+            background: var(--blue); color: #fff; font-weight: 800; font-size: 12px;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .ov-live-pill {
+            background: #dc2626; color: #fff; font-size: 9.5px; font-weight: 800;
+            padding: 3px 7px; border-radius: 999px; letter-spacing: 0.04em;
+        }
+        .ov-stage {
+            background: rgba(15, 23, 42, 0.90);
+            border-left: 4px solid var(--lime);
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin-top: 8px;
+        }
+        .ov-card-dark {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 12px;
+            padding: 10px;
+        }
+        .ov-lb-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px 8px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            margin-top: 5px;
+            font-size: 11px;
+        }
+        .ov-lb-row strong { color: #fff; }
+        .ov-lb-row .pts { color: var(--lime); font-weight: 800; }
+
+        .ov-bottom-dock {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 8px;
+            padding-right: 40px; /* Hindari tombol like/gift kanan TikTok */
+        }
+        .ov-qr-box {
+            width: 68px;
+            background: #fff;
+            color: #0f172a;
+            border-radius: 10px;
+            padding: 5px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .ov-qr-inner {
+            height: 52px;
+            background: #e2e8f0;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: #0f172a;
+        }
+        .ov-qr-box span { display: block; font-size: 8.5px; font-weight: 800; margin-top: 3px; }
+
+        .ov-comment-flip {
+            flex: 1;
+            background: rgba(15, 23, 42, 0.90);
+            border: 1px solid rgba(163, 230, 53, 0.35);
+            border-radius: 10px;
+            padding: 7px 9px;
+            font-size: 10.5px;
+        }
+
+        /* Simulated Native Bottom Chat Strip */
+        .native-chat {
+            position: absolute;
+            bottom: 14px;
+            left: 12px;
+            right: 54px;
+            z-index: 15;
+            font-size: 10.5px;
+            color: rgba(255, 255, 255, 0.72);
+            line-height: 1.5;
+        }
+
+        /* Mode visibility */
+        .mode-layer { display: none; height: 100%; flex-direction: column; justify-content: space-between; }
+        .mode-layer.active { display: flex; }
+
+        /* Right Side: Plan & Eventner Panel Preview */
+        .panel-col { display: flex; flex-direction: column; gap: 16px; }
+        .info-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px 20px;
+        }
+        .info-card h2 {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .url-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .url-item {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .url-item strong { font-size: 12.5px; display: block; margin-bottom: 3px; }
+        .url-item code {
+            font-size: 10.5px;
+            color: var(--lime);
+            display: block;
+            word-break: break-all;
+            margin-bottom: 6px;
+        }
+        .url-item p { font-size: 11px; color: var(--muted); line-height: 1.45; }
+
+        .steps-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .step-box {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 12px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        .step-box strong { color: #fff; display: block; margin-bottom: 2px; }
+        .step-box span { color: var(--muted); font-size: 11.5px; }
+
+        @media (max-width: 900px) {
+            .workspace { grid-template-columns: 1fr; }
+            .url-grid, .steps-list { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toolbar">
+        <div>
+            <h1>Wireframe &amp; Plan Overlay Vertikal 9:16 (Instagram &amp; TikTok Live)</h1>
+            <p>Resolusi kanvas <strong>1080 × 1920</strong> — dirancang khusus menghindar dari zona chat, nama akun &amp; tombol like/gift IG/TikTok.</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <div class="mode-tabs">
+                <button type="button" class="mode-btn active" onclick="setMode('full', this)"><i class="ti ti-device-mobile"></i> Full 9:16</button>
+                <button type="button" class="mode-btn" onclick="setMode('greenscreen', this)"><i class="ti ti-layers-intersect"></i> Greenscreen</button>
+                <button type="button" class="mode-btn" onclick="setMode('vote', this)"><i class="ti ti-heart"></i> Focus Vote</button>
+                <button type="button" class="mode-btn" onclick="setMode('break', this)"><i class="ti ti-coffee"></i> Istirahat / Sponsor</button>
+            </div>
+            <button type="button" class="toggle-safe" onclick="toggleSafeZones()">
+                <i class="ti ti-ruler-2"></i> Tampilkan Zona Aman IG/TikTok
+            </button>
+        </div>
+    </div>
+
+    <div class="workspace">
+        <!-- LEFT: 9:16 PHONE PREVIEW -->
+        <div>
+            <div class="phone-shell show-safe" id="phoneShell">
+                <div class="cam-bg">
+                    <i class="ti ti-video" style="font-size:40px;"></i>
+                    <span>Kamera Lapangan 9:16 (TikTok Live Studio / OBS)</span>
+                </div>
+
+                <!-- IG / TikTok Dead Zones -->
+                <div class="safe-overlay">
+                    <div class="dead-top">ZONA TERTUTUP UI ATAS (Akun, Viewers, Tutup)</div>
+                    <div class="dead-right">LIKE / GIFT</div>
+                    <div class="dead-bottom">ZONA TERTUTUP CHAT &amp; GIFT<br>INSTAGRAM / TIKTOK LIVE</div>
+                </div>
+
+                <!-- Native Chat Simulation -->
+                <div class="native-chat">
+                    <div><strong style="color:#fff;">@andi_pbb:</strong> Keren banget SMAN 1 Ciamis!</div>
+                    <div><strong style="color:#fff;">@rizky.lkbb:</strong> Semangat terus pasukannya 🔥</div>
+                </div>
+
+                <!-- SAFE AREA CONTENT -->
+                <div class="ov-safe">
+                    <!-- MODE 1: FULL 9:16 -->
+                    <div class="mode-layer active" id="layer-full">
+                        <div>
+                            <div class="ov-header">
+                                <div class="ov-brand">
+                                    <div class="ov-logo">PB</div>
+                                    <div style="min-width:0;">
+                                        <div style="font-size:11.5px; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">LKBB PBB 2026</div>
+                                        <div style="font-size:9.5px; color:#94a3b8;">LOBB — SMA/SMK/MA</div>
+                                    </div>
+                                </div>
+                                <span class="ov-live-pill">● LIVE</span>
+                            </div>
+
+                            <div class="ov-stage">
+                                <div style="font-size:9px; font-weight:800; color:var(--lime); letter-spacing:0.06em;">SEDANG TAMPIL • #05</div>
+                                <div style="font-size:12.5px; font-weight:800; color:#fff;">SMAN 1 Ciamis — Pasukan A</div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; flex-direction:column; gap:8px;">
+                            <div class="ov-card-dark" style="margin-right:40px;">
+                                <div style="font-size:9.5px; font-weight:800; color:#94a3b8; text-transform:uppercase; margin-bottom:2px;">Top 3 Vote Sementara</div>
+                                <div class="ov-lb-row"><span><strong>#1</strong> SMAN 1 Ciamis</span><span class="pts">2.450</span></div>
+                                <div class="ov-lb-row"><span><strong>#2</strong> SMKN 1 Banjar</span><span class="pts">1.890</span></div>
+                                <div class="ov-lb-row"><span><strong>#3</strong> MAN 2 Ciamis</span><span class="pts">1.320</span></div>
+                            </div>
+
+                            <div class="ov-bottom-dock">
+                                <div class="ov-comment-flip">
+                                    <div style="font-size:9px; font-weight:800; color:var(--lime);">KOMENTAR VOTE</div>
+                                    <div style="font-weight:700; color:#fff;">Dina Pratama</div>
+                                    <div style="color:#cbd5e1; font-size:9.5px;">"Mantap banget gerakannya!"</div>
+                                </div>
+                                <div class="ov-qr-box">
+                                    <div class="ov-qr-inner"><i class="ti ti-qrcode"></i></div>
+                                    <span>SCAN VOTE</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MODE 2: GREENSCREEN CHROMA KEY 9:16 -->
+                    <div class="mode-layer" id="layer-greenscreen">
+                        <div>
+                            <div class="ov-stage" style="margin-top:0; display:inline-block; max-width:92%;">
+                                <div style="font-size:9px; font-weight:800; color:var(--lime);">SEDANG TAMPIL</div>
+                                <div style="font-size:12.5px; font-weight:800; color:#fff;">SMAN 1 Ciamis — Pasukan A</div>
+                            </div>
+                        </div>
+
+                        <div class="ov-bottom-dock">
+                            <div class="ov-comment-flip">
+                                <div style="font-size:9px; font-weight:800; color:var(--lime);">DUKUNGAN TERBARU</div>
+                                <div style="font-weight:700; color:#fff;">Raka Wijaya</div>
+                                <div style="color:#cbd5e1; font-size:9.5px;">"Juara tahun ini amin!"</div>
+                            </div>
+                            <div class="ov-qr-box">
+                                <div class="ov-qr-inner"><i class="ti ti-qrcode"></i></div>
+                                <span>SCAN VOTE</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MODE 3: FOCUS VOTE & FANCAM VIP -->
+                    <div class="mode-layer" id="layer-vote">
+                        <div class="ov-card-dark">
+                            <div style="text-align:center; margin-bottom:8px;">
+                                <div style="font-size:10px; font-weight:800; color:var(--lime); letter-spacing:0.06em;">KLASEMEN VOTE • LOBB SMA</div>
+                                <div style="font-size:14px; font-weight:800; color:#fff;">Dukung Pasukan Favoritmu</div>
+                            </div>
+                            <div class="ov-lb-row"><span><strong>#1</strong> SMAN 1 Ciamis — A</span><span class="pts">2.450</span></div>
+                            <div class="ov-lb-row"><span><strong>#2</strong> SMKN 1 Banjar</span><span class="pts">1.890</span></div>
+                            <div class="ov-lb-row"><span><strong>#3</strong> MAN 2 Ciamis</span><span class="pts">1.320</span></div>
+                            <div class="ov-lb-row"><span><strong>#4</strong> SMAN 2 Ciamis</span><span class="pts">980</span></div>
+                            <div class="ov-lb-row"><span><strong>#5</strong> SMKN 2 Tasik</span><span class="pts">740</span></div>
+                        </div>
+
+                        <div style="display:flex; align-items:center; gap:10px; background:#fff; color:#0f172a; border-radius:14px; padding:10px; margin-right:36px;">
+                            <div style="width:64px; height:64px; background:#e2e8f0; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:34px; flex-shrink:0;">
+                                <i class="ti ti-qrcode"></i>
+                            </div>
+                            <div>
+                                <div style="font-size:11px; font-weight:800;">Scan untuk Vote &amp; Fancam VIP</div>
+                                <div style="font-size:9.5px; color:#475569; margin-top:2px;">Vote ≥ 50 otomatis bisa foto selfie &amp; tampil di layar live!</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MODE 4: ISTIRAHAT / SPONSOR 9:16 -->
+                    <div class="mode-layer" id="layer-break">
+                        <div class="ov-header" style="justify-content:center;">
+                            <strong style="font-size:12px;">LKBB PBB 2026 • OFFICIAL LIVE</strong>
+                        </div>
+                        <div class="ov-card-dark" style="text-align:center; padding:18px 14px;">
+                            <i class="ti ti-coffee" style="font-size:32px; color:var(--lime);"></i>
+                            <div style="font-family:'Bricolage Grotesque',sans-serif; font-size:18px; font-weight:800; margin-top:6px;">Sedang Istirahat</div>
+                            <div style="font-size:11px; color:#cbd5e1; margin-top:4px;">Sesi berikutnya segera dimulai. Sambil menunggu, dukung tim favoritmu!</div>
+                            <div style="margin:12px auto 0; width:92px; background:#fff; color:#0f172a; border-radius:10px; padding:6px;">
+                                <div style="height:74px; background:#e2e8f0; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:40px;"><i class="ti ti-qrcode"></i></div>
+                                <span style="font-size:8.5px; font-weight:800; display:block; margin-top:3px;">SCAN VOTE</span>
+                            </div>
+                        </div>
+                        <div class="ov-card-dark" style="text-align:center; font-size:10px; color:#94a3b8;">
+                            DIDUKUNG OLEH: <strong style="color:#fff;">SPONSOR A • SPONSOR B • BERBARIS.APP</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: INTEGRATION PLAN IN /eventner/livestream -->
+        <div class="panel-col">
+            <div class="info-card">
+                <h2><i class="ti ti-layout-grid text-primary"></i> Rencana Seksi Baru di <code>/eventner/livestream</code></h2>
+                <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px; line-height:1.5;">
+                    Semua kontrol yang <strong>sudah ada</strong> (Kategori Aktif, Kontingen Sedang Tampil, Mode Istirahat, Vote VIP Fancam) otomatis ikut menyinkronkan overlay <strong>16:9 YouTube</strong> maupun <strong>9:16 IG/TikTok</strong> tanpa perlu setting dua kali.
+                </p>
+
+                <div class="url-grid">
+                    <div class="url-item">
+                        <strong>1. Vertical Full (9:16)</strong>
+                        <code>/overlay?mode=vertical-full</code>
+                        <p>Header, Kontingen Tampil, Top 3 Vote, Flip Comment &amp; QR Vote di zona aman.</p>
+                    </div>
+                    <div class="url-item">
+                        <strong>2. Vertical Greenscreen (Chroma)</strong>
+                        <code>/overlay?mode=vertical-greenscreen</code>
+                        <p>Background hijau polos untuk TikTok Live Studio, OBS Vertical, atau Prism Live.</p>
+                    </div>
+                    <div class="url-item">
+                        <strong>3. Vertical Vote &amp; Fancam</strong>
+                        <code>/overlay?mode=vertical-vote</code>
+                        <p>Klasemen Top 5 kategori aktif + QR Vote besar di tengah layar HP.</p>
+                    </div>
+                    <div class="url-item">
+                        <strong>4. Vertical Istirahat &amp; Sponsor</strong>
+                        <code>/overlay?mode=vertical-break</code>
+                        <p>Layar jeda resmi 9:16 lengkap dengan logo sponsor &amp; ajakan scan QR vote.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h2><i class="ti ti-rocket"></i> Cara Pakai di Instagram &amp; TikTok Live</h2>
+                <div class="steps-list">
+                    <div class="step-box">
+                        <strong>TikTok Live Studio / OBS (Vertical)</strong>
+                        <span>Tambahkan <strong>Browser Source</strong> ukuran <code>1080 × 1920</code> lalu tempel URL <code>?mode=vertical-greenscreen</code> (aktifkan Chroma Key jika perlu).</span>
+                    </div>
+                    <div class="step-box">
+                        <strong>Instagram Live (OBS / Streamlabs / PRISM)</strong>
+                        <span>Pilih kanvas <code>9:16</code> (1080×1920), masukkan URL <code>?mode=vertical-full</code>, lalu sambungkan RTMP Instagram Live Producer.</span>
+                    </div>
+                    <div class="step-box">
+                        <strong>Tanpa Migrasi Database</strong>
+                        <span>Cukup memakai tabel <code>overlay_settings</code>, <code>vote_transactions</code>, dan <code>sponsors</code> yang sudah berjalan di <code>main</code>.</span>
+                    </div>
+                    <div class="step-box">
+                        <strong>Risiko Nol untuk YouTube 16:9</strong>
+                        <span>Seluruh mode landscape lama (<code>full</code>, <code>greenscreen</code>, <code>comments</code>, <code>sponsor</code>) tidak diubah sama sekali.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setMode(mode, btn) {
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            document.querySelectorAll('.mode-layer').forEach(l => l.classList.remove('active'));
+            document.getElementById('layer-' + mode).classList.add('active');
+
+            const shell = document.getElementById('phoneShell');
+            shell.classList.toggle('is-chroma', mode === 'greenscreen');
+            shell.classList.toggle('is-break', mode === 'break');
+        }
+
+        function toggleSafeZones() {
+            document.getElementById('phoneShell').classList.toggle('show-safe');
+        }
+    </script>
+</body>
+</html>

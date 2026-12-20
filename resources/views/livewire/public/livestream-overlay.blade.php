@@ -1271,8 +1271,239 @@
         </div>
     @endif
 
+    {{-- ============================================================ --}}
+    {{-- VERTICAL 9:16 MODES (INSTAGRAM LIVE & TIKTOK LIVE — 1080×1920) --}}
+    {{-- ============================================================ --}}
+
+    @if($mode === 'vertical-full')
+        <main wire:poll.3s="refreshVoteData"
+              style="flex: 1; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 20px 18px; background: linear-gradient(180deg, rgba(15,23,42,0.96) 0%, rgba(15,23,42,0.88) 48%, rgba(2,6,23,0.98) 100%); color: var(--ov-ink); gap: 16px;">
+            {{-- Header --}}
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div class="ov-panel" style="padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                    <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                        @if($eventner->logo_event)
+                            <img src="{{ asset('storage/' . $eventner->logo_event) }}" alt="Logo" style="width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 1px solid var(--ov-line); flex-shrink: 0;">
+                        @else
+                            <div style="width: 44px; height: 44px; border-radius: 10px; background: var(--color-primary); color: #fff; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">B</div>
+                        @endif
+                        <div style="min-width: 0;">
+                            <div style="font-size: 16px; font-weight: 800; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $eventner->nama_event }}</div>
+                            <div style="font-size: 12px; font-weight: 600; color: var(--ov-accent-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                {{ $activeCategory ? $activeCategory->full_name : 'Semua Kategori' }}
+                            </div>
+                        </div>
+                    </div>
+                    <span style="display: inline-flex; align-items: center; gap: 6px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px; letter-spacing: 0.08em; flex-shrink: 0;">
+                        <span class="ov-beat" style="width: 7px; height: 7px; border-radius: 999px; background: #fff;"></span> LIVE
+                    </span>
+                </div>
+
+                @if($stageStatus === 'performing' && $activeRegistration)
+                    <div class="ov-panel ov-stage-in" wire:key="vf-stage-{{ $activeRegistration->id }}" style="padding: 12px 16px; border-left: 4px solid var(--color-secondary); display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                        <div style="min-width: 0;">
+                            <div class="ov-kicker" style="color: var(--ov-accent-text); font-size: 10px;">Sedang Tampil</div>
+                            <div style="font-size: 17px; font-weight: 800; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                {{ $activeRegistration->display_name ?? $activeRegistration->nama_sekolah }}
+                            </div>
+                        </div>
+                        <div style="text-align: right; flex-shrink: 0;">
+                            <div class="ov-num" style="font-size: 20px; font-weight: 800; color: var(--ov-gold); line-height: 1;">{{ number_format($activeRegistration->total_votes ?? 0, 0, ',', '.') }}</div>
+                            <div class="ov-kicker" style="font-size: 9px; color: var(--ov-muted);">Suara</div>
+                        </div>
+                    </div>
+                @elseif($stageStatus === 'break')
+                    <div class="ov-panel ov-stage-in" style="padding: 12px 16px; border-left: 4px solid var(--ov-gold); display: flex; align-items: center; gap: 12px;">
+                        <i class="ti ti-coffee ov-beat" style="font-size: 24px; color: var(--ov-gold);"></i>
+                        <div style="min-width: 0;">
+                            <div class="ov-kicker" style="color: var(--ov-gold); font-size: 10px;">Sedang Istirahat</div>
+                            <div style="font-size: 13px; font-weight: 700; color: var(--ov-ink);">{{ $stageBreakLabel }}</div>
+                        </div>
+                    </div>
+                @endif
+            </div>
+
+            {{-- Middle: Top 5 Vote Leaderboard --}}
+            <div class="ov-panel" style="padding: 16px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                    <span class="ov-kicker" style="color: var(--ov-accent-text); font-size: 11px;">Klasemen Vote Live</span>
+                    <span class="ov-num" style="font-size: 12px; font-weight: 700; color: var(--ov-muted);">{{ number_format($totalVoteCount ?? 0, 0, ',', '.') }} total suara</span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    @forelse(collect($topVote)->take(5) as $idx => $item)
+                        <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: {{ $idx === 0 ? 'rgba(250,204,21,0.14)' : 'var(--ov-panel-alt)' }}; border: 1px solid {{ $idx === 0 ? 'rgba(250,204,21,0.45)' : 'var(--ov-line)' }};">
+                            <span class="ov-num" style="width: 28px; height: 28px; border-radius: 8px; background: {{ $idx === 0 ? 'var(--ov-gold)' : 'rgba(255,255,255,0.08)' }}; color: {{ $idx === 0 ? '#0f172a' : 'var(--ov-ink)' }}; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">{{ $idx + 1 }}</span>
+                            <div style="flex: 1; min-width: 0; font-size: 14px; font-weight: 700; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                {{ $item->display_name ?? $item->nama_sekolah }}
+                            </div>
+                            <span class="ov-num" style="font-size: 15px; font-weight: 800; color: {{ $idx === 0 ? 'var(--ov-gold)' : 'var(--ov-accent-text)' }}; flex-shrink: 0;">
+                                {{ number_format($item->total_votes ?? 0, 0, ',', '.') }}
+                            </span>
+                        </div>
+                    @empty
+                        <div style="text-align: center; padding: 24px 0; color: var(--ov-muted); font-size: 13px;">Belum ada vote pada kategori ini.</div>
+                    @endforelse
+                </div>
+            </div>
+
+            {{-- Bottom: Live Comment + QR Vote --}}
+            <div style="display: flex; align-items: stretch; gap: 12px;">
+                <div class="ov-panel" style="flex: 1; min-width: 0; padding: 12px 14px; display: flex; flex-direction: column; justify-content: center;">
+                    <div class="ov-kicker" style="color: var(--ov-accent-text); font-size: 9px; margin-bottom: 4px;">Dukungan Terbaru</div>
+                    @php $latestComment = collect($overlayComments)->first(); @endphp
+                    @if($latestComment)
+                        <div style="font-size: 13px; font-weight: 800; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $latestComment['voter_name'] ?? 'Pendukung' }}</div>
+                        <div style="font-size: 12px; color: var(--ov-muted); margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">"{{ $latestComment['comment'] ?? '' }}"</div>
+                    @else
+                        <div style="font-size: 12px; color: var(--ov-muted);">Kirim dukungan &amp; komentar lewat halaman vote!</div>
+                    @endif
+                </div>
+                @if($voteQrUri)
+                    <div style="background: #fff; color: #0f172a; border-radius: 12px; padding: 8px; text-align: center; flex-shrink: 0; box-shadow: 0 10px 24px rgba(0,0,0,0.35);">
+                        <img src="{{ $voteQrUri }}" alt="QR Vote" style="width: 78px; height: 78px; display: block;">
+                        <span style="display: block; font-size: 9px; font-weight: 800; letter-spacing: 0.06em; margin-top: 4px;">SCAN VOTE</span>
+                    </div>
+                @endif
+            </div>
+        </main>
+    @endif
+
+    @if($mode === 'vertical-greenscreen')
+        <main wire:poll.3s="refreshVoteData"
+              style="flex: 1; min-height: 100vh; background: #00FF00; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 20px 16px;">
+            {{-- Top: Sedang Tampil / Istirahat --}}
+            <div>
+                @if($stageStatus === 'performing' && $activeRegistration)
+                    <div class="ov-panel ov-stage-in" wire:key="vgs-stage-{{ $activeRegistration->id }}" style="padding: 12px 16px; display: flex; align-items: center; gap: 12px; border-left: 4px solid var(--color-secondary); box-shadow: 0 10px 28px rgba(0,0,0,0.4);">
+                        @if($activeRegistration->logo_sekolah)
+                            <img src="{{ asset('storage/' . $activeRegistration->logo_sekolah) }}" alt="Logo" style="width: 42px; height: 42px; border-radius: 8px; object-fit: cover; flex-shrink: 0;">
+                        @endif
+                        <div style="flex: 1; min-width: 0;">
+                            <div class="ov-kicker" style="color: var(--ov-accent-text); font-size: 9px;">Sedang Tampil</div>
+                            <div style="font-size: 15px; font-weight: 800; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $activeRegistration->display_name ?? $activeRegistration->nama_sekolah }}</div>
+                        </div>
+                        <div style="text-align: right; flex-shrink: 0;">
+                            <div class="ov-num" style="font-size: 18px; font-weight: 800; color: var(--ov-gold); line-height: 1;">{{ number_format($activeRegistration->total_votes ?? 0, 0, ',', '.') }}</div>
+                            <div class="ov-kicker" style="font-size: 8px; color: var(--ov-muted);">Suara</div>
+                        </div>
+                    </div>
+                @elseif($stageStatus === 'break')
+                    <div class="ov-panel ov-stage-in" style="padding: 12px 16px; display: flex; align-items: center; gap: 12px; border-color: rgba(250,204,21,0.5); box-shadow: 0 10px 28px rgba(0,0,0,0.4);">
+                        <i class="ti ti-coffee ov-beat" style="font-size: 22px; color: var(--ov-gold);"></i>
+                        <div style="min-width: 0;">
+                            <div class="ov-kicker" style="color: var(--ov-gold); font-size: 9px;">Sedang Istirahat</div>
+                            <div style="font-size: 13px; font-weight: 700; color: var(--ov-ink);">{{ $stageBreakLabel }}</div>
+                        </div>
+                    </div>
+                @endif
+            </div>
+
+            {{-- Bottom: Flip Comment + QR Vote --}}
+            <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;">
+                <div class="ov-panel" style="flex: 1; min-width: 0; padding: 10px 14px; box-shadow: 0 10px 28px rgba(0,0,0,0.4);"
+                     x-data="{ idx: 0, items: @js(collect($overlayComments)->take(12)->values()->all()) }"
+                     x-init="if (items.length > 1) setInterval(() => { idx = (idx + 1) % items.length }, 6000)">
+                    <div class="ov-kicker" style="color: var(--ov-accent-text); font-size: 9px; margin-bottom: 3px;">Komentar Vote</div>
+                    <template x-if="items.length > 0">
+                        <div>
+                            <div style="font-size: 12.5px; font-weight: 800; color: var(--ov-ink);" x-text="items[idx].voter_name || 'Pendukung'"></div>
+                            <div style="font-size: 11.5px; color: var(--ov-muted); margin-top: 2px;" x-text="'&quot;' + (items[idx].comment || '') + '&quot;'"></div>
+                        </div>
+                    </template>
+                    <template x-if="items.length === 0">
+                        <div style="font-size: 11.5px; color: var(--ov-muted);">Scan QR untuk kirim dukungan!</div>
+                    </template>
+                </div>
+
+                @if($voteQrUri)
+                    <div style="background: #fff; color: #0f172a; border-radius: 12px; padding: 8px; text-align: center; flex-shrink: 0; box-shadow: 0 10px 28px rgba(0,0,0,0.4);">
+                        <img src="{{ $voteQrUri }}" alt="QR Vote" style="width: 78px; height: 78px; display: block;">
+                        <span style="display: block; font-size: 9px; font-weight: 800; letter-spacing: 0.06em; margin-top: 4px;">SCAN VOTE</span>
+                    </div>
+                @endif
+            </div>
+        </main>
+    @endif
+
+    @if($mode === 'vertical-vote')
+        <main wire:poll.3s="refreshVoteData"
+              style="flex: 1; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 24px 18px; background: linear-gradient(180deg, #0f172a 0%, #1e293b 55%, #020617 100%); color: var(--ov-ink); gap: 16px;">
+            <div style="text-align: center;">
+                <div class="ov-kicker" style="color: var(--ov-accent-text); font-size: 11px;">{{ $eventner->nama_event }}</div>
+                <h1 style="font-size: 24px; font-weight: 800; color: #fff; margin: 6px 0 2px;">Klasemen Vote Live</h1>
+                <div style="font-size: 13px; color: var(--ov-muted);">{{ $activeCategory ? $activeCategory->full_name : 'Semua Kategori' }} &middot; {{ number_format($totalVoteCount ?? 0, 0, ',', '.') }} suara</div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                @forelse(collect($topVote)->take(8) as $idx => $item)
+                    <div class="ov-panel" style="padding: 12px 14px; display: flex; align-items: center; gap: 12px; border-color: {{ $idx === 0 ? 'rgba(250,204,21,0.55)' : 'var(--ov-line)' }};">
+                        <span class="ov-num" style="width: 32px; height: 32px; border-radius: 9px; background: {{ $idx === 0 ? 'var(--ov-gold)' : 'var(--ov-panel-alt)' }}; color: {{ $idx === 0 ? '#0f172a' : 'var(--ov-ink)' }}; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">{{ $idx + 1 }}</span>
+                        <div style="flex: 1; min-width: 0; font-size: 15px; font-weight: 700; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            {{ $item->display_name ?? $item->nama_sekolah }}
+                        </div>
+                        <span class="ov-num" style="font-size: 17px; font-weight: 800; color: {{ $idx === 0 ? 'var(--ov-gold)' : 'var(--ov-accent-text)' }}; flex-shrink: 0;">
+                            {{ number_format($item->total_votes ?? 0, 0, ',', '.') }}
+                        </span>
+                    </div>
+                @empty
+                    <div class="ov-panel" style="padding: 30px; text-align: center; color: var(--ov-muted);">Belum ada vote masuk.</div>
+                @endforelse
+            </div>
+
+            @if($voteQrUri)
+                <div style="background: #fff; color: #0f172a; border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.4);">
+                    <img src="{{ $voteQrUri }}" alt="QR Vote" style="width: 96px; height: 96px; display: block; flex-shrink: 0;">
+                    <div>
+                        <div style="font-size: 15px; font-weight: 800; color: #0f172a;">Scan QR untuk Vote!</div>
+                        <div style="font-size: 12px; color: #475569; margin-top: 4px; line-height: 1.4;">Dukung pasukan favoritmu sekarang. Vote &gt; 50 berkesempatan tampil di Fancam VIP Live!</div>
+                    </div>
+                </div>
+            @endif
+        </main>
+    @endif
+
+    @if($mode === 'vertical-break')
+        <main wire:poll.5s="refreshVoteData"
+              style="flex: 1; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 20px; background: radial-gradient(circle at top right, #1e3a8a, #0f172a 65%); color: var(--ov-ink); text-align: center;">
+            <div>
+                <div class="ov-kicker" style="color: var(--ov-accent-text); font-size: 11px;">OFFICIAL LIVESTREAM</div>
+                <h1 style="font-size: 22px; font-weight: 800; color: #fff; margin-top: 6px;">{{ $eventner->nama_event }}</h1>
+            </div>
+
+            <div class="ov-panel" style="padding: 28px 20px; border-color: rgba(250,204,21,0.45);">
+                <i class="ti ti-coffee ov-beat" style="font-size: 46px; color: var(--ov-gold); display: block; margin-bottom: 10px;"></i>
+                <div style="font-size: 24px; font-weight: 800; color: #fff;">Sedang Istirahat</div>
+                <p style="font-size: 13px; color: var(--ov-muted); margin: 8px 0 18px; line-height: 1.5;">{{ $stageBreakLabel }}</p>
+                @if($voteQrUri)
+                    <div style="display: inline-block; background: #fff; color: #0f172a; border-radius: 14px; padding: 10px;">
+                        <img src="{{ $voteQrUri }}" alt="QR Vote" style="width: 118px; height: 118px; display: block;">
+                        <span style="display: block; font-size: 10px; font-weight: 800; letter-spacing: 0.08em; margin-top: 6px;">SCAN UNTUK VOTE</span>
+                    </div>
+                @endif
+            </div>
+
+            <div>
+                @if(!empty($sponsorLogos))
+                    <div class="ov-kicker" style="color: var(--ov-muted); font-size: 9px; margin-bottom: 10px;">Didukung Oleh</div>
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;">
+                        @foreach(array_slice($sponsorLogos, 0, 6) as $sp)
+                            <div style="background: rgba(255,255,255,0.95); border-radius: 10px; padding: 6px 12px; display: flex; align-items: center; justify-content: center;">
+                                @if(!empty($sp['logo']))
+                                    <img src="{{ asset('storage/' . $sp['logo']) }}" alt="{{ $sp['name'] }}" style="height: 28px; width: auto; max-width: 90px; object-fit: contain;">
+                                @else
+                                    <span style="font-size: 11px; font-weight: 800; color: #0f172a;">{{ $sp['name'] }}</span>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+                <div style="font-size: 11px; color: var(--ov-muted); margin-top: 14px;">Powered by <strong style="color: #fff;">{{ app_name() }}</strong></div>
+            </div>
+        </main>
+    @endif
+
     {{-- FOOTER (non-full modes) --}}
-    @if($mode !== 'full')
+    @if($mode !== 'full' && !str_starts_with($mode, 'vertical-'))
     <footer class="ov-footer">
         Powered by <strong style="margin-left: 4px; color: var(--ov-ink);">{{ app_name() }}</strong>
     </footer>
