@@ -317,7 +317,7 @@ class LivestreamOverlay extends Component
         }
 
         $voteUrl = event_url($this->eventner, 'vote');
-        $qrCategoryId = $this->mode === 'full'
+        $qrCategoryId = in_array($this->mode, ['full', 'vertical-full', 'vertical-vote'])
             ? $this->activeCategory?->id
             : ($this->mode === 'category' ? $this->selectedCategoryId : null);
 

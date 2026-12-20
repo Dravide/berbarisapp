@@ -1258,7 +1258,7 @@
         <div style="height: 48px; background: var(--ov-panel); border-top: 1px solid var(--ov-line); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;">
             <div style="display: flex; align-items: center; gap: 10px; min-width: 0; overflow: hidden;">
                 <span class="ov-kicker" style="color: var(--ov-muted); flex-shrink: 0;">Kegiatan</span>
-                @forelse($categoriesData->take(4) as $cat)
+                @forelse(collect($categoriesData)->take(4) as $cat)
                     @php $isCatActive = $activeCategory && (int) $activeCategory->id === (int) $cat->id; @endphp
                     <span style="padding: 4px 12px; border-radius: 999px; background: {{ $isCatActive ? 'var(--color-primary)' : 'var(--ov-panel-alt)' }}; border: 1px solid {{ $isCatActive ? 'var(--color-primary)' : 'var(--ov-line)' }}; font-size: 12px; font-weight: 600; color: {{ $isCatActive ? '#ffffff' : 'var(--ov-ink)' }}; white-space: nowrap;">
                         {{ $cat->full_name }} <span style="color: {{ $isCatActive ? 'rgba(255,255,255,0.8)' : 'var(--ov-muted)' }};">({{ $cat->registrations_count ?? 0 }})</span>
@@ -1334,10 +1334,10 @@
                         <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: {{ $idx === 0 ? 'rgba(250,204,21,0.14)' : 'var(--ov-panel-alt)' }}; border: 1px solid {{ $idx === 0 ? 'rgba(250,204,21,0.45)' : 'var(--ov-line)' }};">
                             <span class="ov-num" style="width: 28px; height: 28px; border-radius: 8px; background: {{ $idx === 0 ? 'var(--ov-gold)' : 'rgba(255,255,255,0.08)' }}; color: {{ $idx === 0 ? '#0f172a' : 'var(--ov-ink)' }}; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">{{ $idx + 1 }}</span>
                             <div style="flex: 1; min-width: 0; font-size: 14px; font-weight: 700; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                {{ $item->display_name ?? $item->nama_sekolah }}
+                                {{ data_get($item, 'display_name') ?: data_get($item, 'nama_sekolah', '-') }}
                             </div>
                             <span class="ov-num" style="font-size: 15px; font-weight: 800; color: {{ $idx === 0 ? 'var(--ov-gold)' : 'var(--ov-accent-text)' }}; flex-shrink: 0;">
-                                {{ number_format($item->total_votes ?? 0, 0, ',', '.') }}
+                                {{ number_format((int) data_get($item, 'total_votes', 0), 0, ',', '.') }}
                             </span>
                         </div>
                     @empty
@@ -1439,10 +1439,10 @@
                     <div class="ov-panel" style="padding: 12px 14px; display: flex; align-items: center; gap: 12px; border-color: {{ $idx === 0 ? 'rgba(250,204,21,0.55)' : 'var(--ov-line)' }};">
                         <span class="ov-num" style="width: 32px; height: 32px; border-radius: 9px; background: {{ $idx === 0 ? 'var(--ov-gold)' : 'var(--ov-panel-alt)' }}; color: {{ $idx === 0 ? '#0f172a' : 'var(--ov-ink)' }}; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">{{ $idx + 1 }}</span>
                         <div style="flex: 1; min-width: 0; font-size: 15px; font-weight: 700; color: var(--ov-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                            {{ $item->display_name ?? $item->nama_sekolah }}
+                            {{ data_get($item, 'display_name') ?: data_get($item, 'nama_sekolah', '-') }}
                         </div>
                         <span class="ov-num" style="font-size: 17px; font-weight: 800; color: {{ $idx === 0 ? 'var(--ov-gold)' : 'var(--ov-accent-text)' }}; flex-shrink: 0;">
-                            {{ number_format($item->total_votes ?? 0, 0, ',', '.') }}
+                            {{ number_format((int) data_get($item, 'total_votes', 0), 0, ',', '.') }}
                         </span>
                     </div>
                 @empty
