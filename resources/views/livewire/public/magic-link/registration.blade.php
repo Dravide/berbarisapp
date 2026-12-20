@@ -169,45 +169,66 @@
             @endphp
 
             @if($siblingRegistrations->count() > 1)
-                <div class="surface-card p-4 sm:p-5">
-                    <div class="flex items-baseline justify-between gap-3 mb-3">
-                        <h2 class="font-display text-sm font-bold text-deep-slate m-0">Pilih Pasukan</h2>
-                        <span class="text-[11px] font-semibold text-on-surface-variant">{{ $siblingRegistrations->count() }} pasukan &middot; satu tautan portal</span>
+                @php
+                    $isTwoPasukan = $siblingRegistrations->count() === 2;
+                @endphp
+                <div class="rounded-2xl bg-white border border-outline-variant/60 p-2 sm:p-2.5 shadow-2xs">
+                    <div class="flex items-center justify-between gap-2 px-1.5 pb-2">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
+                            <i class="ti ti-flag-2 text-primary text-sm"></i>
+                            Pilih Pasukan
+                        </span>
+                        <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                            {{ $siblingRegistrations->count() }} Pasukan
+                        </span>
                     </div>
-                    <div class="flex gap-2.5 overflow-x-auto pb-1" role="tablist" aria-label="Pilih pasukan">
+
+                    <div class="rounded-xl bg-slate-100/90 p-1 {{ $isTwoPasukan ? 'grid grid-cols-2 gap-1.5' : 'flex gap-1.5 overflow-x-auto' }}" role="tablist" aria-label="Pilih pasukan">
                         @foreach($siblingRegistrations as $sib)
                             @php
                                 $tabAktif = $activeRegId == $sib->id;
-                                // Judul tab dibaca dari label_pasukan ("A", "B", …) —
-                                // nama mata lomba tidak bisa membedakan dua pasukan
-                                // sekolah yang sama di kategori yang sama.
                                 $tabLabel = trim((string) $sib->label_pasukan) !== ''
                                     ? 'Pasukan ' . $sib->label_pasukan
                                     : $sib->competitionCategory->full_name;
+                                $statusText = $statusConfig[$sib->status_berkas][2] ?? $sib->status_berkas;
+                                $badgeMemberClass = $tabAktif
+                                    ? 'bg-primary text-white'
+                                    : 'bg-slate-200/80 text-slate-600';
                             @endphp
                             <a href="{{ $this->pasukanUrl($sib) }}"
                                 wire:key="tab-pasukan-{{ $sib->id }}"
                                 role="tab"
                                 aria-selected="{{ $tabAktif ? 'true' : 'false' }}"
-                                title="{{ $sib->display_name }} — {{ $statusConfig[$sib->status_berkas][2] ?? $sib->status_berkas }}"
-                                class="block flex-1 sm:flex-none min-w-[9.5rem] sm:min-w-[10.5rem] text-left rounded-xl px-3.5 py-2.5 border transition cursor-pointer {{ $tabAktif ? 'border-primary bg-primary/5 shadow-[inset_3px_0_0_var(--color-primary)]' : 'border-outline-variant/60 bg-surface-container-lowest hover:border-primary/40' }}">
-                                <span class="flex items-center gap-1.5 min-w-0">
-                                    <span class="h-1.5 w-1.5 rounded-full shrink-0 {{ $titikStatus[$sib->status_berkas] ?? 'bg-outline' }}"></span>
-                                    <span class="text-xs font-bold truncate {{ $tabAktif ? 'text-primary' : 'text-deep-slate' }}">{{ $tabLabel }}</span>
-                                    @if($sib->participants->count() > 0)
-                                        <span class="ml-auto shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold {{ $tabAktif ? 'bg-primary text-white' : 'bg-surface-container text-on-surface-variant' }}">{{ $sib->participants->count() }}</span>
-                                    @endif
+                                title="{{ $sib->display_name }} — {{ $statusText }}"
+                                class="group flex items-center gap-2.5 rounded-lg px-3 py-2.5 transition-all {{ $isTwoPasukan ? 'min-w-0' : 'shrink-0 min-w-[11rem]' }} {{ $tabAktif ? 'bg-white text-deep-slate shadow-sm ring-1 ring-slate-200/90' : 'text-on-surface-variant hover:bg-white/60 hover:text-deep-slate' }}">
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold transition-colors {{ $tabAktif ? 'bg-primary/10 text-primary' : 'bg-white/80 text-slate-500 group-hover:bg-white' }}">
+                                    <i class="ti ti-shield-half-filled text-sm"></i>
                                 </span>
-                                <span class="mt-0.5 block text-[11px] font-medium text-on-surface-variant truncate">{{ $sib->competitionCategory->full_name }}</span>
+                                <span class="min-w-0 flex-1 text-left">
+                                    <span class="flex items-center gap-1.5 min-w-0">
+                                        <span class="h-1.5 w-1.5 rounded-full shrink-0 {{ $titikStatus[$sib->status_berkas] ?? 'bg-slate-400' }}" title="{{ $statusText }}"></span>
+                                        <span class="text-xs font-extrabold truncate {{ $tabAktif ? 'text-deep-slate' : 'text-slate-700' }}">{{ $tabLabel }}</span>
+                                    </span>
+                                    <span class="block text-[10.5px] font-medium truncate mt-0.5 {{ $tabAktif ? 'text-on-surface-variant' : 'text-slate-500' }}">
+                                        {{ $sib->competitionCategory->full_name }}
+                                    </span>
+                                </span>
+                                @if($sib->participants->count() > 0)
+                                    <span class="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold {{ $badgeMemberClass }}" title="{{ $sib->participants->count() }} anggota">
+                                        {{ $sib->participants->count() }}
+                                    </span>
+                                @endif
                             </a>
                         @endforeach
                     </div>
                 </div>
             @else
-                <div class="surface-card px-4 sm:px-5 py-3.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <i class="ti ti-flag-2 text-primary"></i>
-                    <span class="text-xs font-bold text-deep-slate">1 pasukan</span>
-                    <span class="text-xs font-medium text-on-surface-variant">{{ $registration->competitionCategory->full_name }} — sekolah ini hanya mendaftarkan satu pasukan.</span>
+                <div class="rounded-2xl bg-white border border-outline-variant/60 px-4 py-2.5 shadow-2xs flex items-center gap-2.5">
+                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <i class="ti ti-flag-2 text-sm"></i>
+                    </span>
+                    <span class="text-xs font-extrabold text-deep-slate">1 Pasukan</span>
+                    <span class="text-xs text-on-surface-variant truncate">&middot; {{ $registration->competitionCategory->full_name }}</span>
                 </div>
             @endif
 

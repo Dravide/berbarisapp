@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Wireframe — Berbaris.app (Inertia.js + React + shadcn/ui)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <style>
+        :root {
+            /* shadcn/ui Zinc Tokens */
+            --bg: #ffffff;
+            --fg: #09090b;
+            --muted: #f4f4f5;
+            --muted-fg: #71717a;
+            --border: #e4e4e7;
+            --primary: #18181b;
+            --primary-fg: #fafafa;
+            --radius: 8px;
+            /* Brand Berbaris.app Tokens (Landing Page) */
+            --brand-blue: #0062ff;
+            --brand-lime: #a3e635;
+            --brand-slate: #111827;
+            --brand-surface: #f8f9fa;
+            /* Semantic */
+            --emerald: #059669;
+            --emerald-bg: #ecfdf5;
+            --amber: #d97706;
+            --amber-bg: #fffbeb;
+            --blue: #2563eb;
+            --blue-bg: #eff6ff;
+            --rose: #dc2626;
+            --rose-bg: #fef2f2;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: #eef0f4;
+            color: var(--fg);
+            -webkit-font-smoothing: antialiased;
+            padding-bottom: 56px;
+        }
+
+        /* Top Master Wireframe Bar */
+        .wf-master {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: #09090b;
+            color: #fafafa;
+            border-bottom: 1px solid #27272a;
+            padding: 10px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .wf-title-wrap { display: flex; align-items: center; gap: 10px; }
+        .wf-pill {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: #27272a;
+            color: #d4d4d8;
+            padding: 3px 8px;
+            border-radius: 6px;
+            border: 1px solid #3f3f46;
+        }
+        .wf-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            background: #18181b;
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid #27272a;
+        }
+        .wf-btn {
+            border: 0;
+            background: transparent;
+            color: #a1a1aa;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 11px;
+            border-radius: 7px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: 0.15s;
+        }
+        .wf-btn:hover { color: #fff; }
+        .wf-btn.active { background: #fafafa; color: #09090b; }
+
+        /* Screen Wrapper */
+        .screen {
+            display: none;
+            max-width: 1320px;
+            margin: 20px auto 0;
+            padding: 0 16px;
+        }
+        .screen.active { display: block; }
+        .browser {
+            background: #fff;
+            border: 1px solid #d4d4d8;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(9, 9, 11, 0.09);
+        }
+
+        /* shadcn UI Primitives */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 500;
+            height: 34px;
+            padding: 0 13px;
+            border-radius: var(--radius);
+            border: 1px solid transparent;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.15s;
+        }
+        .btn-primary { background: var(--primary); color: var(--primary-fg); }
+        .btn-primary:hover { background: #27272a; }
+        .btn-outline { background: #fff; color: var(--fg); border-color: var(--border); }
+        .btn-outline:hover { background: var(--muted); }
+        .btn-brand { background: var(--brand-blue); color: #fff; font-weight: 600; }
+        .btn-lime { background: var(--brand-lime); color: var(--brand-slate); font-weight: 700; }
+        .btn-sm { height: 29px; padding: 0 10px; font-size: 11.5px; }
+
+        .card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--muted);
+            color: var(--fg);
+        }
+        .badge-emerald { background: var(--emerald-bg); color: var(--emerald); border-color: #a7f3d0; }
+        .badge-amber { background: var(--amber-bg); color: var(--amber); border-color: #fde68a; }
+        .badge-blue { background: var(--blue-bg); color: var(--blue); border-color: #bfdbfe; }
+        .badge-rose { background: var(--rose-bg); color: var(--rose); border-color: #fecaca; }
+
+        .input {
+            height: 34px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 0 10px;
+            font-family: inherit;
+            font-size: 12.5px;
+            background: #fff;
+            color: var(--fg);
+        }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* Dashboard Shell (shadcn Sidebar-07) */
+        .dash-shell {
+            display: grid;
+            grid-template-columns: 244px 1fr;
+            min-height: 700px;
+        }
+        .sidebar {
+            background: #fafafa;
+            border-right: 1px solid var(--border);
+            padding: 14px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .org-box {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 10px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: #fff;
+            margin-bottom: 10px;
+        }
+        .org-badge {
+            width: 30px;
+            height: 30px;
+            border-radius: 7px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 800;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .nav-cap {
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--muted-fg);
+            padding: 10px 10px 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .side-link {
+            border: 0;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #3f3f46;
+            padding: 7px 10px;
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        .side-link:hover { background: #e4e4e766; color: var(--fg); }
+        .side-link.active { background: #e4e4e7aa; color: var(--fg); font-weight: 600; }
+        .side-link i { font-size: 16px; color: var(--muted-fg); }
+        .side-link.active i { color: var(--fg); }
+
+        .dash-body { display: flex; flex-direction: column; min-width: 0; }
+        .dash-topbar {
+            height: 52px;
+            border-bottom: 1px solid var(--border);
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .dash-inner { padding: 20px 22px; display: flex; flex-direction: column; gap: 16px; }
+
+        .sub-panel { display: none; flex-direction: column; gap: 16px; }
+        .sub-panel.active { display: flex; }
+
+        .kpi-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .kpi-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+        .kpi-card {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            background: #fff;
+        }
+        .kpi-label { font-size: 11.5px; color: var(--muted-fg); font-weight: 500; display: flex; justify-content: space-between; }
+        .kpi-val { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-top: 6px; }
+        .kpi-meta { font-size: 11px; color: var(--muted-fg); margin-top: 3px; }
+
+        .table-box { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+        table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        table.tbl th {
+            text-align: left;
+            padding: 9px 12px;
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--muted-fg);
+            background: #fafafa;
+            border-bottom: 1px solid var(--border);
+        }
+        table.tbl td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        table.tbl tr:last-child td { border-bottom: 0; }
+        table.tbl tr:hover td { background: #fafafa; }
+
+        /* Phone Mockup */
+        .phone-wrap {
+            background: #fafafa;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+        .phone {
+            max-width: 360px;
+            width: 100%;
+            margin: 0 auto;
+            background: #fff;
+            border: 6px solid #18181b;
+            border-radius: 26px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 580px;
+            box-shadow: 0 14px 36px rgba(9, 9, 11, 0.12);
+        }
+        .phone-top {
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .phone-content {
+            flex: 1;
+            padding: 12px;
+            background: #fafafa;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .phone-bnav {
+            border-top: 1px solid var(--border);
+            background: #fff;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            padding: 7px 4px 9px;
+            text-align: center;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--muted-fg);
+        }
+        .phone-bnav .active { color: var(--fg); }
+        .phone-bnav i { display: block; font-size: 17px; margin-bottom: 2px; }
+
+        @media (max-width: 1024px) {
+            .dash-shell { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+            .kpi-4, .kpi-3, .grid-2, .grid-3, .phone-wrap { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- MASTER WIREFRAME SWITCHER -->
+    <div class="wf-master">
+        <div class="wf-title-wrap">
+            <strong style="font-size:14px;">Berbaris.app</strong>
+            <span class="wf-pill">All-Screens Wireframe • Inertia.js + React + shadcn/ui</span>
+        </div>
+        <div class="wf-nav">
+            <button type="button" class="wf-btn active" onclick="openScreen('landing', this)"><i class="ti ti-world"></i> 1. Landing Page</button>
+            <button type="button" class="wf-btn" onclick="openScreen('public-event', this)"><i class="ti ti-calendar-event"></i> 2. Event Publik</button>
+            <button type="button" class="wf-btn" onclick="openScreen('portal', this)"><i class="ti ti-id-badge-2"></i> 3. Portal Kontingen</button>
+            <button type="button" class="wf-btn" onclick="openScreen('eventner', this)"><i class="ti ti-layout-dashboard"></i> 4. Panel Eventner</button>
+            <button type="button" class="wf-btn" onclick="openScreen('admin', this)"><i class="ti ti-shield-lock"></i> 5. Panel Super Admin</button>
+            <button type="button" class="wf-btn" onclick="openScreen('field', this)"><i class="ti ti-device-mobile"></i> 6. Petugas Lapangan</button>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         1. LANDING PAGE UTAMA (Warna Brand Tetap + Inertia SPA)
+         ========================================================= -->
+    <section class="screen active" id="screen-landing">
+        <div class="browser" style="background:var(--brand-surface);">
+            <header style="height:60px; background:#fff; border-bottom:1px solid var(--border); padding:0 28px; display:flex; align-items:center; justify-content:space-between;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <div class="org-badge" style="background:var(--brand-blue);">B</div>
+                    <strong style="font-family:'Plus Jakarta Sans',sans-serif; font-size:16px; color:var(--brand-slate);">berbaris.app</strong>
+                </div>
+                <div style="display:flex; gap:20px; font-size:13px; font-weight:600; color:#424656;">
+                    <span>Fitur</span><span>Event Aktif</span><span>Harga</span><span>Jasa EO</span>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn btn-outline btn-sm">Masuk</button>
+                    <button type="button" class="btn btn-brand btn-sm">Buat Event Gratis</button>
+                </div>
+            </header>
+
+            <div style="background:linear-gradient(135deg, #111827 0%, #0f172a 55%, #003999 100%); color:#fff; padding:54px 28px 46px; text-align:center;">
+                <div style="max-width:760px; margin:0 auto;">
+                    <span class="badge" style="background:rgba(163,230,53,0.16); color:var(--brand-lime); border-color:rgba(163,230,53,0.35);">
+                        <i class="ti ti-sparkles"></i> Warna Brand Tetap (#0062ff + #a3e635) • Inertia.js SPA
+                    </span>
+                    <h1 style="font-family:'Plus Jakarta Sans',sans-serif; font-size:38px; font-weight:800; line-height:1.12; margin:14px 0; color:#fff;">
+                        Platform Manajemen Event LKBB &amp; PBB Terpadu di Indonesia
+                    </h1>
+                    <p style="font-size:14.5px; color:#cbd5e1; line-height:1.6; margin-bottom:22px;">
+                        Pendaftaran Magic Link, Penilaian Juri Digital, Absensi Foto DP 1/2, Voting QRIS, E-Ticket PDF, hingga Livestream Overlay — perpindahan laman instan tanpa reload.
+                    </p>
+                    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-lime"><i class="ti ti-rocket"></i> Mulai Buat Event</button>
+                        <button type="button" class="btn" style="background:rgba(255,255,255,0.1); color:#fff; border-color:rgba(255,255,255,0.2);">Jelajahi Event Aktif</button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="padding:28px;">
+                <div class="grid-3" style="margin-bottom:24px;">
+                    <div class="card">
+                        <div class="badge badge-blue" style="margin-bottom:8px;">Pendaftaran</div>
+                        <h3 style="font-size:15px; font-weight:700; margin-bottom:5px;">Portal Kontingen &amp; Tarik Data</h3>
+                        <p style="font-size:12.5px; color:var(--muted-fg); line-height:1.5;">Peserta lengkapi data pelatih, danton, foto anggota &amp; berkas lewat Magic Link tanpa login.</p>
+                    </div>
+                    <div class="card">
+                        <div class="badge badge-emerald" style="margin-bottom:8px;">Penilaian &amp; DP</div>
+                        <h3 style="font-size:15px; font-weight:700; margin-bottom:5px;">Juri Digital &amp; Absen DP 1/2</h3>
+                        <p style="font-size:12.5px; color:var(--muted-fg); line-height:1.5;">Foto pasukan di DP 1, absensi wajah siswa di DP 2, input nilai juri real-time &amp; Berita Acara PDF.</p>
+                    </div>
+                    <div class="card">
+                        <div class="badge badge-amber" style="margin-bottom:8px;">Monetisasi &amp; Live</div>
+                        <h3 style="font-size:15px; font-weight:700; margin-bottom:5px;">Voting QRIS, Tiket &amp; Overlay</h3>
+                        <p style="font-size:12.5px; color:var(--muted-fg); line-height:1.5;">Voting dengan Fancam VIP, tiket masuk QR PDF, serta overlay OBS/Videotron otomatis.</p>
+                    </div>
+                </div>
+
+                <!-- Event Aktif & Pricing Preview -->
+                <div class="grid-2">
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                            <strong style="font-size:14px;">Event Sedang Berlangsung</strong>
+                            <span class="badge badge-blue">Live SPA Link</span>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:8px;">
+                            <div style="padding:10px; border:1px solid var(--border); border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
+                                <div><strong style="font-size:13px;">LKBB PBB Nusantara 2026</strong><div style="font-size:11px; color:var(--muted-fg);">GOR Galuh Ciamis • 64 Kontingen</div></div>
+                                <button type="button" class="btn btn-brand btn-sm">Buka Event</button>
+                            </div>
+                            <div style="padding:10px; border:1px solid var(--border); border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
+                                <div><strong style="font-size:13px;">Lomba PBB Se-Priangan Timur</strong><div style="font-size:11px; color:var(--muted-fg);">Tasikmalaya • Pendaftaran Dibuka</div></div>
+                                <button type="button" class="btn btn-outline btn-sm">Detail</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                            <strong style="font-size:14px;">Paket Harga Eventner</strong>
+                            <span class="badge badge-emerald">Mulai Gratis</span>
+                        </div>
+                        <div class="grid-2">
+                            <div style="padding:12px; border:1px solid var(--border); border-radius:8px;">
+                                <div style="font-size:12px; font-weight:700;">Paket Gratis</div>
+                                <div style="font-size:20px; font-weight:800; margin:4px 0;">Rp 0</div>
+                                <div style="font-size:11px; color:var(--muted-fg);">Pendaftaran, Profil Event, Penilaian Dasar</div>
+                            </div>
+                            <div style="padding:12px; border:2px solid var(--brand-blue); border-radius:8px; background:#eff6ff;">
+                                <div style="font-size:12px; font-weight:700; color:var(--brand-blue);">Event Penuh</div>
+                                <div style="font-size:20px; font-weight:800; margin:4px 0;">Rp 150.000</div>
+                                <div style="font-size:11px; color:#1e40af;">Semua Modul: Vote, Tiket, DP 1/2, Overlay, Sertifikat</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         2. EVENT PUBLIK (/event/{slug} & Subdomain)
+         ========================================================= -->
+    <section class="screen" id="screen-public-event">
+        <div class="browser">
+            <header style="height:56px; border-bottom:1px solid var(--border); padding:0 24px; display:flex; align-items:center; justify-content:space-between;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="org-badge" style="background:var(--brand-blue);">PB</div>
+                    <div><strong style="font-size:14px;">LKBB PBB 2026</strong><div style="font-size:11px; color:var(--muted-fg);">pbb2026.berbaris.app</div></div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <span class="badge badge-blue">Info</span>
+                    <span class="badge">Peserta</span>
+                    <span class="badge">Rundown</span>
+                    <span class="badge">Vote</span>
+                    <span class="badge">Tiket</span>
+                    <span class="badge">Hasil</span>
+                </div>
+                <button type="button" class="btn btn-brand btn-sm">Daftar Kontingen</button>
+            </header>
+            <div style="padding:24px; background:#fafafa; display:flex; flex-direction:column; gap:16px;">
+                <div class="card" style="background:linear-gradient(135deg,#111827,#1e3a8a); color:#fff; border:0; padding:24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+                    <div>
+                        <span class="badge" style="background:rgba(163,230,53,0.2); color:#a3e635; border-color:rgba(163,230,53,0.3);">Pendaftaran Dibuka</span>
+                        <h2 style="font-size:24px; font-weight:800; margin:8px 0 4px;">Lomba Ketangkasan Baris-Berbaris 2026</h2>
+                        <p style="font-size:13px; color:#cbd5e1;">GOR Galuh Ciamis • 20 Desember 2026 • Lapangan A (LOBB) &amp; Lapangan B (RUKIBRA)</p>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="btn btn-lime"><i class="ti ti-ticket"></i> Beli Tiket Masuk</button>
+                        <button type="button" class="btn" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.2);"><i class="ti ti-heart"></i> Vote Favorit</button>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="card">
+                        <div style="font-size:13px; font-weight:700; margin-bottom:8px;"><i class="ti ti-list-details"></i> Rundown Terpisah (2 Lapang)</div>
+                        <div style="font-size:12px; color:var(--muted-fg); line-height:1.7;">
+                            <strong>Lapang A (LOBB):</strong> 08:00 Sesi 1 → 12:00 Istirahat → 13:00 Sesi 2<br>
+                            <strong>Lapang B (RUKIBRA):</strong> 08:30 Sesi 1 → 12:00 Istirahat → 13:00 Sesi 2
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div style="font-size:13px; font-weight:700; margin-bottom:8px;"><i class="ti ti-heart"></i> Live Voting &amp; Fancam VIP</div>
+                        <div style="font-size:12px; color:var(--muted-fg); line-height:1.6;">
+                            Pilih kategori → pilih sekolah → bayar QRIS instan → vote di atas 50 bisa foto selfie langsung muncul di Livestream Overlay.
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div style="font-size:13px; font-weight:700; margin-bottom:8px;"><i class="ti ti-ticket"></i> E-Ticket PDF Otomatis</div>
+                        <div style="font-size:12px; color:var(--muted-fg); line-height:1.6;">
+                            Pilih gerbang/venue → bayar QRIS → PDF tiket dengan kode panjang &amp; QR langsung dikirim ke email pembeli.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         3. PORTAL KONTINGEN (/reg/{token}/{pasukan})
+         ========================================================= -->
+    <section class="screen" id="screen-portal">
+        <div class="browser">
+            <div class="dash-shell" style="min-height:600px;">
+                <aside class="sidebar">
+                    <div class="org-box">
+                        <div class="org-badge">SM</div>
+                        <div style="min-width:0;">
+                            <div style="font-size:12.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">SMAN 1 Ciamis — A</div>
+                            <div style="font-size:10.5px; color:var(--muted-fg);">Portal Kontingen</div>
+                        </div>
+                    </div>
+                    <div class="nav-cap">Menu Kontingen</div>
+                    <button type="button" class="side-link active"><i class="ti ti-forms"></i> Input Data &amp; Berkas</button>
+                    <button type="button" class="side-link"><i class="ti ti-wallet"></i> Pembayaran <span class="badge badge-amber" style="margin-left:auto;">DP</span></button>
+                    <button type="button" class="side-link"><i class="ti ti-qrcode"></i> QR, Foto DP &amp; Dokumen</button>
+                    <button type="button" class="side-link"><i class="ti ti-award"></i> Nilai &amp; Status</button>
+                </aside>
+                <div class="dash-body">
+                    <header class="dash-topbar">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <strong style="font-size:13.5px;">Input Data &amp; Berkas</strong>
+                            <span class="badge badge-amber">Booking Slot</span>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" class="btn btn-outline btn-sm"><i class="ti ti-link"></i> Salin Link</button>
+                            <button type="button" class="btn btn-outline btn-sm"><i class="ti ti-external-link"></i> Info Event</button>
+                        </div>
+                    </header>
+                    <div class="dash-inner" style="background:#fafafa; flex:1;">
+                        <div class="card" style="background:#eff6ff; border-color:#bfdbfe; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+                            <div>
+                                <strong style="font-size:13px; color:#1e3a8a;">Pernah ikut lomba sebelumnya?</strong>
+                                <div style="font-size:12px; color:#2563eb;">Tarik otomatis Logo, Pelatih, Danton &amp; Daftar Anggota (+ Foto) tanpa upload ulang.</div>
+                            </div>
+                            <button type="button" class="btn btn-brand btn-sm"><i class="ti ti-download"></i> Tarik Data</button>
+                        </div>
+                        <div class="grid-2">
+                            <div class="card">
+                                <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                                    <strong style="font-size:13.5px;">Pelatih &amp; Danton</strong>
+                                    <button type="button" class="btn btn-outline btn-sm">Edit</button>
+                                </div>
+                                <div style="font-size:12.5px; color:var(--muted-fg); line-height:1.7;">
+                                    <div><strong>Pelatih:</strong> Budi Santoso (0812-xxxx)</div>
+                                    <div><strong>Danton:</strong> Raka Pratama • Foto tersimpan</div>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                                    <strong style="font-size:13.5px;">Daftar Anggota (15)</strong>
+                                    <button type="button" class="btn btn-primary btn-sm">+ Tambah Anggota</button>
+                                </div>
+                                <div style="font-size:12.5px; color:var(--muted-fg); line-height:1.7;">
+                                    <div>01. Ahmad Fauzi (NISN 0081112233) • <span style="color:var(--emerald);">Foto OK</span></div>
+                                    <div>02. Nadia Putri (NISN 0081112244) • <span style="color:var(--emerald);">Foto OK</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <strong style="font-size:13px;">Di HP otomatis berubah menjadi Bottom Bar 4 Tab</strong>
+                                <div style="font-size:12px; color:var(--muted-fg);">Input Data • Bayar • Dokumen • Nilai (terpisah dari landing event).</div>
+                            </div>
+                            <button type="button" class="btn btn-primary"><i class="ti ti-send"></i> Finalisasi Data</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         4. PANEL EVENTNER (shadcn/ui — Sub-Tab Interaktif Semua Modul)
+         ========================================================= -->
+    <section class="screen" id="screen-eventner">
+        <div class="browser">
+            <div class="dash-shell">
+                <aside class="sidebar">
+                    <div class="org-box">
+                        <div class="org-badge">EV</div>
+                        <div style="min-width:0;">
+                            <div style="font-size:12.5px; font-weight:700;">LKBB PBB 2026</div>
+                            <div style="font-size:10.5px; color:var(--muted-fg);">Panel Eventner</div>
+                        </div>
+                    </div>
+                    <div class="nav-cap">Menu Utama (Klik Preview)</div>
+                    <button type="button" class="side-link active" onclick="openSub('ev', 'overview', this)"><i class="ti ti-layout-dashboard"></i> Dashboard</button>
+                    <button type="button" class="side-link" onclick="openSub('ev', 'peserta', this)"><i class="ti ti-users"></i> Peserta, Daftar Ulang &amp; DP</button>
+                    <button type="button" class="side-link" onclick="openSub('ev', 'nilai', this)"><i class="ti ti-trophy"></i> Penilaian &amp; Juara</button>
+                    <button type="button" class="side-link" onclick="openSub('ev', 'monetisasi', this)"><i class="ti ti-wallet"></i> Voting, Tiket &amp; Keuangan</button>
+                    <button type="button" class="side-link" onclick="openSub('ev', 'overlay', this)"><i class="ti ti-video"></i> Overlay &amp; Magic Link</button>
+                </aside>
+
+                <div class="dash-body">
+                    <header class="dash-topbar">
+                        <div style="font-size:13px; color:var(--muted-fg);">Eventner / <strong style="color:var(--fg);" id="evCrumb">Dashboard</strong></div>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <input class="input" placeholder="Cari kontingen / menu (⌘K)" style="width:210px;">
+                            <span class="badge badge-emerald">Paket Aktif</span>
+                        </div>
+                    </header>
+
+                    <div class="dash-inner">
+                        <!-- EV 1: Overview -->
+                        <div class="sub-panel active" id="ev-overview">
+                            <div class="kpi-4">
+                                <div class="kpi-card"><div class="kpi-label"><span>Kontingen Aktif</span><i class="ti ti-users"></i></div><div class="kpi-val">64</div><div class="kpi-meta">58 Terverifikasi • 6 Draft</div></div>
+                                <div class="kpi-card"><div class="kpi-label"><span>Pendapatan Vote</span><i class="ti ti-heart"></i></div><div class="kpi-val">Rp 18,4 jt</div><div class="kpi-meta">18.420 vote PAID</div></div>
+                                <div class="kpi-card"><div class="kpi-label"><span>Tiket Terjual</span><i class="ti ti-ticket"></i></div><div class="kpi-val">1.240</div><div class="kpi-meta">Rp 31,0 jt • 980 Check-in</div></div>
+                                <div class="kpi-card"><div class="kpi-label"><span>Pos DP 1 &amp; DP 2</span><i class="ti ti-camera"></i></div><div class="kpi-val">42 / 64</div><div class="kpi-meta">65% selesai absen wajah</div></div>
+                            </div>
+                            <div class="card">
+                                <strong style="font-size:14px;">Antrean Hari H &amp; Aktivitas Terbaru</strong>
+                                <p style="font-size:12.5px; color:var(--muted-fg); margin-top:4px;">Semua perpindahan menu di sidebar Eventner berjalan SPA via Inertia.js — nol bug modal/dropdown seperti di <code>wire:navigate</code>.</p>
+                            </div>
+                        </div>
+
+                        <!-- EV 2: Peserta, Daftar Ulang & DP -->
+                        <div class="sub-panel" id="ev-peserta">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                                <div style="display:flex; gap:8px;">
+                                    <input class="input" placeholder="Cari sekolah / pasukan..." style="width:230px;">
+                                    <button type="button" class="btn btn-outline btn-sm">Filter Kategori</button>
+                                </div>
+                                <div style="display:flex; gap:6px;">
+                                    <button type="button" class="btn btn-outline btn-sm"><i class="ti ti-qrcode"></i> Scan Daftar Ulang</button>
+                                    <button type="button" class="btn btn-primary btn-sm"><i class="ti ti-camera"></i> Monitor DP 1 &amp; 2</button>
+                                </div>
+                            </div>
+                            <div class="table-box">
+                                <table class="tbl">
+                                    <thead><tr><th>Kontingen</th><th>Daftar Ulang</th><th>DP 1 (Foto)</th><th>DP 2 (Absen)</th><th>Status</th></tr></thead>
+                                    <tbody>
+                                        <tr><td><strong>SMAN 1 Ciamis — A</strong></td><td><span class="badge badge-emerald">Hadir (#01)</span></td><td><span class="badge badge-blue">Foto OK</span></td><td><span class="badge badge-emerald">16/16 Hadir</span></td><td><span class="badge badge-emerald">Aktif</span></td></tr>
+                                        <tr><td><strong>SMKN 1 Banjar — Garuda</strong></td><td><span class="badge badge-emerald">Hadir (#02)</span></td><td><span class="badge badge-blue">Foto OK</span></td><td><span class="badge badge-amber">Menunggu</span></td><td><span class="badge badge-emerald">Aktif</span></td></tr>
+                                        <tr><td><strong>MAN 2 Ciamis</strong></td><td><span class="badge">Belum</span></td><td><span class="badge">Belum</span></td><td><span class="badge">Belum</span></td><td><span class="badge badge-rose">Nonaktif</span></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- EV 3: Penilaian & Juara -->
+                        <div class="sub-panel" id="ev-nilai">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <div><strong style="font-size:15px;">Rekap Nilai &amp; Penetapan Juara</strong><div style="font-size:12px; color:var(--muted-fg);">Otomatis menghitung total PBB, Variasi, Formasi, Danton &amp; Pengurangan.</div></div>
+                                <button type="button" class="btn btn-primary btn-sm"><i class="ti ti-file-type-pdf"></i> Cetak Berita Acara Juara</button>
+                            </div>
+                            <div class="table-box">
+                                <table class="tbl">
+                                    <thead><tr><th>Rank</th><th>Kontingen</th><th>PBB</th><th>Varfor</th><th>Danton</th><th>Total</th></tr></thead>
+                                    <tbody>
+                                        <tr><td><strong>#1</strong></td><td>SMAN 1 Ciamis — A</td><td>845</td><td>412</td><td>185</td><td><strong>1.442</strong></td></tr>
+                                        <tr><td><strong>#2</strong></td><td>SMKN 1 Banjar — Garuda</td><td>832</td><td>405</td><td>180</td><td><strong>1.417</strong></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- EV 4: Voting, Tiket & Keuangan -->
+                        <div class="sub-panel" id="ev-monetisasi">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                                <div><strong style="font-size:15px;">Voting, Penjualan Tiket &amp; Keuangan</strong><div style="font-size:12px; color:var(--muted-fg);">Berita Acara Serah Terima bersifat read-only sesuai potongan resmi yang ditetapkan Admin.</div></div>
+                                <div style="display:flex; gap:6px;">
+                                    <button type="button" class="btn btn-outline btn-sm"><i class="ti ti-brand-instagram"></i> Story IG/WA</button>
+                                    <button type="button" class="btn btn-primary btn-sm"><i class="ti ti-file-certificate"></i> Berita Acara Serah Terima (PDF)</button>
+                                </div>
+                            </div>
+                            <div class="kpi-3">
+                                <div class="kpi-card"><div class="kpi-label"><span>Uang Pendaftaran</span></div><div class="kpi-val">Rp 22,4 jt</div><div class="kpi-meta">Piutang DP: Rp 1,2 jt</div></div>
+                                <div class="kpi-card"><div class="kpi-label"><span>Bruto Voting (PAID)</span></div><div class="kpi-val">Rp 18,4 jt</div><div class="kpi-meta">18.420 Vote</div></div>
+                                <div class="kpi-card"><div class="kpi-label"><span>Bruto Tiket (PAID)</span></div><div class="kpi-val">Rp 31,0 jt</div><div class="kpi-meta">1.240 Tiket</div></div>
+                            </div>
+                        </div>
+
+                        <!-- EV 5: Overlay & Magic Links -->
+                        <div class="sub-panel" id="ev-overlay">
+                            <div class="grid-2">
+                                <div class="card">
+                                    <strong style="font-size:14px;">Kontrol Livestream Overlay (OBS)</strong>
+                                    <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px; font-size:12.5px;">
+                                        <div>Kategori Aktif: <span class="badge badge-blue">LOBB — SMA/SMK/MA</span></div>
+                                        <div>Sedang Tampil: <span class="badge badge-emerald">SMAN 1 Ciamis — A</span></div>
+                                        <div style="display:flex; gap:6px; margin-top:4px;">
+                                            <button type="button" class="btn btn-outline btn-sm">Mode Istirahat</button>
+                                            <button type="button" class="btn btn-primary btn-sm">Buka /overlay?mode=full</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card">
+                                    <strong style="font-size:14px;">Pusat Magic Link Petugas</strong>
+                                    <div style="margin-top:10px; display:flex; flex-direction:column; gap:6px; font-size:12px;">
+                                        <div style="display:flex; justify-content:space-between; align-items:center;"><span>Scan Daftar Ulang</span><button type="button" class="btn btn-outline btn-sm">Salin</button></div>
+                                        <div style="display:flex; justify-content:space-between; align-items:center;"><span>Pos DP 1 (Foto Pasukan)</span><button type="button" class="btn btn-outline btn-sm">Salin</button></div>
+                                        <div style="display:flex; justify-content:space-between; align-items:center;"><span>Pos DP 2 (Absen Siswa)</span><button type="button" class="btn btn-outline btn-sm">Salin</button></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         5. PANEL SUPER ADMIN (shadcn/ui — Governance & Settlement)
+         ========================================================= -->
+    <section class="screen" id="screen-admin">
+        <div class="browser">
+            <div class="dash-shell">
+                <aside class="sidebar">
+                    <div class="org-box">
+                        <div class="org-badge">SA</div>
+                        <div style="min-width:0;">
+                            <div style="font-size:12.5px; font-weight:700;">Super Admin</div>
+                            <div style="font-size:10.5px; color:var(--muted-fg);">Berbaris.app Platform</div>
+                        </div>
+                    </div>
+                    <div class="nav-cap">Platform Control</div>
+                    <button type="button" class="side-link active" onclick="openSub('adm', 'revenue', this)"><i class="ti ti-chart-area-line"></i> Revenue &amp; Eventner</button>
+                    <button type="button" class="side-link" onclick="openSub('adm', 'handover', this)"><i class="ti ti-file-certificate"></i> Settlement &amp; Berita Acara</button>
+                    <button type="button" class="side-link" onclick="openSub('adm', 'limits', this)"><i class="ti ti-shield-lock"></i> Paket &amp; Batas Global</button>
+                </aside>
+
+                <div class="dash-body">
+                    <header class="dash-topbar">
+                        <div style="font-size:13px; color:var(--muted-fg);">Super Admin / <strong style="color:var(--fg);" id="admCrumb">Revenue &amp; Eventner</strong></div>
+                        <span class="badge badge-blue">Governance Mode</span>
+                    </header>
+
+                    <div class="dash-inner">
+                        <!-- ADM 1 -->
+                        <div class="sub-panel active" id="adm-revenue">
+                            <div class="kpi-4">
+                                <div class="kpi-card"><div class="kpi-label"><span>SaaS Revenue</span></div><div class="kpi-val">Rp 42,5 jt</div><div class="kpi-meta">283 Eventner Paid</div></div>
+                                <div class="kpi-card"><div class="kpi-label"><span>GMV Voting</span></div><div class="kpi-val">Rp 312 jt</div><div class="kpi-meta">Seluruh event aktif</div></div>
+                                <div class="kpi-card"><div class="kpi-label"><span>GMV Tiket</span></div><div class="kpi-val">Rp 485 jt</div><div class="kpi-meta">AutoGoPay terverifikasi</div></div>
+                                <div class="kpi-card"><div class="kpi-label"><span>Event Pending</span></div><div class="kpi-val">4</div><div class="kpi-meta">Menunggu persetujuan</div></div>
+                            </div>
+                            <div class="table-box">
+                                <table class="tbl">
+                                    <thead><tr><th>Eventner</th><th>Paket</th><th>Vote + Tiket (Bruto)</th><th>Status</th><th style="text-align:right;">Aksi</th></tr></thead>
+                                    <tbody>
+                                        <tr><td><strong>LKBB PBB 2026</strong></td><td>Event Penuh</td><td>Rp 49.400.000</td><td><span class="badge badge-emerald">Approved</span></td><td style="text-align:right;"><button type="button" class="btn btn-outline btn-sm" onclick="openSub('adm','handover',document.querySelectorAll('#screen-admin .side-link')[1])">Settlement</button></td></tr>
+                                        <tr><td><strong>PBB Cup Bandung</strong></td><td>Trial</td><td>Rp 12.100.000</td><td><span class="badge badge-amber">Pending</span></td><td style="text-align:right;"><button type="button" class="btn btn-primary btn-sm">Approve</button></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- ADM 2: Settlement, AutoGoPay & Berita Acara -->
+                        <div class="sub-panel" id="adm-handover">
+                            <div class="grid-2">
+                                <div class="card">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                        <strong style="font-size:14px;">Pengaturan Potongan &amp; Berita Acara</strong>
+                                        <button type="button" class="btn btn-primary btn-sm"><i class="ti ti-download"></i> Unduh PDF</button>
+                                    </div>
+                                    <div style="display:flex; flex-direction:column; gap:10px; font-size:12px;">
+                                        <div><label style="font-weight:600; display:block; margin-bottom:4px;">Potongan Pajak</label><div style="display:flex; gap:6px;"><input class="input" value="Persen (%)" style="width:110px;"><input class="input" value="2.5" style="flex:1;"></div></div>
+                                        <div><label style="font-weight:600; display:block; margin-bottom:4px;">Potongan Aplikasi Berbaris.app</label><div style="display:flex; gap:6px;"><input class="input" value="Persen (%)" style="width:110px;"><input class="input" value="5" style="flex:1;"></div></div>
+                                        <button type="button" class="btn btn-primary btn-sm">Simpan Potongan Resmi</button>
+                                    </div>
+                                </div>
+                                <div class="card">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                        <strong style="font-size:14px;">Rekonsiliasi AutoGoPay</strong>
+                                        <button type="button" class="btn btn-outline btn-sm"><i class="ti ti-refresh"></i> Sinkron PENDING</button>
+                                    </div>
+                                    <p style="font-size:12.5px; color:var(--muted-fg); line-height:1.6;">
+                                        Vote PAID: <strong>Rp 18.420.000</strong> (0 PENDING)<br>
+                                        Tiket PAID: <strong>Rp 31.000.000</strong> (2 PENDING)<br>
+                                        Total Bersih (Netto): <strong style="color:var(--emerald);">Rp 45.713.500</strong>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ADM 3: Paket & Batas Global -->
+                        <div class="sub-panel" id="adm-limits">
+                            <div class="card">
+                                <strong style="font-size:14px;">Batas Harga Minimum &amp; Kuota Broadcast Global</strong>
+                                <div class="grid-3" style="margin-top:12px;">
+                                    <div><label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Harga Min. Vote (Rp)</label><input class="input" value="1000" style="width:100%;"></div>
+                                    <div><label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Harga Min. Tiket (Rp)</label><input class="input" value="10000" style="width:100%;"></div>
+                                    <div><label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Batas Broadcast FCM / Hari</label><input class="input" value="5" style="width:100%;"></div>
+                                </div>
+                                <button type="button" class="btn btn-primary btn-sm" style="margin-top:12px;">Simpan Kebijakan Global</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         6. PETUGAS LAPANGAN TANPA LOGIN (HP / TABLET)
+         ========================================================= -->
+    <section class="screen" id="screen-field">
+        <div class="browser">
+            <div class="phone-wrap">
+                <!-- Pos DP 1 -->
+                <div class="phone">
+                    <div class="phone-top">
+                        <div><div style="font-size:10px; color:var(--muted-fg); font-weight:700;">POS DP 1 • TANPA LOGIN</div><strong style="font-size:13px;">Foto Pasukan</strong></div>
+                        <span class="badge badge-amber">DP 1</span>
+                    </div>
+                    <div class="phone-content">
+                        <div class="card" style="padding:12px;">
+                            <div style="font-size:12px; font-weight:700;">SMAN 1 Ciamis — A</div>
+                            <div style="height:170px; margin:10px 0; border-radius:10px; background:#18181b; color:#a1a1aa; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;">
+                                <i class="ti ti-camera" style="font-size:34px;"></i>
+                                <span style="font-size:11px;">Kamera Live / Upload Foto Pasukan</span>
+                            </div>
+                            <button type="button" class="btn btn-primary" style="width:100%;"><i class="ti ti-camera"></i> Jepret &amp; Simpan DP 1</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pos DP 2 -->
+                <div class="phone">
+                    <div class="phone-top">
+                        <div><div style="font-size:10px; color:var(--muted-fg); font-weight:700;">POS DP 2 • TANPA LOGIN</div><strong style="font-size:13px;">Absen Wajah Siswa</strong></div>
+                        <span class="badge badge-emerald">DP 2</span>
+                    </div>
+                    <div class="phone-content">
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" class="btn btn-outline btn-sm" style="flex:1;">Semua Hadir</button>
+                            <button type="button" class="btn btn-outline btn-sm" style="color:var(--rose); border-color:#fecaca;">Reset</button>
+                        </div>
+                        <div class="card" style="padding:10px; display:flex; align-items:center; justify-content:space-between;">
+                            <div><strong style="font-size:12px;">Raka Pratama (Danton)</strong><div style="font-size:10.5px; color:var(--muted-fg);">Ketuk foto untuk zoom</div></div>
+                            <span class="badge badge-emerald">Hadir</span>
+                        </div>
+                        <div class="card" style="padding:10px; display:flex; align-items:center; justify-content:space-between;">
+                            <div><strong style="font-size:12px;">01. Ahmad Fauzi</strong><div style="font-size:10.5px; color:var(--muted-fg);">NISN: 0081112233</div></div>
+                            <span class="badge badge-emerald">Hadir</span>
+                        </div>
+                        <button type="button" class="btn btn-primary" style="width:100%; margin-top:auto;">Simpan Absensi DP 2</button>
+                    </div>
+                </div>
+
+                <!-- Input Nilai Juri / Scan Daftar Ulang -->
+                <div class="phone">
+                    <div class="phone-top">
+                        <div><div style="font-size:10px; color:var(--muted-fg); font-weight:700;">JURI &amp; DAFTAR ULANG</div><strong style="font-size:13px;">Input Nilai Digital</strong></div>
+                        <span class="badge badge-blue">Juri PBB</span>
+                    </div>
+                    <div class="phone-content">
+                        <div class="card" style="padding:12px;">
+                            <div style="font-size:12px; font-weight:700; margin-bottom:8px;">Gerakan di Tempat</div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); font-size:12px;">
+                                <span>1. Sikap Sempurna</span>
+                                <span class="badge badge-blue mono">92</span>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; font-size:12px;">
+                                <span>2. Hormat</span>
+                                <span class="badge badge-blue mono">90</span>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-primary" style="width:100%; margin-top:auto;">Kirim Nilai Pasukan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function openScreen(id, btn) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-' + id).classList.add('active');
+            document.querySelectorAll('.wf-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function openSub(prefix, name, btn) {
+            const container = document.getElementById('screen-' + (prefix === 'ev' ? 'eventner' : 'admin'));
+            container.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById(prefix + '-' + name).classList.add('active');
+            container.querySelectorAll('.side-link').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(prefix + 'Crumb').textContent = btn.textContent.trim();
+        }
+    </script>
+</body>
+</html>
