@@ -18,7 +18,7 @@
 
             @if($subCat->criterias->isNotEmpty())
                 <table class="table table-bordered mb-0">
-                    <thead class="bg-light">
+                    <thead class="table-light">
                         <tr>
                             <th width="40%">Kriteria</th>
                             <th width="10%" class="text-center">Bobot</th>

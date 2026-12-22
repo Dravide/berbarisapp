@@ -69,7 +69,7 @@
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
-                            <thead class="bg-light">
+                            <thead class="table-light">
                                 <tr>
                                     <th class="ps-4">Bank</th>
                                     <th>Nomor Rekening</th>
@@ -85,7 +85,7 @@
                                         <td class="font-monospace">{{ $acc->account_number }}</td>
                                         <td>{{ $acc->account_name }}</td>
                                         <td class="text-center">
-                                            <button class="btn btn-sm {{ $acc->is_active ? 'btn-success' : 'btn-light text-muted' }} rounded-pill px-3"
+                                            <button class="btn btn-sm {{ $acc->is_active ? 'btn-success' : 'btn-light text-muted' }} px-3"
                                                 wire:click="toggleActive({{ $acc->id }})">
                                                 {{ $acc->is_active ? 'Aktif' : 'Nonaktif' }}
                                             </button>

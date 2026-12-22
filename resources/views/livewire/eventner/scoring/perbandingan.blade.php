@@ -133,7 +133,7 @@
                         <div class="d-flex align-items-center gap-2 text-muted small mb-1">
                             <i class="ti ti-users"></i> Juri dinilai
                         </div>
-                        <div class="fs-3 fw-bold">{{ $ringkas['juri_total'] }}</div>
+                        <div class="fs-3 fw-semibold">{{ $ringkas['juri_total'] }}</div>
                         <div class="small text-muted">
                             {{ $ringkas['juri_dibandingkan'] }} cukup pembanding ·
                             {{ $ringkas['juri_tak_dibandingkan'] }} tidak
@@ -147,7 +147,7 @@
                         <div class="d-flex align-items-center gap-2 text-muted small mb-1">
                             <i class="ti ti-grid-dots"></i> Sel dibandingkan
                         </div>
-                        <div class="fs-3 fw-bold">{{ $ringkas['sel_dibandingkan'] }}</div>
+                        <div class="fs-3 fw-semibold">{{ $ringkas['sel_dibandingkan'] }}</div>
                         <div class="small text-muted">dari {{ $ringkas['sel_terisi'] }} sel terisi</div>
                     </div>
                 </div>
@@ -158,7 +158,7 @@
                         <div class="d-flex align-items-center gap-2 text-muted small mb-1">
                             <i class="ti ti-flag-2"></i> Sel berselisih
                         </div>
-                        <div class="fs-3 fw-bold {{ $ringkas['sel_ditandai'] > 0 ? 'text-danger' : 'text-success' }}">
+                        <div class="fs-3 fw-semibold {{ $ringkas['sel_ditandai'] > 0 ? 'text-danger' : 'text-success' }}">
                             {{ $ringkas['sel_ditandai'] }}
                         </div>
                         <div class="small text-muted">
@@ -173,7 +173,7 @@
                         <div class="d-flex align-items-center gap-2 text-muted small mb-1">
                             <i class="ti ti-list-check"></i> Kriteria dinilai
                         </div>
-                        <div class="fs-3 fw-bold">{{ $ringkas['kriteria_total'] }}</div>
+                        <div class="fs-3 fw-semibold">{{ $ringkas['kriteria_total'] }}</div>
                         <div class="small text-muted">punya nilai di tingkat ini</div>
                     </div>
                 </div>
@@ -452,7 +452,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <div>
-                        <h5 class="modal-title fw-bold mb-0" id="pasanganModalLabel">
+                        <h5 class="modal-title fw-semibold mb-0" id="pasanganModalLabel">
                             <i class="ti ti-arrows-diff me-1"></i> Bandingkan Dua Juri
                         </h5>
                         <div class="small text-muted">
@@ -498,12 +498,12 @@
                             <p class="mt-2 mb-0">Pilih dua juri untuk melihat di mana nilai mereka berbeda.</p>
                         </div>
                     @elseif($pasangan['keadaan'] === 'juri_sama')
-                        <div class="alert alert-warning small mb-0">
+                        <div class="alert alert-warning small mb-0 border-0 bg-warning-subtle text-warning">
                             <strong>Juri yang sama.</strong> Pilih dua juri yang berbeda — membandingkan seseorang dengan dirinya sendiri
                             selalu menghasilkan selisih nol dan tidak berarti apa-apa.
                         </div>
                     @elseif($pasangan['keadaan'] === 'juri_tidak_ada')
-                        <div class="alert alert-warning small mb-0">
+                        <div class="alert alert-warning small mb-0 border-0 bg-warning-subtle text-warning">
                             <strong>Juri tidak ada di pilihan ini.</strong> Salah satu juri tidak menilai peserta pada
                             tingkat/babak/grup yang sedang dibuka. Ganti tingkatnya, atau pilih juri lain.
                         </div>
@@ -542,13 +542,13 @@
                             <div class="col-4">
                                 <div class="border rounded p-2 text-center h-100">
                                     <div class="text-muted" style="font-size: .7rem;">Sel bersama</div>
-                                    <div class="fs-4 fw-bold">{{ $r['sel_bersama'] }}</div>
+                                    <div class="fs-4 fw-semibold">{{ $r['sel_bersama'] }}</div>
                                 </div>
                             </div>
                             <div class="col-4">
                                 <div class="border rounded p-2 text-center h-100">
                                     <div class="text-muted" style="font-size: .7rem;">Sel berselisih</div>
-                                    <div class="fs-4 fw-bold {{ $r['sel_ditandai'] > 0 ? 'text-danger' : 'text-success' }}">
+                                    <div class="fs-4 fw-semibold {{ $r['sel_ditandai'] > 0 ? 'text-danger' : 'text-success' }}">
                                         {{ $r['sel_ditandai'] }}
                                     </div>
                                 </div>
@@ -556,7 +556,7 @@
                             <div class="col-4">
                                 <div class="border rounded p-2 text-center h-100">
                                     <div class="text-muted" style="font-size: .7rem;">Rerata selisih</div>
-                                    <div class="fs-4 fw-bold {{ $seimbang ? 'text-success' : 'text-warning' }}">
+                                    <div class="fs-4 fw-semibold {{ $seimbang ? 'text-success' : 'text-warning' }}">
                                         {{ $r['rerata_selisih'] > 0 ? '+' : '' }}{{ number_format($r['rerata_selisih'] * 100, 1, ',', '.') }}%
                                     </div>
                                 </div>
@@ -579,7 +579,7 @@
 
                         {{-- Analisis. Sengaja kalimat, bukan hanya angka: yang
                              dicari panitia adalah "jadi ini masalah atau bukan". --}}
-                        <div class="alert {{ $seimbang ? 'alert-success' : 'alert-warning' }} small">
+                        <div class="alert {{ $seimbang ? 'alert-success' : 'alert-warning' }} small border-0 bg-success-subtle text-success">
                             <ul class="mb-0 ps-3">
                                 @if($seimbang)
                                     <li>
@@ -643,10 +643,10 @@
                                                 <div class="small">{{ $s['criteria']->name }}</div>
                                                 <div class="text-muted" style="font-size: .7rem;">skala 0–{{ $s['skala'] }}</div>
                                             </td>
-                                            <td class="text-end {{ $aTinggi ? 'fw-bold text-danger' : '' }}">
+                                            <td class="text-end {{ $aTinggi ? 'fw-semibold text-danger' : '' }}">
                                                 {{ \App\Support\ScoreOptions::format($s['a']['raw']) }}
                                             </td>
-                                            <td class="text-end {{ ! $aTinggi && $s['lebih_tinggi'] === 'b' ? 'fw-bold text-danger' : '' }}">
+                                            <td class="text-end {{ ! $aTinggi && $s['lebih_tinggi'] === 'b' ? 'fw-semibold text-danger' : '' }}">
                                                 {{ \App\Support\ScoreOptions::format($s['b']['raw']) }}
                                             </td>
                                             <td class="text-end">
@@ -690,7 +690,7 @@
                     @endphp
                     <div class="modal-header">
                         <div>
-                            <h5 class="modal-title fw-bold mb-0" id="selModalLabel">{{ $selTerbuka['peserta'] }}</h5>
+                            <h5 class="modal-title fw-semibold mb-0" id="selModalLabel">{{ $selTerbuka['peserta'] }}</h5>
                             <div class="small text-muted">
                                 {{ $selTerbuka['criteria']->name }} · {{ $selTerbuka['kategori'] }} · skala 0–{{ $skala }}
                             </div>

@@ -58,7 +58,7 @@
             </p>
 
             @if($this->emailFieldDisabled)
-                <div class="alert alert-warning py-2 px-3 mt-3 mb-0 fs-2">
+                <div class="alert alert-warning py-2 px-3 mt-3 mb-0 fs-2 border-0 bg-warning-subtle text-warning">
                     <i class="ti ti-alert-triangle"></i>
                     Field <strong>Email Penanggung Jawab</strong> sedang dimatikan, jadi tautan portal
                     pendaftaran tidak bisa dikirim otomatis ke sekolah. Sekolah tetap bisa membuka portalnya
@@ -206,7 +206,7 @@
                     <form wire:submit="save">
                         <div class="modal-body p-4" style="max-height: 70vh; overflow-y: auto;">
                             @if($fieldSedangDiedit?->is_builtin)
-                                <div class="alert alert-info py-2 px-3 mb-3 fs-2">
+                                <div class="alert alert-info py-2 px-3 mb-3 fs-2 border-0 bg-info-subtle text-info">
                                     <i class="ti ti-info-circle"></i>
                                     Ini field bawaan sistem. Label, wajib, status, dan petunjuknya boleh diubah;
                                     tipenya terkunci karena nilainya dipakai halaman publik.

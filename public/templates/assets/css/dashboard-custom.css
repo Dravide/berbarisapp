@@ -1,0 +1,109 @@
+/* ==========================================================================
+   BerbarisApp — Dashboard Component Styles (Eventner & Admin)
+   Extracted from inline <style> blocks in Livewire Blade views to conform
+   to UI_GUIDELINES.md (section 13: no inline <style> in Blade views).
+   ========================================================================== */
+
+/* Format Nilai Builder — drag & sort handles */
+.cursor-grab { cursor: grab; }
+.cursor-grab:active { cursor: grabbing; }
+[wire\:sort\:item] { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+[wire\:sort\:item].sortable-ghost { opacity: 0.5; }
+
+/* Layout Arena / Denah — zone legend indicators & export freeze */
+.zone-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    border: 1.5px solid #64748b;
+    background: #e2e8f0;
+    flex: none;
+}
+.zone-dot.z-arena  { background: #dcfce7; border-color: #16a34a; }
+.zone-dot.z-dp     { background: #dbeafe; border-color: #2563eb; }
+.zone-dot.z-juri   { background: #fef9c3; border-color: #ca8a04; }
+.zone-dot.z-tribun { background: #f1f5f9; border-color: #94a3b8; }
+.zone-dot.z-sekre  { background: #fae8ff; border-color: #a21caf; }
+.zone-dot.z-jalur  { background: #ffe4e6; border-color: #e11d48; }
+.zone-dot.z-arah,
+.zone-dot.z-teks   { background: transparent; }
+.zone-dot.z-bendera { background: #fecaca; border-color: #dc2626; }
+.zone-dot.z-danton  { background: #fef3c7; border-color: #b45309; }
+
+/* Denah beku: fase animasi alur dimatikan, dipakai saat memotret PNG
+   supaya luriknya jatuh di tempat yang sama tiap kali. */
+.denah-beku .alur-garis::after { animation: none; }
+
+/* Vote Comment — tier cards & badges */
+.vc-tier {
+    border: 2px solid transparent;
+    border-radius: 0.625rem;
+    padding: 0.75rem 1rem;
+}
+.vc-tier--populer {
+    border-color: #f59e0b;
+    --vc-glow: rgba(245, 158, 11, 0.45);
+    animation: vcGlow 2.4s ease-in-out infinite;
+}
+.vc-tier--hot {
+    border-color: #f97316;
+    --vc-glow: rgba(249, 115, 22, 0.6);
+    animation: vcGlow 1.8s ease-in-out infinite;
+}
+.vc-tier--elite {
+    border-color: #c026d3;
+    background-color: rgba(192, 38, 211, 0.05);
+    --vc-glow: rgba(192, 38, 211, 0.5);
+    animation: vcGlow 2s ease-in-out infinite;
+}
+@property --vc-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+.vc-tier--legend {
+    background:
+        linear-gradient(#fff, #fff) padding-box,
+        conic-gradient(from var(--vc-angle),
+            #f59e0b, #ef4444, #ec4899, #8b5cf6, #06b6d4, #22c55e, #eab308, #f59e0b) border-box;
+    animation: vcSpin 3s linear infinite;
+}
+.vc-tier--mvp {
+    background:
+        linear-gradient(#fff, #fff) padding-box,
+        linear-gradient(110deg, #b45309, #fbbf24, #fde68a, #fbbf24, #b45309) border-box;
+    background-size: 100% 100%, 250% 100%;
+    animation: vcShimmer 2.5s linear infinite, vcGlow 2s ease-in-out infinite;
+    --vc-glow: rgba(250, 204, 21, 0.55);
+}
+@keyframes vcGlow {
+    0%, 100% { box-shadow: 0 0 0 0 var(--vc-glow); }
+    50%      { box-shadow: 0 0 10px 2px var(--vc-glow); }
+}
+@keyframes vcSpin {
+    to { --vc-angle: 360deg; }
+}
+@keyframes vcShimmer {
+    from { background-position: 0 0, 200% 0; }
+    to   { background-position: 0 0, -200% 0; }
+}
+.vc-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    white-space: nowrap;
+}
+.vc-badge--populer { background: #fef3c7; color: #b45309; }
+.vc-badge--hot     { background: #ffedd5; color: #c2410c; }
+.vc-badge--elite   { background: #fae8ff; color: #a21caf; }
+.vc-badge--legend  { background: linear-gradient(90deg,#ede9fe,#fce7f3); color: #7c3aed; }
+.vc-badge--mvp     { background: #fef9c3; color: #a16207; }
+@media (prefers-reduced-motion: reduce) {
+    .vc-tier, .vc-badge { animation: none !important; }
+}

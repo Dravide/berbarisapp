@@ -27,7 +27,7 @@
                         <i class="ti ti-school fs-6"></i>
                     </span>
                     <div>
-                        <h5 class="mb-0 fw-bold fs-5">{{ $summary['total_registrations'] }}</h5>
+                        <h5 class="mb-0 fw-semibold fs-5">{{ $summary['total_registrations'] }}</h5>
                         <span class="text-muted" style="font-size:12px;">Total Kontingen</span>
                     </div>
                 </div>
@@ -40,7 +40,7 @@
                         <i class="ti ti-users fs-6"></i>
                     </span>
                     <div>
-                        <h5 class="mb-0 fw-bold fs-5">{{ $summary['total_anggota'] }}</h5>
+                        <h5 class="mb-0 fw-semibold fs-5">{{ $summary['total_anggota'] }}</h5>
                         <span class="text-muted" style="font-size:12px;">Total Anggota</span>
                     </div>
                 </div>
@@ -53,7 +53,7 @@
                         <i class="ti ti-clock fs-6"></i>
                     </span>
                     <div>
-                        <h5 class="mb-0 fw-bold fs-5">{{ $summary['booking'] }}</h5>
+                        <h5 class="mb-0 fw-semibold fs-5">{{ $summary['booking'] }}</h5>
                         <span class="text-muted" style="font-size:12px;">Booking</span>
                     </div>
                 </div>
@@ -66,7 +66,7 @@
                         <i class="ti ti-circle-check fs-6"></i>
                     </span>
                     <div>
-                        <h5 class="mb-0 fw-bold fs-5">{{ $summary['verified'] }}</h5>
+                        <h5 class="mb-0 fw-semibold fs-5">{{ $summary['verified'] }}</h5>
                         <span class="text-muted" style="font-size:12px;">Terverifikasi</span>
                     </div>
                 </div>
@@ -193,7 +193,7 @@
                     @if($registrations->count() > 0)
                     <div class="table-responsive">
                         <table class="table text-nowrap align-middle mb-0">
-                            <thead class="text-dark fs-4 bg-light">
+                            <thead class="table-light text-dark fs-4">
                                 <tr>
                                     <th class="border-bottom-0"><h6 class="fw-semibold mb-0">#</h6></th>
                                     <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Sekolah</h6></th>
@@ -396,10 +396,10 @@
                                 <small class="text-muted">Semua pasukan akan masuk dalam 1 Magic Link.</small>
                             </div>
                             <div class="col-12 mt-3">
-                                <div class="card border border-primary-subtle bg-primary-subtle bg-opacity-10 rounded-3 p-3 mb-0">
+                                <div class="card border border-primary-subtle bg-primary-subtle bg-opacity-10 p-3 mb-0">
                                     <div class="form-check form-switch mb-2">
                                         <input class="form-check-input" type="checkbox" id="directHardcopyVerifySwitch" wire:model.live="directHardcopyVerify">
-                                        <label class="form-check-label fw-bold text-dark" for="directHardcopyVerifySwitch">
+                                        <label class="form-check-label fw-semibold text-dark" for="directHardcopyVerifySwitch">
                                             <i class="ti ti-file-check text-primary me-1"></i> Verifikasi Berkas Fisik (Hardcopy) Langsung
                                         </label>
                                     </div>
@@ -437,11 +437,11 @@
                 {{-- Header --}}
                 <div class="modal-header bg-primary text-white rounded-top-4 p-4 border-bottom-0">
                     <div>
-                        <h4 class="modal-title fw-bold mb-1 text-white">
+                        <h4 class="modal-title fw-semibold mb-1 text-white">
                             <i class="ti ti-checklist me-2"></i>Verifikasi Pendaftaran
                         </h4>
                         <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <span class="fw-bold fs-4">{{ $selectedRegistration->display_name }}</span>
+                            <span class="fw-semibold fs-4">{{ $selectedRegistration->display_name }}</span>
                             <span class="badge bg-white bg-opacity-25 text-white rounded-pill px-3 py-1">{{ $selectedRegistration->competitionCategory->full_name }}</span>
                             @if($selectedRegistration->is_finalized)
                                 <span class="badge bg-white bg-opacity-25 text-white rounded-pill px-3 py-1"><i class="ti ti-lock me-1"></i>Finalized</span>
@@ -456,10 +456,10 @@
                 {{-- Body: Checklist-style verification --}}
                 <div class="modal-body p-0">
                     @if($selectedRegistration->is_hardcopy_verified)
-                        <div class="alert alert-success m-4 mb-0 rounded-3 border-0 d-flex align-items-center gap-3 shadow-sm">
+                        <div class="alert alert-success m-4 mb-0 rounded-3 border-0 d-flex align-items-center gap-3 shadow-sm bg-success-subtle text-success">
                             <i class="ti ti-shield-check fs-8 text-success"></i>
                             <div>
-                                <h6 class="fw-bold mb-0">Pendaftaran Terverifikasi via Berkas Fisik (Hardcopy)</h6>
+                                <h6 class="fw-semibold mb-0">Pendaftaran Terverifikasi via Berkas Fisik (Hardcopy)</h6>
                                 <p class="mb-0 small">
                                     Berkas persyaratan fisik telah diterima dan disahkan langsung oleh panitia di sekretariat.
                                     @if($selectedRegistration->verification_notes)
@@ -469,10 +469,10 @@
                             </div>
                         </div>
                     @elseif(!$selectedRegistration->is_finalized)
-                        <div class="alert alert-warning m-4 mb-0 rounded-3 border-0 d-flex align-items-center gap-3 shadow-sm">
+                        <div class="alert alert-warning m-4 mb-0 rounded-3 border-0 d-flex align-items-center gap-3 shadow-sm bg-warning-subtle text-warning">
                             <i class="ti ti-alert-triangle fs-8 text-warning"></i>
                             <div>
-                                <h6 class="fw-bold mb-0">Data Belum Difinalisasi via Portal</h6>
+                                <h6 class="fw-semibold mb-0">Data Belum Difinalisasi via Portal</h6>
                                 <p class="mb-0 small">Sekolah belum menekan tombol "Finalisasi" pada portal. Jika sekolah menyerahkan berkas fisik langsung di meja panitia, gunakan tombol <strong>"ACC Berkas Fisik (Hardcopy)"</strong> di bawah.</p>
                             </div>
                         </div>
@@ -496,7 +496,7 @@
                             });
                     @endphp
                     <div class="p-4 pb-0">
-                        <h5 class="fw-bold mb-3 text-uppercase small text-primary"><i class="ti ti-file-check me-1"></i> Ceklis Berkas Persyaratan</h5>
+                        <h5 class="fw-semibold mb-3 text-uppercase small text-primary"><i class="ti ti-file-check me-1"></i> Ceklis Berkas Persyaratan</h5>
                     </div>
                     @if($berkasCeklis->isEmpty())
                         <div class="px-4">
@@ -521,7 +521,7 @@
                                             @endif
                                         </div>
                                         <div>
-                                            <h6 class="fw-bold mb-0">{{ $berkas['label'] }}</h6>
+                                            <h6 class="fw-semibold mb-0">{{ $berkas['label'] }}</h6>
                                             @if($berkas['value'])
                                                 <a href="{{ $berkas['url'] }}" target="_blank" class="small text-primary"><i class="ti ti-external-link"></i> Lihat</a>
                                                 <span class="badge bg-success-subtle text-success ms-2"><i class="ti ti-check"></i></span>
@@ -555,7 +555,7 @@
                     {{-- Row 2: Pelatih & Danton --}}
                     @if(($pelatihField?->is_active) || ($dantonNamaField?->is_active))
                     <div class="p-4 pb-0">
-                        <h5 class="fw-bold mb-3 text-uppercase small text-primary"><i class="ti ti-user-check me-1"></i> {{ \App\Models\RegistrationField::SECTIONS['pelatih'] }} &amp; {{ \App\Models\RegistrationField::SECTIONS['danton'] }}</h5>
+                        <h5 class="fw-semibold mb-3 text-uppercase small text-primary"><i class="ti ti-user-check me-1"></i> {{ \App\Models\RegistrationField::SECTIONS['pelatih'] }} &amp; {{ \App\Models\RegistrationField::SECTIONS['danton'] }}</h5>
                     </div>
                     <div class="row g-0 px-4">
                         @if($pelatihField?->is_active)
@@ -569,7 +569,7 @@
                                     </div>
                                 @endif
                                 <div>
-                                    <h6 class="fw-bold mb-1">{{ $selectedRegistration->nama_pelatih ?: '---' }}</h6>
+                                    <h6 class="fw-semibold mb-1">{{ $selectedRegistration->nama_pelatih ?: '---' }}</h6>
                                     <small class="text-muted"><i class="ti ti-phone me-1"></i>{{ $selectedRegistration->no_hp }}</small>
                                     @if(!$selectedRegistration->foto_pelatih && $fotoPelatihField?->is_active)
                                         <span class="badge bg-warning-subtle text-warning ms-2"><i class="ti ti-alert-circle"></i> {{ $fotoPelatihField->label }} belum ada</span>
@@ -589,7 +589,7 @@
                                     </div>
                                 @endif
                                 <div>
-                                    <h6 class="fw-bold mb-1">{{ $selectedRegistration->danton_nama ?: '---' }}</h6>
+                                    <h6 class="fw-semibold mb-1">{{ $selectedRegistration->danton_nama ?: '---' }}</h6>
                                     @if($dantonNisnField?->is_active)
                                         <small class="text-muted">{{ $dantonNisnField->label }}: {{ $selectedRegistration->danton_nisn ?: '-' }}</small>
                                     @endif
@@ -606,7 +606,7 @@
                     {{-- Row 3: Anggota Pasukan --}}
                     @if($grupAnggota)
                     <div class="p-4 pb-0">
-                        <h5 class="fw-bold mb-3 text-uppercase small text-primary"><i class="ti ti-users-group me-1"></i> {{ $grupAnggota->label }}
+                        <h5 class="fw-semibold mb-3 text-uppercase small text-primary"><i class="ti ti-users-group me-1"></i> {{ $grupAnggota->label }}
                             <span class="badge bg-primary-subtle text-primary ms-2 fs-2">{{ $selectedRegistration->participants->count() }} orang</span>
                         </h5>
                     </div>
@@ -626,7 +626,7 @@
                                     <tbody>
                                         @foreach($selectedRegistration->participants as $idx => $p)
                                             <tr>
-                                                <td class="ps-3 fw-bold text-muted">{{ $idx + 1 }}</td>
+                                                <td class="ps-3 fw-semibold text-muted">{{ $idx + 1 }}</td>
                                                 @if($subFoto)
                                                 <td>
                                                     @if($p->foto)
@@ -684,8 +684,8 @@
                         @endphp
                         <div class="d-flex align-items-center justify-content-between bg-{{ $verdictColor }}-subtle rounded-3 p-3 border border-{{ $verdictColor }} border-opacity-25">
                             <div>
-                                <span class="fw-bold text-{{ $verdictColor }}"><i class="ti ti-clipboard-check me-1"></i>Kelengkapan Berkas:</span>
-                                <span class="ms-2 fw-bold">{{ $checkCount }}/{{ $totalChecks }} item ({{ $pct }}%)</span>
+                                <span class="fw-semibold text-{{ $verdictColor }}"><i class="ti ti-clipboard-check me-1"></i>Kelengkapan Berkas:</span>
+                                <span class="ms-2 fw-semibold">{{ $checkCount }}/{{ $totalChecks }} item ({{ $pct }}%)</span>
                             </div>
                             <div class="progress flex-grow-1 mx-3" style="height:8px;max-width:200px;">
                                 <div class="progress-bar bg-{{ $verdictColor }}" style="width:{{ $pct }}%"></div>
@@ -699,36 +699,36 @@
                     <div>
                         <span class="text-muted small">Status Saat Ini:</span>
                         @if($selectedRegistration->status_berkas === 'booking')
-                            <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-1 ms-2 fw-bold"><i class="ti ti-clock me-1"></i>Booking</span>
+                            <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-1 ms-2 fw-semibold"><i class="ti ti-clock me-1"></i>Booking</span>
                         @elseif($selectedRegistration->status_berkas === 'confirmed' || $selectedRegistration->status_berkas === 'Menunggu')
-                            <span class="badge bg-warning rounded-pill px-3 py-1 ms-2 fw-bold">Menunggu Verifikasi</span>
+                            <span class="badge bg-warning rounded-pill px-3 py-1 ms-2 fw-semibold">Menunggu Verifikasi</span>
                         @elseif($selectedRegistration->status_berkas === 'Terverifikasi')
                             @if($selectedRegistration->verification_method === 'hardcopy')
-                                <span class="badge bg-success rounded-pill px-3 py-1 ms-2 fw-bold"><i class="ti ti-file-check me-1"></i>Terverifikasi (Hardcopy)</span>
+                                <span class="badge bg-success rounded-pill px-3 py-1 ms-2 fw-semibold"><i class="ti ti-file-check me-1"></i>Terverifikasi (Hardcopy)</span>
                             @else
-                                <span class="badge bg-success rounded-pill px-3 py-1 ms-2 fw-bold">Sudah ACC</span>
+                                <span class="badge bg-success rounded-pill px-3 py-1 ms-2 fw-semibold">Sudah ACC</span>
                             @endif
                         @elseif($selectedRegistration->status_berkas === 'dibatalkan')
-                            <span class="badge bg-dark rounded-pill px-3 py-1 ms-2 fw-bold">Dibatalkan</span>
+                            <span class="badge bg-dark rounded-pill px-3 py-1 ms-2 fw-semibold">Dibatalkan</span>
                         @elseif($selectedRegistration->status_berkas === 'Ditolak')
-                            <span class="badge bg-danger rounded-pill px-3 py-1 ms-2 fw-bold">Ditolak</span>
+                            <span class="badge bg-danger rounded-pill px-3 py-1 ms-2 fw-semibold">Ditolak</span>
                         @else
-                            <span class="badge bg-light text-muted rounded-pill px-3 py-1 ms-2 fw-bold">{{ $selectedRegistration->status_berkas }}</span>
+                            <span class="badge bg-light text-muted rounded-pill px-3 py-1 ms-2 fw-semibold">{{ $selectedRegistration->status_berkas }}</span>
                         @endif
                     </div>
                     <div class="d-flex gap-2 flex-wrap justify-content-end">
-                        <button type="button" class="btn btn-light px-4 rounded-pill fw-semibold" wire:click="closeVerifyModal">
+                        <button type="button" class="btn btn-light px-4 fw-semibold" wire:click="closeVerifyModal">
                             <i class="ti ti-x me-1"></i>Tutup
                         </button>
-                        <button type="button" class="btn btn-danger px-4 rounded-pill fw-semibold" wire:click="verifyStatus('Ditolak')" wire:confirm="Yakin ingin MENOLAK berkas pendaftaran ini?" @if(!$selectedRegistration->is_finalized) disabled title="Data masih draft" @endif>
+                        <button type="button" class="btn btn-danger px-4 fw-semibold" wire:click="verifyStatus('Ditolak')" wire:confirm="Yakin ingin MENOLAK berkas pendaftaran ini?" @if(!$selectedRegistration->is_finalized) disabled title="Data masih draft" @endif>
                             <i class="ti ti-x me-1"></i> Tolak
                         </button>
                         @if($selectedRegistration->status_berkas !== 'Terverifikasi')
-                            <button type="button" class="btn btn-outline-success px-4 rounded-pill fw-semibold shadow-xs" wire:click="verifyHardcopy" wire:confirm="Verifikasi dan ACC pendaftaran ini melalui berkas fisik (Hardcopy) tanpa syarat unggah softcopy digital?">
+                            <button type="button" class="btn btn-outline-success px-4 fw-semibold" wire:click="verifyHardcopy" wire:confirm="Verifikasi dan ACC pendaftaran ini melalui berkas fisik (Hardcopy) tanpa syarat unggah softcopy digital?">
                                 <i class="ti ti-file-check me-1"></i> ACC Berkas Fisik (Hardcopy)
                             </button>
                         @endif
-                        <button type="button" class="btn btn-success px-4 rounded-pill fw-semibold shadow-sm" wire:click="verifyStatus('Terverifikasi')" wire:confirm="Nyatakan semua data & berkas sudah LENGKAP dan BENAR?" @if(!$selectedRegistration->is_finalized) disabled title="Data masih draft" @endif>
+                        <button type="button" class="btn btn-success px-4 fw-semibold" wire:click="verifyStatus('Terverifikasi')" wire:confirm="Nyatakan semua data & berkas sudah LENGKAP dan BENAR?" @if(!$selectedRegistration->is_finalized) disabled title="Data masih draft" @endif>
                             <i class="ti ti-check me-1"></i> Verifikasi / ACC
                         </button>
                     </div>
@@ -745,10 +745,10 @@
             <div class="modal-content shadow-lg border-0 rounded-4">
                 <div class="modal-header bg-info text-white rounded-top-4 p-4 border-bottom-0">
                     <div>
-                        <h4 class="modal-title fw-bold mb-1 text-white">
+                        <h4 class="modal-title fw-semibold mb-1 text-white">
                             <i class="ti ti-arrows-exchange me-2"></i>Tukar Data Pasukan
                         </h4>
-                        <span class="fw-bold fs-4">{{ $swapSource->display_name }}</span>
+                        <span class="fw-semibold fs-4">{{ $swapSource->display_name }}</span>
                     </div>
                     <button type="button" class="btn-close btn-close-white" wire:click="closeSwapModal"></button>
                 </div>
@@ -774,14 +774,14 @@
                             @endforeach
                         </div>
                     @else
-                        <div class="alert alert-warning mb-0">
+                        <div class="alert alert-warning mb-0 border-0 bg-warning-subtle text-warning">
                             <i class="ti ti-alert-triangle me-1"></i>
                             Tidak ada pasukan lain dari sekolah &amp; kategori lomba yang sama.
                         </div>
                     @endif
                 </div>
                 <div class="modal-footer bg-light border-top rounded-bottom-4 p-3">
-                    <button type="button" class="btn btn-light px-4 rounded-pill fw-semibold" wire:click="closeSwapModal">
+                    <button type="button" class="btn btn-light px-4 fw-semibold" wire:click="closeSwapModal">
                         <i class="ti ti-x me-1"></i>Batal
                     </button>
                 </div>
@@ -815,7 +815,7 @@
                         </div>
 
                         @if($groupMoveWarnCount > 0)
-                            <div class="alert alert-warning fs-2 py-2">
+                            <div class="alert alert-warning fs-2 py-2 border-0 bg-warning-subtle text-warning">
                                 <i class="ti ti-alert-triangle me-1"></i>
                                 {{ $groupMoveWarnCount }} peserta yang dipindah sudah punya nilai juri — nomor undiannya akan dihapus, nilainya tetap tersimpan.
                             </div>
@@ -823,7 +823,7 @@
 
                         <div class="table-responsive">
                             <table class="table table-sm align-middle">
-                                <thead>
+                                <thead class="table-light">
                                     <tr>
                                         <th>Peserta</th>
                                         <th style="width: 220px;">Grup</th>

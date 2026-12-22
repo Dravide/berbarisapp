@@ -36,7 +36,7 @@
                         </div>
                     </div>
                 @else
-                    <div class="alert alert-warning d-inline-block">
+                    <div class="alert alert-warning d-inline-block border-0 bg-warning-subtle text-warning">
                         QR tidak tersedia. Buat QR baru di bawah.
                     </div>
                 @endif
@@ -45,7 +45,7 @@
 
                 <div class="row justify-content-center">
                     <div class="col-md-6">
-                        <button type="button" class="btn btn-primary w-100 py-8 mb-2 rounded-2" wire:click="checkPayment" wire:loading.attr="disabled">
+                        <button type="button" class="btn btn-primary w-100 py-8 mb-2" wire:click="checkPayment" wire:loading.attr="disabled">
                             <span wire:loading.remove wire:target="checkPayment"><i class="ti ti-refresh me-1"></i> Cek Status Pembayaran</span>
                             <span wire:loading wire:target="checkPayment"><span class="spinner-border spinner-border-sm me-1"></span> Memeriksa...</span>
                         </button>
@@ -164,7 +164,7 @@
                                 </span>
                             @endif
                         </div>
-                        <h3 class="fw-bold mb-3">
+                        <h3 class="fw-semibold mb-3">
                             {{ $awaitingPayment ? 'Rp ' . number_format($currentPlan->price, 0, ',', '.') : 'Gratis' }}
                         </h3>
                         <ul class="list-unstyled d-flex flex-column gap-2 mb-4 small">
@@ -190,7 +190,7 @@
 
             @foreach($paidPlans as $plan)
                 <div class="col-md-6">
-                    <div class="card h-100 {{ $plan->highlight ? 'border-success shadow-sm' : '' }} position-relative overflow-hidden">
+                    <div class="card h-100 {{ $plan->highlight ? 'border-success' : '' }} position-relative overflow-hidden">
                         @if($plan->highlight)
                             <span class="badge bg-success position-absolute top-0 end-0 m-3">Rekomendasi</span>
                         @endif
@@ -202,7 +202,7 @@
                             @if($plan->has_discount)
                                 <p class="text-muted small mb-0"><span class="text-decoration-line-through">Rp {{ number_format($plan->price, 0, ',', '.') }}</span> <span class="badge bg-danger-subtle text-danger ms-1">Hemat {{ $plan->discount_percent }}%</span></p>
                             @endif
-                            <h3 class="fw-bold mb-1">Rp {{ number_format($plan->effective_price, 0, ',', '.') }}</h3>
+                            <h3 class="fw-semibold mb-1">Rp {{ number_format($plan->effective_price, 0, ',', '.') }}</h3>
                             <p class="text-muted small mb-3">Sekali bayar, aktif selama event ini</p>
                             <ul class="list-unstyled d-flex flex-column gap-2 mb-4 small">
                                 <li><i class="ti ti-check text-success me-2"></i>Semua fitur paket gratis</li>
@@ -210,7 +210,7 @@
                                     <li><i class="ti ti-check text-success me-2"></i>{{ config("eventner_features.{$feature->feature_key}.label", $feature->feature_key) }}</li>
                                 @endforeach
                             </ul>
-                            <button type="button" class="btn btn-primary w-100 py-8 rounded-2" wire:click="generatePayment({{ $plan->id }})" wire:loading.attr="disabled">
+                            <button type="button" class="btn btn-primary w-100 py-8" wire:click="generatePayment({{ $plan->id }})" wire:loading.attr="disabled">
                                 <span wire:loading.remove wire:target="generatePayment"><i class="ti ti-bolt me-1"></i> Upgrade Sekarang</span>
                                 <span wire:loading wire:target="generatePayment"><span class="spinner-border spinner-border-sm me-1"></span> Membuat QRIS...</span>
                             </button>

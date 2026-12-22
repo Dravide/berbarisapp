@@ -129,7 +129,7 @@
                                 </h6>
                             </div>
                             <div class="card-body">
-                                <label class="form-label fw-bold d-block">Status Pendaftaran <small class="text-muted fw-normal">(Otomatis berdasarkan tanggal)</small></label>
+                                <label class="form-label fw-semibold d-block">Status Pendaftaran <small class="text-muted fw-normal">(Otomatis berdasarkan tanggal)</small></label>
                                 @php
                                     // Statusnya dari accessor model — selalu segar, dan
                                     // tidak boleh dihitung ulang di sini.
@@ -464,7 +464,7 @@
                                             @endphp
                                             @foreach($presets as $p)
                                             <button type="button" wire:click="$set('theme_preset', '{{ $p['id'] }}'); $set('theme_primary', '{{ $p['primary'] }}'); $set('theme_accent', '{{ $p['accent'] }}')"
-                                                class="btn {{ $theme_preset === $p['id'] ? 'border-2 border-dark' : 'border' }} rounded-3 p-0 overflow-hidden"
+                                                class="btn {{ $theme_preset === $p['id'] ? 'border-2 border-dark' : 'border' }} p-0 overflow-hidden"
                                                 style="width: 82px; height: 56px; position: relative; {{ $theme_preset === $p['id'] ? 'box-shadow: 0 0 0 2px ' . $p['primary'] . ';' : '' }}">
                                                 <div style="width: 100%; height: 70%; background: {{ $p['primary'] }};"></div>
                                                 <div style="width: 100%; height: 30%; background: {{ $p['accent'] }};"></div>

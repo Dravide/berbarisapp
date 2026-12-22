@@ -230,7 +230,7 @@
                                     </div>
                                 </div>
                                 @if($stat['pending'] > 0)
-                                    <div class="alert alert-warning py-2 px-3 mt-3 mb-0 fs-2">
+                                    <div class="alert alert-warning py-2 px-3 mt-3 mb-0 fs-2 border-0 bg-warning-subtle text-warning">
                                         <i class="ti ti-clock"></i> {{ $stat['pending'] }} tiket masih menunggu pembayaran.
                                     </div>
                                 @endif

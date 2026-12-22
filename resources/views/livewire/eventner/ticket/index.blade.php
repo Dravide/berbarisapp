@@ -131,7 +131,7 @@
                             </h6>
                             <div class="d-flex justify-content-between align-items-baseline mb-1">
                                 <span class="text-muted small">Terjual</span>
-                                <span class="fw-bold text-dark">
+                                <span class="fw-semibold text-dark">
                                     {{ $stat['sold'] }}
                                     @if($v->ticket_kuota !== null)
                                         <span class="text-muted fw-normal">/ {{ $v->ticket_kuota }}</span>
@@ -143,13 +143,13 @@
                                 @if($stat['remaining'] === null)
                                     <span class="fw-semibold text-muted">Tanpa batas</span>
                                 @else
-                                    <span class="fw-bold {{ $stat['remaining'] > 0 ? 'text-success' : 'text-danger' }}">
+                                    <span class="fw-semibold {{ $stat['remaining'] > 0 ? 'text-success' : 'text-danger' }}">
                                         {{ $stat['remaining'] }}
                                     </span>
                                 @endif
                             </div>
                             @if($stat['pending'] > 0)
-                                <div class="alert alert-warning py-1 px-2 mb-0 mt-2 small">
+                                <div class="alert alert-warning py-1 px-2 mb-0 mt-2 small border-0 bg-warning-subtle text-warning">
                                     <i class="ti ti-clock"></i>
                                     {{ $stat['pending'] }} tiket menunggu bayar &mdash; slot masih tertahan.
                                     <button class="btn btn-sm btn-link p-0 ms-1 align-baseline" wire:click="syncPending">
@@ -201,7 +201,7 @@
                                 <button wire:click="closeCheckIn" class="btn btn-sm btn-outline-secondary"><i class="ti ti-x"></i></button>
                             </div>
                             <div class="input-group mb-3">
-                                <input type="text" wire:model="checkInCode" class="form-control text-center fw-bold" placeholder="Masukkan kode (contoh: TKT-XXXXXX)" style="text-transform:uppercase; letter-spacing:2px;">
+                                <input type="text" wire:model="checkInCode" class="form-control text-center fw-semibold" placeholder="Masukkan kode (contoh: TKT-XXXXXX)" style="text-transform:uppercase; letter-spacing:2px;">
                                 <button wire:click="lookupTicket" class="btn btn-success px-4 fw-semibold">
                                     <i class="ti ti-search me-1"></i> Cari
                                 </button>
@@ -209,7 +209,7 @@
 
                             @if($checkInResult)
                                 @if(!$checkInResult['found'])
-                                    <div class="alert alert-danger text-center mb-0">{{ $checkInResult['message'] }}</div>
+                                    <div class="alert alert-danger text-center mb-0 border-0 bg-danger-subtle text-danger">{{ $checkInResult['message'] }}</div>
                                 @elseif(isset($checkInResult['ready']))
                                     <div class="card border-success">
                                         <div class="card-body text-center p-4">
@@ -223,7 +223,7 @@
                                         </div>
                                     </div>
                                 @else
-                                    <div class="alert alert-warning text-center mb-0">
+                                    <div class="alert alert-warning text-center mb-0 border-0 bg-warning-subtle text-warning">
                                         <i class="ti ti-alert-triangle me-1"></i> {{ $checkInResult['message'] }}
                                     </div>
                                 @endif
@@ -273,11 +273,11 @@
                                     @endif
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-1 fs-3 rounded-pill">
+                                    <span class="badge bg-primary-subtle text-primary fw-semibold px-3 py-1 fs-3 rounded-pill">
                                         {{ $t->quantity }}
                                     </span>
                                 </td>
-                                <td class="text-end fw-bold text-dark">
+                                <td class="text-end fw-semibold text-dark">
                                     Rp {{ number_format($t->total_amount, 0, ',', '.') }}
                                 </td>
                                 <td>
@@ -328,7 +328,7 @@
                                 <td class="text-center">
                                     @if($t->status === 'PENDING')
                                         <button type="button"
-                                            class="btn btn-success btn-sm rounded-pill px-3"
+                                            class="btn btn-success btn-sm px-3"
                                             wire:click="markAsPaid({{ $t->id }})"
                                             wire:confirm="Konfirmasi pembayaran tiket {{ $t->order_code }} menjadi PAID secara manual? Pastikan uang BENAR-BENAR sudah masuk."
                                             title="Konfirmasi Pembayaran Manual">

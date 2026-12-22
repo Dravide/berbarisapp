@@ -1,14 +1,33 @@
 <div>
-    {{-- Header --}}
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div class="d-flex align-items-center gap-3">
-            <a href="{{ route('eventner.certificate.index') }}" class="btn btn-sm btn-outline-secondary">
-                <i class="ti ti-arrow-left me-1"></i> Kembali
-            </a>
-            <h4 class="fw-semibold mb-0">{{ $template['name'] }}</h4>
-            <span class="badge bg-info-subtle text-info">
-                {{ $template['width'] }} × {{ $template['height'] }} mm
-            </span>
+    {{-- Page Header --}}
+    <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+        <div class="card-body px-4 py-3">
+            <div class="row align-items-center">
+                <div class="col-9">
+                    <div class="d-flex align-items-center gap-2 mb-8">
+                        <h4 class="fw-semibold mb-0">{{ $template['name'] }}</h4>
+                        <span class="badge bg-info-subtle text-info">
+                            {{ $template['width'] }} × {{ $template['height'] }} mm
+                        </span>
+                    </div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item">
+                                <a class="text-muted text-decoration-none" href="{{ route('dashboard') }}">Home</a>
+                            </li>
+                            <li class="breadcrumb-item">
+                                <a class="text-muted text-decoration-none" href="{{ route('eventner.certificate.index') }}">Sertifikat Juara</a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">Edit Layout</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="col-3 text-end">
+                    <a href="{{ route('eventner.certificate.index') }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="ti ti-arrow-left me-1"></i> Kembali
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -37,7 +56,7 @@
         <div class="card-body py-2">
             <div class="row g-2 align-items-end">
                 <div class="col-md-3 col-6">
-                    <label class="form-label small fw-bold mb-1">Kategori Juara</label>
+                    <label class="form-label small fw-semibold mb-1">Kategori Juara</label>
                     <select class="form-select form-select-sm" wire:model.live="previewChampionCategoryId">
                         <option value="">-- Pilih --</option>
                         @foreach($championCategories as $cc)
@@ -46,7 +65,7 @@
                     </select>
                 </div>
                 <div class="col-md-3 col-6">
-                    <label class="form-label small fw-bold mb-1">Kategori Lomba</label>
+                    <label class="form-label small fw-semibold mb-1">Kategori Lomba</label>
                     <select class="form-select form-select-sm" wire:model.live="previewCompetitionCategoryId">
                         <option value="">-- Pilih --</option>
                         @foreach($competitionCategories as $cat)
@@ -55,14 +74,14 @@
                     </select>
                 </div>
                 <div class="col-md-2 col-6">
-                    <label class="form-label small fw-bold mb-1">Mode Sertifikat</label>
+                    <label class="form-label small fw-semibold mb-1">Mode Sertifikat</label>
                     <select class="form-select form-select-sm" wire:model.live="previewMode">
                         <option value="participant">Per Siswa</option>
                         <option value="school">Per Pasukan</option>
                     </select>
                 </div>
                 <div class="col-md-2 col-6">
-                    <label class="form-label small fw-bold mb-1">Sekolah</label>
+                    <label class="form-label small fw-semibold mb-1">Sekolah</label>
                     <select class="form-select form-select-sm" wire:model.live="previewSchool"
                             @if(!$previewCompetitionCategoryId) disabled @endif>
                         <option value="">— Semua Sekolah —</option>
@@ -245,13 +264,13 @@
                 <div class="card-body">
                     @if($selectedFieldId)
                         <div class="row g-3">
-                            <div class="col-md-4"><label class="form-label small fw-bold">Field</label><input type="text" class="form-control form-control-sm" value="{{ $editingField['label'] }}" readonly></div>
-                            <div class="col-md-4"><label class="form-label small fw-bold">{{ $editingField['field_key'] === 'qr_event' ? 'Ukuran QR (mm)' : 'Font Size (pt)' }}</label><input type="number" class="form-control form-control-sm" wire:model.live="editingField.font_size" min="6" max="120"></div>
+                            <div class="col-md-4"><label class="form-label small fw-semibold">Field</label><input type="text" class="form-control form-control-sm" value="{{ $editingField['label'] }}" readonly></div>
+                            <div class="col-md-4"><label class="form-label small fw-semibold">{{ $editingField['field_key'] === 'qr_event' ? 'Ukuran QR (mm)' : 'Font Size (pt)' }}</label><input type="number" class="form-control form-control-sm" wire:model.live="editingField.font_size" min="6" max="120"></div>
                             @if($editingField['field_key'] !== 'qr_event')
-                            <div class="col-md-4"><label class="form-label small fw-bold">Warna</label><input type="color" class="form-control form-control-sm" wire:model.live="editingField.font_color" style="height:34px;"></div>
+                            <div class="col-md-4"><label class="form-label small fw-semibold">Warna</label><input type="color" class="form-control form-control-sm" wire:model.live="editingField.font_color" style="height:34px;"></div>
                             @endif
                             <div class="col-md-4">
-                                <label class="form-label small fw-bold">Text Align</label>
+                                <label class="form-label small fw-semibold">Text Align</label>
                                 <div class="btn-group w-100">
                                     <input type="radio" class="btn-check" id="align-left" wire:model.live="editingField.text_align" value="left"><label class="btn btn-sm btn-outline-secondary" for="align-left"><i class="ti ti-align-left"></i></label>
                                     <input type="radio" class="btn-check" id="align-center" wire:model.live="editingField.text_align" value="center"><label class="btn btn-sm btn-outline-secondary" for="align-center"><i class="ti ti-align-center"></i></label>
@@ -259,19 +278,19 @@
                                 </div>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label small fw-bold">Font Weight</label>
+                                <label class="form-label small fw-semibold">Font Weight</label>
                                 <div class="btn-group w-100">
                                     <input type="radio" class="btn-check" id="fw-normal" wire:model.live="editingField.font_weight" value="normal"><label class="btn btn-sm btn-outline-secondary" for="fw-normal">Normal</label>
-                                    <input type="radio" class="btn-check" id="fw-bold" wire:model.live="editingField.font_weight" value="bold"><label class="btn btn-sm btn-outline-secondary" for="fw-bold"><strong>Bold</strong></label>
+                                    <input type="radio" class="btn-check" id="fw-semibold" wire:model.live="editingField.font_weight" value="bold"><label class="btn btn-sm btn-outline-secondary" for="fw-semibold"><strong>Bold</strong></label>
                                 </div>
                             </div>
-                            <div class="col-md-4"><label class="form-label small fw-bold">Max Width (mm)</label><input type="number" class="form-control form-control-sm" wire:model.live="editingField.max_width" step="1" min="10" placeholder="-"></div>
+                            <div class="col-md-4"><label class="form-label small fw-semibold">Max Width (mm)</label><input type="number" class="form-control form-control-sm" wire:model.live="editingField.max_width" step="1" min="10" placeholder="-"></div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-bold text-muted d-flex justify-content-between"><span>X</span> <span class="fw-bold text-dark">{{ $editingField['x'] }} mm</span></label>
+                                <label class="form-label small fw-semibold text-muted d-flex justify-content-between"><span>X</span> <span class="fw-semibold text-dark">{{ $editingField['x'] }} mm</span></label>
                                 <input type="range" class="form-range" min="0" max="{{ $template['width'] }}" step="0.5" value="{{ $editingField['x'] }}" wire:model.live.debounce.100ms="editingField.x">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-bold text-muted d-flex justify-content-between"><span>Y</span> <span class="fw-bold text-dark">{{ $editingField['y'] }} mm</span></label>
+                                <label class="form-label small fw-semibold text-muted d-flex justify-content-between"><span>Y</span> <span class="fw-semibold text-dark">{{ $editingField['y'] }} mm</span></label>
                                 <input type="range" class="form-range" min="0" max="{{ $template['height'] }}" step="0.5" value="{{ $editingField['y'] }}" wire:model.live.debounce.100ms="editingField.y">
                             </div>
                         </div>

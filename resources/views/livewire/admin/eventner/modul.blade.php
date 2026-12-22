@@ -52,7 +52,7 @@
             @endif
             <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle mb-0">
-                    <thead class="bg-light">
+                    <thead class="table-light">
                         <tr>
                             <th class="ps-4">Kode</th>
                             <th>Pembeli</th>
@@ -96,7 +96,7 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle mb-0">
-                    <thead class="bg-light">
+                    <thead class="table-light">
                         <tr>
                             <th class="ps-4">Pemberi</th>
                             <th class="text-end">Nominal</th>
@@ -132,7 +132,7 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle mb-0">
-                    <thead class="bg-light">
+                    <thead class="table-light">
                         <tr>
                             <th class="ps-4">Nama</th>
                             <th class="text-center">Jumlah Juara</th>
@@ -172,7 +172,7 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle mb-0">
-                    <thead class="bg-light">
+                    <thead class="table-light">
                         <tr>
                             <th class="ps-4">Sekolah</th>
                             <th>Kategori</th>
@@ -207,7 +207,7 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle mb-0">
-                    <thead class="bg-light">
+                    <thead class="table-light">
                         <tr>
                             <th class="ps-4">Waktu</th>
                             <th>Judul</th>
@@ -265,7 +265,7 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle mb-0">
-                    <thead class="bg-light">
+                    <thead class="table-light">
                         <tr>
                             <th class="ps-4">Nama</th>
                             <th>Tipe</th>
@@ -311,7 +311,7 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle mb-0">
-                    <thead class="bg-light">
+                    <thead class="table-light">
                         <tr>
                             <th class="ps-4">Nama</th>
                             <th>Tipe</th>
@@ -349,7 +349,7 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle mb-0">
-                    <thead class="bg-light">
+                    <thead class="table-light">
                         <tr>
                             <th class="ps-4">Nama</th>
                             <th>Ukuran</th>
@@ -387,7 +387,7 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle mb-0">
-                    <thead class="bg-light">
+                    <thead class="table-light">
                         <tr>
                             <th class="ps-4">Pertanyaan</th>
                             <th>Jawaban</th>
@@ -417,7 +417,7 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle mb-0">
-                    <thead class="bg-light">
+                    <thead class="table-light">
                         <tr>
                             <th class="ps-4">Gambar</th>
                             <th>Keterangan</th>
@@ -456,7 +456,7 @@
             @else
                 <div class="table-responsive">
                     <table class="table table-sm table-hover align-middle mb-0">
-                        <thead class="bg-light">
+                        <thead class="table-light">
                             <tr>
                                 <th class="ps-4">Nama</th>
                                 <th>Gambar</th>
@@ -502,7 +502,7 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle mb-0">
-                    <thead class="bg-light">
+                    <thead class="table-light">
                         <tr>
                             <th class="ps-4">Bank</th>
                             <th>Nomor</th>
@@ -542,7 +542,7 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle mb-0">
-                    <thead class="bg-light">
+                    <thead class="table-light">
                         <tr>
                             <th class="ps-4">Label</th>
                             <th>Key</th>

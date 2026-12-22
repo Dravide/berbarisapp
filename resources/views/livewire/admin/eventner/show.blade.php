@@ -32,7 +32,7 @@
                                 @endif
                             </div>
                             @if($eventner->status === 'rejected' && $eventner->rejection_reason)
-                                <div class="alert alert-danger py-2 px-3 mb-2 fs-2">Alasan penolakan: {{ $eventner->rejection_reason }}</div>
+                                <div class="alert alert-danger py-2 px-3 mb-2 fs-2 border-0 bg-danger-subtle text-danger">Alasan penolakan: {{ $eventner->rejection_reason }}</div>
                             @endif
                             <nav aria-label="breadcrumb">
                                 <ol class="breadcrumb">
@@ -63,7 +63,7 @@
                                 </div>
                                 <div class="ms-3">
                                     <h6 class="mb-0 text-muted">Total Pendaftar</h6>
-                                    <h4 class="mb-0 fw-bold">{{ $totalRegistrations }}</h4>
+                                    <h4 class="mb-0 fw-semibold">{{ $totalRegistrations }}</h4>
                                 </div>
                             </div>
                         </div>
@@ -78,7 +78,7 @@
                                 </div>
                                 <div class="ms-3">
                                     <h6 class="mb-0 text-muted">Total Pendapatan</h6>
-                                    <h4 class="mb-0 fw-bold">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</h4>
+                                    <h4 class="mb-0 fw-semibold">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</h4>
                                 </div>
                             </div>
                         </div>
@@ -93,7 +93,7 @@
                                 </div>
                                 <div class="ms-3">
                                     <h6 class="mb-0 text-muted">Total Kategori</h6>
-                                    <h4 class="mb-0 fw-bold">{{ $totalCategories }}</h4>
+                                    <h4 class="mb-0 fw-semibold">{{ $totalCategories }}</h4>
                                 </div>
                             </div>
                         </div>
@@ -108,7 +108,7 @@
                                 </div>
                                 <div class="ms-3">
                                     <h6 class="mb-0 text-muted">Total Juri</h6>
-                                    <h4 class="mb-0 fw-bold">{{ $totalJudges }}</h4>
+                                    <h4 class="mb-0 fw-semibold">{{ $totalJudges }}</h4>
                                 </div>
                             </div>
                         </div>
@@ -160,7 +160,7 @@
                                         @endif
                                     </div>
                                     <div class="mb-1">
-                                        <span class="fw-bold fs-5">{{ $mod['count'] }}</span>
+                                        <span class="fw-semibold fs-5">{{ $mod['count'] }}</span>
                                         <span class="text-muted fs-2">{{ $mod['count_label'] }}</span>
                                     </div>
                                     @if($mod['meta'])
@@ -207,7 +207,7 @@
                                     <ul class="list-group list-group-flush">
                                         <li class="list-group-item d-flex justify-content-between align-items-center px-0">
                                             <span class="text-muted">Penyelenggara</span>
-                                            <span class="fw-bold">{{ $eventner->diselenggarakan_oleh }}</span>
+                                            <span class="fw-semibold">{{ $eventner->diselenggarakan_oleh }}</span>
                                         </li>
                                         <li class="list-group-item d-flex justify-content-between align-items-center px-0">
                                             <span class="text-muted">Tingkat Perlombaan</span>
@@ -215,7 +215,7 @@
                                         </li>
                                         <li class="list-group-item d-flex justify-content-between align-items-center px-0">
                                             <span class="text-muted">Tanggal Pelaksanaan</span>
-                                            <span class="fw-bold">
+                                            <span class="fw-semibold">
                                                 @if($eventner->tanggal_akhir)
                                                     {{ \Carbon\Carbon::parse($eventner->tanggal)->format('d M') }} - {{ \Carbon\Carbon::parse($eventner->tanggal_akhir)->format('d F Y') }}
                                                 @else
@@ -225,15 +225,15 @@
                                         </li>
                                         <li class="list-group-item d-flex justify-content-between align-items-center px-0">
                                             <span class="text-muted">Batas Pendaftaran</span>
-                                            <span class="fw-bold text-danger">{{ $eventner->tanggal_pendaftaran }}</span>
+                                            <span class="fw-semibold text-danger">{{ $eventner->tanggal_pendaftaran }}</span>
                                         </li>
                                         <li class="list-group-item d-flex justify-content-between align-items-center px-0">
                                             <span class="text-muted">Venue / Lokasi</span>
-                                            <span class="fw-bold text-end">{{ $eventner->venue }}, {{ $eventner->lokasi }}</span>
+                                            <span class="fw-semibold text-end">{{ $eventner->venue }}, {{ $eventner->lokasi }}</span>
                                         </li>
                                         <li class="list-group-item d-flex justify-content-between align-items-center px-0">
                                             <span class="text-muted">Technical Meeting</span>
-                                            <span class="fw-bold">{{ $eventner->technical_meeting }}</span>
+                                            <span class="fw-semibold">{{ $eventner->technical_meeting }}</span>
                                         </li>
                                         <li class="list-group-item d-flex justify-content-between align-items-center px-0 border-bottom-0">
                                             <span class="text-muted">Status Pendaftaran</span>
@@ -262,7 +262,7 @@
                         <div class="card-body p-0">
                             <div class="table-responsive">
                                 <table class="table table-hover align-middle mb-0">
-                                    <thead class="bg-light">
+                                    <thead class="table-light">
                                         <tr>
                                             <th class="ps-4">Nama Kategori</th>
                                             <th>Pelaksanaan</th>
@@ -279,7 +279,7 @@
                                             @endphp
                                             <tr>
                                                 <td class="ps-4">
-                                                    <span class="fw-bold text-dark">{{ $category->name }}</span>
+                                                    <span class="fw-semibold text-dark">{{ $category->name }}</span>
                                                 </td>
                                                 <td>{{ $category->tanggal_pelaksanaan ?: '-' }}</td>
                                                 <td>
@@ -314,7 +314,7 @@
                         <div class="card-body p-0">
                             <div class="table-responsive">
                                 <table class="table align-middle mb-0">
-                                    <thead class="bg-light">
+                                    <thead class="table-light">
                                         <tr>
                                             <th class="ps-4">Sekolah</th>
                                             <th>Kategori</th>
@@ -433,7 +433,7 @@
                         </div>
                         <div class="card-body">
                             @if($eventner->saasPlan)
-                                <h6 class="fw-bold mb-1">{{ $eventner->saasPlan->name }}</h6>
+                                <h6 class="fw-semibold mb-1">{{ $eventner->saasPlan->name }}</h6>
                                 <p class="text-muted fs-2 mb-3">
                                     @if($eventner->saasPlan->is_free)
                                         Paket gratis
@@ -456,7 +456,7 @@
                                     </div>
                                 @endif
                             @else
-                                <h6 class="fw-bold mb-1">Legacy</h6>
+                                <h6 class="fw-semibold mb-1">Legacy</h6>
                                 <p class="text-muted fs-2 mb-0">
                                     {{ $eventner->plan === 'paid' ? 'Paket berbayar lama — semua fitur terbuka.' : 'Paket gratis — fitur dasar.' }}
                                 </p>
@@ -574,17 +574,17 @@
                                     <i class="ti ti-shield-check fs-6"></i>
                                 </div>
                                 <div class="ms-3">
-                                    <h6 class="mb-0 fw-bold">{{ $eventner->user->name }}</h6>
+                                    <h6 class="mb-0 fw-semibold">{{ $eventner->user->name }}</h6>
                                     <span class="text-muted fs-2">Role: Panitia Event</span>
                                 </div>
                             </div>
                             <div class="mb-3">
                                 <label class="text-muted fs-2 d-block mb-1">Username:</label>
-                                <div class="bg-light p-2 rounded fw-bold text-dark">{{ $eventner->user->username }}</div>
+                                <div class="bg-light p-2 rounded fw-semibold text-dark">{{ $eventner->user->username }}</div>
                             </div>
                             <div class="mb-3">
                                 <label class="text-muted fs-2 d-block mb-1">Email:</label>
-                                <div class="bg-light p-2 rounded fw-bold text-dark">{{ $eventner->user->email }}</div>
+                                <div class="bg-light p-2 rounded fw-semibold text-dark">{{ $eventner->user->email }}</div>
                             </div>
                             {{-- Kontak akun: inilah gunanya nomor ini — admin
                                  menghubungi pemilik event soal verifikasi dan
@@ -595,7 +595,7 @@
                                 @if($eventner->user->no_hp)
                                     <a href="https://wa.me/{{ preg_replace('/^0/', '62', $eventner->user->no_hp) }}"
                                        target="_blank" rel="noopener"
-                                       class="bg-light p-2 rounded fw-bold text-dark d-inline-flex align-items-center gap-2 text-decoration-none">
+                                       class="bg-light p-2 rounded fw-semibold text-dark d-inline-flex align-items-center gap-2 text-decoration-none">
                                         {{ $eventner->user->no_hp }}
                                         <i class="ti ti-brand-whatsapp text-success"></i>
                                     </a>
@@ -621,14 +621,14 @@
                                 <div class="col-6">
                                     <div class="p-2 rounded border bg-light">
                                         <div class="text-muted fs-2">Vote PAID ({{ $votePaidCount }} trx)</div>
-                                        <div class="fw-bold text-primary">Rp {{ number_format((int) $totalRevenue, 0, ',', '.') }}</div>
+                                        <div class="fw-semibold text-primary">Rp {{ number_format((int) $totalRevenue, 0, ',', '.') }}</div>
                                         <div class="fs-2 {{ $votePendingCount > 0 ? 'text-warning fw-semibold' : 'text-muted' }}">{{ $votePendingCount }} PENDING/EXP</div>
                                     </div>
                                 </div>
                                 <div class="col-6">
                                     <div class="p-2 rounded border bg-light">
                                         <div class="text-muted fs-2">Tiket PAID ({{ $ticketPaidCount }} order)</div>
-                                        <div class="fw-bold text-success">Rp {{ number_format($ticketRevenue, 0, ',', '.') }}</div>
+                                        <div class="fw-semibold text-success">Rp {{ number_format($ticketRevenue, 0, ',', '.') }}</div>
                                         <div class="fs-2 {{ $ticketPendingCount > 0 ? 'text-warning fw-semibold' : 'text-muted' }}">{{ $ticketPendingCount }} PENDING/EXP</div>
                                     </div>
                                 </div>

@@ -47,7 +47,7 @@
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
-                            <thead class="bg-light">
+                            <thead class="table-light">
                                 <tr>
                                     <th class="ps-4" width="180px">Waktu</th>
                                     <th width="120px">Model</th>
@@ -173,7 +173,7 @@
                             <h6 class="fw-semibold mb-2">Perubahan</h6>
                             <div class="table-responsive border rounded">
                                 <table class="table table-sm table-striped align-middle mb-0">
-                                    <thead class="bg-light">
+                                    <thead class="table-light">
                                         <tr>
                                             <th>Kolom</th>
                                             <th>Lama</th>

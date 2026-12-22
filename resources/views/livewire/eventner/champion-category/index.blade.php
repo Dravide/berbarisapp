@@ -74,7 +74,7 @@
                     </button>
                 </div>
             </div>
-            @error('selectedScopeId') <div class="alert alert-danger py-2 fs-2 mt-3 mb-0">{{ $message }}</div> @enderror
+            @error('selectedScopeId') <div class="alert alert-danger py-2 fs-2 mt-3 mb-0 border-0 bg-danger-subtle text-danger">{{ $message }}</div> @enderror
         </div>
     </div>
 
@@ -502,7 +502,7 @@
                 @if($rankingData->count() > 0)
                     <div class="table-responsive">
                         <table class="table align-middle mb-0">
-                            <thead>
+                            <thead class="table-light">
                                 <tr class="bg-light">
                                     <th class="text-center" style="width:60px;">
                                         <h6 class="fw-semibold mb-0">Rank</h6>
@@ -527,7 +527,7 @@
                                         elseif ($ps['rank'] == 3) $rankClass = 'table-info';
                                     @endphp
                                     <tr class="{{ $rankClass }}">
-                                        <td class="text-center fw-bold">
+                                        <td class="text-center fw-semibold">
                                             @if($ps['rank'] == 1)
                                                 <span class="badge bg-warning text-dark rounded-pill px-2 py-1">🥇 1</span>
                                             @elseif($ps['rank'] == 2)
@@ -561,7 +561,7 @@
                                             @endif
                                         </td>
                                         <td class="text-end">
-                                            <span class="fw-bold fs-5 {{ $ps['rank'] <= 3 ? 'text-dark' : '' }}">{{ \App\Support\ScoreOptions::format((float) $ps['total']) }}</span>
+                                            <span class="fw-semibold fs-5 {{ $ps['rank'] <= 3 ? 'text-dark' : '' }}">{{ \App\Support\ScoreOptions::format((float) $ps['total']) }}</span>
                                         </td>
                                     </tr>
                                 @endforeach

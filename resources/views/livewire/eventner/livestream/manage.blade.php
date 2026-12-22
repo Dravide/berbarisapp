@@ -1,19 +1,33 @@
-<div class="p-6">
-    <div class="flex items-center justify-between mb-6">
-        <div>
-            <h4 class="text-lg font-semibold text-deep-slate inline-flex items-center gap-2 mb-1">
-                <i class="ti ti-video text-primary"></i> Livestream Overlay
-            </h4>
-            <p class="text-xs text-on-surface-variant mb-0">Kelola overlay untuk live streaming event Anda (1920×1080).</p>
+<div>
+    {{-- Page Header --}}
+    <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+        <div class="card-body px-4 py-3">
+            <div class="row align-items-center">
+                <div class="col-9">
+                    <h4 class="fw-semibold mb-8">Livestream Overlay</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-1">
+                            <li class="breadcrumb-item">
+                                <a class="text-muted text-decoration-none" href="{{ route('dashboard') }}">Home</a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">Livestream Overlay</li>
+                        </ol>
+                    </nav>
+                    <p class="mb-0 text-muted fs-2">Kelola overlay untuk live streaming event Anda (1920×1080 &amp; 9:16 vertikal).</p>
+                </div>
+                <div class="col-3 text-end mb-n5">
+                    <img src="{{ asset('templates/assets/images/breadcrumb/ChatBc.png') }}" alt="" class="img-fluid mb-n4" style="max-height: 80px;" />
+                </div>
+            </div>
         </div>
     </div>
 
     {{-- ========== OVERLAY CONTROL PANEL (ACTIVE CATEGORY FOR ?mode=full) ========== --}}
-    <div class="card border-0 shadow-sm mb-5">
+    <div class="card w-100 mb-4">
         <div class="card-body p-5">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
                 <div>
-                    <h5 class="fs-6 fw-bold text-deep-slate mb-1 d-inline-flex align-items-center gap-2">
+                    <h5 class="fs-6 fw-semibold text-deep-slate mb-1 d-inline-flex align-items-center gap-2">
                         <i class="ti ti-adjustments-horizontal text-primary"></i> Overlay Control Panel
                     </h5>
                     <p class="text-xs text-on-surface-variant mb-0">
@@ -142,9 +156,9 @@
     </div>
 
     {{-- ========== PRESET MODES ========== --}}
-    <div class="card border-0 shadow-sm mb-5">
+    <div class="card w-100 mb-4">
         <div class="card-body p-5">
-            <h5 class="fs-6 fw-bold text-deep-slate mb-1">Mode Preset</h5>
+            <h5 class="fs-6 fw-semibold text-deep-slate mb-1">Mode Preset</h5>
             <p class="text-xs text-on-surface-variant mb-4">Klik untuk membuka overlay publik di tab baru.</p>
 
             <div class="row g-3">
@@ -159,7 +173,7 @@
                         <span class="d-inline-flex align-items-center justify-center" style="width: 48px; height: 48px; border-radius: 14px; background: #0062ff15; color: #0062ff; font-size: 24px; margin-bottom: 8px;">
                             <i class="ti ti-layout"></i>
                         </span>
-                        <h6 class="fw-bold text-deep-slate mb-0" style="font-size: 13px;">Full</h6>
+                        <h6 class="fw-semibold text-deep-slate mb-0" style="font-size: 13px;">Full</h6>
                         <span class="text-xs text-on-surface-variant">Chroma + Side</span>
                     </a>
                 </div>
@@ -173,7 +187,7 @@
                         <span class="d-inline-flex align-items-center justify-center" style="width: 48px; height: 48px; border-radius: 14px; background: #f59e0b15; color: #f59e0b; font-size: 24px; margin-bottom: 8px;">
                             <i class="ti ti-heart-filled"></i>
                         </span>
-                        <h6 class="fw-bold text-deep-slate mb-0" style="font-size: 13px;">Vote</h6>
+                        <h6 class="fw-semibold text-deep-slate mb-0" style="font-size: 13px;">Vote</h6>
                         <span class="text-xs text-on-surface-variant">Leaderboard</span>
                     </a>
                 </div>
@@ -187,7 +201,7 @@
                         <span class="d-inline-flex align-items-center justify-center" style="width: 48px; height: 48px; border-radius: 14px; background: #ec489915; color: #ec4899; font-size: 24px; margin-bottom: 8px;">
                             <i class="ti ti-message-chatbot"></i>
                         </span>
-                        <h6 class="fw-bold text-deep-slate mb-0" style="font-size: 13px;">Komentar</h6>
+                        <h6 class="fw-semibold text-deep-slate mb-0" style="font-size: 13px;">Komentar</h6>
                         <span class="text-xs text-on-surface-variant">Komentar Vote Only</span>
                     </a>
                 </div>
@@ -201,7 +215,7 @@
                         <span class="d-inline-flex align-items-center justify-center" style="width: 48px; height: 48px; border-radius: 14px; background: #22c55e15; color: #22c55e; font-size: 24px; margin-bottom: 8px;">
                             <i class="ti ti-calendar-stats"></i>
                         </span>
-                        <h6 class="fw-bold text-deep-slate mb-0" style="font-size: 13px;">Kegiatan</h6>
+                        <h6 class="fw-semibold text-deep-slate mb-0" style="font-size: 13px;">Kegiatan</h6>
                         <span class="text-xs text-on-surface-variant">Data Kategori</span>
                     </a>
                 </div>
@@ -215,7 +229,7 @@
                         <span class="d-inline-flex align-items-center justify-center" style="width: 48px; height: 48px; border-radius: 14px; background: #00FF0015; color: #00cc00; font-size: 24px; margin-bottom: 8px;">
                             <i class="ti ti-color-picker"></i>
                         </span>
-                        <h6 class="fw-bold text-deep-slate mb-0" style="font-size: 13px;">Greenscreen</h6>
+                        <h6 class="fw-semibold text-deep-slate mb-0" style="font-size: 13px;">Greenscreen</h6>
                         <span class="text-xs text-on-surface-variant">Chroma Key Only</span>
                     </a>
                 </div>
@@ -229,7 +243,7 @@
                         <span class="d-inline-flex align-items-center justify-center" style="width: 48px; height: 48px; border-radius: 14px; background: #ec489915; color: #ec4899; font-size: 24px; margin-bottom: 8px;">
                             <i class="ti ti-star-filled"></i>
                         </span>
-                        <h6 class="fw-bold text-deep-slate mb-0" style="font-size: 13px;">Sponsor</h6>
+                        <h6 class="fw-semibold text-deep-slate mb-0" style="font-size: 13px;">Sponsor</h6>
                         <span class="text-xs text-on-surface-variant">Sponsor &amp; Partner</span>
                     </a>
                 </div>
@@ -238,11 +252,11 @@
     </div>
 
     {{-- ========== OVERLAY VERTIKAL 9:16 (INSTAGRAM & TIKTOK LIVE) ========== --}}
-    <div class="card border-0 shadow-sm mb-5">
+    <div class="card w-100 mb-4">
         <div class="card-body p-5">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
                 <div>
-                    <h5 class="fs-6 fw-bold text-deep-slate mb-1"><i class="ti ti-device-mobile me-1 text-primary"></i> Overlay Vertikal (Instagram &amp; TikTok Live — 9:16)</h5>
+                    <h5 class="fs-6 fw-semibold text-deep-slate mb-1"><i class="ti ti-device-mobile me-1 text-primary"></i> Overlay Vertikal (Instagram &amp; TikTok Live — 9:16)</h5>
                     <p class="text-xs text-on-surface-variant mb-0">Kanvas <strong>1080 × 1920</strong> untuk TikTok Live Studio, OBS Vertical, atau PRISM Live. Otomatis sinkron dengan Kategori Aktif, Kontingen Sedang Tampil &amp; Mode Istirahat.</p>
                 </div>
                 <span class="badge bg-primary-subtle text-primary px-3 py-2">9:16 Portrait</span>
@@ -266,7 +280,7 @@
                                 <span class="d-inline-flex align-items-center justify-center" style="width: 48px; height: 48px; border-radius: 14px; background: {{ $vm['color'] }}18; color: {{ $vm['color'] }}; font-size: 24px; margin-bottom: 8px;">
                                     <i class="ti {{ $vm['icon'] }}"></i>
                                 </span>
-                                <h6 class="fw-bold text-deep-slate mb-1" style="font-size: 13px;">{{ $vm['title'] }}</h6>
+                                <h6 class="fw-semibold text-deep-slate mb-1" style="font-size: 13px;">{{ $vm['title'] }}</h6>
                                 <span class="text-xs text-on-surface-variant d-block mb-3">{{ $vm['desc'] }}</span>
                             </div>
                             <div class="d-flex gap-2 justify-content-center">
@@ -288,9 +302,9 @@
 
     {{-- ========== PER KATEGORI OVERLAYS ========== --}}
     @if($categories->isNotEmpty())
-    <div class="card border-0 shadow-sm mb-5">
+    <div class="card w-100 mb-4">
         <div class="card-body p-5">
-            <h5 class="fs-6 fw-bold text-deep-slate mb-1">Overlay Per Kategori</h5>
+            <h5 class="fs-6 fw-semibold text-deep-slate mb-1">Overlay Per Kategori</h5>
             <p class="text-xs text-on-surface-variant mb-4">Rank vote + komentar, scoped ke satu kategori — cocok untuk OBS per segmen lomba.</p>
 
             <div class="row g-3">
@@ -304,7 +318,7 @@
                             <span class="d-inline-flex align-items-center justify-center" style="width: 48px; height: 48px; border-radius: 14px; background: #6366f115; color: #6366f1; font-size: 24px; margin-bottom: 8px;">
                                 <i class="ti ti-award"></i>
                             </span>
-                            <h6 class="fw-bold text-deep-slate mb-0 text-truncate" style="font-size: 13px;">
+                            <h6 class="fw-semibold text-deep-slate mb-0 text-truncate" style="font-size: 13px;">
                                 {{ $cat->parent ? $cat->parent->name . ' — ' : '' }}{{ $cat->name }}
                             </h6>
                             <span class="text-xs text-on-surface-variant">{{ $cat->registrations_count }} kontingen</span>
@@ -317,9 +331,9 @@
     @endif
 
     {{-- ========== CUSTOM OVERLAY SETTINGS ========== --}}
-    <div class="card border-0 shadow-sm mb-5">
+    <div class="card w-100 mb-4">
         <div class="card-body p-5">
-            <h5 class="fs-6 fw-bold text-deep-slate mb-1">Kustom Overlay</h5>
+            <h5 class="fs-6 fw-semibold text-deep-slate mb-1">Kustom Overlay</h5>
             <p class="text-xs text-on-surface-variant mb-4">Atur komponen yang tampil di overlay kustom Anda.</p>
 
             <form wire:submit="saveSettings">
@@ -375,9 +389,9 @@
     </div>
 
     {{-- ========== VIDEOTRON DISPLAY (layar venue) ========== --}}
-    <div class="card border-0 shadow-sm mb-5">
+    <div class="card w-100 mb-4">
         <div class="card-body p-5">
-            <h5 class="fs-6 fw-bold text-deep-slate mb-1"><i class="ti ti-device-tv me-1 text-primary"></i> Videotron Display</h5>
+            <h5 class="fs-6 fw-semibold text-deep-slate mb-1"><i class="ti ti-device-tv me-1 text-primary"></i> Videotron Display</h5>
             <p class="text-xs text-on-surface-variant mb-4">Layar big-screen di venue (bukan overlay OBS). Buka di TV/browser layar, fit otomatis 16:9.</p>
 
             <div class="row g-3 mb-4">
@@ -390,7 +404,7 @@
                             <span class="d-inline-flex align-items-center justify-center" style="width: 38px; height: 38px; border-radius: 11px; background: {{ $color }}15; color: {{ $color }}; font-size: 19px; margin-bottom: 6px;">
                                 <i class="ti {{ $icon }}"></i>
                             </span>
-                            <h6 class="fw-bold text-deep-slate mb-0" style="font-size: 12.5px;">{{ $label }}</h6>
+                            <h6 class="fw-semibold text-deep-slate mb-0" style="font-size: 12.5px;">{{ $label }}</h6>
                         </a>
                     </div>
                 @endforeach
@@ -415,9 +429,9 @@
     </div>
 
     {{-- ========== URL PREVIEW + COPY ========== --}}
-    <div class="card border-0 shadow-sm">
+    <div class="card w-100">
         <div class="card-body p-5">
-            <h5 class="fs-6 fw-bold text-deep-slate mb-1">URL Overlay</h5>
+            <h5 class="fs-6 fw-semibold text-deep-slate mb-1">URL Overlay</h5>
             <p class="text-xs text-on-surface-variant mb-4">Gunakan URL ini di OBS (Browser Source, 1920×1080).</p>
 
             @php
@@ -443,19 +457,19 @@
             <div class="row g-3 mt-4">
                 <div class="col-4">
                     <div class="p-3 rounded-xl bg-light text-center">
-                        <div class="fw-bold text-primary" style="font-size: 24px;">{{ number_format($totalVoteCount, 0, ',', '.') }}</div>
+                        <div class="fw-semibold text-primary" style="font-size: 24px;">{{ number_format($totalVoteCount, 0, ',', '.') }}</div>
                         <span class="text-xs text-on-surface-variant">Total Vote</span>
                     </div>
                 </div>
                 <div class="col-4">
                     <div class="p-3 rounded-xl bg-light text-center">
-                        <div class="fw-bold" style="font-size: 24px; color: #22c55e;">{{ number_format($totalParticipants) }}</div>
+                        <div class="fw-semibold" style="font-size: 24px; color: #22c55e;">{{ number_format($totalParticipants) }}</div>
                         <span class="text-xs text-on-surface-variant">Peserta</span>
                     </div>
                 </div>
                 <div class="col-4">
                     <div class="p-3 rounded-xl bg-light text-center">
-                        <div class="fw-bold" style="font-size: 24px; color: #f59e0b;">{{ count($categories) }}</div>
+                        <div class="fw-semibold" style="font-size: 24px; color: #f59e0b;">{{ count($categories) }}</div>
                         <span class="text-xs text-on-surface-variant">Kategori</span>
                     </div>
                 </div>

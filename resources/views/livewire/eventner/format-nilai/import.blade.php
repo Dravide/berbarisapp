@@ -12,7 +12,7 @@
 
                 <div class="modal-body">
                     @if(session('import_error'))
-                        <div class="alert alert-danger py-2 fs-3">
+                        <div class="alert alert-danger py-2 fs-3 border-0 bg-danger-subtle text-danger">
                             <i class="ti ti-alert-circle me-1"></i> {{ session('import_error') }}
                         </div>
                     @endif
@@ -65,7 +65,7 @@
                         </div>
 
                         @if(!empty($rowErrors))
-                            <div class="alert alert-warning py-2 fs-3">
+                            <div class="alert alert-warning py-2 fs-3 border-0 bg-warning-subtle text-warning">
                                 <i class="ti ti-alert-triangle me-1"></i> <strong>{{ count($rowErrors) }} baris dilewati</strong> (tidak ikut disimpan):
                                 <ul class="mb-0 mt-1 ps-4">
                                     @foreach($rowErrors as $err)

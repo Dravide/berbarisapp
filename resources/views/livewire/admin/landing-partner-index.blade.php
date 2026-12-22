@@ -23,7 +23,7 @@
     </div>
 
     @if (session()->has('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <div class="alert alert-success alert-dismissible fade show border-0 bg-success-subtle text-success" role="alert">
             {{ session('success') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
@@ -43,7 +43,7 @@
 
                     <div class="table-responsive">
                         <table class="table align-middle">
-                            <thead>
+                            <thead class="table-light">
                                 <tr>
                                     <th>Nama</th>
                                     <th>Logo</th>

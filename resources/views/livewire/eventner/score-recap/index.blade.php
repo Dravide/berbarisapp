@@ -57,7 +57,7 @@
                     </div>
                 @endif
             </div>
-            @error('selectedGroupId') <div class="alert alert-danger py-2 fs-2">{{ $message }}</div> @enderror
+            @error('selectedGroupId') <div class="alert alert-danger py-2 fs-2 border-0 bg-danger-subtle text-danger">{{ $message }}</div> @enderror
 
             @if($selectedCategory)
                 @php

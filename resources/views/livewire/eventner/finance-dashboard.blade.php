@@ -12,7 +12,7 @@
                     </nav>
                 </div>
                 <div class="col-3 text-end mb-n5">
-                    <a href="{{ route('eventner.finance.pdf') }}" class="btn btn-danger btn-sm rounded-pill px-3 mb-2">
+                    <a href="{{ route('eventner.finance.pdf') }}" class="btn btn-danger btn-sm px-3 mb-2">
                         <i class="ti ti-file-type-pdf me-1"></i> Unduh PDF
                     </a>
                     <img src="{{ asset('templates/assets/images/breadcrumb/ChatBc.png') }}" alt="" class="img-fluid mb-n4" style="max-height: 80px;" />
@@ -32,7 +32,7 @@
                         </div>
                         <div class="ms-3">
                             <h6 class="mb-0 text-muted">Total Pendapatan</h6>
-                            <h4 class="mb-0 fw-bold">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</h4>
+                            <h4 class="mb-0 fw-semibold">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</h4>
                         </div>
                     </div>
                 </div>
@@ -47,7 +47,7 @@
                         </div>
                         <div class="ms-3">
                             <h6 class="mb-0 text-muted">Uang Masuk (Pendaftaran)</h6>
-                            <h4 class="mb-0 fw-bold">Rp {{ number_format($feeRevenue, 0, ',', '.') }}</h4>
+                            <h4 class="mb-0 fw-semibold">Rp {{ number_format($feeRevenue, 0, ',', '.') }}</h4>
                             <small class="text-muted">Dari total tagihan Rp {{ number_format($totalTagihan, 0, ',', '.') }}</small>
                         </div>
                     </div>
@@ -63,7 +63,7 @@
                         </div>
                         <div class="ms-3">
                             <h6 class="mb-0 text-muted">Sisa Tagihan</h6>
-                            <h4 class="mb-0 fw-bold">Rp {{ number_format($piutang, 0, ',', '.') }}</h4>
+                            <h4 class="mb-0 fw-semibold">Rp {{ number_format($piutang, 0, ',', '.') }}</h4>
                             <small class="text-muted">Belum dibayar peserta</small>
                         </div>
                     </div>
@@ -79,7 +79,7 @@
                         </div>
                         <div class="ms-3">
                             <h6 class="mb-0 text-muted">Tiket + Voting</h6>
-                            <h4 class="mb-0 fw-bold">Rp {{ number_format($ticketRevenue + $voteRevenue, 0, ',', '.') }}</h4>
+                            <h4 class="mb-0 fw-semibold">Rp {{ number_format($ticketRevenue + $voteRevenue, 0, ',', '.') }}</h4>
                         </div>
                     </div>
                 </div>
@@ -121,7 +121,7 @@
                                 </div>
                                 <div class="text-end">
                                     <span class="badge {{ $bayar->isDp() ? 'bg-primary-subtle text-primary' : 'bg-success-subtle text-success' }} mb-1">{{ $bayar->labelJenis() }}</span>
-                                    <span class="fw-bold text-primary d-block">Rp {{ number_format((float) $bayar->amount, 0, ',', '.') }}</span>
+                                    <span class="fw-semibold text-primary d-block">Rp {{ number_format((float) $bayar->amount, 0, ',', '.') }}</span>
                                 </div>
                             </div>
                             <small class="text-muted d-block">Dikirim {{ $bayar->created_at?->diffForHumans() }}
@@ -157,7 +157,7 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
-                    <thead class="bg-light">
+                    <thead class="table-light">
                         <tr>
                             <th class="ps-4">Kategori</th>
                             <th class="text-center">Biaya/Pasukan</th>
@@ -182,7 +182,7 @@
                                         <span class="badge bg-light text-muted border">Gratis</span>
                                     @endif
                                 </td>
-                                <td class="text-center fw-bold">{{ $cat['total_registrations'] }}</td>
+                                <td class="text-center fw-semibold">{{ $cat['total_registrations'] }}</td>
                                 <td class="text-center">
                                     <span class="badge bg-success-subtle text-success px-3 py-1">{{ $cat['paid_count'] }}</span>
                                 </td>
@@ -207,7 +207,7 @@
                                         <span class="text-muted">0</span>
                                     @endif
                                 </td>
-                                <td class="text-end pe-4 fw-bold text-success">Rp {{ number_format($cat['paid_revenue'], 0, ',', '.') }}</td>
+                                <td class="text-end pe-4 fw-semibold text-success">Rp {{ number_format($cat['paid_revenue'], 0, ',', '.') }}</td>
                                 <td class="text-end pe-4 text-muted">Rp {{ number_format($cat['sisa_tagihan'], 0, ',', '.') }}</td>
                                 <td class="text-center pe-4">
                                     <button class="btn btn-sm btn-light" wire:click="openDetailModal({{ $cat['id'] }})"
@@ -243,7 +243,7 @@
                 </div>
                 <div class="modal-body">
                     @if(session('detail_success'))
-                        <div class="alert alert-success alert-dismissible fade show py-2 px-3 mb-3" role="alert">
+                        <div class="alert alert-success alert-dismissible fade show py-2 px-3 mb-3 border-0 bg-success-subtle text-success" role="alert">
                             <i class="ti ti-circle-check me-1"></i> {{ session('detail_success') }}
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
@@ -271,7 +271,7 @@
                                 @if($editReg->registrationPayments->isNotEmpty())
                                     <div class="table-responsive">
                                         <table class="table table-sm align-middle mb-0 bg-white">
-                                            <thead class="bg-light">
+                                            <thead class="table-light">
                                                 <tr>
                                                     <th>Jenis</th>
                                                     <th>Status</th>
@@ -366,7 +366,7 @@
 
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
-                            <thead class="bg-light">
+                            <thead class="table-light">
                                 <tr>
                                     <th>Sekolah</th>
                                     <th>Kategori</th>
@@ -395,7 +395,7 @@
                                                 <span class="badge bg-light text-muted border px-3 py-2">{{ $reg->payment_status }}</span>
                                             @endif
                                         </td>
-                                        <td class="text-end fw-bold">Rp {{ number_format($reg->total_fee, 0, ',', '.') }}</td>
+                                        <td class="text-end fw-semibold">Rp {{ number_format($reg->total_fee, 0, ',', '.') }}</td>
                                         <td class="text-end text-success fw-semibold">Rp {{ number_format((float) $reg->amount_paid, 0, ',', '.') }}</td>
                                         <td class="text-end text-muted">Rp {{ number_format($reg->sisaTagihan(), 0, ',', '.') }}</td>
                                         <td class="text-center">
@@ -462,7 +462,7 @@
                                 </tr>
                                 <tr>
                                     <td class="text-muted">Total Biaya</td>
-                                    <td class="fw-bold text-primary">Rp {{ number_format((float) $reg?->total_fee, 0, ',', '.') }}</td>
+                                    <td class="fw-semibold text-primary">Rp {{ number_format((float) $reg?->total_fee, 0, ',', '.') }}</td>
                                 </tr>
                                 <tr>
                                     <td class="text-muted">Sudah Dibayar</td>
@@ -507,7 +507,7 @@
                             <label class="form-label fw-semibold">Jenis &amp; nominal klaim peserta</label>
                             <div class="d-flex align-items-center gap-2">
                                 <span class="badge {{ $bayar->isDp() ? 'bg-primary-subtle text-primary' : 'bg-success-subtle text-success' }} px-3 py-2">{{ $bayar->labelJenis() }}</span>
-                                <span class="fw-bold fs-5">Rp {{ number_format((float) $bayar->amount, 0, ',', '.') }}</span>
+                                <span class="fw-semibold fs-5">Rp {{ number_format((float) $bayar->amount, 0, ',', '.') }}</span>
                             </div>
                             @if($seharusnya !== null)
                                 <small class="text-muted d-block mt-1">
@@ -515,7 +515,7 @@
                                 </small>
                             @endif
                             @if($beda)
-                                <div class="alert alert-warning py-2 px-3 mt-2 mb-0 fs-2">
+                                <div class="alert alert-warning py-2 px-3 mt-2 mb-0 fs-2 border-0 bg-warning-subtle text-warning">
                                     <i class="ti ti-alert-triangle me-1"></i>
                                     Nominal klaim berbeda dari yang seharusnya. Cocokkan dengan mutasi rekening sebelum menerima.
                                 </div>

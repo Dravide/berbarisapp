@@ -65,7 +65,7 @@
 
                     <div class="table-responsive">
                         <table class="table align-middle">
-                            <thead>
+                            <thead class="table-light">
                                 <tr>
                                     <th>Tanggal masuk</th>
                                     <th>Instansi</th>

@@ -117,9 +117,9 @@
                                     </div>
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge bg-success text-white fw-bold px-3 py-1 fs-3 rounded-pill">{{ number_format($v->votes_earned) }} Vote</span>
+                                    <span class="badge bg-success text-white fw-semibold px-3 py-1 fs-3 rounded-pill">{{ number_format($v->votes_earned) }} Vote</span>
                                 </td>
-                                <td class="text-end fw-bold text-dark">
+                                <td class="text-end fw-semibold text-dark">
                                     Rp {{ number_format($v->amount, 0, ',', '.') }}
                                 </td>
                                 <td>

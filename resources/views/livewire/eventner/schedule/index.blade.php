@@ -2,10 +2,25 @@
     {{-- Page Header --}}
     <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
         <div class="card-body px-4 py-3">
-            <h4 class="fw-semibold mb-8">Jadwal Pertandingan</h4>
-            <p class="mb-0 text-muted fs-2">
-                Pertandingan per tingkat, grup, dan venue — tampil di halaman Rundown publik.
-            </p>
+            <div class="row align-items-center">
+                <div class="col-9">
+                    <h4 class="fw-semibold mb-8">Jadwal Pertandingan</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-1">
+                            <li class="breadcrumb-item">
+                                <a class="text-muted text-decoration-none" href="{{ route('dashboard') }}">Home</a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">Jadwal Pertandingan</li>
+                        </ol>
+                    </nav>
+                    <p class="mb-0 text-muted fs-2">
+                        Pertandingan per tingkat, grup, dan venue — tampil di halaman Rundown publik.
+                    </p>
+                </div>
+                <div class="col-3 text-end mb-n5">
+                    <img src="{{ asset('templates/assets/images/breadcrumb/ChatBc.png') }}" alt="" class="img-fluid mb-n4" style="max-height: 80px;" />
+                </div>
+            </div>
         </div>
     </div>
 

@@ -167,7 +167,7 @@
                 @if(!empty($paidAuditAnomalies))
                     <div class="table-responsive">
                         <table class="table table-sm table-bordered bg-white mb-0 small">
-                            <thead>
+                            <thead class="table-light">
                                 <tr>
                                     <th>Voter</th>
                                     <th class="text-end">Nominal</th>
@@ -244,11 +244,11 @@
                                     @endif
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge bg-success text-white fw-bold px-3 py-1 fs-3 rounded-pill">
+                                    <span class="badge bg-success text-white fw-semibold px-3 py-1 fs-3 rounded-pill">
                                         {{ number_format($v->votes_earned) }} Vote
                                     </span>
                                 </td>
-                                <td class="text-end fw-bold text-dark">
+                                <td class="text-end fw-semibold text-dark">
                                     Rp {{ number_format($v->amount, 0, ',', '.') }}
                                 </td>
                                 <td>
@@ -300,7 +300,7 @@
                                 <td class="text-center">
                                     @if($v->status === 'PENDING')
                                         <button type="button"
-                                            class="btn btn-success btn-sm rounded-pill px-3"
+                                            class="btn btn-success btn-sm px-3"
                                             wire:click="markAsPaid({{ $v->id }})"
                                             wire:confirm="Konfirmasi pembayaran transaksi ini menjadi PAID secara manual? Pastikan uang BENAR-BENAR sudah masuk."
                                             title="Konfirmasi Pembayaran Manual">

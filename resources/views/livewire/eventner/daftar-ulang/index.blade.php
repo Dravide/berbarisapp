@@ -1,17 +1,29 @@
 <div>
     {{-- Page Header --}}
     <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
-        <div class="card-body px-4 py-3 d-flex justify-content-between align-items-center">
-            <div>
-                <h4 class="fw-semibold mb-8">Daftar Ulang</h4>
-                <p class="mb-0 text-muted fs-2">
-                    Meja pendaftaran ulang: tandai kehadiran, tetapkan grup, seri penilaian, dan nomor undian
-                    dalam satu layar.
-                </p>
+        <div class="card-body px-4 py-3">
+            <div class="row align-items-center">
+                <div class="col-9">
+                    <h4 class="fw-semibold mb-8">Daftar Ulang</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-1">
+                            <li class="breadcrumb-item">
+                                <a class="text-muted text-decoration-none" href="{{ route('dashboard') }}">Home</a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">Daftar Ulang</li>
+                        </ol>
+                    </nav>
+                    <p class="mb-0 text-muted fs-2">
+                        Meja pendaftaran ulang: tandai kehadiran, tetapkan grup, seri penilaian, dan nomor undian
+                        dalam satu layar.
+                    </p>
+                </div>
+                <div class="col-3 text-end">
+                    <a href="{{ route('eventner.daftar-ulang.scan') }}" class="btn btn-primary btn-sm">
+                        <i class="ti ti-qrcode me-1"></i> Scan QR
+                    </a>
+                </div>
             </div>
-            <a href="{{ route('eventner.daftar-ulang.scan') }}" class="btn btn-primary btn-sm">
-                <i class="ti ti-qrcode me-1"></i> Scan QR
-            </a>
         </div>
     </div>
 
@@ -83,7 +95,7 @@
     {{-- Seri belum dibuat sama sekali: kolom Seri akan kosong semua, dan itu
          terbaca sebagai kerusakan. Katakan apa yang kurang. --}}
     @if($this->series->isEmpty())
-        <div class="alert alert-warning py-2 fs-2">
+        <div class="alert alert-warning py-2 fs-2 border-0 bg-warning-subtle text-warning">
             <i class="ti ti-alert-triangle me-1"></i>
             Tingkat ini belum punya seri. Buat dulu di halaman
             <a href="{{ route('eventner.competition-categories.index') }}" class="fw-semibold">Kategori Lomba</a>
@@ -101,7 +113,7 @@
         <div class="card-body">
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
-                    <thead>
+                    <thead class="table-light">
                         <tr>
                             <th>Sekolah</th>
                             <th style="width: 90px;" class="text-center">Hadir</th>

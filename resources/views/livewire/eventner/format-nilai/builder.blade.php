@@ -502,13 +502,13 @@
                                 diperhitungkan sebagai pemecah nilai sama.
                             </p>
 
-                            <div class="alert alert-info py-2 px-3 fs-2 d-flex align-items-center gap-2 mb-3">
+                            <div class="alert alert-info py-2 px-3 fs-2 d-flex align-items-center gap-2 mb-3 border-0 bg-info-subtle text-info">
                                 <i class="ti ti-info-circle fs-5 flex-shrink-0"></i>
                                 <span><strong>Tips:</strong> Kriteria di sini adalah opsi baku (preset). Pengurangan nilai manual (ad-hoc) untuk pelanggaran khusus dapat diinput langsung oleh operator di <strong>Meja Scoring</strong>.</span>
                             </div>
 
                             @if(session()->has('error'))
-                                <div class="alert alert-danger py-2 fs-2"><i class="ti ti-alert-circle me-1"></i> {{ session('error') }}</div>
+                                <div class="alert alert-danger py-2 fs-2 border-0 bg-danger-subtle text-danger"><i class="ti ti-alert-circle me-1"></i> {{ session('error') }}</div>
                             @endif
 
                             @if($this->globalDeductionCategories->isNotEmpty())
@@ -867,7 +867,7 @@
             </div>
             <div class="modal-body">
                 @if(session()->has('error_criteria_modal'))
-                    <div class="alert alert-danger py-2 fs-3">{{ session('error_criteria_modal') }}</div>
+                    <div class="alert alert-danger py-2 fs-3 border-0 bg-danger-subtle text-danger">{{ session('error_criteria_modal') }}</div>
                 @endif
 
                 {{-- Nama & Bobot --}}
@@ -978,7 +978,7 @@
             </div>
             <div class="modal-body">
                 @if($pdfOptions->isEmpty() && !$hasGlobalDeductions)
-                    <div class="alert alert-warning mb-0">
+                    <div class="alert alert-warning mb-0 border-0 bg-warning-subtle text-warning">
                         <i class="ti ti-alert-triangle me-1"></i> Belum ada rubrik penilaian untuk tingkat ini.
                     </div>
                 @else
@@ -1109,12 +1109,6 @@
 </div>
 @endif
 
-<style>
-    .cursor-grab { cursor: grab; }
-    .cursor-grab:active { cursor: grabbing; }
-    [wire\:sort\:item] { transition: transform 0.15s ease, box-shadow 0.15s ease; }
-    [wire\:sort\:item].sortable-ghost { opacity: 0.5; }
-</style>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>

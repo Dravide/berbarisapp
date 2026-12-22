@@ -104,74 +104,6 @@
     </div>
 
     {{-- Efek tier (glow bertingkat + badge) — self-contained, tanpa build --}}
-    <style>
-        .vc-tier {
-            border: 2px solid transparent;
-            border-radius: 0.625rem;
-            padding: 0.75rem 1rem;
-        }
-        .vc-tier--populer {
-            border-color: #f59e0b;
-            --vc-glow: rgba(245, 158, 11, 0.45);
-            animation: vcGlow 2.4s ease-in-out infinite;
-        }
-        .vc-tier--hot {
-            border-color: #f97316;
-            --vc-glow: rgba(249, 115, 22, 0.6);
-            animation: vcGlow 1.8s ease-in-out infinite;
-        }
-        .vc-tier--elite {
-            border-color: #c026d3;
-            background-color: rgba(192, 38, 211, 0.05);
-            --vc-glow: rgba(192, 38, 211, 0.5);
-            animation: vcGlow 2s ease-in-out infinite;
-        }
-        @property --vc-angle {
-            syntax: '<angle>';
-            initial-value: 0deg;
-            inherits: false;
-        }
-        .vc-tier--legend {
-            background:
-                linear-gradient(#fff, #fff) padding-box,
-                conic-gradient(from var(--vc-angle),
-                    #f59e0b, #ef4444, #ec4899, #8b5cf6, #06b6d4, #22c55e, #eab308, #f59e0b) border-box;
-            animation: vcSpin 3s linear infinite;
-        }
-        .vc-tier--mvp {
-            background:
-                linear-gradient(#fff, #fff) padding-box,
-                linear-gradient(110deg, #b45309, #fbbf24, #fde68a, #fbbf24, #b45309) border-box;
-            background-size: 100% 100%, 250% 100%;
-            animation: vcShimmer 2.5s linear infinite, vcGlow 2s ease-in-out infinite;
-            --vc-glow: rgba(250, 204, 21, 0.55);
-        }
-        @keyframes vcGlow {
-            0%, 100% { box-shadow: 0 0 0 0 var(--vc-glow); }
-            50%      { box-shadow: 0 0 10px 2px var(--vc-glow); }
-        }
-        @keyframes vcSpin {
-            to { --vc-angle: 360deg; }
-        }
-        @keyframes vcShimmer {
-            from { background-position: 0 0, 200% 0; }
-            to   { background-position: 0 0, -200% 0; }
-        }
-        /* Badge tier */
-        .vc-badge {
-            display: inline-flex; align-items: center; gap: 4px;
-            font-size: 11px; font-weight: 700; line-height: 1.4;
-            padding: 3px 10px; border-radius: 9999px; white-space: nowrap;
-        }
-        .vc-badge--populer { background: #fef3c7; color: #b45309; }
-        .vc-badge--hot     { background: #ffedd5; color: #c2410c; }
-        .vc-badge--elite   { background: #fae8ff; color: #a21caf; }
-        .vc-badge--legend  { background: linear-gradient(90deg,#ede9fe,#fce7f3); color: #7c3aed; }
-        .vc-badge--mvp     { background: #fef9c3; color: #a16207; }
-        @media (prefers-reduced-motion: reduce) {
-            .vc-tier, .vc-badge { animation: none !important; }
-        }
-    </style>
 
     {{-- Daftar Komentar --}}
     <div class="card w-100">
@@ -218,7 +150,7 @@
                                                 <i class="ti {{ $vcTiers[$tier]['icon'] }}"></i> {{ $vcTiers[$tier]['label'] }}
                                             </span>
                                         @endif
-                                        <span class="badge bg-warning-subtle text-warning-emphasis fw-bold px-2 py-1" style="font-size: 0.75rem;" title="Total Vote">
+                                        <span class="badge bg-warning-subtle text-warning-emphasis fw-semibold px-2 py-1" style="font-size: 0.75rem;" title="Total Vote">
                                             <i class="ti ti-heart-filled me-1"></i>{{ number_format($c->votes_earned, 0, ',', '.') }}
                                         </span>
                                         <span class="text-muted" style="font-size: 0.75rem;" title="{{ $c->paid_at?->translatedFormat('d M Y H:i') }} WIB">

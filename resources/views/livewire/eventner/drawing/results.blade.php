@@ -5,7 +5,7 @@
             {{-- Header --}}
             <div class="card bg-warning-subtle shadow-none position-relative overflow-hidden mb-4">
                 <div class="card-body px-4 py-4 text-center">
-                    <h2 class="fw-bold mb-2">
+                    <h2 class="fw-semibold mb-2">
                         <i class="ti ti-table text-warning me-2"></i>
                         Hasil Pengundian
                     </h2>
@@ -63,8 +63,8 @@
                             </div>
                         @endif
                     </div>
-                    @error('activeGroupId') <div class="alert alert-danger py-2 fs-2 mt-3 mb-0">{{ $message }}</div> @enderror
-                    @error('activeRoundId') <div class="alert alert-danger py-2 fs-2 mt-3 mb-0">{{ $message }}</div> @enderror
+                    @error('activeGroupId') <div class="alert alert-danger py-2 fs-2 mt-3 mb-0 border-0 bg-danger-subtle text-danger">{{ $message }}</div> @enderror
+                    @error('activeRoundId') <div class="alert alert-danger py-2 fs-2 mt-3 mb-0 border-0 bg-danger-subtle text-danger">{{ $message }}</div> @enderror
                     @if($babakAktif['isFinal'] ?? false)
                         <div class="alert alert-success-subtle text-success py-2 fs-3 mt-3 mb-0 text-center">
                             <i class="ti ti-flag me-1"></i> Hasil undian <strong>babak final</strong>.

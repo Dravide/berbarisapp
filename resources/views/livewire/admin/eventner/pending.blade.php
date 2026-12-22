@@ -3,6 +3,28 @@
      tidak pernah muncul setelah aksi wire:click. Pola yang sama dipakai
      pricing-settings.blade.php dan school/show.blade.php. --}}
 <div>
+    {{-- Page Header --}}
+    <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+        <div class="card-body px-4 py-3">
+            <div class="row align-items-center">
+                <div class="col-9">
+                    <h4 class="fw-semibold mb-8">Pendaftaran Eventner Baru</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item">
+                                <a class="text-muted text-decoration-none" href="{{ route('dashboard') }}">Home</a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">Eventner Pending</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="col-3 text-end mb-n5">
+                    <img src="{{ asset('templates/assets/images/breadcrumb/ChatBc.png') }}" alt="" class="img-fluid mb-n4" style="max-height: 80px;" />
+                </div>
+            </div>
+        </div>
+    </div>
+
 <div class="card">
     <div class="card-body">
         <div class="d-flex align-items-center justify-content-between mb-4">
@@ -59,13 +81,13 @@
                                 </td>
                                 <td class="text-end">
                                     <div class="d-flex gap-1 justify-content-end">
-                                        <button type="button" class="btn btn-light btn-sm rounded-2" wire:click="openDetailModal({{ $e->id }})" title="Detail & kontak">
+                                        <button type="button" class="btn btn-light btn-sm" wire:click="openDetailModal({{ $e->id }})" title="Detail & kontak">
                                             <i class="ti ti-info-circle"></i>
                                         </button>
-                                        <button type="button" class="btn btn-success btn-sm rounded-2" wire:click="approve({{ $e->id }})" wire:loading.attr="disabled">
+                                        <button type="button" class="btn btn-success btn-sm" wire:click="approve({{ $e->id }})" wire:loading.attr="disabled">
                                             <i class="ti ti-check"></i> Setujui
                                         </button>
-                                        <button type="button" class="btn btn-danger btn-sm rounded-2" wire:click="openRejectModal({{ $e->id }})" wire:loading.attr="disabled">
+                                        <button type="button" class="btn btn-danger btn-sm" wire:click="openRejectModal({{ $e->id }})" wire:loading.attr="disabled">
                                             <i class="ti ti-x"></i> Tolak
                                         </button>
                                     </div>
@@ -162,12 +184,12 @@
                     </div>
                 </div>
                 <div class="modal-footer border-0 justify-content-between">
-                    <button type="button" class="btn btn-secondary btn-sm rounded-2" wire:click="$set('showDetailModal', false)">Tutup</button>
+                    <button type="button" class="btn btn-secondary btn-sm" wire:click="$set('showDetailModal', false)">Tutup</button>
                     <div class="d-flex gap-1">
-                        <button type="button" class="btn btn-danger btn-sm rounded-2" wire:click="openRejectModal({{ $detail['id'] }})">
+                        <button type="button" class="btn btn-danger btn-sm" wire:click="openRejectModal({{ $detail['id'] }})">
                             <i class="ti ti-x"></i> Tolak
                         </button>
-                        <button type="button" class="btn btn-success btn-sm rounded-2" wire:click="approve({{ $detail['id'] }})">
+                        <button type="button" class="btn btn-success btn-sm" wire:click="approve({{ $detail['id'] }})">
                             <i class="ti ti-check"></i> Setujui
                         </button>
                     </div>
@@ -195,8 +217,8 @@
                     </div>
                 </div>
                 <div class="modal-footer border-0">
-                    <button type="button" class="btn btn-secondary btn-sm rounded-2" wire:click="$set('showRejectModal', false)">Batal</button>
-                    <button type="button" class="btn btn-danger btn-sm rounded-2" wire:click="reject" wire:loading.attr="disabled">
+                    <button type="button" class="btn btn-secondary btn-sm" wire:click="$set('showRejectModal', false)">Batal</button>
+                    <button type="button" class="btn btn-danger btn-sm" wire:click="reject" wire:loading.attr="disabled">
                         <span wire:loading.remove><i class="ti ti-x"></i> Konfirmasi Tolak</span>
                         <span wire:loading><span class="spinner-border spinner-border-sm"></span></span>
                     </button>

@@ -40,7 +40,7 @@
                 <div class="mb-3">
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <i class="ti ti-category text-primary fs-5"></i>
-                        <span class="fw-bold fs-5 text-dark">{{ $level->name }}</span>
+                        <span class="fw-semibold fs-5 text-dark">{{ $level->name }}</span>
                         <span class="badge bg-primary-subtle text-primary">{{ $level->registrations_count }} pendaftar</span>
                         @if($level->venue)
                             <span class="badge bg-info-subtle text-info"><i class="ti ti-map-pin me-1"></i>{{ $level->venue->name }}</span>
@@ -122,7 +122,7 @@
             @php $penugasan = $this->penugasanPerJuri(); @endphp
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
-                    <thead class="bg-light">
+                    <thead class="table-light">
                         <tr>
                             <th class="ps-4">Nama Juri</th>
                             <th>Kontak</th>

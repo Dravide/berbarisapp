@@ -53,7 +53,7 @@
                                             <i class="ti ti-{{ in_array($parent->id, $expandedParents) ? 'chevron-down' : 'chevron-right' }} fs-5"></i>
                                         </button>
                                         <div class="flex-grow-1">
-                                            <h6 class="fw-bold mb-0 text-primary">{{ $parent->name }}</h6>
+                                            <h6 class="fw-semibold mb-0 text-primary">{{ $parent->name }}</h6>
                                             <span class="text-muted fs-2">{{ $parent->children->count() }} tingkat lomba</span>
                                         </div>
                                         @if($parent->children->count() >= 2)
@@ -378,7 +378,7 @@
                                 </div>
 
                                 @if($targetChild && $targetChild->kuota && $totalMergedParticipants > $targetChild->kuota)
-                                    <div class="alert alert-warning border-0 fs-2 mb-3">
+                                    <div class="alert alert-warning border-0 fs-2 mb-3 bg-warning-subtle text-warning">
                                         <div class="fw-semibold mb-1"><i class="ti ti-alert-triangle"></i> Total peserta ({{ $totalMergedParticipants }}) melebihi batas kuota tingkat utama ({{ $targetChild->kuota }})</div>
                                         <div class="form-check mt-1">
                                             <input class="form-check-input" type="checkbox" id="mergeClearKuota" wire:model="mergeClearKuota">

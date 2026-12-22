@@ -329,7 +329,7 @@
                                 </label>
                             </div>
 
-                            <div class="alert alert-warning mb-2 py-2 small">
+                            <div class="alert alert-warning mb-2 py-2 small border-0 bg-warning-subtle text-warning">
                                 <i class="ti ti-alert-triangle me-1"></i>
                                 DP dan panah yang sudah ada akan <strong>diganti</strong>. Arena, tribun, pos penilaian,
                                 dan zona lain yang sudah Anda gambar tidak tersentuh.
@@ -449,29 +449,4 @@
 @once
     {{-- Layout admin hanya punya @stack('scripts'), tak ada @stack('styles');
          jadi gayanya ditulis langsung, bukan lewat push. --}}
-    <style>
-        .zone-dot {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            border-radius: 2px;
-            border: 1.5px solid #64748b;
-            background: #e2e8f0;
-            flex: none;
-        }
-        .zone-dot.z-arena  { background: #dcfce7; border-color: #16a34a; }
-        .zone-dot.z-dp     { background: #dbeafe; border-color: #2563eb; }
-        .zone-dot.z-juri   { background: #fef9c3; border-color: #ca8a04; }
-        .zone-dot.z-tribun { background: #f1f5f9; border-color: #94a3b8; }
-        .zone-dot.z-sekre  { background: #fae8ff; border-color: #a21caf; }
-        .zone-dot.z-jalur  { background: #ffe4e6; border-color: #e11d48; }
-        .zone-dot.z-arah,
-        .zone-dot.z-teks   { background: transparent; }
-        .zone-dot.z-bendera { background: #fecaca; border-color: #dc2626; }
-        .zone-dot.z-danton  { background: #fef3c7; border-color: #b45309; }
-
-        /* Denah beku: fase animasi alur dimatikan, dipakai saat memotret PNG
-           supaya luriknya jatuh di tempat yang sama tiap kali. */
-        .denah-beku .alur-garis::after { animation: none; }
-    </style>
 @endonce

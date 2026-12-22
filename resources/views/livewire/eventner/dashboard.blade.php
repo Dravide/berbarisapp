@@ -3,7 +3,7 @@
         <div class="col-12">
             {{-- Pending Approval Banner --}}
             @if($eventner->status === 'pending')
-                <div class="alert alert-warning border-0 rounded-3 shadow-sm d-flex align-items-center gap-3 mb-4" role="alert">
+                <div class="alert alert-warning border-0 rounded-3 shadow-sm d-flex align-items-center gap-3 mb-4 bg-warning-subtle text-warning" role="alert">
                     <i class="ti ti-hourglass-high fs-4 flex-shrink-0"></i>
                     <div class="flex-grow-1">
                         <strong>Akun Anda masih menunggu persetujuan.</strong>
@@ -16,7 +16,7 @@
                         </span>
                     </div>
                     @if($eventner->plan === 'paid' && $eventner->qr_url)
-                        <a href="{{ request()->url() }}" class="btn btn-primary btn-sm rounded-2 flex-shrink-0">Bayar Sekarang</a>
+                        <a href="{{ request()->url() }}" class="btn btn-primary btn-sm flex-shrink-0">Bayar Sekarang</a>
                     @endif
                 </div>
             @endif
@@ -24,7 +24,7 @@
             {{-- Trial Banner --}}
             @if($eventner->plan === 'free' && !$eventner->saasPlan)
                 @if($isTrialExpired && !empty($lockedFeatures))
-                    <div class="alert alert-warning border-0 rounded-3 shadow-sm d-flex align-items-center gap-3 mb-4" role="alert">
+                    <div class="alert alert-warning border-0 rounded-3 shadow-sm d-flex align-items-center gap-3 mb-4 bg-warning-subtle text-warning" role="alert">
                         <i class="ti ti-clock-off fs-4 flex-shrink-0"></i>
                         <div class="flex-grow-1">
                             <strong>Masa trial Anda telah berakhir.</strong>
@@ -35,7 +35,7 @@
                         </a>
                     </div>
                 @elseif(!$isTrialExpired && $trialDaysLeft > 0)
-                    <div class="alert alert-info border-0 rounded-3 shadow-sm d-flex align-items-center gap-3 mb-4" role="alert">
+                    <div class="alert alert-info border-0 rounded-3 shadow-sm d-flex align-items-center gap-3 mb-4 bg-info-subtle text-info" role="alert">
                         <i class="ti ti-clock-hour-4 fs-4 flex-shrink-0"></i>
                         <div class="flex-grow-1">
                             <strong>Masa trial tersisa {{ $trialDaysLeft }} hari.</strong>
@@ -204,7 +204,7 @@
                     <h5 class="card-title fw-semibold mb-0">
                         <i class="ti ti-list-check me-2 text-primary"></i> Kesiapan Event Anda
                     </h5>
-                    <span class="fw-bold fs-3 {{ $readinessPercent >= 80 ? 'text-success' : ($readinessPercent >= 50 ? 'text-warning' : 'text-danger') }}">
+                    <span class="fw-semibold fs-3 {{ $readinessPercent >= 80 ? 'text-success' : ($readinessPercent >= 50 ? 'text-warning' : 'text-danger') }}">
                         {{ $readinessPercent }}% siap
                     </span>
                 </div>
@@ -278,7 +278,7 @@
                                 </div>
                                 <div class="ms-3">
                                     <h6 class="mb-0 text-muted">Pendaftar</h6>
-                                    <h4 class="mb-0 fw-bold">{{ $totalRegistrations }}</h4>
+                                    <h4 class="mb-0 fw-semibold">{{ $totalRegistrations }}</h4>
                                     <small class="{{ $pendingVerificationCount > 0 || $berkasMenungguCount > 0 ? 'text-warning fw-semibold' : 'text-muted' }}">
                                         @if($pendingVerificationCount > 0)
                                             {{ $pendingVerificationCount }} perlu verifikasi
@@ -310,7 +310,7 @@
                                 </div>
                                 <div class="ms-3">
                                     <h6 class="mb-0 text-muted">Total Pendapatan</h6>
-                                    <h4 class="mb-0 fw-bold">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</h4>
+                                    <h4 class="mb-0 fw-semibold">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</h4>
                                     <small class="text-muted">Vote {{ $fmt($voteRevenue) }} &middot; Tiket {{ $fmt($ticketRevenue) }} &middot; Fee {{ $fmt($feeRevenue) }}</small>
                                 </div>
                             </div>
@@ -329,7 +329,7 @@
                                 </div>
                                 <div class="ms-3">
                                     <h6 class="mb-0 text-muted">Voting</h6>
-                                    <h4 class="mb-0 fw-bold">{{ number_format($totalVotes, 0, ',', '.') }}</h4>
+                                    <h4 class="mb-0 fw-semibold">{{ number_format($totalVotes, 0, ',', '.') }}</h4>
                                     <small class="text-muted d-block">
                                         {{ $votePaidCount }} PAID &middot; {{ $votePendingCount }} pending
                                         @if($activeBooster)
@@ -364,7 +364,7 @@
                                 </div>
                                 <div class="ms-3">
                                     <h6 class="mb-0 text-muted">Tiket Terjual</h6>
-                                    <h4 class="mb-0 fw-bold">{{ number_format($ticketsSold, 0, ',', '.') }}</h4>
+                                    <h4 class="mb-0 fw-semibold">{{ number_format($ticketsSold, 0, ',', '.') }}</h4>
                                     @if($eventner->ticket_active)
                                         <small class="text-muted">{{ $ticketsCheckedIn }} check-in &middot; Rp {{ $fmt($ticketRevenue) }}</small>
                                     @else
@@ -388,7 +388,7 @@
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <small class="text-muted d-block">Juri</small>
-                                    <span class="fw-bold fs-4">{{ $totalJudges }}</span>
+                                    <span class="fw-semibold fs-4">{{ $totalJudges }}</span>
                                     <small class="d-block {{ $formatNilaiReady ? 'text-success' : 'text-warning' }}">
                                         {{ $formatNilaiReady ? 'Format nilai siap' : 'Format nilai kosong' }}
                                     </small>
@@ -407,7 +407,7 @@
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <small class="text-muted d-block">Kategori Lomba</small>
-                                    <span class="fw-bold fs-4">{{ $totalCategories }}</span>
+                                    <span class="fw-semibold fs-4">{{ $totalCategories }}</span>
                                     <small class="d-block text-muted">
                                         {{ $kuotaTotal > 0 ? $kuotaFilled . '/' . $kuotaTotal . ' kuota terisi' : 'Kuota belum diset' }}
                                     </small>
@@ -426,7 +426,7 @@
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <small class="text-muted d-block">Undian</small>
-                                    <span class="fw-bold fs-4">{{ $drawnTotal }}/{{ $drawnGrandTotal }}</span>
+                                    <span class="fw-semibold fs-4">{{ $drawnTotal }}/{{ $drawnGrandTotal }}</span>
                                     <small class="d-block text-muted">peserta sudah diundi</small>
                                 </div>
                                 <i class="ti ti-arrows-shuffle text-muted fs-5"></i>
@@ -443,7 +443,7 @@
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <small class="text-muted d-block">Skoring</small>
-                                    <span class="fw-bold fs-4">{{ $participantTotal > 0 ? $scoredTotal . '/' . $participantTotal : '0' }}</span>
+                                    <span class="fw-semibold fs-4">{{ $participantTotal > 0 ? $scoredTotal . '/' . $participantTotal : '0' }}</span>
                                     <small class="d-block text-muted">peserta dinilai juri</small>
                                 </div>
                                 <i class="ti ti-checklist text-muted fs-5"></i>
@@ -600,7 +600,7 @@
                         <div class="card-body p-0">
                             <div class="table-responsive">
                                 <table class="table table-hover align-middle mb-0">
-                                    <thead class="bg-light">
+                                    <thead class="table-light">
                                         <tr>
                                             <th class="ps-4">Nama Kategori</th>
                                             <th>Pelaksanaan</th>
@@ -617,7 +617,7 @@
                                             @endphp
                                             <tr>
                                                 <td class="ps-4">
-                                                    <span class="fw-bold text-dark">{{ $category->full_name }}</span>
+                                                    <span class="fw-semibold text-dark">{{ $category->full_name }}</span>
                                                 </td>
                                                 <td>{{ $category->tanggal_pelaksanaan ?: '-' }}</td>
                                                 <td>
@@ -655,7 +655,7 @@
                         <div class="card-body p-0">
                             <div class="table-responsive">
                                 <table class="table align-middle mb-0">
-                                    <thead class="bg-light">
+                                    <thead class="table-light">
                                         <tr>
                                             <th class="ps-4">Sekolah</th>
                                             <th>Kategori</th>
@@ -721,11 +721,11 @@
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <small class="text-muted d-block">Check-in hari ini</small>
-                                    <span class="fw-bold fs-3">{{ $checkinsToday }}</span>
+                                    <span class="fw-semibold fs-3">{{ $checkinsToday }}</span>
                                 </div>
                                 <div class="text-end">
                                     <small class="text-muted d-block">Total terjual</small>
-                                    <span class="fw-bold fs-3">{{ $ticketsSold }}</span>
+                                    <span class="fw-semibold fs-3">{{ $ticketsSold }}</span>
                                 </div>
                             </div>
                             @if($ticketsSold > 0)

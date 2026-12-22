@@ -69,7 +69,7 @@
                         </div>
 
                         @if(($previewMeta['rubrikCount'] ?? 0) === 0 && ($previewMeta['penguranganCount'] ?? 0) === 0)
-                            <div class="alert alert-warning py-2 fs-3">
+                            <div class="alert alert-warning py-2 fs-3 border-0 bg-warning-subtle text-warning">
                                 <i class="ti ti-alert-triangle me-1"></i> <strong>{{ $previewMeta['sourceName'] }}</strong> belum menyusun format penilaian.
                                 Belum ada yang bisa disalin.
                             </div>
@@ -200,7 +200,7 @@
                     {{-- Langkah 3: tingkat tujuan + konfirmasi simpan --}}
                     @if($step === 3)
                         @if($this->competitionCategories()->isEmpty())
-                            <div class="alert alert-warning py-3">
+                            <div class="alert alert-warning py-3 border-0 bg-warning-subtle text-warning">
                                 <i class="ti ti-alert-triangle me-1"></i> <strong>Buat tingkat lomba dulu.</strong>
                                 Rubrik harus menempel pada sebuah tingkat lomba. Buat tingkatnya lebih dahulu, lalu buka
                                 modal ini lagi.

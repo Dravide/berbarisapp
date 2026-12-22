@@ -23,13 +23,13 @@
     </div>
 
     @if (session()->has('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <div class="alert alert-success alert-dismissible fade show border-0 bg-success-subtle text-success" role="alert">
             {{ session('success') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
     @if (session()->has('error'))
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <div class="alert alert-danger alert-dismissible fade show border-0 bg-danger-subtle text-danger" role="alert">
             {{ session('error') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
@@ -42,7 +42,7 @@
         tak ada yang tahu dari mana.
     --}}
     @if(!empty($fiturYatim))
-        <div class="alert alert-warning" role="alert">
+        <div class="alert alert-warning border-0 bg-warning-subtle text-warning" role="alert">
             <div class="d-flex">
                 <i class="ti ti-alert-triangle fs-6 me-2"></i>
                 <div>
@@ -77,7 +77,7 @@
 
                     <div class="table-responsive">
                         <table class="table align-middle">
-                            <thead>
+                            <thead class="table-light">
                                 <tr>
                                     <th>Paket</th>
                                     <th>Harga</th>

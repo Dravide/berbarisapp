@@ -36,7 +36,7 @@
             @else
                 <div class="table-responsive">
                     <table class="table align-middle mb-0">
-                        <thead>
+                        <thead class="table-light">
                             <tr>
                                 <th>Nama Denah</th>
                                 <th style="width: 190px;">Tingkat Lomba</th>

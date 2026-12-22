@@ -1,16 +1,31 @@
 <div>
     {{-- Page Header --}}
     <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
-        <div class="card-body px-4 py-3 d-flex justify-content-between align-items-center">
-            <div>
-                <h4 class="fw-semibold mb-8">Scan Daftar Ulang</h4>
-                <p class="mb-0 text-muted fs-2">
-                    Arahkan kamera ke QR kartu peserta — tanpa mencari satu per satu di tabel.
-                </p>
+        <div class="card-body px-4 py-3">
+            <div class="row align-items-center">
+                <div class="col-9">
+                    <h4 class="fw-semibold mb-8">Scan Daftar Ulang</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-1">
+                            <li class="breadcrumb-item">
+                                <a class="text-muted text-decoration-none" href="{{ route('dashboard') }}">Home</a>
+                            </li>
+                            <li class="breadcrumb-item">
+                                <a class="text-muted text-decoration-none" href="{{ route('eventner.daftar-ulang.index') }}">Daftar Ulang</a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">Scan QR</li>
+                        </ol>
+                    </nav>
+                    <p class="mb-0 text-muted fs-2">
+                        Arahkan kamera ke QR kartu peserta — tanpa mencari satu per satu di tabel.
+                    </p>
+                </div>
+                <div class="col-3 text-end">
+                    <a href="{{ route('eventner.daftar-ulang.index') }}" class="btn btn-outline-primary btn-sm">
+                        <i class="ti ti-arrow-left me-1"></i> Tabel Daftar Ulang
+                    </a>
+                </div>
             </div>
-            <a href="{{ route('eventner.daftar-ulang.index') }}" class="btn btn-outline-primary btn-sm">
-                <i class="ti ti-arrow-left me-1"></i> Tabel Daftar Ulang
-            </a>
         </div>
     </div>
 
@@ -65,14 +80,14 @@
                                 </div>
 
                                 @if($result['kind'] === 'ready')
-                                    <div class="alert alert-success py-2 fs-2 mt-3 mb-3">
+                                    <div class="alert alert-success py-2 fs-2 mt-3 mb-3 border-0 bg-success-subtle text-success">
                                         <i class="ti ti-user-check me-1"></i> Belum terdaftar ulang — siap ditandai hadir.
                                     </div>
                                     <button class="btn btn-success w-100" wire:click="tandaiHadir({{ $reg->id }})">
                                         <i class="ti ti-check me-1"></i> Tandai Hadir
                                     </button>
                                 @elseif($result['kind'] === 'success')
-                                    <div class="alert alert-success py-2 fs-2 mt-3 mb-3">
+                                    <div class="alert alert-success py-2 fs-2 mt-3 mb-3 border-0 bg-success-subtle text-success">
                                         <i class="ti ti-circle-check me-1"></i> Hadir sejak {{ $reg->daftar_ulang_at?->translatedFormat('H:i') }}.
                                     </div>
                                     <button class="btn btn-outline-secondary btn-sm w-100" wire:click="batalkan({{ $reg->id }})"
@@ -80,7 +95,7 @@
                                         <i class="ti ti-rotate me-1"></i> Batalkan Kehadiran
                                     </button>
                                 @else
-                                    <div class="alert alert-warning py-2 fs-2 mt-3 mb-3">
+                                    <div class="alert alert-warning py-2 fs-2 mt-3 mb-3 border-0 bg-warning-subtle text-warning">
                                         <i class="ti ti-info-circle me-1"></i> Sudah hadir sejak {{ $reg->daftar_ulang_at?->translatedFormat('H:i') }}.
                                     </div>
                                     <button class="btn btn-outline-secondary btn-sm w-100" wire:click="batalkan({{ $reg->id }})"
@@ -90,12 +105,12 @@
                                 @endif
                             </div>
                         @elseif($result['kind'] === 'wrong_event')
-                            <div class="alert alert-danger py-3 mb-0">
+                            <div class="alert alert-danger py-3 mb-0 border-0 bg-danger-subtle text-danger">
                                 <i class="ti ti-ban me-1"></i> <strong>Kartu milik event lain.</strong><br>
                                 <span class="fs-2">Kode <code>{{ $result['code'] }}</code> sah, tetapi bukan peserta event ini. Peserta diarahkan ke meja yang benar.</span>
                             </div>
                         @else
-                            <div class="alert alert-danger py-3 mb-0">
+                            <div class="alert alert-danger py-3 mb-0 border-0 bg-danger-subtle text-danger">
                                 <i class="ti ti-qrcode-off me-1"></i> <strong>Kode tak dikenal.</strong><br>
                                 <span class="fs-2">Kode <code>{{ $result['code'] }}</code> tidak terdaftar. Coba input manual dari kartu.</span>
                             </div>

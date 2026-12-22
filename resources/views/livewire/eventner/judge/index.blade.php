@@ -204,7 +204,7 @@
                         <img src="{{ $tablet['image'] }}" alt="QR akses tablet juri"
                              class="img-fluid border rounded-3 mb-3" style="max-width: 240px;">
                     @else
-                        <div class="alert alert-warning border-0 mb-3">
+                        <div class="alert alert-warning border-0 mb-3 bg-warning-subtle text-warning">
                             QR gagal dibuat. Pakai link di bawah.
                         </div>
                     @endif
@@ -265,7 +265,7 @@
                 <div class="modal-body">
                     @if($panitia->panitia_token)
                         @if($panitiaKedaluwarsa)
-                            <div class="alert alert-danger border-0 mb-3">
+                            <div class="alert alert-danger border-0 mb-3 bg-danger-subtle text-danger">
                                 <p class="fw-semibold mb-1">
                                     <i class="ti ti-alert-triangle me-1"></i>
                                     Link ini tidak bisa dibuka (404).
@@ -294,7 +294,7 @@
 
                         <p class="text-muted fs-3 mb-1">PIN entry:</p>
                         <div class="d-flex align-items-center gap-2 mb-3">
-                            <span class="badge bg-primary-subtle text-primary fw-bold"
+                            <span class="badge bg-primary-subtle text-primary fw-semibold"
                                   style="font-size: 1.75rem; letter-spacing: .35rem;">{{ $panitia->panitia_pin }}</span>
                             <button type="button" class="btn btn-outline-secondary btn-sm"
                                     onclick="navigator.clipboard.writeText('{{ $panitia->panitia_pin }}').then(() => window.beToast('PIN disalin.','success'))">

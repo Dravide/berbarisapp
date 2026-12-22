@@ -1,12 +1,25 @@
 <div>
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="fw-semibold mb-0">
-            <i class="ti ti-certificate me-2"></i> Sertifikat Juara
-        </h4>
-        <div class="d-flex gap-2">
-            <button type="button" class="btn btn-primary" wire:click="createTemplate">
-                <i class="ti ti-plus me-1"></i> Template Baru
-            </button>
+    {{-- Page Header --}}
+    <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
+        <div class="card-body px-4 py-3">
+            <div class="row align-items-center">
+                <div class="col-9">
+                    <h4 class="fw-semibold mb-8">Sertifikat Juara</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item">
+                                <a class="text-muted text-decoration-none" href="{{ route('dashboard') }}">Home</a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">Sertifikat Juara</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="col-3 text-end">
+                    <button type="button" class="btn btn-primary" wire:click="createTemplate">
+                        <i class="ti ti-plus me-1"></i> Template Baru
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 

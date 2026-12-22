@@ -27,7 +27,7 @@
     </div>
 
     {{-- School Info Card --}}
-    <div class="card mb-4 border-0 shadow-sm">
+    <div class="card w-100 mb-4">
         <div class="card-body">
             <div class="row align-items-center">
                 <div class="col-auto">
@@ -78,7 +78,7 @@
                         </div>
                         <div class="ms-3">
                             <p class="mb-0 text-muted" style="font-size: 0.8rem;">Total Pendaftaran</p>
-                            <h3 class="mb-0 fw-bold">{{ $schoolInfo['total_registrations'] }}</h3>
+                            <h3 class="mb-0 fw-semibold">{{ $schoolInfo['total_registrations'] }}</h3>
                         </div>
                     </div>
                 </div>
@@ -93,7 +93,7 @@
                         </div>
                         <div class="ms-3">
                             <p class="mb-0 text-muted" style="font-size: 0.8rem;">Total Peserta</p>
-                            <h3 class="mb-0 fw-bold">{{ $schoolInfo['total_participants'] }}</h3>
+                            <h3 class="mb-0 fw-semibold">{{ $schoolInfo['total_participants'] }}</h3>
                         </div>
                     </div>
                 </div>
@@ -108,7 +108,7 @@
                         </div>
                         <div class="ms-3">
                             <p class="mb-0 text-muted" style="font-size: 0.8rem;">Event Diikuti</p>
-                            <h3 class="mb-0 fw-bold">{{ $schoolInfo['events']->count() }}</h3>
+                            <h3 class="mb-0 fw-semibold">{{ $schoolInfo['events']->count() }}</h3>
                         </div>
                     </div>
                 </div>
@@ -118,7 +118,7 @@
 
     {{-- Event yang diikuti chips --}}
     @if($schoolInfo['events']->isNotEmpty())
-        <div class="card mb-4 border-0 shadow-sm">
+        <div class="card w-100 mb-4">
             <div class="card-body py-3">
                 <p class="fw-semibold mb-2" style="font-size: 0.85rem;"><i class="ti ti-calendar-event me-1"></i> Event yang Diikuti</p>
                 <div class="d-flex flex-wrap gap-2">
@@ -131,7 +131,7 @@
     @endif
 
     {{-- Registration History --}}
-    <div class="card border-0 shadow-sm">
+    <div class="card w-100">
         <div class="card-body">
             <h5 class="fw-semibold mb-4 d-flex align-items-center gap-2">
                 <i class="ti ti-history"></i> Riwayat Pendaftaran
@@ -284,7 +284,7 @@
                             <label class="form-label fw-semibold">Kategori Baru <span class="text-danger">*</span></label>
 
                             @if($categoryOptions->isEmpty())
-                                <div class="alert alert-warning mb-0">
+                                <div class="alert alert-warning mb-0 border-0 bg-warning-subtle text-warning">
                                     <i class="ti ti-alert-triangle me-1"></i>
                                     Event ini belum punya satu pun kategori lomba. Buat kategorinya dulu di halaman
                                     Kategori Lomba sebelum memindahkan pendaftaran.

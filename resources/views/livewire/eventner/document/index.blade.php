@@ -107,7 +107,7 @@
                 @else
                     <div class="table-responsive">
                         <table class="table align-middle mb-0">
-                            <thead>
+                            <thead class="table-light">
                                 <tr>
                                     <th style="width: 40px;">No</th>
                                     <th>Judul</th>

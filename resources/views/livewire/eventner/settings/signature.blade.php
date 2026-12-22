@@ -80,7 +80,7 @@
                                             <span class="fw-semibold fs-3 text-truncate">{{ $sig->name }}</span>
                                             <div class="d-flex gap-1">
                                                 @if($sig->id === $activeSignatureId)
-                                                    <span class="btn btn-sm btn-success rounded-pill px-3 disabled">
+                                                    <span class="btn btn-sm btn-success px-3 disabled">
                                                         <i class="ti ti-checks me-1"></i> Aktif
                                                     </span>
                                                 @else

@@ -222,7 +222,7 @@
                             </div>
                         </div>
                         
-                        <div class="alert alert-warning">
+                        <div class="alert alert-warning border-0 bg-warning-subtle text-warning">
                             <div class="d-flex">
                                 <i class="ti ti-info-circle fs-7 me-2"></i>
                                 <div>

@@ -109,7 +109,7 @@
                                 </div>
                                 <div class="ms-3">
                                     <h6 class="mb-0 text-muted">Total Eventner</h6>
-                                    <h3 class="mb-0 fw-bold">{{ $totalEventners }}</h3>
+                                    <h3 class="mb-0 fw-semibold">{{ $totalEventners }}</h3>
                                     <small class="text-muted">Penyelenggara Terdaftar</small>
                                 </div>
                             </div>
@@ -125,7 +125,7 @@
                                 </div>
                                 <div class="ms-3">
                                     <h6 class="mb-0 text-muted">Total Pendaftar</h6>
-                                    <h3 class="mb-0 fw-bold">{{ $totalRegistrations }}</h3>
+                                    <h3 class="mb-0 fw-semibold">{{ $totalRegistrations }}</h3>
                                     <small class="text-muted">Seluruh Event</small>
                                 </div>
                             </div>
@@ -141,7 +141,7 @@
                                 </div>
                                 <div class="ms-3">
                                     <h6 class="mb-0 text-muted">Global Revenue</h6>
-                                    <h3 class="mb-0 fw-bold">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</h3>
+                                    <h3 class="mb-0 fw-semibold">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</h3>
                                     <small class="text-muted">Voting Terbayar</small>
                                 </div>
                             </div>
@@ -158,7 +158,7 @@
                                     </div>
                                     <div class="ms-3">
                                         <h6 class="mb-0 text-muted">Menunggu Approval</h6>
-                                        <h3 class="mb-0 fw-bold {{ $pendingCount > 0 ? 'text-warning-emphasis' : '' }}">{{ $pendingCount }}</h3>
+                                        <h3 class="mb-0 fw-semibold {{ $pendingCount > 0 ? 'text-warning-emphasis' : '' }}">{{ $pendingCount }}</h3>
                                         <small class="text-muted">{{ $pendingCount > 0 ? 'Perlu diproses' : 'Semua beres' }}</small>
                                     </div>
                                 </div>
@@ -187,7 +187,7 @@
                             @else
                                 <div class="table-responsive">
                                     <table class="table table-hover align-middle mb-0">
-                                        <thead class="bg-light">
+                                        <thead class="table-light">
                                             <tr>
                                                 <th>Event</th>
                                                 <th>Penyelenggara</th>

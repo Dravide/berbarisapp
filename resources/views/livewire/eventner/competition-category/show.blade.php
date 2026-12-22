@@ -60,24 +60,24 @@
     </div>
 
     {{-- ── Tab navigasi ────────────────────────────────────────────────── --}}
-    <ul class="nav nav-pills mb-4">
-        <li class="nav-item">
-            <button type="button" class="nav-link {{ $tab === 'grup' ? 'active' : '' }}" wire:click="pilihTab('grup')">
+    <ul class="nav nav-tabs nav-fill mb-4" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link {{ $tab === 'grup' ? 'active bg-primary text-white' : '' }}" wire:click="pilihTab('grup')" role="tab">
                 <i class="ti ti-users-group me-1"></i> Grup &amp; Juri
             </button>
         </li>
-        <li class="nav-item">
-            <button type="button" class="nav-link {{ $tab === 'seri' ? 'active' : '' }}" wire:click="pilihTab('seri')">
+        <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link {{ $tab === 'seri' ? 'active bg-primary text-white' : '' }}" wire:click="pilihTab('seri')" role="tab">
                 <i class="ti ti-list-numbers me-1"></i> Seri
             </button>
         </li>
-        <li class="nav-item">
-            <button type="button" class="nav-link {{ $tab === 'babak' ? 'active' : '' }}" wire:click="pilihTab('babak')">
+        <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link {{ $tab === 'babak' ? 'active bg-primary text-white' : '' }}" wire:click="pilihTab('babak')" role="tab">
                 <i class="ti ti-flag me-1"></i> Babak
             </button>
         </li>
-        <li class="nav-item">
-            <button type="button" class="nav-link {{ $tab === 'gelombang' ? 'active' : '' }}" wire:click="pilihTab('gelombang')">
+        <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link {{ $tab === 'gelombang' ? 'active bg-primary text-white' : '' }}" wire:click="pilihTab('gelombang')" role="tab">
                 <i class="ti ti-clock-dollar me-1"></i> Gelombang
             </button>
         </li>
@@ -124,7 +124,7 @@
                 @else
                     <div class="table-responsive">
                         <table class="table table-sm align-middle">
-                            <thead>
+                            <thead class="table-light">
                                 <tr>
                                     <th>Grup</th>
                                     <th>Peserta</th>
@@ -238,7 +238,7 @@
                 @else
                     <div class="table-responsive">
                         <table class="table table-sm align-middle">
-                            <thead>
+                            <thead class="table-light">
                                 <tr>
                                     <th>Seri</th>
                                     <th>Peserta</th>
@@ -331,7 +331,7 @@
                 @else
                     <div class="table-responsive">
                         <table class="table table-sm align-middle">
-                            <thead>
+                            <thead class="table-light">
                                 <tr>
                                     <th>Babak</th>
                                     <th>Jenis</th>
@@ -424,7 +424,7 @@
                 @else
                     <div class="table-responsive">
                         <table class="table table-sm align-middle">
-                            <thead>
+                            <thead class="table-light">
                                 <tr>
                                     <th>Gelombang</th>
                                     <th>Mulai</th>
@@ -447,7 +447,7 @@
                                         </td>
                                         <td>{{ $wave->starts_on->translatedFormat('d M Y') }}</td>
                                         <td>{{ $wave->ends_on->translatedFormat('d M Y') }}</td>
-                                        <td class="fw-bold">Rp {{ number_format($wave->amount, 0, ',', '.') }}</td>
+                                        <td class="fw-semibold">Rp {{ number_format($wave->amount, 0, ',', '.') }}</td>
                                         <td class="text-end">
                                             <button class="btn btn-sm btn-outline-primary p-1 me-1" wire:click="editWave({{ $wave->id }})" title="Edit gelombang">
                                                 <i class="ti ti-edit fs-4"></i>
@@ -525,7 +525,7 @@
                         $tagihanKini = $category->biayaPada();
                         $contohDp = $tagihanKini ? $category->nominalDp((float) $tagihanKini) : null;
                     @endphp
-                    <div class="alert alert-success border fs-2 py-2 mb-3">
+                    <div class="alert alert-success border fs-2 py-2 mb-3 border-0 bg-success-subtle text-success">
                         <i class="ti ti-check me-1"></i> DP <strong>aktif</strong>:
                         @if($contohDp !== null && $tagihanKini)
                             Rp {{ number_format($contohDp, 0, ',', '.') }} dari tagihan

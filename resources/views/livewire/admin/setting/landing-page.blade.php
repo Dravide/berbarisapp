@@ -32,7 +32,7 @@
             <div class="alert alert-light border d-flex align-items-center mb-4">
                 <i class="ti ti-external-link fs-6 me-2 text-primary"></i>
                 <span class="me-2">Preview Landing Page:</span>
-                <a href="{{ route('landing') }}" target="_blank" class="fw-bold text-primary">{{ route('landing') }}</a>
+                <a href="{{ route('landing') }}" target="_blank" class="fw-semibold text-primary">{{ route('landing') }}</a>
             </div>
 
             <form wire:submit.prevent="save">
@@ -128,7 +128,7 @@
                                                 Live Scoreboard, Sertifikat). Katalog fitur lengkap
                                                 ({{ \App\Support\ProductFeatures::total() }} fitur,
                                                 {{ count(\App\Support\ProductFeatures::groups()) }} kelompok) ada di halaman
-                                                <a href="{{ route('public.features') }}" target="_blank" class="fw-bold text-primary">/fitur</a>
+                                                <a href="{{ route('public.features') }}" target="_blank" class="fw-semibold text-primary">/fitur</a>
                                                 dan disusun dari kode — tidak bisa diubah dari panel ini.
                                             </span>
                                         </div>
@@ -240,7 +240,7 @@
                                              visual di bawah Hero, poin-poinnya jadi chip di bawah
                                              judul #features. --}}
                                         <h5 class="fw-semibold mb-3"><i class="ti ti-info-circle me-2"></i>Visual &amp; Poin</h5>
-                                        <div class="alert alert-info py-2 small mb-3">
+                                        <div class="alert alert-info py-2 small mb-3 border-0 bg-info-subtle text-info">
                                             Gambar &amp; poin di sini tampil di bagian lain laman, bukan sebagai section sendiri:
                                             gambarnya jadi visual di bawah Hero, poinnya jadi ringkasan di bawah judul Fitur.
                                         </div>

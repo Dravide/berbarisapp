@@ -35,7 +35,7 @@
 
             <div class="table-responsive">
                 <table class="table align-middle text-nowrap mb-0">
-                    <thead>
+                    <thead class="table-light">
                         <tr class="text-muted fw-semibold">
                             <th scope="col" class="ps-0">Nama Event</th>
                             <th scope="col">Diselenggarakan Oleh</th>
@@ -252,7 +252,7 @@
                         <div class="row mt-3 border-top pt-3">
                             <h6 class="fw-semibold mb-3">Akun Login Eventner</h6>
                             @if(!$isEditMode)
-                                <div class="alert alert-warning py-2 fs-2 mb-3">Password otomatis dibuat: <b>password</b>
+                                <div class="alert alert-warning py-2 fs-2 mb-3 border-0 bg-warning-subtle text-warning">Password otomatis dibuat: <b>password</b>
                                 </div>
                             @endif
                             <div class="col-md-6 mb-3">

@@ -40,7 +40,7 @@
         @endif
 
         <button type="button"
-                class="btn btn-sm {{ $simulateMode ? 'btn-warning fw-bold' : 'btn-outline-warning fw-semibold' }}"
+                class="btn btn-sm {{ $simulateMode ? 'btn-warning fw-semibold' : 'btn-outline-warning fw-semibold' }}"
                 data-bs-toggle="modal" data-bs-target="#simulateModal">
             <i class="ti ti-flask me-1"></i> Mode Simulasi
             @if($simulateMode)
@@ -50,7 +50,7 @@
     </div>
 
     @if($simulateMode)
-        <div class="alert alert-warning d-flex align-items-center gap-2 py-2 px-3 mb-4">
+        <div class="alert alert-warning d-flex align-items-center gap-2 py-2 px-3 mb-4 border-0 bg-warning-subtle text-warning">
             <i class="ti ti-alert-triangle fs-5"></i>
             <span class="small fw-semibold">Simulasi aktif: nilai yang Anda klik hanya untuk latihan dan tidak akan direkam di mana pun.</span>
         </div>
@@ -365,7 +365,7 @@
                                     <i class="ti ti-arrow-left"></i>
                                 </button>
                                 @if($simulateMode)
-                                    <span class="badge bg-dark text-warning fw-bold d-none d-md-inline-flex align-items-center gap-1 me-1">
+                                    <span class="badge bg-dark text-warning fw-semibold d-none d-md-inline-flex align-items-center gap-1 me-1">
                                         <i class="ti ti-flask"></i> SIMULASI
                                     </span>
                                 @endif
@@ -475,7 +475,7 @@
                                             <i class="ti ti-microphone fs-4"></i>
                                         </span>
                                         <div>
-                                            <h6 class="mb-0 fw-bold text-primary">Catatan &amp; Evaluasi Juri</h6>
+                                            <h6 class="mb-0 fw-semibold text-primary">Catatan &amp; Evaluasi Juri</h6>
                                             <small class="text-muted">
                                                 {{ $activeNote->judge?->name }}
                                                 @if($activeNote->duration_seconds > 0)
@@ -588,7 +588,7 @@
                                                     }
                                                     $totalOpts = array_sum(array_column($headerGroups, 'count'));
                                                 @endphp
-                                                <thead>
+                                                <thead class="table-light">
                                                     <tr class="table-light">
                                                         <th class="fw-semibold border-bottom-0" width="20%">Kriteria</th>
                                                         @foreach($headerGroups as $g)
@@ -750,8 +750,8 @@
                                         $combinedTotal = $judgeTotals->sum('total');
                                     @endphp
                                     <div class="d-flex justify-content-between align-items-center pt-3 mt-2 border-top border-2">
-                                        <span class="fw-bold text-dark"><i class="ti ti-sum me-1"></i> Jumlah Semua Juri</span>
-                                        <span class="fw-bold text-primary fs-5">{{ \App\Support\ScoreOptions::format((float) $combinedTotal) }}</span>
+                                        <span class="fw-semibold text-dark"><i class="ti ti-sum me-1"></i> Jumlah Semua Juri</span>
+                                        <span class="fw-semibold text-primary fs-5">{{ \App\Support\ScoreOptions::format((float) $combinedTotal) }}</span>
                                     </div>
                                 </div>
                             @endif
@@ -765,7 +765,7 @@
                                         @php $deds = $dedByAssessment->get($ac->id, collect()); @endphp
                                         @if($deds->isNotEmpty())
                                             @foreach($deds as $deductionCat)
-                                                <p class="text-muted small fw-bold mb-2"><i class="ti ti-category me-1"></i>{{ $ac->name }} — {{ $deductionCat->name }}</p>
+                                                <p class="text-muted small fw-semibold mb-2"><i class="ti ti-category me-1"></i>{{ $ac->name }} — {{ $deductionCat->name }}</p>
                                                 @foreach($deductionCat->criterias as $deductionCrit)
                                                     <div class="mb-3">
                                                         <span class="d-block small fw-semibold mb-1">{{ $deductionCrit->name }}</span>
@@ -800,7 +800,7 @@
                                                 <span class="badge bg-danger-subtle text-danger ms-1">semua kategori di tingkat ini</span>
                                             </p>
                                             @foreach($globalDeductionCategories as $deductionCat)
-                                                <p class="text-muted small fw-bold mb-2">{{ $deductionCat->name }}</p>
+                                                <p class="text-muted small fw-semibold mb-2">{{ $deductionCat->name }}</p>
                                                 @foreach($deductionCat->criterias as $deductionCrit)
                                                     <div class="mb-3">
                                                         <span class="d-block small fw-semibold mb-1">{{ $deductionCrit->name }}</span>
@@ -894,11 +894,11 @@
                                     {{-- Deduction summary --}}
                                     <div class="d-flex justify-content-between align-items-center pt-2 border-top">
                                         <span class="fw-semibold text-danger small">Total Pengurangan</span>
-                                        <span class="fw-bold text-danger">-{{ \App\Support\ScoreOptions::format((float) $totalDeductionsKategori + $totalDeductionsGlobal) }}</span>
+                                        <span class="fw-semibold text-danger">-{{ \App\Support\ScoreOptions::format((float) $totalDeductionsKategori + $totalDeductionsGlobal) }}</span>
                                     </div>
 
                                     @if($deductionSaveStatus === 'saved')
-                                        <div class="alert alert-success py-1 px-2 fs-2 mt-2 mb-0">
+                                        <div class="alert alert-success py-1 px-2 fs-2 mt-2 mb-0 border-0 bg-success-subtle text-success">
                                             <i class="ti ti-check-circle me-1"></i> Pengurangan disimpan!
                                         </div>
                                     @endif
@@ -939,8 +939,8 @@
                                             <span class="fw-semibold {{ $totalDeductionsGlobal > 0 ? 'text-danger' : 'text-white text-opacity-50' }}">-{{ \App\Support\ScoreOptions::format((float) $totalDeductionsGlobal) }}</span>
                                         </div>
                                         <div class="d-flex justify-content-between align-items-center pt-2 border-top border-light">
-                                            <span class="fw-bold">NILAI AKHIR</span>
-                                            <span class="fw-bold fs-4">{{ \App\Support\ScoreOptions::format((float) $judgeTotals->sum('total') - $totalDeductions) }}</span>
+                                            <span class="fw-semibold">NILAI AKHIR</span>
+                                            <span class="fw-semibold fs-4">{{ \App\Support\ScoreOptions::format((float) $judgeTotals->sum('total') - $totalDeductions) }}</span>
                                         </div>
                                     </div>
                                 @endif
@@ -969,7 +969,7 @@
                         </div>
 
                         @if($simulateMode)
-                            <div class="alert alert-warning py-2 px-3 small fw-semibold mb-2">
+                            <div class="alert alert-warning py-2 px-3 small fw-semibold mb-2 border-0 bg-warning-subtle text-warning">
                                 <i class="ti ti-flask me-1"></i> Mode simulasi: tombol simpan dinonaktifkan.
                             </div>
                             <button type="button" disabled class="btn btn-secondary w-100 py-2 fw-semibold mb-2 opacity-75">
@@ -1043,7 +1043,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header {{ $simulateMode ? 'bg-warning' : 'bg-light' }}">
-                    <h5 class="modal-title fw-bold" id="simulateModalLabel">
+                    <h5 class="modal-title fw-semibold" id="simulateModalLabel">
                         <i class="ti ti-flask me-2 {{ $simulateMode ? 'text-white' : 'text-warning' }}"></i>
                         <span {{ $simulateMode ? 'class="text-white"' : '' }}>Mode Simulasi (Sandbox)</span>
                     </h5>
@@ -1051,7 +1051,7 @@
                 </div>
                 <div class="modal-body">
                     @if($simulateMode)
-                        <div class="alert alert-warning mb-3 d-flex align-items-start gap-2">
+                        <div class="alert alert-warning mb-3 d-flex align-items-start gap-2 border-0 bg-warning-subtle text-warning">
                             <i class="ti ti-alert-triangle fs-5 mt-1"></i>
                             <div class="small">
                                 <strong>Sedang aktif.</strong> Semua nilai yang diklik saat ini hanya latihan — tidak tersimpan ke database.
@@ -1072,7 +1072,7 @@
                     <button type="button"
                             wire:click="toggleSimulateMode"
                             data-bs-dismiss="modal"
-                            class="btn {{ $simulateMode ? 'btn-outline-warning fw-semibold' : 'btn-warning fw-bold' }}">
+                            class="btn {{ $simulateMode ? 'btn-outline-warning fw-semibold' : 'btn-warning fw-semibold' }}">
                         <i class="ti ti-{{ $simulateMode ? 'toggle-right-filled' : 'toggle-left' }} me-1"></i>
                         {{ $simulateMode ? 'Matikan Simulasi' : 'Aktifkan Simulasi' }}
                     </button>
@@ -1089,7 +1089,7 @@
             <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
                 <div class="modal-content">
                     <div class="modal-header bg-warning-subtle">
-                        <h5 class="modal-title fw-bold" id="nilaiKosongModalLabel">
+                        <h5 class="modal-title fw-semibold" id="nilaiKosongModalLabel">
                             <i class="ti ti-alert-triangle text-warning me-2"></i>
                             {{ $nilaiKosong['total'] }} nilai masih kosong
                         </h5>

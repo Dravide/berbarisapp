@@ -26,7 +26,7 @@
 
                     <div class="modal-body">
                         @if($pesanError !== '')
-                            <div class="alert alert-danger py-2 fs-3">
+                            <div class="alert alert-danger py-2 fs-3 border-0 bg-danger-subtle text-danger">
                                 <i class="ti ti-alert-circle me-1"></i> {{ $pesanError }}
                             </div>
                         @endif
@@ -35,7 +35,7 @@
                              yang tidak punya satu pun baris baru tetap perlu
                              menunjukkan baris mana yang menyebabkannya. --}}
                         @if(!empty($rowErrors))
-                            <div class="alert alert-warning py-2 fs-3">
+                            <div class="alert alert-warning py-2 fs-3 border-0 bg-warning-subtle text-warning">
                                 <i class="ti ti-alert-triangle me-1"></i>
                                 <strong>{{ count($rowErrors) }} baris tidak ikut disimpan</strong>:
                                 <ul class="mb-0 mt-1 ps-4" style="max-height: 160px; overflow-y: auto;">
@@ -77,7 +77,7 @@
                             <div class="card bg-light border-0 p-3 mb-3">
                                 <div class="form-check form-switch mb-1">
                                     <input class="form-check-input" type="checkbox" role="switch" id="importDirectHardcopy1" wire:model.live="directHardcopyVerify">
-                                    <label class="form-check-label fw-bold text-dark" for="importDirectHardcopy1">
+                                    <label class="form-check-label fw-semibold text-dark" for="importDirectHardcopy1">
                                         <i class="ti ti-shield-check text-success me-1"></i> Tandai seluruh pendaftar yang diimpor sebagai Terverifikasi Berkas Fisik (Hardcopy)
                                     </label>
                                 </div>
@@ -178,7 +178,7 @@
                             <div class="card bg-light border-0 p-3 mt-3 mb-2">
                                 <div class="form-check form-switch mb-1">
                                     <input class="form-check-input" type="checkbox" role="switch" id="importDirectHardcopy2" wire:model.live="directHardcopyVerify">
-                                    <label class="form-check-label fw-bold text-dark" for="importDirectHardcopy2">
+                                    <label class="form-check-label fw-semibold text-dark" for="importDirectHardcopy2">
                                         <i class="ti ti-shield-check text-success me-1"></i> Tandai seluruh pendaftar yang diimpor sebagai Terverifikasi Berkas Fisik (Hardcopy)
                                     </label>
                                 </div>

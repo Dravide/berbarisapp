@@ -79,8 +79,8 @@
             </div>
         @endif
     </div>
-    @error('activeGroupId') <div class="alert alert-danger py-2 fs-2">{{ $message }}</div> @enderror
-    @error('activeRoundId') <div class="alert alert-danger py-2 fs-2">{{ $message }}</div> @enderror
+    @error('activeGroupId') <div class="alert alert-danger py-2 fs-2 border-0 bg-danger-subtle text-danger">{{ $message }}</div> @enderror
+    @error('activeRoundId') <div class="alert alert-danger py-2 fs-2 border-0 bg-danger-subtle text-danger">{{ $message }}</div> @enderror
     @if($this->rounds->firstWhere('id', (int) $activeRoundId)?->isFinal())
         <div class="alert alert-success-subtle text-success py-2 fs-2">
             <i class="ti ti-flag me-1"></i> Mengundi <strong>babak final</strong>: satu pool se-tingkat, grup asal tidak berlaku. Nomor final tidak diambil dari nomor undian grup.
@@ -214,7 +214,7 @@
                 <div class="list-group list-group-flush">
                     <a href="{{ event_url($eventner, 'drawing.spin') }}" target="_blank" class="list-group-item list-group-item-action d-flex align-items-center bg-primary-subtle">
                         <i class="ti ti-arrows-shuffle fs-5 me-2 text-primary"></i>
-                        <span class="fw-bold">Layar Pengundian (Spin)</span>
+                        <span class="fw-semibold">Layar Pengundian (Spin)</span>
                     </a>
                     <a href="{{ event_url($eventner, 'drawing.results') }}" target="_blank" class="list-group-item list-group-item-action d-flex align-items-center">
                         <i class="ti ti-list-numbers fs-5 me-2"></i> Lihat Hasil Undian (Publik)

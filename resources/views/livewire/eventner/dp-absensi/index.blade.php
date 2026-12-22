@@ -1,14 +1,26 @@
 <div>
-    {{-- Header --}}
+    {{-- Page Header --}}
     <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
-        <div class="card-body px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <div>
-                <h4 class="fw-semibold mb-1">Absensi &amp; Foto Pos DP 1 / DP 2</h4>
-                <p class="mb-0 text-muted small">Pantau dokumentasi pasukan di DP 1 dan absensi wajah siswa di DP 2 secara real-time.</p>
+        <div class="card-body px-4 py-3">
+            <div class="row align-items-center">
+                <div class="col-9">
+                    <h4 class="fw-semibold mb-8">Absensi &amp; Foto Pos DP 1 / DP 2</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-1">
+                            <li class="breadcrumb-item">
+                                <a class="text-muted text-decoration-none" href="{{ route('dashboard') }}">Home</a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">Absensi Pos DP</li>
+                        </ol>
+                    </nav>
+                    <p class="mb-0 text-muted fs-2">Pantau dokumentasi pasukan di DP 1 dan absensi wajah siswa di DP 2 secara real-time.</p>
+                </div>
+                <div class="col-3 text-end">
+                    <button type="button" wire:click="resetDpToken" wire:confirm="Reset Magic Link DP 1 & DP 2?" class="btn btn-outline-danger btn-sm">
+                        <i class="ti ti-refresh me-1"></i> Reset Token DP
+                    </button>
+                </div>
             </div>
-            <button type="button" wire:click="resetDpToken" wire:confirm="Reset Magic Link DP 1 & DP 2?" class="btn btn-outline-danger btn-sm">
-                <i class="ti ti-refresh me-1"></i> Reset Token DP
-            </button>
         </div>
     </div>
 
@@ -83,7 +95,7 @@
                                 $total = $reg->participants->count() + 1;
                             @endphp
                             <tr wire:key="dp-row-{{ $reg->id }}">
-                                <td class="ps-4 font-monospace fw-bold">
+                                <td class="ps-4 font-monospace fw-semibold">
                                     {{ $reg->urutan_tampil ? '#' . str_pad($reg->urutan_tampil, 2, '0', STR_PAD_LEFT) : '—' }}
                                 </td>
                                 <td>
@@ -104,7 +116,7 @@
                                 </td>
                                 <td>
                                     @if($reg->dp2_at)
-                                        <span class="badge bg-success-subtle text-success fw-bold">
+                                        <span class="badge bg-success-subtle text-success fw-semibold">
                                             ✓ {{ $hadir }}/{{ $total }} Hadir @if($cad > 0)({{ $cad }} Cad)@endif · {{ $reg->dp2_at->format('H:i') }}
                                         </span>
                                     @else

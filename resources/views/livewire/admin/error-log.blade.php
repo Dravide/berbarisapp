@@ -59,7 +59,7 @@
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
-                            <thead class="bg-light">
+                            <thead class="table-light">
                                 <tr>
                                     <th class="ps-4" width="130px">Kode</th>
                                     <th width="120px">Terakhir</th>
@@ -76,7 +76,7 @@
                                 @forelse($logs as $log)
                                     <tr wire:key="error-{{ $log->id }}">
                                         <td class="ps-4">
-                                            <code class="fw-bold" style="font-size: 13px;">{{ $log->code }}</code>
+                                            <code class="fw-semibold" style="font-size: 13px;">{{ $log->code }}</code>
                                         </td>
                                         <td>
                                             @php $terakhir = $log->last_seen_at ?? $log->created_at; @endphp
@@ -151,7 +151,7 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title">
-                            <i class="ti ti-bug me-2"></i><code class="fw-bold">{{ $detail->code }}</code>
+                            <i class="ti ti-bug me-2"></i><code class="fw-semibold">{{ $detail->code }}</code>
                         </h5>
                         <button type="button" class="btn-close" wire:click="closeDetail"></button>
                     </div>

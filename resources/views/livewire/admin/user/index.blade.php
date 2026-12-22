@@ -46,7 +46,7 @@
 
             <div class="table-responsive">
                 <table class="table align-middle text-nowrap mb-0">
-                    <thead>
+                    <thead class="table-light">
                         <tr class="text-muted fw-semibold">
                             <th scope="col" class="ps-0">Nama</th>
                             <th scope="col">Username</th>
