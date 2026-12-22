@@ -1,58 +1,166 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# BerbarisApp
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**BerbarisApp** adalah platform SaaS manajemen kompetisi baris-berbaris (LKBB / Paskibra) *end-to-end* berbasis web dan REST API. Platform ini mendukung banyak penyelenggara event (*Eventner*) secara multi-tenant menggunakan subdomain per event—mulai dari pendaftaran pasukan, penjurian digital via tablet, kalkulasi juara, penjualan tiket & voting berbayar, hingga e-sertifikat dan overlay livestreaming.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Manajemen Event & Pendaftaran**
+  - Kategori, grup, seri, dan babak lomba (penyisihan hingga final)
+  - Gelombang biaya (*fee wave*), voucher pendaftaran, dan *dynamic registration fields*
+  - Daftar ulang peserta berbasis scan QR, DP absensi, dan *magic link* portal pasukan
+- **Penjurian Digital & Kalkulasi Juara**
+  - Rubrik/format nilai dinamis (builder & import) serta penugasan juri per kategori/grup
+  - Input nilai via tablet juri (`entry.*`) lengkap dengan *voice note* dan perbandingan nilai antar juri
+  - Pengurangan nilai (global & manual), finalisasi skor, rekap nilai PDF, dan kalkulasi peringkat/juara otomatis
+- **Monetisasi, Tiket & Keuangan**
+  - Penjualan tiket penonton dengan manajemen kuota & venue
+  - Voting berbayar, *vote booster*, dan komentar pendukung
+  - Integrasi pembayaran QRIS via **AutoGoPay** beserta webhook & sinkronisasi otomatis transaksi *pending*
+  - Cetak PDF **Berita Acara Serah Terima** hasil voting dan tiket
+- **Display, Broadcast & E-Sertifikat**
+  - Scoreboard publik, tampilan Videotron, dan overlay livestreaming (16:9 & 9:16 vertikal untuk Instagram/TikTok Live)
+  - Denah/layout arena lomba
+  - Editor template & generator PDF e-sertifikat dengan portal unduh publik (`e-sertifikat.*`)
+- **Panel Admin SaaS & REST API Mobile**
+  - Manajemen paket SaaS (*plan*), revenue, verifikasi Eventner, audit log, dan error log publik berkode `ER-XXXXXX`
+  - REST API `/api/v1` dengan autentikasi Bearer token (Sanctum) dari scan QR untuk aplikasi mobile
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Tech Stack
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **Backend:** PHP `^8.3`, Laravel `^13.0`, Livewire `^4.2`, Laravel Sanctum `^4.3`
+- **Frontend:** Tailwind CSS `^4.0`, Vite `^8.0`, Blade
+- **Dokumen & QR:** DomPDF (`barryvdh/laravel-dompdf`), PhpSpreadsheet, PhpWord, `chillerlan/php-qrcode`
+- **Notifikasi & Audit:** Firebase Cloud Messaging (`kreait/firebase-php`, `laravel-notification-channels/fcm`), `spatie/laravel-activitylog`
+- **Testing & Quality:** PHPUnit `^12.5`, Laravel Pint
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Arsitektur Multi-Host & Routing
 
-## Agentic Development
+Konfigurasi routing lintas host didefinisikan di `bootstrap/app.php`:
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+| Host / Prefix | Route File | Keterangan |
+| :--- | :--- | :--- |
+| Root domain (`/`) | `routes/web.php` | Landing page, pricing, registrasi Eventner, hall of fame |
+| `/admin/*` | `routes/admin.php` | Panel Super Admin (`role:Admin`) |
+| `/eventner/*` | `routes/eventner.php` | Dashboard penyelenggara event (`role:Eventner`) |
+| `eo.*` | `routes/eo.php` | Portal jasa Event Organizer (non-tenant) |
+| `e-sertifikat.*` | `routes/certificate.php` | Portal pencarian & unduh e-sertifikat publik (`throttle:30,1`) |
+| `{subdomain}.*` | `routes/subdomain.php` | Microsite tenant event per penyelenggara (`subdomain` middleware) |
+| `entry.*` | `routes/entry.php` | Host khusus tablet input nilai juri berbasis token (`throttle:120,1`) |
+| `/api/v1/*` | `routes/api.php` | REST API publik & portal peserta (Bearer token dari scan QR) |
 
+> **Catatan urutan route:** Host non-tenant (`eo.*` dan `e-sertifikat.*`) wajib didaftarkan sebelum wildcard `{subdomain}.*` agar path `/` tidak tertangkap oleh middleware tenant.
+
+---
+
+## Instalasi & Pengembangan Lokal
+
+### Prasyarat
+- PHP 8.3+ dengan ekstensi standar Laravel (`pdo_mysql` / `pdo_sqlite`, `gd`, `mbstring`, `xml`, `zip`, dll.)
+- Composer 2.x
+- Node.js 20+ & npm
+- MySQL / MariaDB (atau SQLite untuk pengembangan/pengujian)
+
+### Setup Cepat
 ```bash
-composer require laravel/boost --dev
+composer run setup
+```
+Perintah di atas menjalankan `composer install`, menyalin `.env.example` ke `.env`, membuat `APP_KEY`, menjalankan migrasi database, serta menginstal & membangun aset frontend via Vite.
 
-php artisan boost:install
+### Setup Manual
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+# Sesuaikan konfigurasi DB_* di .env
+php artisan migrate --seed
+npm install
+npm run build
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Menjalankan Server Pengembangan
+```bash
+composer run dev
+```
+Menjalankan `php artisan serve`, `php artisan queue:listen --tries=1`, dan `npm run dev` secara bersamaan.
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Variabel Lingkungan Penting
 
-## Code of Conduct
+Selain konfigurasi standar Laravel di `.env.example`, beberapa variabel berikut digunakan oleh layanan internal dan multi-host:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```dotenv
+# Multi-host (kosongkan di lokal agar otomatis mengikuti APP_URL)
+ENTRY_HOST=            # default: entry.<APP_URL_HOST>
+EO_HOST=               # default: eo.<APP_URL_HOST>
+CERT_HOST=             # default: e-sertifikat.<APP_URL_HOST>
 
-## Security Vulnerabilities
+# Pembayaran QRIS (AutoGoPay)
+AUTOGOPAY_API_KEY=
+AUTOGOPAY_BASE_URL=https://v1-gateway.autogopay.site
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# Data Wilayah BPS (opsional)
+DATAWILAYAH_BASE_URL=https://api.datawilayah.com
+```
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Scheduler & Background Jobs
+
+Jadwal tugas otomatis dikonfigurasi di `routes/console.php`:
+- `payment:sync-pending` — berjalan setiap menit untuk sinkronisasi transaksi QRIS AutoGoPay (jalur tanpa queue worker).
+- `App\Jobs\SyncPendingPayments` — berjalan setiap 5 menit untuk rekonsiliasi transaksi *pending* dan pemulihan status pembayaran.
+- `eventner:trial-expiry-warning` — berjalan harian pukul 08:00 untuk notifikasi masa tenggang trial Eventner.
+
+Pastikan cron Laravel aktif di lingkungan produksi:
+```bash
+* * * * * cd /path/to/berbarisapp && php artisan schedule:run >> /dev/null 2>&1
+```
+
+---
+
+## Pengujian & Kualitas Kode
+
+```bash
+# Menjalankan seluruh test suite (Feature & Unit)
+composer test
+
+# Menjalankan file test tertentu
+php artisan test tests/Feature/TenantIsolationTest.php
+
+# Format kode sesuai standar Laravel Pint
+./vendor/bin/pint
+```
+
+---
+
+## Struktur Direktori Utama
+
+```text
+app/
+├── Console/Commands/   # Command Artisan (sinkronisasi pembayaran, migrasi data, dll.)
+├── Enums/              # Status Eventner & paket SaaS (Plan)
+├── Helpers/            # Helper global & generator URL event/host
+├── Http/
+│   ├── Controllers/    # Controller Admin, Eventner, Public, Webhook, dan API V1
+│   └── Middleware/     # CheckRole, ResolveEventnerSubdomain, RedirectJudgeEntryHost
+├── Jobs/               # Background job (SyncPendingPayments)
+├── Livewire/           # Komponen interaktif Admin, Eventner, dan Public
+├── Models/             # 51 Eloquent model domain kompetisi & SaaS
+├── Observers/          # Observer Registration & Ticket
+├── Policies/           # Otorisasi Eventner & Registration
+└── Services/           # Logika bisnis (scoring, champion, PDF, AutoGoPay, FCM, dll.)
+```
+
+---
+
+## Dokumentasi Terkait
+
+- [DESIGN.md](DESIGN.md) — Sistem desain (*Vibrant Momentum*), palet warna, tipografi, dan ritme tata letak.
+- [UI_GUIDELINES.md](UI_GUIDELINES.md) — Panduan komponen dan konsistensi antarmuka pengguna.
