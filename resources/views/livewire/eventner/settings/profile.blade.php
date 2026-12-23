@@ -2,7 +2,10 @@
     $computedStatus = $this->registration_status ?? 'open';
     $deadline = $tanggal_pendaftaran ? \Carbon\Carbon::parse($tanggal_pendaftaran) : null;
     $rootDomain = parse_url(config('app.url'), PHP_URL_HOST);
-    $publicUrl = event_url((object)['subdomain' => $subdomain, 'slug' => $slug], 'detail');
+    $publicUrl = event_url(new \App\Models\Eventner([
+        'subdomain' => $subdomain ?: null,
+        'slug' => $slug ?: null,
+    ]), 'detail');
 
     $infoErrorKeys = ['nama_event', 'diselenggarakan_oleh', 'deskripsi', 'lokasi', 'venue', 'tingkat_perlombaan', 'latitude', 'longitude', 'tanggal', 'tanggal_akhir', 'tanggal_pendaftaran', 'technical_meeting'];
     $mediaErrorKeys = ['newLogo', 'newPoster', 'newHeaderBanner'];
