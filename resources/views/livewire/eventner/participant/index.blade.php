@@ -74,6 +74,27 @@
         </div>
     </div>
 
+    @if($parentRegistrationsCount > 0)
+        <div class="alert alert-warning border-0 bg-warning-subtle d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4" role="alert">
+            <div class="d-flex align-items-start gap-3">
+                <span class="rounded-2 d-flex align-items-center justify-content-center bg-warning text-white flex-shrink-0" style="width:40px;height:40px;">
+                    <i class="ti ti-alert-triangle fs-5"></i>
+                </span>
+                <div>
+                    <h6 class="fw-semibold mb-1 text-dark">
+                        {{ $parentRegistrationsCount }} pendaftar masih berada di Kategori Induk
+                    </h6>
+                    <p class="mb-0 small text-body-secondary">
+                        Peserta ini terdaftar sebelum tingkat (sub-kategori) dibuat, sehingga belum tampil di daftar kategori di bawah. Pindahkan ke tingkat yang sesuai agar bisa dikelola.
+                    </p>
+                </div>
+            </div>
+            <button type="button" wire:click="openMigrateParentModal" class="btn btn-warning fw-semibold text-dark d-flex align-items-center gap-2">
+                <i class="ti ti-arrows-transfer-up"></i> Pindahkan ke Tingkat
+            </button>
+        </div>
+    @endif
+
     <div class="card w-100 mb-4">
         <div class="card-body p-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
@@ -871,6 +892,122 @@
                             </span>
                             <span wire:loading wire:target="saveGroups">
                                 <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- Modal Pindahkan Peserta dari Kategori Induk ke Tingkat --}}
+    @if($showMigrateParentModal)
+        @php
+            $parentRegs = $this->parentRegistrations;
+            $groupedByParent = $parentRegs->groupBy('competition_category_id');
+        @endphp
+        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,.5); z-index:1050;">
+            <div class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header bg-warning-subtle border-bottom">
+                        <div>
+                            <h5 class="modal-title fw-semibold text-dark mb-0">
+                                <i class="ti ti-arrows-transfer-up me-1"></i> Pindahkan Peserta dari Kategori Induk
+                            </h5>
+                            <small class="text-body-secondary">
+                                Pilih tingkat tujuan untuk peserta yang terdaftar sebelum sub-kategori dibuat.
+                            </small>
+                        </div>
+                        <button type="button" class="btn-close" wire:click="closeMigrateParentModal" aria-label="Tutup"></button>
+                    </div>
+                    <div class="modal-body">
+                        @forelse($groupedByParent as $parentId => $regsGroup)
+                            @php
+                                $parentCat = $regsGroup->first()->competitionCategory;
+                                $childOptions = $parentCat?->children ?? collect();
+                            @endphp
+                            <div class="card border mb-3">
+                                <div class="card-header bg-body-tertiary d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 px-3">
+                                    <div>
+                                        <span class="fw-semibold">{{ $parentCat?->name ?? 'Kategori Induk' }}</span>
+                                        <span class="badge bg-warning-subtle text-warning ms-1">{{ $regsGroup->count() }} peserta</span>
+                                    </div>
+                                    @if($childOptions->count() > 1)
+                                        <div class="d-flex align-items-center gap-2">
+                                            <select class="form-select form-select-sm" style="min-width: 200px;"
+                                                    wire:model="bulkParentTargets.{{ $parentId }}"
+                                                    aria-label="Pilih tingkat massal untuk {{ $parentCat?->name }}">
+                                                <option value="">-- Terapkan ke semua --</option>
+                                                @foreach($childOptions as $child)
+                                                    <option value="{{ $child->id }}">{{ $child->name }}</option>
+                                                @endforeach
+                                            </select>
+                                            <button type="button" class="btn btn-sm btn-outline-primary text-nowrap"
+                                                    wire:click="applyBulkParentTarget({{ $parentId }})">
+                                                Terapkan
+                                            </button>
+                                        </div>
+                                    @endif
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-sm align-middle mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th class="ps-3">Sekolah</th>
+                                                <th>Pelatih / Kontak</th>
+                                                <th>Status</th>
+                                                <th style="width: 260px;" class="pe-3">Tingkat Tujuan</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($regsGroup as $reg)
+                                                <tr wire:key="migrate-parent-reg-{{ $reg->id }}">
+                                                    <td class="ps-3">
+                                                        <div class="fw-semibold {{ !$reg->is_active ? 'text-muted text-decoration-line-through' : '' }}">
+                                                            {{ $reg->display_name }}
+                                                            @if(!$reg->is_active)
+                                                                <span class="badge bg-secondary-subtle text-secondary ms-1" style="font-size: 10px;">Nonaktif</span>
+                                                            @endif
+                                                        </div>
+                                                        <small class="text-muted">NPSN: {{ $reg->npsn ?: '-' }}</small>
+                                                    </td>
+                                                    <td>
+                                                        <div>{{ $reg->nama_pelatih ?: '-' }}</div>
+                                                        <small class="text-muted">{{ $reg->no_hp }}</small>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-secondary-subtle text-secondary">{{ $reg->status_berkas }}</span>
+                                                    </td>
+                                                    <td class="pe-3">
+                                                        <select class="form-select form-select-sm"
+                                                                wire:model="parentMoveTargets.{{ $reg->id }}"
+                                                                aria-label="Tingkat tujuan untuk {{ $reg->display_name }}">
+                                                            <option value="">-- Pilih Tingkat --</option>
+                                                            @foreach($childOptions as $child)
+                                                                <option value="{{ $child->id }}">{{ $parentCat->name }} - {{ $child->name }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="text-center py-4 text-muted">
+                                Semua peserta sudah berada di tingkat lomba.
+                            </div>
+                        @endforelse
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" wire:click="closeMigrateParentModal">Batal</button>
+                        <button type="button" class="btn btn-primary" wire:click="saveParentMigrations" wire:loading.attr="disabled" wire:target="saveParentMigrations">
+                            <span wire:loading.remove wire:target="saveParentMigrations">
+                                <i class="ti ti-device-floppy me-1"></i> Simpan Pemindahan
+                            </span>
+                            <span wire:loading wire:target="saveParentMigrations">
+                                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Memindahkan...
                             </span>
                         </button>
                     </div>

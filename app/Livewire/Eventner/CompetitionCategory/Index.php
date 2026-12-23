@@ -243,16 +243,40 @@ class Index extends Component
 
             $this->toast('Kategori Lomba berhasil diperbarui.');
         } else {
-            $maxOrder = CompetitionCategory::where('eventner_id', $this->eventnerId)
-                ->where('parent_id', $this->parentId)
-                ->max('sort_order') ?? -1;
+            $movedCount = 0;
 
-            CompetitionCategory::create(array_merge($data, [
-                'eventner_id' => $this->eventnerId,
-                'sort_order' => $maxOrder + 1,
-            ]));
+            DB::transaction(function () use ($data, $isParent, &$movedCount) {
+                $hadNoChildren = ! $isParent && $this->parentId
+                    && ! CompetitionCategory::where('eventner_id', $this->eventnerId)
+                        ->where('parent_id', $this->parentId)
+                        ->exists();
 
-            $this->toast(($isParent ? 'Jenis Lomba' : 'Tingkat Lomba') . ' baru berhasil ditambahkan.');
+                $maxOrder = CompetitionCategory::where('eventner_id', $this->eventnerId)
+                    ->where('parent_id', $this->parentId)
+                    ->max('sort_order') ?? -1;
+
+                $created = CompetitionCategory::create(array_merge($data, [
+                    'eventner_id' => $this->eventnerId,
+                    'sort_order' => $maxOrder + 1,
+                ]));
+
+                // Saat tingkat (child) pertama ditambahkan ke induk lama yang
+                // sudah punya pendaftar flat, pindahkan pendaftarnya agar tidak
+                // menghilang dari /eventner/participants (induk ber-anak keluar
+                // dari scope selectable()).
+                if ($hadNoChildren) {
+                    $movedCount = Registration::withoutGlobalScope('active')
+                        ->where('eventner_id', $this->eventnerId)
+                        ->where('competition_category_id', $this->parentId)
+                        ->update(['competition_category_id' => $created->id]);
+                }
+            });
+
+            if ($movedCount > 0) {
+                $this->toast("Tingkat Lomba baru berhasil ditambahkan. {$movedCount} pendaftar lama dari kategori induk otomatis dipindahkan ke tingkat ini.");
+            } else {
+                $this->toast(($isParent ? 'Jenis Lomba' : 'Tingkat Lomba') . ' baru berhasil ditambahkan.');
+            }
         }
 
         $this->resetForm();

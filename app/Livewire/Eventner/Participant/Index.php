@@ -65,6 +65,13 @@ class Index extends Component
     /** Berapa peserta yang dipindah DAN sudah punya nilai (peringatan undian). */
     public $groupMoveWarnCount = 0;
 
+    // Pindahkan peserta yang masih menempel di kategori induk (ber-anak)
+    public $showMigrateParentModal = false;
+    /** [registration_id => target_child_category_id] */
+    public $parentMoveTargets = [];
+    /** [parent_category_id => target_child_category_id] untuk isi massal per induk. */
+    public $bulkParentTargets = [];
+
     public function mount()
     {
         $eventner = auth()->user()->eventner;
@@ -690,6 +697,161 @@ class Index extends Component
         $this->closeGroupModal();
     }
 
+    // ── Pindahkan Peserta dari Kategori Induk ──────────────────────────
+
+    /**
+     * ID kategori induk milik event ini yang sudah punya anak (tingkat).
+     *
+     * Induk ber-anak tidak tampil di tab selectable(), jadi pendaftar lama
+     * yang masih menempel di sana perlu jalur khusus agar terlihat dan bisa
+     * dipindahkan ke tingkat tujuan.
+     */
+    private function parentWithChildrenIds(int $eventnerId): array
+    {
+        return CompetitionCategory::where('eventner_id', $eventnerId)
+            ->whereNull('parent_id')
+            ->whereHas('children')
+            ->pluck('id')
+            ->all();
+    }
+
+    /** Daftar registrasi (termasuk nonaktif) yang masih menempel di kategori induk ber-anak. */
+    public function getParentRegistrationsProperty()
+    {
+        $eventner = auth()->user()->eventner;
+        if (! $eventner) {
+            return collect();
+        }
+
+        $parentIds = $this->parentWithChildrenIds($eventner->id);
+        if (empty($parentIds)) {
+            return collect();
+        }
+
+        return Registration::withoutGlobalScope('active')
+            ->with(['competitionCategory.children' => fn ($q) => $q->orderBy('sort_order')->orderBy('id')])
+            ->where('eventner_id', $eventner->id)
+            ->whereIn('competition_category_id', $parentIds)
+            ->orderBy('competition_category_id')
+            ->orderBy('nama_sekolah')
+            ->get();
+    }
+
+    public function openMigrateParentModal()
+    {
+        $regs = $this->parentRegistrations;
+        if ($regs->isEmpty()) {
+            return;
+        }
+
+        $this->parentMoveTargets = [];
+        $this->bulkParentTargets = [];
+
+        foreach ($regs as $reg) {
+            $children = $reg->competitionCategory?->children ?? collect();
+            // Jika induk hanya punya 1 tingkat, langsung pilih otomatis supaya
+            // panitia cukup sekali klik Simpan. Jika > 1, biarkan kosong agar
+            // panitia menentukan sendiri.
+            $this->parentMoveTargets[$reg->id] = $children->count() === 1
+                ? (string) $children->first()->id
+                : '';
+        }
+
+        $this->showMigrateParentModal = true;
+    }
+
+    public function closeMigrateParentModal()
+    {
+        $this->showMigrateParentModal = false;
+        $this->parentMoveTargets = [];
+        $this->bulkParentTargets = [];
+    }
+
+    /** Terapkan 1 pilihan tingkat ke semua peserta yang berasal dari induk tertentu. */
+    public function applyBulkParentTarget(int $parentId)
+    {
+        $targetId = (string) ($this->bulkParentTargets[$parentId] ?? '');
+        if ($targetId === '') {
+            return;
+        }
+
+        foreach ($this->parentRegistrations as $reg) {
+            if ((int) $reg->competition_category_id === $parentId) {
+                $this->parentMoveTargets[$reg->id] = $targetId;
+            }
+        }
+    }
+
+    public function saveParentMigrations()
+    {
+        $eventner = auth()->user()->eventner;
+        if (! $eventner) {
+            return;
+        }
+
+        $parentIds = $this->parentWithChildrenIds($eventner->id);
+        if (empty($parentIds)) {
+            $this->closeMigrateParentModal();
+            return;
+        }
+
+        $validChildIds = CompetitionCategory::where('eventner_id', $eventner->id)
+            ->selectable()
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        $dipindah = 0;
+        $terakhirDipindahKe = null;
+
+        DB::transaction(function () use ($eventner, $parentIds, $validChildIds, &$dipindah, &$terakhirDipindahKe) {
+            foreach ($this->parentMoveTargets as $regId => $targetId) {
+                if ($targetId === '' || $targetId === null) {
+                    continue;
+                }
+
+                $targetInt = (int) $targetId;
+                if (! in_array($targetInt, $validChildIds, true)) {
+                    continue;
+                }
+
+                $reg = Registration::withoutGlobalScope('active')
+                    ->where('eventner_id', $eventner->id)
+                    ->whereIn('competition_category_id', $parentIds)
+                    ->find($regId);
+
+                if (! $reg) {
+                    continue;
+                }
+
+                $reg->update([
+                    'competition_category_id' => $targetInt,
+                    'urutan_tampil' => null,
+                    'competition_group_id' => null,
+                    'competition_series_id' => null,
+                ]);
+
+                $dipindah++;
+                $terakhirDipindahKe = $targetInt;
+            }
+        });
+
+        if ($dipindah === 0) {
+            $this->gagal('Pilih minimal satu tingkat tujuan untuk peserta yang ingin dipindahkan.');
+            return;
+        }
+
+        if (! $this->activeTab && $terakhirDipindahKe) {
+            $this->activeTab = $terakhirDipindahKe;
+        }
+
+        $msg = "Berhasil memindahkan {$dipindah} pendaftar dari kategori induk ke tingkat lomba.";
+        session()->flash('success', $msg);
+        $this->toast($msg);
+
+        $this->closeMigrateParentModal();
+    }
+
     public function render()
     {
         $eventner = auth()->user()->eventner;
@@ -740,10 +902,21 @@ class Index extends Component
             }
         }
 
+        $parentRegistrationsCount = 0;
+        if ($eventner) {
+            $parentIds = $this->parentWithChildrenIds($eventner->id);
+            if (! empty($parentIds)) {
+                $parentRegistrationsCount = $allRegs
+                    ->whereIn('competition_category_id', $parentIds)
+                    ->count();
+            }
+        }
+
         return view('livewire.eventner.participant.index', [
             'registrations' => $registrations,
             'summary' => $summary,
             'swapCandidateIds' => $swapCandidateIds,
+            'parentRegistrationsCount' => $parentRegistrationsCount,
         ])->title('Daftar Peserta - ' . app_name());
     }
 }
