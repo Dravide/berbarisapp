@@ -143,6 +143,7 @@ class LandingPage extends Component
         // dibatasi supaya halamannya tidak jadi katalog.
         $eventners = Eventner::approved()
             ->withCount('registrations')
+            ->with(['competitionCategories' => fn ($q) => $q->withCount('registrations')->orderBy('sort_order')])
             ->orderByDesc('tanggal')
             ->limit(8)
             ->get();
