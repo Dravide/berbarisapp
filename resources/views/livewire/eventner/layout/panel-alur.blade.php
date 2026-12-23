@@ -11,7 +11,7 @@
     <div class="d-flex justify-content-between align-items-center mb-2">
         <h6 class="fw-semibold mb-0">Alur Gerak Pasukan</h6>
         @if($layout->punya_alur)
-            <span class="badge bg-light text-dark">{{ count($layout->alur_titik) }} titik</span>
+            <span class="badge bg-body-tertiary text-body">{{ count($layout->alur_titik) }} titik</span>
         @endif
     </div>
 
@@ -33,15 +33,15 @@
         </div>
 
         @if($titikTerpilih !== null)
-            <form wire:submit="simpanSifatTitik" class="border rounded p-2 mb-3 bg-light-subtle">
+            <form wire:submit="simpanSifatTitik" class="border rounded p-2 mb-3 bg-body-tertiary">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <span class="small fw-semibold">Titik {{ $titikTerpilih + 1 }}</span>
-                    <button type="button" class="btn-close btn-sm" title="Tutup"
+                    <button type="button" class="btn-close btn-sm" title="Tutup" aria-label="Tutup"
                             wire:click="batalPilihTitik"></button>
                 </div>
 
                 <div class="mb-2">
-                    <label class="form-label small mb-1">Jenis Titik</label>
+                    <label class="form-label small fw-semibold mb-1">Jenis Titik</label>
                     <div class="btn-group btn-group-sm w-100" role="group">
                         @foreach($jenisTitik as $kunci => $label)
                             <button type="button"
@@ -54,22 +54,25 @@
                 </div>
 
                 <div class="mb-2">
-                    <label class="form-label small mb-1">Label</label>
-                    <input class="form-control form-control-sm" wire:model="titikLabel"
+                    <label for="alurTitikLabel" class="form-label small fw-semibold mb-1">Label</label>
+                    <input id="alurTitikLabel" class="form-control form-control-sm @error('titikLabel') is-invalid @enderror" wire:model="titikLabel"
                            placeholder="mis. Hadap kanan, Hormat">
-                    @error('titikLabel')<span class="text-danger small">{{ $message }}</span>@enderror
+                    @error('titikLabel')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
                 <div class="mb-2">
-                    <label class="form-label small mb-1">Arah Hadap (&deg;)</label>
-                    <input type="number" min="0" max="359" class="form-control form-control-sm"
+                    <label for="alurTitikHadap" class="form-label small fw-semibold mb-1">Arah Hadap (&deg;)</label>
+                    <input type="number" id="alurTitikHadap" min="0" max="359" class="form-control form-control-sm @error('titikHadap') is-invalid @enderror"
                            wire:model="titikHadap" placeholder="kosongkan bila tanpa panah">
                     <div class="form-text">0&deg; = menghadap atas denah, searah jarum jam.</div>
-                    @error('titikHadap')<span class="text-danger small">{{ $message }}</span>@enderror
+                    @error('titikHadap')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
                 <div class="d-grid gap-1">
-                    <button class="btn btn-primary btn-sm">Simpan Titik</button>
+                    <button type="submit" class="btn btn-primary btn-sm" wire:loading.attr="disabled" wire:target="simpanSifatTitik">
+                        <span wire:loading.remove wire:target="simpanSifatTitik">Simpan Titik</span>
+                        <span wire:loading wire:target="simpanSifatTitik"><span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...</span>
+                    </button>
                     <button type="button" class="btn btn-outline-danger btn-sm"
                             wire:click="hapusTitik({{ $titikTerpilih }})"
                             wire:confirm="Hapus titik ini dari alur?">
@@ -93,7 +96,7 @@
                         {{ $t['label'] !== '' ? $t['label'] : $jenisTitik[$t['kind']] }}
                     </span>
                     @if($t['heading'] !== null)
-                        <span class="badge bg-light text-dark ms-auto">{{ $t['heading'] }}&deg;</span>
+                        <span class="badge bg-body-tertiary text-body ms-auto">{{ $t['heading'] }}&deg;</span>
                     @endif
                 </li>
             @endforeach

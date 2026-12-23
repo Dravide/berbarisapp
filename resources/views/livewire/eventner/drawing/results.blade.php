@@ -31,9 +31,9 @@
                         @if(count($categories) > 1)
                             <div class="input-group" style="max-width: 400px;">
                                 <span class="input-group-text bg-primary text-white"><i class="ti ti-category"></i></span>
-                                <select class="form-select" wire:model.live="activeTab" wire:change="switchTab($event.target.value)">
+                                <select class="form-select" wire:model.live="activeTab" wire:change="switchTab($event.target.value)" aria-label="Pilih kategori lomba">
                                     @foreach($categories as $cat)
-                                        @php $label = !empty($cat['parent']) ? $cat['parent']['name'] . ' — ' . $cat['name'] : $cat['name']; @endphp
+                                        @php $label = !empty($cat['parent']) ? $cat['parent']['name'] . ' - ' . $cat['name'] : $cat['name']; @endphp
                                         <option value="{{ $cat['id'] }}">{{ $label }}</option>
                                     @endforeach
                                 </select>
@@ -42,7 +42,7 @@
                         @if(count($rounds) > 0)
                             <div class="input-group" style="max-width: 260px;">
                                 <span class="input-group-text bg-success-subtle text-success"><i class="ti ti-flag"></i></span>
-                                <select class="form-select" wire:change="switchRound($event.target.value)">
+                                <select class="form-select" wire:change="switchRound($event.target.value)" aria-label="Pilih babak">
                                     <option value="">Penyisihan / Semua</option>
                                     @foreach($rounds as $round)
                                         <option value="{{ $round['id'] }}" @selected((string) $activeRoundId === (string) $round['id'])>{{ $round['name'] }}{{ $round['isFinal'] ? ' (Final)' : '' }}</option>
@@ -54,7 +54,7 @@
                         @if(count($groups) > 0 && ! ($babakAktif['isFinal'] ?? false))
                             <div class="input-group" style="max-width: 240px;">
                                 <span class="input-group-text bg-warning-subtle text-warning"><i class="ti ti-users-group"></i></span>
-                                <select class="form-select" wire:change="switchGroup($event.target.value)">
+                                <select class="form-select" wire:change="switchGroup($event.target.value)" aria-label="Pilih grup">
                                     <option value="">Seluruh Tingkat</option>
                                     @foreach($groups as $group)
                                         <option value="{{ $group['id'] }}" @selected((string) $activeGroupId === (string) $group['id'])>{{ $group['name'] }}</option>
@@ -66,7 +66,7 @@
                     @error('activeGroupId') <div class="alert alert-danger py-2 fs-2 mt-3 mb-0 border-0 bg-danger-subtle text-danger">{{ $message }}</div> @enderror
                     @error('activeRoundId') <div class="alert alert-danger py-2 fs-2 mt-3 mb-0 border-0 bg-danger-subtle text-danger">{{ $message }}</div> @enderror
                     @if($babakAktif['isFinal'] ?? false)
-                        <div class="alert alert-success-subtle text-success py-2 fs-3 mt-3 mb-0 text-center">
+                        <div class="alert alert-success border-0 bg-success-subtle text-success py-2 fs-3 mt-3 mb-0 text-center">
                             <i class="ti ti-flag me-1"></i> Hasil undian <strong>babak final</strong>.
                         </div>
                     @endif
@@ -74,9 +74,9 @@
             @endif
 
             {{-- Results Table --}}
-            <div class="card mb-4">
+            <div class="card w-100 mb-4">
                 <div class="card-header bg-dark text-white">
-                    <h5 class="card-title fw-semibold mb-0">
+                    <h5 class="card-title fw-semibold mb-0 text-white">
                         <i class="ti ti-list-numbers text-warning me-2"></i> Urutan Tampil
                     </h5>
                 </div>
@@ -110,7 +110,7 @@
                                                 @if($reg->logo_sekolah)
                                                     <img src="{{ asset('storage/' . $reg->logo_sekolah) }}" class="rounded-circle border" width="40" height="40" style="object-fit:cover;" alt="">
                                                 @else
-                                                    <div class="bg-primary bg-opacity-25 rounded-circle d-flex align-items-center justify-content-center" style="width:40px;height:40px;">
+                                                    <div class="bg-primary-subtle rounded-circle d-flex align-items-center justify-content-center" style="width:40px;height:40px;">
                                                         <i class="ti ti-school text-primary"></i>
                                                     </div>
                                                 @endif

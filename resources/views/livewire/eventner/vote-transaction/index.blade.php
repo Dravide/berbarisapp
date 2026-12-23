@@ -53,7 +53,8 @@
                         <button type="button"
                                 class="btn btn-link text-info p-0 ms-1"
                                 wire:click="toggleRevenue"
-                                title="{{ $showRevenue ? 'Sembunyikan' : 'Lihat' }} nominal pendapatan">
+                                title="{{ $showRevenue ? 'Sembunyikan' : 'Lihat' }} nominal pendapatan"
+                                aria-label="{{ $showRevenue ? 'Sembunyikan' : 'Lihat' }} nominal pendapatan">
                             <i class="ti fs-4 {{ $showRevenue ? 'ti-eye-off' : 'ti-eye' }}"></i>
                         </button>
                     </div>
@@ -76,21 +77,21 @@
     </div>
 
     {{-- Filter Card --}}
-    <div class="card mb-4">
-        <div class="card-body">
+    <div class="card w-100 mb-4">
+        <div class="card-body p-4">
             <div class="row g-3">
                 {{-- Search Input --}}
                 <div class="col-md-4">
-                    <label class="form-label small fw-semibold text-muted">Cari</label>
+                    <label for="vtSearch" class="form-label fw-semibold small text-muted">Cari</label>
                     <div class="input-group">
                         <span class="input-group-text bg-transparent"><i class="ti ti-search text-muted"></i></span>
-                        <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Nama, email, ID transaksi...">
+                        <input type="text" id="vtSearch" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Nama, email, ID transaksi...">
                     </div>
                 </div>
                 {{-- Filter Status --}}
                 <div class="col-md-2">
-                    <label class="form-label small fw-semibold text-muted">Status</label>
-                    <select class="form-select" wire:model.live="filterStatus">
+                    <label for="vtStatus" class="form-label fw-semibold small text-muted">Status</label>
+                    <select id="vtStatus" class="form-select" wire:model.live="filterStatus">
                         <option value="">Semua Status</option>
                         <option value="PAID">PAID</option>
                         <option value="PENDING">PENDING</option>
@@ -100,26 +101,26 @@
                 </div>
                 {{-- Filter Kontingen --}}
                 <div class="col-md-2">
-                    <label class="form-label small fw-semibold text-muted">Kontingen / Sekolah</label>
-                    <select class="form-select" wire:model.live="filterRegistration">
+                    <label for="vtRegistration" class="form-label fw-semibold small text-muted">Kontingen / Sekolah</label>
+                    <select id="vtRegistration" class="form-select" wire:model.live="filterRegistration">
                         <option value="">Semua Kontingen</option>
                         @foreach($registrations as $reg)
-                            <option value="{{ $reg->id }}">{{ $reg->display_name }} — {{ $reg->competitionCategory?->full_name }}</option>
+                            <option value="{{ $reg->id }}">{{ $reg->display_name }} - {{ $reg->competitionCategory?->full_name }}</option>
                         @endforeach
                     </select>
                 </div>
                 {{-- Filter Rentang Tanggal --}}
                 <div class="col-md-3">
-                    <label class="form-label small fw-semibold text-muted">Rentang Tanggal (Dibuat)</label>
+                    <label for="vtDateFrom" class="form-label fw-semibold small text-muted">Rentang Tanggal (Dibuat)</label>
                     <div class="input-group">
-                        <input type="date" class="form-control" wire:model.live="dateFrom">
-                        <span class="input-group-text bg-light">-</span>
-                        <input type="date" class="form-control" wire:model.live="dateTo">
+                        <input type="date" id="vtDateFrom" class="form-control" wire:model.live="dateFrom" aria-label="Tanggal mulai">
+                        <span class="input-group-text bg-body-tertiary">-</span>
+                        <input type="date" id="vtDateTo" class="form-control" wire:model.live="dateTo" aria-label="Tanggal akhir">
                     </div>
                 </div>
                 {{-- Reset Button --}}
                 <div class="col-md-1 d-flex align-items-end">
-                    <button class="btn btn-outline-secondary w-100" wire:click="resetFilters" title="Reset Filter">
+                    <button type="button" class="btn btn-outline-secondary w-100" wire:click="resetFilters" title="Reset Filter" aria-label="Reset Filter">
                         <i class="ti ti-refresh"></i>
                     </button>
                 </div>
@@ -128,9 +129,9 @@
     </div>
 
     {{-- Daftar Transaksi --}}
-    <div class="card w-100">
-        <div class="card-header bg-light d-flex justify-content-between align-items-center">
-            <h5 class="mb-0 fw-semibold"><i class="ti ti-receipt me-2"></i>Daftar Transaksi</h5>
+    <div class="card w-100 mb-4">
+        <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h5 class="card-title mb-0 fw-semibold"><i class="ti ti-receipt me-2"></i>Daftar Transaksi</h5>
             <div class="d-flex flex-wrap gap-2">
                 <a href="{{ route('eventner.vote-transactions.csv', [
                     'search' => $search,
@@ -154,26 +155,26 @@
             </div>
         </div>
         @if($paidAuditSummary !== null)
-            <div class="p-3 border-bottom bg-light-subtle">
+            <div class="p-3 border-bottom bg-body-tertiary">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                     <div class="small fw-semibold">
                         Hasil Audit PAID vs AutoGoPay:
-                        <span class="badge bg-primary ms-1">Dicek: {{ $paidAuditSummary['checked'] }}</span>
-                        <span class="badge bg-success ms-1">Cocok (settlement): {{ $paidAuditSummary['matched'] }}</span>
-                        <span class="badge {{ $paidAuditSummary['anomalies'] > 0 ? 'bg-danger' : 'bg-secondary' }} ms-1">Perlu Perhatian: {{ $paidAuditSummary['anomalies'] }}</span>
+                        <span class="badge bg-primary-subtle text-primary ms-1">Dicek: {{ $paidAuditSummary['checked'] }}</span>
+                        <span class="badge bg-success-subtle text-success ms-1">Cocok (settlement): {{ $paidAuditSummary['matched'] }}</span>
+                        <span class="badge {{ $paidAuditSummary['anomalies'] > 0 ? 'bg-danger-subtle text-danger' : 'bg-secondary-subtle text-secondary' }} ms-1">Perlu Perhatian: {{ $paidAuditSummary['anomalies'] }}</span>
                     </div>
                     <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" wire:click="closePaidAudit">Tutup</button>
                 </div>
                 @if(!empty($paidAuditAnomalies))
                     <div class="table-responsive">
-                        <table class="table table-sm table-bordered bg-white mb-0 small">
+                        <table class="table table-sm table-bordered mb-0 small">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Voter</th>
-                                    <th class="text-end">Nominal</th>
-                                    <th>ID AutoGoPay</th>
-                                    <th>Status di AutoGoPay</th>
-                                    <th class="text-end">Aksi</th>
+                                    <th><h6 class="fw-semibold mb-0 small">Voter</h6></th>
+                                    <th class="text-end"><h6 class="fw-semibold mb-0 small">Nominal</h6></th>
+                                    <th><h6 class="fw-semibold mb-0 small">ID AutoGoPay</h6></th>
+                                    <th><h6 class="fw-semibold mb-0 small">Status di AutoGoPay</h6></th>
+                                    <th class="text-end"><h6 class="fw-semibold mb-0 small">Aksi</h6></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -244,18 +245,18 @@
                                     @endif
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge bg-success text-white fw-semibold px-3 py-1 fs-3 rounded-pill">
+                                    <span class="badge bg-success-subtle text-success fw-semibold px-3 py-1 fs-3 rounded-pill">
                                         {{ number_format($v->votes_earned) }} Vote
                                     </span>
                                 </td>
-                                <td class="text-end fw-semibold text-dark">
+                                <td class="text-end fw-semibold text-body">
                                     Rp {{ number_format($v->amount, 0, ',', '.') }}
                                 </td>
                                 <td>
                                     @if($v->autogopay_transaction_id)
                                         <div class="d-flex align-items-center gap-1">
-                                            <code class="text-primary fw-semibold fs-2 bg-light px-2 py-1 rounded" id="tx-{{ $v->id }}">{{ $v->autogopay_transaction_id }}</code>
-                                            <button type="button" class="btn p-0 text-muted" onclick="navigator.clipboard.writeText('{{ $v->autogopay_transaction_id }}'); alert('ID Transaksi berhasil disalin!');" title="Salin ID Transaksi">
+                                            <code class="text-primary fw-semibold fs-2 bg-body-tertiary px-2 py-1 rounded" id="tx-{{ $v->id }}">{{ $v->autogopay_transaction_id }}</code>
+                                            <button type="button" class="btn btn-sm p-0 text-muted" onclick="navigator.clipboard.writeText('{{ $v->autogopay_transaction_id }}'); alert('ID Transaksi berhasil disalin!');" title="Salin ID Transaksi" aria-label="Salin ID Transaksi">
                                                 <i class="ti ti-copy fs-4"></i>
                                             </button>
                                         </div>
@@ -268,11 +269,11 @@
                                         @if($v->status === 'PAID')
                                             <div class="d-flex align-items-center gap-1">
                                                 <span class="badge bg-success-subtle text-success py-0 px-2" style="font-size: 0.7rem;">Bayar</span>
-                                                <span class="text-dark fw-semibold fs-3">{{ $v->paid_at ? $v->paid_at->translatedFormat('d M Y H:i:s') : '-' }} WIB</span>
+                                                <span class="text-body fw-semibold fs-3">{{ $v->paid_at ? $v->paid_at->translatedFormat('d M Y H:i:s') : '-' }} WIB</span>
                                             </div>
                                         @endif
                                         <div class="d-flex align-items-center gap-1 mt-1">
-                                            <span class="badge bg-light text-muted py-0 px-2" style="font-size: 0.7rem;">Dibuat</span>
+                                            <span class="badge bg-body-tertiary text-muted py-0 px-2" style="font-size: 0.7rem;">Dibuat</span>
                                             <span class="text-muted fs-2">{{ $v->created_at ? $v->created_at->translatedFormat('d M Y H:i:s') : '-' }} WIB</span>
                                         </div>
                                         @if($v->paid_at && $v->created_at && $v->status === 'PAID')
@@ -288,13 +289,13 @@
                                 </td>
                                 <td class="text-center">
                                     @if($v->status === 'PAID')
-                                        <span class="badge bg-success rounded-pill fw-semibold">{{ $v->status }}</span>
+                                        <span class="badge bg-success-subtle text-success rounded-pill fw-semibold">{{ $v->status }}</span>
                                     @elseif($v->status === 'PENDING')
-                                        <span class="badge bg-warning text-dark rounded-pill fw-semibold">{{ $v->status }}</span>
+                                        <span class="badge bg-warning-subtle text-warning rounded-pill fw-semibold">{{ $v->status }}</span>
                                     @elseif($v->status === 'EXPIRED')
-                                        <span class="badge bg-light text-muted rounded-pill fw-semibold border">{{ $v->status }}</span>
+                                        <span class="badge bg-secondary-subtle text-secondary rounded-pill fw-semibold">{{ $v->status }}</span>
                                     @else
-                                        <span class="badge bg-danger rounded-pill fw-semibold">{{ $v->status }}</span>
+                                        <span class="badge bg-danger-subtle text-danger rounded-pill fw-semibold">{{ $v->status }}</span>
                                     @endif
                                 </td>
                                 <td class="text-center">
@@ -325,7 +326,7 @@
             </div>
         </div>
         @if($transactions->hasPages())
-            <div class="card-footer bg-light">
+            <div class="card-footer bg-transparent border-top">
                 {{ $transactions->links() }}
             </div>
         @endif

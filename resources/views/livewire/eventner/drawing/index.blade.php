@@ -27,17 +27,23 @@
         <div class="card-header bg-primary text-white">
             <h5 class="mb-0 text-white fw-semibold"><i class="ti ti-lock me-1"></i> Kode Proteksi Pengundian</h5>
         </div>
-        <div class="card-body">
+        <div class="card-body p-4">
             <form wire:submit="saveDrawingCode">
-                <div class="row align-items-end">
+                <div class="row align-items-end g-3">
                     <div class="col-md-6">
-                        <label class="form-label fw-semibold">Kode Proteksi Halaman Spin Pengundian</label>
-                        <input type="text" class="form-control" wire:model="drawing_code" placeholder="Misal: 123456">
+                        <label for="drawing_code" class="form-label fw-semibold">Kode Proteksi Halaman Spin Pengundian</label>
+                        <input type="text" id="drawing_code" class="form-control @error('drawing_code') is-invalid @enderror" wire:model="drawing_code" placeholder="Misal: 123456">
+                        @error('drawing_code') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         <small class="form-text text-muted">Kosongkan jika tidak ingin diproteksi kode.</small>
                     </div>
-                    <div class="col-md-6">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="ti ti-device-floppy me-1"></i> Simpan
+                    <div class="col-md-6 pb-md-4">
+                        <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="saveDrawingCode">
+                            <span wire:loading.remove wire:target="saveDrawingCode">
+                                <i class="ti ti-device-floppy me-1"></i> Simpan
+                            </span>
+                            <span wire:loading wire:target="saveDrawingCode">
+                                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...
+                            </span>
                         </button>
                     </div>
                 </div>
@@ -49,9 +55,9 @@
     <div class="mb-4 d-flex gap-2 flex-wrap" style="max-width: 700px;">
         <div class="input-group" style="max-width: 380px;">
             <span class="input-group-text bg-primary text-white"><i class="ti ti-category"></i></span>
-            <select class="form-select" wire:model.live="activeTab">
+            <select class="form-select" wire:model.live="activeTab" aria-label="Pilih kategori lomba">
                 @foreach($categories as $cat)
-                    @php $tabLabel = !empty($cat['parent']) ? $cat['parent']['name'] . ' — ' . $cat['name'] : $cat['name']; @endphp
+                    @php $tabLabel = !empty($cat['parent']) ? $cat['parent']['name'] . ' - ' . $cat['name'] : $cat['name']; @endphp
                     <option value="{{ $cat['id'] }}">{{ $tabLabel }}</option>
                 @endforeach
             </select>
@@ -59,7 +65,7 @@
         @if($this->rounds->isNotEmpty())
             <div class="input-group" style="max-width: 240px;">
                 <span class="input-group-text bg-success-subtle text-success"><i class="ti ti-flag"></i></span>
-                <select class="form-select" wire:change="switchRound($event.target.value)">
+                <select class="form-select" wire:change="switchRound($event.target.value)" aria-label="Pilih babak">
                     <option value="">Penyisihan / Semua</option>
                     @foreach($this->rounds as $round)
                         <option value="{{ $round->id }}" @selected((string) $activeRoundId === (string) $round->id)>{{ $round->name }}{{ $round->isFinal() ? ' (Final)' : '' }}</option>
@@ -70,7 +76,7 @@
         @if($this->groups->isNotEmpty())
             <div class="input-group" style="max-width: 240px;">
                 <span class="input-group-text bg-warning-subtle text-warning"><i class="ti ti-users-group"></i></span>
-                <select class="form-select" wire:change="switchGroup($event.target.value)" @disabled($this->rounds->firstWhere('id', (int) $activeRoundId)?->isFinal())>
+                <select class="form-select" wire:change="switchGroup($event.target.value)" @disabled($this->rounds->firstWhere('id', (int) $activeRoundId)?->isFinal()) aria-label="Pilih grup">
                     <option value="">Seluruh Tingkat</option>
                     @foreach($this->groups as $group)
                         <option value="{{ $group->id }}" @selected((string) $activeGroupId === (string) $group->id)>{{ $group->name }}</option>
@@ -82,7 +88,7 @@
     @error('activeGroupId') <div class="alert alert-danger py-2 fs-2 border-0 bg-danger-subtle text-danger">{{ $message }}</div> @enderror
     @error('activeRoundId') <div class="alert alert-danger py-2 fs-2 border-0 bg-danger-subtle text-danger">{{ $message }}</div> @enderror
     @if($this->rounds->firstWhere('id', (int) $activeRoundId)?->isFinal())
-        <div class="alert alert-success-subtle text-success py-2 fs-2">
+        <div class="alert alert-success border-0 bg-success-subtle text-success py-2 fs-2">
             <i class="ti ti-flag me-1"></i> Mengundi <strong>babak final</strong>: satu pool se-tingkat, grup asal tidak berlaku. Nomor final tidak diambil dari nomor undian grup.
         </div>
     @endif
@@ -90,8 +96,8 @@
     <div class="row">
         {{-- Results Table --}}
         <div class="col-lg-8">
-            <div class="card">
-                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <div class="card w-100 mb-4">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <h5 class="card-title fw-semibold mb-0 text-white">
                         <i class="ti ti-list-numbers me-2"></i> Hasil Undian
                     </h5>
@@ -104,7 +110,7 @@
                         <a href="{{ event_url($eventner, 'drawing.spin') }}" target="_blank" class="btn btn-sm btn-light">
                             <i class="ti ti-arrows-shuffle me-1"></i> Layar Spin
                         </a>
-                        <button class="btn btn-sm btn-outline-danger" wire:click="resetDrawing" wire:confirm="Yakin reset semua hasil undian kategori ini?">
+                        <button class="btn btn-sm btn-danger" wire:click="resetDrawing" wire:confirm="Yakin reset semua hasil undian kategori ini?">
                             <i class="ti ti-refresh me-1"></i> Reset
                         </button>
                     </div>
@@ -134,7 +140,7 @@
                                         <tr>
                                             <td class="ps-4">
                                                 {{-- Di babak final nomor undiannya hidup di baris babak, bukan di kolom registrasi. --}}
-                                                <span class="badge bg-primary px-3 py-2 fs-3">{{ $nomorBabak ? ($nomorBabak[$reg->id] ?? '—') : $reg->urutan_tampil }}</span>
+                                                <span class="badge bg-primary-subtle text-primary px-3 py-2 fs-3">{{ $nomorBabak ? ($nomorBabak[$reg->id] ?? '-') : $reg->urutan_tampil }}</span>
                                             </td>
                                             <td>
                                                 <h6 class="fw-semibold mb-0">{{ $reg->display_name }}</h6>
@@ -143,7 +149,7 @@
                                                 <span class="text-muted">{{ $reg->npsn }}</span>
                                             </td>
                                             <td class="text-center">
-                                                <button class="btn btn-sm btn-outline-danger p-1" wire:click="removeDrawing({{ $reg->id }})" title="Hapus urutan">
+                                                <button class="btn btn-sm btn-outline-danger p-1" wire:click="removeDrawing({{ $reg->id }})" title="Hapus urutan" aria-label="Hapus urutan">
                                                     <i class="ti ti-x"></i>
                                                 </button>
                                             </td>
@@ -165,35 +171,41 @@
 
         {{-- Manual Input --}}
         <div class="col-lg-4">
-            <div class="card">
-                <div class="card-header bg-white">
-                    <h5 class="card-title fw-semibold mb-0">
-                        <i class="ti ti-edit me-2"></i> Input Manual
-                    </h5>
-                </div>
-                <div class="card-body">
+            <div class="card w-100 mb-4">
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <h5 class="card-title fw-semibold mb-1">
+                            <i class="ti ti-edit me-1"></i> Input Manual
+                        </h5>
+                        <p class="text-muted small mb-0">Tetapkan nomor urut tampil secara langsung.</p>
+                    </div>
                     @if($undrawnParticipants->count() > 0)
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Peserta</label>
-                            <select wire:model="manualRegistrationId" class="form-select form-select-sm">
+                            <label for="manualRegistrationId" class="form-label fw-semibold">Peserta</label>
+                            <select id="manualRegistrationId" wire:model="manualRegistrationId" class="form-select form-select-sm @error('manualRegistrationId') is-invalid @enderror">
                                 <option value="">-- Cari Peserta --</option>
                                 @foreach($undrawnParticipants as $p)
                                     <option value="{{ $p->id }}">{{ $p->display_name }} ({{ $p->npsn }})</option>
                                 @endforeach
                             </select>
                             @error('manualRegistrationId')
-                                <span class="text-danger fs-2">{{ $message }}</span>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Nomor Urut</label>
-                            <input type="number" class="form-control form-control-sm" wire:model="manualUrutan" min="1" placeholder="Contoh: 1">
+                            <label for="manualUrutan" class="form-label fw-semibold">Nomor Urut</label>
+                            <input type="number" id="manualUrutan" class="form-control form-control-sm @error('manualUrutan') is-invalid @enderror" wire:model="manualUrutan" min="1" placeholder="Contoh: 1">
                             @error('manualUrutan')
-                                <span class="text-danger fs-2">{{ $message }}</span>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                        <button class="btn btn-primary w-100 btn-sm" wire:click="assignManual">
-                            <i class="ti ti-check me-1"></i> Simpan
+                        <button type="button" class="btn btn-primary w-100 btn-sm" wire:click="assignManual" wire:loading.attr="disabled" wire:target="assignManual">
+                            <span wire:loading.remove wire:target="assignManual">
+                                <i class="ti ti-check me-1"></i> Simpan
+                            </span>
+                            <span wire:loading wire:target="assignManual">
+                                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...
+                            </span>
                         </button>
                     @else
                         <div class="text-center py-3">
@@ -205,11 +217,12 @@
             </div>
 
             {{-- Quick Actions --}}
-            <div class="card">
-                <div class="card-header bg-white">
-                    <h5 class="card-title fw-semibold mb-0">
-                        <i class="ti ti-external-link me-2"></i> Tautan Cepat
+            <div class="card w-100 mb-4">
+                <div class="card-body p-4 pb-2">
+                    <h5 class="card-title fw-semibold mb-1">
+                        <i class="ti ti-external-link me-1"></i> Tautan Cepat
                     </h5>
+                    <p class="text-muted small mb-0">Akses halaman publik pengundian dan daftar peserta.</p>
                 </div>
                 <div class="list-group list-group-flush">
                     <a href="{{ event_url($eventner, 'drawing.spin') }}" target="_blank" class="list-group-item list-group-item-action d-flex align-items-center bg-primary-subtle">

@@ -27,12 +27,13 @@
     {{-- Magic Links DP 1 & DP 2 --}}
     <div class="row g-3 mb-4">
         <div class="col-md-6">
-            <div class="card h-100 border">
-                <div class="card-body p-3">
-                    <div class="fw-semibold text-primary mb-1" style="font-size: 13px;">
+            <div class="card w-100 h-100 mb-0">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-semibold text-primary mb-1">
                         <i class="ti ti-camera me-1"></i> Magic Link Petugas DP 1 (Foto Pasukan)
-                    </div>
-                    <code class="d-block text-truncate small mb-2">{{ $dp1Url }}</code>
+                    </h5>
+                    <p class="text-muted small mb-2">Bagikan tautan ini kepada petugas pos dokumentasi pasukan.</p>
+                    <code class="d-block text-truncate small mb-3">{{ $dp1Url }}</code>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-sm btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ $dp1Url }}'); this.innerHTML='<i class=\'ti ti-check me-1\'></i>Tersalin!'">
                             <i class="ti ti-copy me-1"></i> Salin Link DP 1
@@ -45,12 +46,13 @@
             </div>
         </div>
         <div class="col-md-6">
-            <div class="card h-100 border">
-                <div class="card-body p-3">
-                    <div class="fw-semibold text-success mb-1" style="font-size: 13px;">
+            <div class="card w-100 h-100 mb-0">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-semibold text-success mb-1">
                         <i class="ti ti-user-check me-1"></i> Magic Link Petugas DP 2 (Absen Siswa)
-                    </div>
-                    <code class="d-block text-truncate small mb-2">{{ $dp2Url }}</code>
+                    </h5>
+                    <p class="text-muted small mb-2">Bagikan tautan ini kepada petugas absensi wajah siswa.</p>
+                    <code class="d-block text-truncate small mb-3">{{ $dp2Url }}</code>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-sm btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ $dp2Url }}'); this.innerHTML='<i class=\'ti ti-check me-1\'></i>Tersalin!'">
                             <i class="ti ti-copy me-1"></i> Salin Link DP 2
@@ -65,26 +67,33 @@
     </div>
 
     {{-- Filter & Rekap Tabel --}}
-    <div class="card" wire:poll.8s>
-        <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <select wire:model.live="activeCategoryId" class="form-select form-select-sm" style="max-width: 280px;">
-                <option value="">Semua Kategori</option>
-                @foreach($categories as $cat)
-                    <option value="{{ $cat->id }}">{{ $cat->parent ? $cat->parent->name . ' — ' : '' }}{{ $cat->name }}</option>
-                @endforeach
-            </select>
-            <input type="text" wire:model.live.debounce.250ms="search" class="form-control form-control-sm" placeholder="Cari sekolah / urutan..." style="max-width: 240px;">
-        </div>
-        <div class="card-body p-0">
+    <div class="card w-100 mb-4" wire:poll.8s>
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <h5 class="card-title fw-semibold mb-1">Rekap Absensi &amp; Foto Pos DP</h5>
+                    <p class="text-muted small mb-0">Data diperbarui otomatis setiap 8 detik.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <select wire:model.live="activeCategoryId" class="form-select form-select-sm" style="max-width: 280px;" aria-label="Filter kategori">
+                        <option value="">Semua Kategori</option>
+                        @foreach($categories as $cat)
+                            <option value="{{ $cat->id }}">{{ $cat->parent ? $cat->parent->name . ' - ' : '' }}{{ $cat->name }}</option>
+                        @endforeach
+                    </select>
+                    <input type="text" wire:model.live.debounce.250ms="search" class="form-control form-control-sm" placeholder="Cari sekolah / urutan..." style="max-width: 240px;" aria-label="Cari sekolah atau urutan">
+                </div>
+            </div>
+
             <div class="table-responsive">
                 <table class="table align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th class="ps-4" width="70px">Urut</th>
-                            <th>Sekolah / Pasukan</th>
-                            <th>DP 1 (Foto Pasukan)</th>
-                            <th>DP 2 (Absen Siswa)</th>
-                            <th>Catatan</th>
+                            <th class="border-bottom-0" width="70px"><h6 class="fw-semibold mb-0">Urut</h6></th>
+                            <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Sekolah / Pasukan</h6></th>
+                            <th class="border-bottom-0"><h6 class="fw-semibold mb-0">DP 1 (Foto Pasukan)</h6></th>
+                            <th class="border-bottom-0"><h6 class="fw-semibold mb-0">DP 2 (Absen Siswa)</h6></th>
+                            <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Catatan</h6></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -95,8 +104,8 @@
                                 $total = $reg->participants->count() + 1;
                             @endphp
                             <tr wire:key="dp-row-{{ $reg->id }}">
-                                <td class="ps-4 font-monospace fw-semibold">
-                                    {{ $reg->urutan_tampil ? '#' . str_pad($reg->urutan_tampil, 2, '0', STR_PAD_LEFT) : '—' }}
+                                <td class="font-monospace fw-semibold">
+                                    {{ $reg->urutan_tampil ? '#' . str_pad($reg->urutan_tampil, 2, '0', STR_PAD_LEFT) : '-' }}
                                 </td>
                                 <td>
                                     <div class="fw-semibold">{{ $reg->display_name }}</div>
@@ -105,33 +114,37 @@
                                 <td>
                                     @if($reg->dp1_at && $reg->dp1_photo_path)
                                         <button type="button"
-                                                wire:click="openPhoto('{{ asset('storage/' . $reg->dp1_photo_path) }}', 'DP 1 — {{ addslashes($reg->display_name) }}')"
+                                                wire:click="openPhoto('{{ asset('storage/' . $reg->dp1_photo_path) }}', 'DP 1 - {{ addslashes($reg->display_name) }}')"
                                                 class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-2 py-1 px-2">
                                             <img src="{{ asset('storage/' . $reg->dp1_photo_path) }}" class="rounded" style="width: 28px; height: 28px; object-fit: cover;" alt="">
                                             <span>Lihat Foto ({{ $reg->dp1_at->format('H:i') }})</span>
                                         </button>
                                     @else
-                                        <span class="badge bg-light text-muted border">Belum DP 1</span>
+                                        <span class="badge bg-secondary-subtle text-secondary">Belum DP 1</span>
                                     @endif
                                 </td>
                                 <td>
                                     @if($reg->dp2_at)
                                         <span class="badge bg-success-subtle text-success fw-semibold">
-                                            ✓ {{ $hadir }}/{{ $total }} Hadir @if($cad > 0)({{ $cad }} Cad)@endif · {{ $reg->dp2_at->format('H:i') }}
+                                            <i class="ti ti-check me-1"></i>{{ $hadir }}/{{ $total }} Hadir @if($cad > 0)({{ $cad }} Cad)@endif &middot; {{ $reg->dp2_at->format('H:i') }}
                                         </span>
                                     @else
-                                        <span class="badge bg-light text-muted border">Menunggu DP 2</span>
+                                        <span class="badge bg-secondary-subtle text-secondary">Menunggu DP 2</span>
                                     @endif
                                 </td>
                                 <td class="small text-muted">
                                     @if($reg->dp1_notes)<div><strong>DP1:</strong> {{ $reg->dp1_notes }}</div>@endif
                                     @if($reg->dp2_notes)<div><strong>DP2:</strong> {{ $reg->dp2_notes }}</div>@endif
-                                    @if(!$reg->dp1_notes && !$reg->dp2_notes)—@endif
+                                    @if(!$reg->dp1_notes && !$reg->dp2_notes)-@endif
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="text-center py-4 text-muted">Belum ada peserta.</td>
+                                <td colspan="5" class="text-center py-5">
+                                    <i class="ti ti-camera-off fs-10 text-muted d-block mb-3"></i>
+                                    <h5 class="fw-semibold text-muted">Belum Ada Data Peserta</h5>
+                                    <p class="text-muted mb-0">Data dokumentasi DP 1 dan absensi DP 2 akan tampil di sini.</p>
+                                </td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -145,10 +158,10 @@
             <div class="modal-dialog modal-dialog-centered modal-lg" wire:click.stop>
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">{{ $previewPhotoTitle }}</h5>
-                        <button type="button" class="btn-close" wire:click="closePhoto"></button>
+                        <h5 class="modal-title fw-semibold">{{ $previewPhotoTitle }}</h5>
+                        <button type="button" class="btn-close" wire:click="closePhoto" aria-label="Tutup"></button>
                     </div>
-                    <div class="modal-body text-center bg-light">
+                    <div class="modal-body text-center bg-body-tertiary">
                         <img src="{{ $previewPhotoUrl }}" class="img-fluid rounded" style="max-height: 70vh;" alt="">
                     </div>
                 </div>

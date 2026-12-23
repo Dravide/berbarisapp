@@ -7,7 +7,7 @@
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item"><a class="text-muted text-decoration-none" href="{{ route('dashboard') }}">Home</a></li>
-                            <li class="breadcrumb-item" aria-current="page">Peserta</li>
+                            <li class="breadcrumb-item active" aria-current="page">Peserta</li>
                         </ol>
                     </nav>
                 </div>
@@ -21,64 +21,67 @@
     {{-- ===== SUMMARY STATS CARDS ===== --}}
     <div class="row g-3 mb-4">
         <div class="col-lg-3 col-sm-6">
-            <div class="card border-start border-primary border-3 shadow-none">
-                <div class="card-body px-3 py-3 d-flex align-items-center gap-3">
-                    <span class="rounded-2 d-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary" style="width:44px;height:44px;">
+            <div class="card w-100 mb-0">
+                <div class="card-body p-3 d-flex align-items-center gap-3">
+                    <span class="rounded-2 d-flex align-items-center justify-content-center bg-primary-subtle text-primary" style="width:44px;height:44px;">
                         <i class="ti ti-school fs-6"></i>
                     </span>
                     <div>
                         <h5 class="mb-0 fw-semibold fs-5">{{ $summary['total_registrations'] }}</h5>
-                        <span class="text-muted" style="font-size:12px;">Total Kontingen</span>
+                        <span class="text-muted small">Total Kontingen</span>
                     </div>
                 </div>
             </div>
         </div>
         <div class="col-lg-3 col-sm-6">
-            <div class="card border-start border-info border-3 shadow-none">
-                <div class="card-body px-3 py-3 d-flex align-items-center gap-3">
-                    <span class="rounded-2 d-flex align-items-center justify-content-center bg-info bg-opacity-10 text-info" style="width:44px;height:44px;">
+            <div class="card w-100 mb-0">
+                <div class="card-body p-3 d-flex align-items-center gap-3">
+                    <span class="rounded-2 d-flex align-items-center justify-content-center bg-info-subtle text-info" style="width:44px;height:44px;">
                         <i class="ti ti-users fs-6"></i>
                     </span>
                     <div>
                         <h5 class="mb-0 fw-semibold fs-5">{{ $summary['total_anggota'] }}</h5>
-                        <span class="text-muted" style="font-size:12px;">Total Anggota</span>
+                        <span class="text-muted small">Total Anggota</span>
                     </div>
                 </div>
             </div>
         </div>
         <div class="col-lg-3 col-sm-6">
-            <div class="card border-start border-warning border-3 shadow-none">
-                <div class="card-body px-3 py-3 d-flex align-items-center gap-3">
-                    <span class="rounded-2 d-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning" style="width:44px;height:44px;">
+            <div class="card w-100 mb-0">
+                <div class="card-body p-3 d-flex align-items-center gap-3">
+                    <span class="rounded-2 d-flex align-items-center justify-content-center bg-warning-subtle text-warning" style="width:44px;height:44px;">
                         <i class="ti ti-clock fs-6"></i>
                     </span>
                     <div>
                         <h5 class="mb-0 fw-semibold fs-5">{{ $summary['booking'] }}</h5>
-                        <span class="text-muted" style="font-size:12px;">Booking</span>
+                        <span class="text-muted small">Booking</span>
                     </div>
                 </div>
             </div>
         </div>
         <div class="col-lg-3 col-sm-6">
-            <div class="card border-start border-success border-3 shadow-none">
-                <div class="card-body px-3 py-3 d-flex align-items-center gap-3">
-                    <span class="rounded-2 d-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success" style="width:44px;height:44px;">
+            <div class="card w-100 mb-0">
+                <div class="card-body p-3 d-flex align-items-center gap-3">
+                    <span class="rounded-2 d-flex align-items-center justify-content-center bg-success-subtle text-success" style="width:44px;height:44px;">
                         <i class="ti ti-circle-check fs-6"></i>
                     </span>
                     <div>
                         <h5 class="mb-0 fw-semibold fs-5">{{ $summary['verified'] }}</h5>
-                        <span class="text-muted" style="font-size:12px;">Terverifikasi</span>
+                        <span class="text-muted small">Terverifikasi</span>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="card">
+    <div class="card w-100 mb-4">
         <div class="card-body p-4">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h5 class="card-title fw-semibold mb-0">Kelola Sekolah Pendaftar</h5>
-                <div class="d-flex align-items-center gap-2">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <h5 class="card-title fw-semibold mb-1">Kelola Sekolah Pendaftar</h5>
+                    <p class="text-muted small mb-0">Pantau kontingen, verifikasi berkas, dan kelola pembagian grup peserta.</p>
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
                     <livewire:eventner.participant.import :activeTab="$activeTab" />
                     @if($this->groups->isNotEmpty())
                         <button wire:click="openGroupModal" class="btn btn-outline-primary d-flex align-items-center gap-2"
@@ -96,9 +99,9 @@
             <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
                 <div class="input-group" style="max-width: 380px;">
                     <span class="input-group-text bg-primary text-white"><i class="ti ti-category"></i></span>
-                    <select class="form-select" wire:model.live="activeTab">
+                    <select class="form-select" wire:model.live="activeTab" aria-label="Pilih kategori lomba">
                         @forelse ($categories as $category)
-                            @php $tabLabel = !empty($category['parent']) ? $category['parent']['name'] . ' — ' . $category['name'] : $category['name']; @endphp
+                            @php $tabLabel = !empty($category['parent']) ? $category['parent']['name'] . ' - ' . $category['name'] : $category['name']; @endphp
                             <option value="{{ $category['id'] }}">{{ $tabLabel }}</option>
                         @empty
                             <option value="">Belum ada Kategori Lomba</option>
@@ -108,16 +111,16 @@
                 <div class="d-flex gap-2 align-items-center flex-wrap">
                     <div class="input-group" style="width: 260px;">
                         <span class="input-group-text"><i class="ti ti-search"></i></span>
-                        <input type="text" class="form-control" placeholder="Cari sekolah / NPSN / pelatih..." wire:model.live.debounce.300ms="search">
+                        <input type="text" class="form-control" placeholder="Cari sekolah / NPSN / pelatih..." wire:model.live.debounce.300ms="search" aria-label="Cari sekolah, NPSN, atau pelatih">
                         @if($search !== '')
-                            <button class="btn btn-outline-secondary" type="button" wire:click="$set('search', '')" title="Hapus pencarian">
+                            <button class="btn btn-outline-secondary" type="button" wire:click="$set('search', '')" title="Hapus pencarian" aria-label="Hapus pencarian">
                                 <i class="ti ti-x"></i>
                             </button>
                         @endif
                     </div>
                     <div class="input-group" style="width: 210px;">
-                        <span class="input-group-text bg-warning text-white"><i class="ti ti-filter"></i></span>
-                        <select class="form-select" wire:model.live="statusFilter" title="Filter status">
+                        <span class="input-group-text bg-warning-subtle text-warning"><i class="ti ti-filter"></i></span>
+                        <select class="form-select" wire:model.live="statusFilter" title="Filter status" aria-label="Filter status">
                             <option value="all">Semua Status</option>
                             <option value="draft">Draft (Belum Final)</option>
                             <option value="finalized">Finalized</option>
@@ -127,13 +130,13 @@
                             <option value="ditolak">Ditolak</option>
                         </select>
                     </div>
-                    <a href="{{ route('eventner.participants.qr-batch', ['category_id' => $activeTab]) }}" target="_blank" class="btn btn-sm btn-outline-dark d-flex align-items-center gap-1" title="Cetak QR Semua Peserta">
+                    <a href="{{ route('eventner.participants.qr-batch', ['category_id' => $activeTab]) }}" target="_blank" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1" title="Cetak QR Semua Peserta">
                         <i class="ti ti-qrcode fs-4"></i> QR
                     </a>
                     {{-- Daftar ulang: satu halaman per kategori lomba, berisi kolom
                          tanda tangan untuk diisi tangan di meja panitia. --}}
                     <div class="dropdown">
-                        <button type="button" class="btn btn-sm btn-outline-dark dropdown-toggle d-flex align-items-center gap-1"
+                        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex align-items-center gap-1"
                                 data-bs-toggle="dropdown" aria-expanded="false" title="Unduh Format Daftar Ulang Peserta">
                             <i class="ti ti-clipboard-check fs-4"></i> Daftar Ulang
                         </button>
@@ -160,7 +163,7 @@
                          pendaftar. Tidak ikut tab aktif — sekolah yang mendaftar
                          di kategori lain jangan hilang dari rekap. --}}
                     <div class="dropdown">
-                        <button type="button" class="btn btn-sm btn-outline-dark dropdown-toggle d-flex align-items-center gap-1"
+                        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex align-items-center gap-1"
                                 data-bs-toggle="dropdown" aria-expanded="false" title="Unduh Data Sekolah & Kartu Magic Link">
                             <i class="ti ti-building-community fs-4"></i> Data Sekolah
                         </button>
@@ -183,7 +186,7 @@
                             </li>
                         </ul>
                     </div>
-                    <span class="badge bg-light text-dark d-flex align-items-center px-3">{{ $registrations->count() }} peserta</span>
+                    <span class="badge bg-secondary-subtle text-secondary d-flex align-items-center px-3 py-2">{{ $registrations->count() }} peserta</span>
                 </div>
             </div>
 
@@ -193,7 +196,7 @@
                     @if($registrations->count() > 0)
                     <div class="table-responsive">
                         <table class="table text-nowrap align-middle mb-0">
-                            <thead class="table-light text-dark fs-4">
+                            <thead class="table-light">
                                 <tr>
                                     <th class="border-bottom-0"><h6 class="fw-semibold mb-0">#</h6></th>
                                     <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Sekolah</h6></th>
@@ -211,43 +214,43 @@
                                             <h6 class="fw-semibold mb-1 {{ !$reg->is_active ? 'text-muted text-decoration-line-through' : '' }}">
                                                 {{ $reg->display_name }}
                                                 @if(!$reg->is_active)
-                                                    <span class="badge bg-dark text-white ms-1" style="font-size: 10px;">Nonaktif</span>
+                                                    <span class="badge bg-secondary-subtle text-secondary ms-1" style="font-size: 10px;">Nonaktif</span>
                                                 @endif
                                             </h6>
                                             <span class="fw-normal text-muted">NPSN: {{ $reg->npsn }}</span>
                                         </td>
                                         <td>
                                             <p class="mb-0 fw-normal">{{ $reg->nama_pelatih }}</p>
-                                            <span class="badge bg-light-success text-success mt-1"><i class="ti ti-phone"></i> {{ $reg->no_hp }}</span>
+                                            <span class="badge bg-success-subtle text-success mt-1"><i class="ti ti-phone"></i> {{ $reg->no_hp }}</span>
                                         </td>
                                         <td>
                                             @if($reg->status_berkas === 'booking')
-                                                <span class="badge bg-secondary-subtle text-secondary rounded-3 fw-semibold"><i class="ti ti-clock me-1"></i>Booking</span>
+                                                <span class="badge bg-secondary-subtle text-secondary fw-semibold"><i class="ti ti-clock me-1"></i>Booking</span>
                                             @elseif($reg->status_berkas === 'confirmed' || $reg->status_berkas === 'Menunggu')
-                                                <span class="badge bg-warning rounded-3 fw-semibold">Menunggu Verifikasi</span>
+                                                <span class="badge bg-warning-subtle text-warning fw-semibold">Menunggu Verifikasi</span>
                                             @elseif($reg->status_berkas === 'Terverifikasi')
                                                 @if($reg->verification_method === 'hardcopy')
-                                                    <span class="badge bg-success rounded-3 fw-semibold" title="Diverifikasi via berkas fisik di meja panitia"><i class="ti ti-file-check me-1"></i>Terverifikasi (Hardcopy)</span>
+                                                    <span class="badge bg-success-subtle text-success fw-semibold" title="Diverifikasi via berkas fisik di meja panitia"><i class="ti ti-file-check me-1"></i>Terverifikasi (Hardcopy)</span>
                                                 @else
-                                                    <span class="badge bg-success rounded-3 fw-semibold">Terverifikasi</span>
+                                                    <span class="badge bg-success-subtle text-success fw-semibold">Terverifikasi</span>
                                                 @endif
                                             @elseif($reg->status_berkas === 'dibatalkan')
-                                                <span class="badge bg-dark rounded-3 fw-semibold">Dibatalkan</span>
+                                                <span class="badge bg-secondary-subtle text-secondary fw-semibold">Dibatalkan</span>
                                             @elseif($reg->status_berkas === 'Ditolak')
-                                                <span class="badge bg-danger rounded-3 fw-semibold">Ditolak</span>
+                                                <span class="badge bg-danger-subtle text-danger fw-semibold">Ditolak</span>
                                             @else
-                                                <span class="badge bg-light text-muted rounded-3 fw-semibold">{{ $reg->status_berkas }}</span>
+                                                <span class="badge bg-secondary-subtle text-secondary fw-semibold">{{ $reg->status_berkas }}</span>
                                             @endif
                                         </td>
                                         <td>
                                             <div class="d-flex flex-column gap-1">
-                                                <span class="badge bg-light-info text-info">
+                                                <span class="badge bg-info-subtle text-info">
                                                     {{ $reg->danton_nama ? '1 Danton' : '0 Danton' }} + {{ $reg->participants->count() }} Anggota
                                                 </span>
                                                 @if($reg->is_finalized)
-                                                    <span class="badge bg-info text-white"><i class="ti ti-lock"></i> Finalized</span>
+                                                    <span class="badge bg-primary-subtle text-primary"><i class="ti ti-lock"></i> Finalized</span>
                                                 @else
-                                                    <span class="badge bg-light-secondary text-secondary">Draft</span>
+                                                    <span class="badge bg-secondary-subtle text-secondary">Draft</span>
                                                 @endif
                                             </div>
                                         </td>
@@ -260,7 +263,7 @@
 
                                                 {{-- Aksi Lain: Dropdown --}}
                                                 <div class="dropdown">
-                                                    <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex align-items-center gap-1" data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex align-items-center gap-1" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Aksi lainnya">
                                                         <i class="ti ti-dots fs-4"></i>
                                                     </button>
                                                     <ul class="dropdown-menu dropdown-menu-end">
@@ -330,10 +333,11 @@
                     </div>
                     @else
                         <div class="text-center py-5">
-                            <i class="ti ti-users-minus fs-10 text-muted"></i>
-                            <p class="text-muted mt-3 mb-0">Belum ada sekolah yang mendaftar di kategori ini.</p>
-                            <button wire:click="openModal('{{ $activeTab }}')" class="btn btn-sm btn-outline-primary mt-3">
-                                <i class="ti ti-plus"></i> Tambahkan Sekarang
+                            <i class="ti ti-users-minus fs-10 text-muted d-block mb-3"></i>
+                            <h5 class="fw-semibold text-muted">Belum Ada Pendaftar</h5>
+                            <p class="text-muted mb-3">Belum ada sekolah yang mendaftar di kategori ini.</p>
+                            <button wire:click="openModal('{{ $activeTab }}')" class="btn btn-sm btn-outline-primary">
+                                <i class="ti ti-plus me-1"></i> Tambahkan Sekarang
                             </button>
                         </div>
                     @endif
@@ -349,57 +353,58 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title fw-semibold">{{ $editId ? 'Edit' : 'Tambah' }} Pendaftar</h5>
-                    <button type="button" class="btn-close" wire:click="closeModal"></button>
+                    <button type="button" class="btn-close" wire:click="closeModal" aria-label="Tutup"></button>
                 </div>
                 <form wire:submit="save">
                     <div class="modal-body">
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Kategori Lomba <span class="text-danger">*</span></label>
-                            <select class="form-select" wire:model="competition_category_id" required>
+                            <label for="participantCategorySelect" class="form-label fw-semibold">Kategori Lomba <span class="text-danger">*</span></label>
+                            <select id="participantCategorySelect" class="form-select @error('competition_category_id') is-invalid @enderror" wire:model="competition_category_id" required>
                                 <option value="">-- Pilih Kategori --</option>
                                 @foreach($categories as $cat)
-                                    @php $label = $cat['parent_id'] ? \App\Models\CompetitionCategory::find($cat['parent_id'])?->name . ' — ' . $cat['name'] : $cat['name']; @endphp
+                                    @php $label = $cat['parent_id'] ? \App\Models\CompetitionCategory::find($cat['parent_id'])?->name . ' - ' . $cat['name'] : $cat['name']; @endphp
                                     <option value="{{ $cat['id'] }}">{{ $label }}</option>
                                 @endforeach
                             </select>
-                            @error('competition_category_id') <span class="text-danger fs-2">{{ $message }}</span> @enderror
+                            @error('competition_category_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                         <div class="row g-3">
                             @foreach($this->fieldsModal() as $field)
                                 @php $properti = $field->builtin_source; @endphp
                                 <div class="col-md-6">
-                                    <label class="form-label fw-semibold">
+                                    <label for="field_{{ $properti }}" class="form-label fw-semibold">
                                         {{ $field->label }}
                                         @if($field->is_required) <span class="text-danger">*</span> @endif
                                     </label>
                                     @if($field->type === 'select')
-                                        <select class="form-select" wire:model="{{ $properti }}" @if($field->is_required) required @endif>
-                                            <option value="">— Pilih {{ $field->label }} —</option>
+                                        <select id="field_{{ $properti }}" class="form-select @error($properti) is-invalid @enderror" wire:model="{{ $properti }}" @if($field->is_required) required @endif>
+                                            <option value="">-- Pilih {{ $field->label }} --</option>
                                             @foreach(($field->options ?? []) as $opsi)
                                                 <option value="{{ $opsi['value'] }}">{{ $opsi['label'] }}</option>
                                             @endforeach
                                         </select>
                                     @else
                                         <input type="{{ $properti === 'school_email' ? 'email' : ($field->type === 'number' ? 'number' : 'text') }}"
-                                            class="form-control" wire:model="{{ $properti }}"
+                                            id="field_{{ $properti }}"
+                                            class="form-control @error($properti) is-invalid @enderror" wire:model="{{ $properti }}"
                                             placeholder="{{ $field->help_text ?: $field->label }}"
                                             @if($field->is_required) required @endif>
                                     @endif
-                                    @error($properti) <span class="text-danger fs-2">{{ $message }}</span> @enderror
+                                    @error($properti) <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                             @endforeach
                             @if(!$editId)
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Jumlah Pasukan <span class="text-danger">*</span></label>
-                                <input type="number" class="form-control" wire:model="jumlah_pasukan" min="1" max="20" placeholder="Jumlah pasukan yang didaftarkan" required>
-                                @error('jumlah_pasukan') <span class="text-danger fs-2">{{ $message }}</span> @enderror
+                                <label for="jumlah_pasukan" class="form-label fw-semibold">Jumlah Pasukan <span class="text-danger">*</span></label>
+                                <input type="number" id="jumlah_pasukan" class="form-control @error('jumlah_pasukan') is-invalid @enderror" wire:model="jumlah_pasukan" min="1" max="20" placeholder="Jumlah pasukan yang didaftarkan" required>
+                                @error('jumlah_pasukan') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 <small class="text-muted">Semua pasukan akan masuk dalam 1 Magic Link.</small>
                             </div>
                             <div class="col-12 mt-3">
-                                <div class="card border border-primary-subtle bg-primary-subtle bg-opacity-10 p-3 mb-0">
+                                <div class="card border border-primary-subtle bg-primary-subtle p-3 mb-0">
                                     <div class="form-check form-switch mb-2">
                                         <input class="form-check-input" type="checkbox" id="directHardcopyVerifySwitch" wire:model.live="directHardcopyVerify">
-                                        <label class="form-check-label fw-semibold text-dark" for="directHardcopyVerifySwitch">
+                                        <label class="form-check-label fw-semibold text-body" for="directHardcopyVerifySwitch">
                                             <i class="ti ti-file-check text-primary me-1"></i> Verifikasi Berkas Fisik (Hardcopy) Langsung
                                         </label>
                                     </div>
@@ -408,8 +413,8 @@
                                     </small>
                                     @if($directHardcopyVerify)
                                         <div class="mt-2">
-                                            <label class="form-label small fw-semibold text-dark">Catatan Petugas Verifikasi (Opsional):</label>
-                                            <input type="text" class="form-control form-control-sm" wire:model="verificationNotes" placeholder="Contoh: Berkas formulir basah & surat tugas asli diserahkan ke sekretariat">
+                                            <label for="participantVerificationNotes" class="form-label small fw-semibold text-body">Catatan Petugas Verifikasi (Opsional):</label>
+                                            <input type="text" id="participantVerificationNotes" class="form-control form-control-sm" wire:model="verificationNotes" placeholder="Contoh: Berkas formulir basah & surat tugas asli diserahkan ke sekretariat">
                                         </div>
                                     @endif
                                 </div>
@@ -419,8 +424,13 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-light" wire:click="closeModal">Batal</button>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="ti ti-device-floppy me-1"></i> {{ $editId ? 'Simpan Perubahan' : 'Simpan & Buat Magic Link' }}
+                        <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="save">
+                            <span wire:loading.remove wire:target="save">
+                                <i class="ti ti-device-floppy me-1"></i> {{ $editId ? 'Simpan Perubahan' : 'Simpan & Buat Magic Link' }}
+                            </span>
+                            <span wire:loading wire:target="save">
+                                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...
+                            </span>
                         </button>
                     </div>
                 </form>
@@ -433,9 +443,9 @@
     @if($showVerifyModal && $selectedRegistration)
     <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,.6); z-index: 1050;">
         <div class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered">
-            <div class="modal-content shadow-lg border-0 rounded-4">
+            <div class="modal-content">
                 {{-- Header --}}
-                <div class="modal-header bg-primary text-white rounded-top-4 p-4 border-bottom-0">
+                <div class="modal-header bg-primary text-white p-4 border-bottom-0">
                     <div>
                         <h4 class="modal-title fw-semibold mb-1 text-white">
                             <i class="ti ti-checklist me-2"></i>Verifikasi Pendaftaran
@@ -450,26 +460,26 @@
                             @endif
                         </div>
                     </div>
-                    <button type="button" class="btn-close btn-close-white" wire:click="closeVerifyModal"></button>
+                    <button type="button" class="btn-close btn-close-white" wire:click="closeVerifyModal" aria-label="Tutup"></button>
                 </div>
 
                 {{-- Body: Checklist-style verification --}}
                 <div class="modal-body p-0">
                     @if($selectedRegistration->is_hardcopy_verified)
-                        <div class="alert alert-success m-4 mb-0 rounded-3 border-0 d-flex align-items-center gap-3 shadow-sm bg-success-subtle text-success">
+                        <div class="alert alert-success m-4 mb-0 border-0 d-flex align-items-center gap-3 bg-success-subtle text-success">
                             <i class="ti ti-shield-check fs-8 text-success"></i>
                             <div>
                                 <h6 class="fw-semibold mb-0">Pendaftaran Terverifikasi via Berkas Fisik (Hardcopy)</h6>
                                 <p class="mb-0 small">
                                     Berkas persyaratan fisik telah diterima dan disahkan langsung oleh panitia di sekretariat.
                                     @if($selectedRegistration->verification_notes)
-                                        <br><span class="fst-italic text-dark mt-1 d-inline-block">Catatan: "{{ $selectedRegistration->verification_notes }}"</span>
+                                        <br><span class="fst-italic text-body mt-1 d-inline-block">Catatan: "{{ $selectedRegistration->verification_notes }}"</span>
                                     @endif
                                 </p>
                             </div>
                         </div>
                     @elseif(!$selectedRegistration->is_finalized)
-                        <div class="alert alert-warning m-4 mb-0 rounded-3 border-0 d-flex align-items-center gap-3 shadow-sm bg-warning-subtle text-warning">
+                        <div class="alert alert-warning m-4 mb-0 border-0 d-flex align-items-center gap-3 bg-warning-subtle text-warning">
                             <i class="ti ti-alert-triangle fs-8 text-warning"></i>
                             <div>
                                 <h6 class="fw-semibold mb-0">Data Belum Difinalisasi via Portal</h6>
@@ -515,7 +525,7 @@
                                                     <i class="ti ti-file-text text-success fs-4"></i>
                                                 </div>
                                             @else
-                                                <div class="rounded-3 d-flex align-items-center justify-content-center border {{ $berkas['is_required'] ? 'bg-danger bg-opacity-10 border-danger border-opacity-25' : 'bg-light text-muted' }}" style="width:60px;height:60px;">
+                                                <div class="rounded-3 d-flex align-items-center justify-content-center border {{ $berkas['is_required'] ? 'bg-danger-subtle border-danger-subtle' : 'bg-body-tertiary text-muted' }}" style="width:60px;height:60px;">
                                                     <i class="ti {{ $berkas['type'] === 'image' ? 'ti-photo-off' : 'ti-file-off' }} fs-4 {{ $berkas['is_required'] ? 'text-danger' : 'text-muted' }}"></i>
                                                 </div>
                                             @endif
@@ -616,11 +626,11 @@
                                 <table class="table table-sm align-middle mb-0 border">
                                     <thead class="table-light">
                                         <tr>
-                                            <th class="ps-3" style="width:40px;">No</th>
-                                            @if($subFoto)<th style="width:60px;">{{ $subFoto['label'] }}</th>@endif
-                                            @if($subNama)<th>{{ $subNama['label'] }}</th>@endif
-                                            @if($subNisn)<th>{{ $subNisn['label'] }}</th>@endif
-                                            <th class="text-center" style="width:80px;">Status</th>
+                                            <th class="border-bottom-0 ps-3" style="width:40px;"><h6 class="fw-semibold mb-0">No</h6></th>
+                                            @if($subFoto)<th class="border-bottom-0" style="width:60px;"><h6 class="fw-semibold mb-0">{{ $subFoto['label'] }}</h6></th>@endif
+                                            @if($subNama)<th class="border-bottom-0"><h6 class="fw-semibold mb-0">{{ $subNama['label'] }}</h6></th>@endif
+                                            @if($subNisn)<th class="border-bottom-0"><h6 class="fw-semibold mb-0">{{ $subNisn['label'] }}</h6></th>@endif
+                                            <th class="border-bottom-0 text-center" style="width:80px;"><h6 class="fw-semibold mb-0">Status</h6></th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -653,7 +663,7 @@
                                 </table>
                             </div>
                         @else
-                            <div class="text-center py-5 bg-light rounded-3 border border-dashed text-muted">
+                            <div class="text-center py-5 bg-body-tertiary rounded-3 border border-dashed text-muted">
                                 <i class="ti ti-users-off fs-8 d-block mb-2"></i>
                                 <span class="fw-semibold">Belum ada data {{ strtolower($grupAnggota->label) }}.</span>
                             </div>
@@ -695,25 +705,25 @@
                 </div>
 
                 {{-- Footer Actions --}}
-                <div class="modal-footer bg-light border-top rounded-bottom-4 p-4 justify-content-between">
+                <div class="modal-footer bg-body-tertiary border-top p-4 justify-content-between">
                     <div>
                         <span class="text-muted small">Status Saat Ini:</span>
                         @if($selectedRegistration->status_berkas === 'booking')
                             <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-1 ms-2 fw-semibold"><i class="ti ti-clock me-1"></i>Booking</span>
                         @elseif($selectedRegistration->status_berkas === 'confirmed' || $selectedRegistration->status_berkas === 'Menunggu')
-                            <span class="badge bg-warning rounded-pill px-3 py-1 ms-2 fw-semibold">Menunggu Verifikasi</span>
+                            <span class="badge bg-warning-subtle text-warning rounded-pill px-3 py-1 ms-2 fw-semibold">Menunggu Verifikasi</span>
                         @elseif($selectedRegistration->status_berkas === 'Terverifikasi')
                             @if($selectedRegistration->verification_method === 'hardcopy')
-                                <span class="badge bg-success rounded-pill px-3 py-1 ms-2 fw-semibold"><i class="ti ti-file-check me-1"></i>Terverifikasi (Hardcopy)</span>
+                                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 ms-2 fw-semibold"><i class="ti ti-file-check me-1"></i>Terverifikasi (Hardcopy)</span>
                             @else
-                                <span class="badge bg-success rounded-pill px-3 py-1 ms-2 fw-semibold">Sudah ACC</span>
+                                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 ms-2 fw-semibold">Sudah ACC</span>
                             @endif
                         @elseif($selectedRegistration->status_berkas === 'dibatalkan')
-                            <span class="badge bg-dark rounded-pill px-3 py-1 ms-2 fw-semibold">Dibatalkan</span>
+                            <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-1 ms-2 fw-semibold">Dibatalkan</span>
                         @elseif($selectedRegistration->status_berkas === 'Ditolak')
-                            <span class="badge bg-danger rounded-pill px-3 py-1 ms-2 fw-semibold">Ditolak</span>
+                            <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 ms-2 fw-semibold">Ditolak</span>
                         @else
-                            <span class="badge bg-light text-muted rounded-pill px-3 py-1 ms-2 fw-semibold">{{ $selectedRegistration->status_berkas }}</span>
+                            <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-1 ms-2 fw-semibold">{{ $selectedRegistration->status_berkas }}</span>
                         @endif
                     </div>
                     <div class="d-flex gap-2 flex-wrap justify-content-end">
@@ -742,15 +752,15 @@
     @if($showSwapModal && $swapSource)
     <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,.6); z-index: 1050;">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content shadow-lg border-0 rounded-4">
-                <div class="modal-header bg-info text-white rounded-top-4 p-4 border-bottom-0">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white p-4 border-bottom-0">
                     <div>
                         <h4 class="modal-title fw-semibold mb-1 text-white">
                             <i class="ti ti-arrows-exchange me-2"></i>Tukar Data Pasukan
                         </h4>
                         <span class="fw-semibold fs-4">{{ $swapSource->display_name }}</span>
                     </div>
-                    <button type="button" class="btn-close btn-close-white" wire:click="closeSwapModal"></button>
+                    <button type="button" class="btn-close btn-close-white" wire:click="closeSwapModal" aria-label="Tutup"></button>
                 </div>
                 <div class="modal-body p-4">
                     <p class="text-muted small mb-3">
@@ -780,7 +790,7 @@
                         </div>
                     @endif
                 </div>
-                <div class="modal-footer bg-light border-top rounded-bottom-4 p-3">
+                <div class="modal-footer bg-body-tertiary border-top p-3">
                     <button type="button" class="btn btn-light px-4 fw-semibold" wire:click="closeSwapModal">
                         <i class="ti ti-x me-1"></i>Batal
                     </button>
@@ -790,14 +800,14 @@
     </div>
     @endif
 
-    {{-- ── Modal Bagi Grup ───────────────────────────────────────────────── --}}
+    {{-- Modal Bagi Grup --}}
     @if($showGroupModal)
         <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,.5); z-index:1050;">
             <div class="modal-dialog modal-xl modal-dialog-scrollable">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title fw-semibold"><i class="ti ti-users-group me-1"></i>Bagi Grup</h5>
-                        <button type="button" class="btn-close" wire:click="closeGroupModal"></button>
+                        <button type="button" class="btn-close" wire:click="closeGroupModal" aria-label="Tutup"></button>
                     </div>
                     <div class="modal-body">
                         <p class="text-muted fs-2">
@@ -817,7 +827,7 @@
                         @if($groupMoveWarnCount > 0)
                             <div class="alert alert-warning fs-2 py-2 border-0 bg-warning-subtle text-warning">
                                 <i class="ti ti-alert-triangle me-1"></i>
-                                {{ $groupMoveWarnCount }} peserta yang dipindah sudah punya nilai juri — nomor undiannya akan dihapus, nilainya tetap tersimpan.
+                                {{ $groupMoveWarnCount }} peserta yang dipindah sudah punya nilai juri: nomor undiannya akan dihapus, nilainya tetap tersimpan.
                             </div>
                         @endif
 
@@ -825,8 +835,8 @@
                             <table class="table table-sm align-middle">
                                 <thead class="table-light">
                                     <tr>
-                                        <th>Peserta</th>
-                                        <th style="width: 220px;">Grup</th>
+                                        <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Peserta</h6></th>
+                                        <th class="border-bottom-0" style="width: 220px;"><h6 class="fw-semibold mb-0">Grup</h6></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -836,9 +846,9 @@
                                         <tr>
                                             <td>{{ $peserta->display_name }}</td>
                                             <td>
-                                                <select class="form-select form-select-sm"
+                                                <select class="form-select form-select-sm" aria-label="Pilih grup untuk {{ $peserta->display_name }}"
                                                     wire:change="setGroup({{ $peserta->id }}, $event.target.value)">
-                                                    <option value="">― tanpa grup ―</option>
+                                                    <option value="">-- tanpa grup --</option>
                                                     @foreach($this->groups as $group)
                                                         <option value="{{ $group->id }}"
                                                             @selected((string) ($groupAssignments[$peserta->id] ?? '') === (string) $group->id)>
@@ -855,8 +865,13 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-light" wire:click="closeGroupModal">Batal</button>
-                        <button type="button" class="btn btn-primary" wire:click="saveGroups">
-                            <i class="ti ti-device-floppy"></i> Simpan
+                        <button type="button" class="btn btn-primary" wire:click="saveGroups" wire:loading.attr="disabled" wire:target="saveGroups">
+                            <span wire:loading.remove wire:target="saveGroups">
+                                <i class="ti ti-device-floppy me-1"></i> Simpan
+                            </span>
+                            <span wire:loading wire:target="saveGroups">
+                                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...
+                            </span>
                         </button>
                     </div>
                 </div>

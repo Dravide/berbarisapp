@@ -56,28 +56,28 @@
     </div>
 
     {{-- Filter Card --}}
-    <div class="card mb-4">
-        <div class="card-body">
+    <div class="card w-100 mb-4">
+        <div class="card-body p-4">
             <div class="row g-3">
                 <div class="col-md-4">
-                    <label class="form-label small fw-semibold text-muted">Cari</label>
+                    <label for="vcSearch" class="form-label fw-semibold small text-muted">Cari</label>
                     <div class="input-group">
                         <span class="input-group-text bg-transparent"><i class="ti ti-search text-muted"></i></span>
-                        <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Nama voter / isi komentar...">
+                        <input type="text" id="vcSearch" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Nama voter / isi komentar...">
                     </div>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-semibold text-muted">Kontingen / Sekolah</label>
-                    <select class="form-select" wire:model.live="filterRegistration">
+                    <label for="vcRegistration" class="form-label fw-semibold small text-muted">Kontingen / Sekolah</label>
+                    <select id="vcRegistration" class="form-select" wire:model.live="filterRegistration">
                         <option value="">Semua Kontingen</option>
                         @foreach($registrations as $reg)
-                            <option value="{{ $reg->id }}">{{ $reg->display_name }} — {{ $reg->competitionCategory?->full_name }}</option>
+                            <option value="{{ $reg->id }}">{{ $reg->display_name }} - {{ $reg->competitionCategory?->full_name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-semibold text-muted">Tier</label>
-                    <select class="form-select" wire:model.live="filterTier">
+                    <label for="vcTier" class="form-label fw-semibold small text-muted">Tier</label>
+                    <select id="vcTier" class="form-select" wire:model.live="filterTier">
                         <option value="">Semua Tier</option>
                         <option value="populer">⭐ Populer (10–49)</option>
                         <option value="hot">🔥 Hot (50–99)</option>
@@ -87,15 +87,15 @@
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-semibold text-muted">Rentang Tanggal (Dibayar)</label>
+                    <label for="vcDateFrom" class="form-label fw-semibold small text-muted">Rentang Tanggal (Dibayar)</label>
                     <div class="input-group">
-                        <input type="date" class="form-control" wire:model.live="dateFrom">
-                        <span class="input-group-text bg-light">-</span>
-                        <input type="date" class="form-control" wire:model.live="dateTo">
+                        <input type="date" id="vcDateFrom" class="form-control" wire:model.live="dateFrom" aria-label="Tanggal mulai">
+                        <span class="input-group-text bg-body-tertiary">-</span>
+                        <input type="date" id="vcDateTo" class="form-control" wire:model.live="dateTo" aria-label="Tanggal akhir">
                     </div>
                 </div>
                 <div class="col-md-1 d-flex align-items-end">
-                    <button class="btn btn-outline-secondary w-100" wire:click="resetFilters" title="Reset Filter">
+                    <button type="button" class="btn btn-outline-secondary w-100" wire:click="resetFilters" title="Reset Filter" aria-label="Reset Filter">
                         <i class="ti ti-refresh"></i>
                     </button>
                 </div>
@@ -103,12 +103,12 @@
         </div>
     </div>
 
-    {{-- Efek tier (glow bertingkat + badge) — self-contained, tanpa build --}}
+    {{-- Efek tier (glow bertingkat + badge) --}}
 
     {{-- Daftar Komentar --}}
-    <div class="card w-100">
-        <div class="card-header bg-light d-flex justify-content-between align-items-center">
-            <h5 class="mb-0 fw-semibold"><i class="ti ti-messages me-2"></i>Pesan &amp; Dukungan Voter</h5>
+    <div class="card w-100 mb-4">
+        <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h5 class="card-title mb-0 fw-semibold"><i class="ti ti-messages me-2"></i>Pesan &amp; Dukungan Voter</h5>
             <a href="{{ route('eventner.vote-comments.csv', [
                 'search' => $search,
                 'filterRegistration' => $filterRegistration,
@@ -133,7 +133,7 @@
             @forelse($comments as $c)
                 @php $tier = \App\Livewire\Eventner\VoteComment\Index::tierOf((int) $c->votes_earned); @endphp
                 <div class="mb-3" wire:key="comment-{{ $c->id }}">
-                    <div @class(['border', 'rounded-3', 'bg-white', 'p-3', $tier ? 'vc-tier vc-tier--'.$tier : 'border-outline'])>
+                    <div @class(['border', 'rounded-3', 'bg-body', 'p-3', $tier ? 'vc-tier vc-tier--'.$tier : 'border-outline'])>
                         <div class="d-flex align-items-start gap-3">
                             <div class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:38px;height:38px;font-weight:700;">
                                 {{ strtoupper(substr($c->voter_name, 0, 1)) }}
@@ -158,9 +158,9 @@
                                         </span>
                                     </div>
                                 </div>
-                                <p class="mb-1 mt-2 text-dark" style="font-size: 0.9rem; word-break: break-word;">&ldquo;{{ $c->comment }}&rdquo;</p>
+                                <p class="mb-1 mt-2 text-body" style="font-size: 0.9rem; word-break: break-word;">&ldquo;{{ $c->comment }}&rdquo;</p>
                                 @if($c->photo_path)
-                                    <div class="d-flex align-items-center gap-3 mt-2 mb-2 p-2 rounded-2 bg-light border">
+                                    <div class="d-flex align-items-center gap-3 mt-2 mb-2 p-2 rounded-2 bg-body-tertiary border">
                                         <img src="{{ asset('storage/' . $c->photo_path) }}" alt="Fan Cam" class="rounded-2 object-fit-cover" style="width: 52px; height: 52px; {{ $c->photo_hidden ? 'opacity: 0.35; filter: grayscale(1);' : '' }}">
                                         <div class="flex-grow-1">
                                             <span class="d-block fw-semibold" style="font-size: 0.78rem;">Foto VIP Fan Cam</span>
@@ -193,7 +193,7 @@
             @endforelse
         </div>
         @if($comments->hasPages())
-            <div class="card-footer bg-light">
+            <div class="card-footer bg-transparent border-top">
                 {{ $comments->links() }}
             </div>
         @endif

@@ -14,8 +14,8 @@
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item"><a class="text-muted text-decoration-none" href="{{ route('dashboard') }}">Home</a></li>
-                            <li class="breadcrumb-item" aria-current="page">Pengaturan Akun</li>
-                            <li class="breadcrumb-item" aria-current="page">Ganti Password</li>
+                            <li class="breadcrumb-item">Pengaturan Akun</li>
+                            <li class="breadcrumb-item active" aria-current="page">Ganti Password</li>
                         </ol>
                     </nav>
                 </div>
@@ -26,54 +26,73 @@
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-lg-6">
-            <div class="card">
-                <div class="card-body">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card w-100 mb-0">
+                <div class="card-body p-4">
+                    <div class="mb-4">
+                        <h5 class="card-title fw-semibold mb-1">Perbarui Password Akun</h5>
+                        <p class="text-muted small mb-0">Gunakan kombinasi minimal {{ $minBaru }} karakter yang sulit ditebak.</p>
+                    </div>
+
                     <form wire:submit="save">
                         <div class="mb-3">
-                            <label class="form-label">Password Saat Ini <span class="text-danger">*</span></label>
-                            <input type="password" class="form-control @error('password_lama') is-invalid @enderror"
+                            <label for="password_lama" class="form-label fw-semibold">Password Saat Ini <span class="text-danger">*</span></label>
+                            <input type="password" id="password_lama" class="form-control @error('password_lama') is-invalid @enderror"
                                 wire:model="password_lama" autocomplete="current-password"
-                                placeholder="Masukkan password yang dipakai sekarang">
-                            @error('password_lama') <span class="text-danger fs-2 d-block mt-1">{{ $message }}</span> @enderror
+                                placeholder="Masukkan password yang dipakai sekarang" required>
+                            @error('password_lama') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">Password Baru <span class="text-danger">*</span></label>
-                            <input type="password" class="form-control @error('password_baru') is-invalid @enderror"
+                            <label for="password_baru" class="form-label fw-semibold">Password Baru <span class="text-danger">*</span></label>
+                            <input type="password" id="password_baru" class="form-control @error('password_baru') is-invalid @enderror"
                                 wire:model="password_baru" autocomplete="new-password"
-                                minlength="{{ $minBaru }}" placeholder="Minimal {{ $minBaru }} karakter">
-                            @error('password_baru') <span class="text-danger fs-2 d-block mt-1">{{ $message }}</span> @enderror
+                                minlength="{{ $minBaru }}" placeholder="Minimal {{ $minBaru }} karakter" required>
+                            @error('password_baru') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">Ulangi Password Baru <span class="text-danger">*</span></label>
+                        <div class="mb-4">
+                            <label for="password_baru_confirmation" class="form-label fw-semibold">Ulangi Password Baru <span class="text-danger">*</span></label>
                             {{-- Pesan "konfirmasi tidak cocok" muncul di kolom Password Baru:
                                  aturan `confirmed` menempelkan errornya ke atribut aslinya,
                                  bukan ke kolom `_confirmation`. --}}
-                            <input type="password" class="form-control"
+                            <input type="password" id="password_baru_confirmation" class="form-control"
                                 wire:model="password_baru_confirmation" autocomplete="new-password"
-                                minlength="{{ $minBaru }}" placeholder="Ketik ulang password baru">
+                                minlength="{{ $minBaru }}" placeholder="Ketik ulang password baru" required>
                         </div>
 
-                        <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="save">
-                            <i class="ti ti-lock me-1"></i> Simpan Password
-                        </button>
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="save">
+                                <span wire:loading.remove wire:target="save">
+                                    <i class="ti ti-lock me-1"></i> Simpan Password
+                                </span>
+                                <span wire:loading wire:target="save">
+                                    <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...
+                                </span>
+                            </button>
+                        </div>
                     </form>
                 </div>
             </div>
         </div>
 
-        <div class="col-lg-6">
-            <div class="alert alert-light border border-info-subtle fs-2 mb-0">
-                <i class="ti ti-info-circle me-1 text-info"></i>
-                Password dipakai untuk masuk ke <strong>/login</strong>. Setelah diganti, sesi yang sedang
-                terbuka di perangkat lain tetap berjalan sampai kedaluwarsa sendiri.
-                <br><br>
-                Lupa password saat ini? Keluar lalu pakai tautan
-                <strong>Lupa Password</strong> di halaman login untuk mengatur ulang lewat email
-                terdaftar.
+        <div class="col-lg-5">
+            <div class="card w-100 mb-0">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-semibold mb-3">
+                        <i class="ti ti-shield-lock text-primary me-1"></i> Catatan Keamanan
+                    </h5>
+                    <p class="text-muted small mb-3">
+                        Password dipakai untuk masuk ke <strong>/login</strong>. Setelah diganti, sesi yang sedang
+                        terbuka di perangkat lain tetap berjalan sampai kedaluwarsa sendiri.
+                    </p>
+                    <div class="alert alert-light border small mb-0">
+                        <i class="ti ti-info-circle text-primary me-1"></i>
+                        Lupa password saat ini? Keluar lalu pakai tautan
+                        <strong>Lupa Password</strong> di halaman login untuk mengatur ulang lewat email terdaftar.
+                    </div>
+                </div>
             </div>
         </div>
     </div>

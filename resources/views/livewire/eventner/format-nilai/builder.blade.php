@@ -9,7 +9,7 @@
                             <li class="breadcrumb-item">
                                 <a class="text-muted text-decoration-none" href="{{ route('dashboard') }}">Home</a>
                             </li>
-                            <li class="breadcrumb-item" aria-current="page">Pembuat Format Penilaian</li>
+                            <li class="breadcrumb-item active" aria-current="page">Pembuat Format Penilaian</li>
                         </ol>
                     </nav>
                 </div>
@@ -25,7 +25,7 @@
         <div class="col-md-5">
             <div class="input-group">
                 <span class="input-group-text bg-primary text-white"><i class="ti ti-category"></i></span>
-                <select class="form-select" wire:model.live="activeTab">
+                <select class="form-select" wire:model.live="activeTab" aria-label="Pilih tingkat lomba">
                     <option value="">Semua Tingkat (Global)</option>
                     @foreach($this->competitionCategories as $cc)
                         <option value="{{ $cc->id }}">{{ $cc->full_name }}</option>
@@ -100,38 +100,38 @@
     <div class="row">
         {{-- Panel Utama Builder --}}
         <div class="col-md-9">
-            <div class="card w-100">
+            <div class="card w-100 mb-4">
                 <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
                     <h5 class="mb-0 text-white fw-semibold">Struktur Rubrik Penilaian</h5>
                 </div>
-                <div class="card-body bg-light">
+                <div class="card-body bg-body-tertiary p-4">
 
                     @if($this->categories->isEmpty())
                         <div class="text-center py-5">
-                            <img src="{{ asset('templates/assets/images/backgrounds/login-security.svg') }}" width="150" alt="empty" class="mb-3 opacity-50">
+                            <i class="ti ti-clipboard-list fs-10 text-muted d-block mb-3"></i>
                             <h5 class="fw-semibold text-muted">Belum ada Kategori Penilaian</h5>
-                            <p>Mulai dengan menambahkan kategori utama di panel kanan.</p>
+                            <p class="text-muted mb-0">Mulai dengan menambahkan kategori utama di panel kanan.</p>
                         </div>
                     @else
                         {{-- List Kategori Utama --}}
                         <div class="accordion" id="accordionCategories" wire:sort="reorderCategories">
                             @foreach($this->categories as $category)
-                            <div class="accordion-item mb-3 border bg-white" wire:key="cat-{{ $category->id }}" wire:sort:item="{{ $category->id }}">
+                            <div class="accordion-item mb-3 border bg-body" wire:key="cat-{{ $category->id }}" wire:sort:item="{{ $category->id }}">
                                 <h2 class="accordion-header d-flex align-items-center" id="headingCat-{{ $category->id }}">
                                     <div class="d-flex align-items-center px-2 py-2 text-muted cursor-grab" wire:sort:handle title="Seret untuk mengurutkan">
                                         <i class="ti ti-grip-vertical fs-5"></i>
                                     </div>
                                     @if($editingCategoryId == $category->id)
                                         <div class="d-flex align-items-center gap-2 flex-grow-1 px-3 py-2">
-                                            <input type="text" class="form-control form-control-sm" wire:model="editCategoryName" wire:keydown.enter="saveEditCategory" wire:keydown.escape="cancelEditCategory" placeholder="Nama kategori...">
-                                            <button class="btn btn-sm btn-success" wire:click="saveEditCategory" title="Simpan"><i class="ti ti-check"></i></button>
-                                            <button class="btn btn-sm btn-outline-secondary" wire:click="cancelEditCategory" title="Batal"><i class="ti ti-x"></i></button>
+                                            <input type="text" class="form-control form-control-sm" wire:model="editCategoryName" wire:keydown.enter="saveEditCategory" wire:keydown.escape="cancelEditCategory" placeholder="Nama kategori..." aria-label="Edit nama kategori">
+                                            <button type="button" class="btn btn-sm btn-success" wire:click="saveEditCategory" title="Simpan" aria-label="Simpan nama kategori"><i class="ti ti-check"></i></button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" wire:click="cancelEditCategory" title="Batal" aria-label="Batal edit kategori"><i class="ti ti-x"></i></button>
                                         </div>
                                     @elseif($duplicatingCategoryId == $category->id)
                                         <div class="d-flex align-items-center gap-2 flex-grow-1 px-3 py-2">
-                                            <input type="text" class="form-control form-control-sm" wire:model="duplicateCategoryName" wire:keydown.enter="confirmDuplicateCategory" wire:keydown.escape="cancelDuplicateCategory" placeholder="Nama kategori salinan...">
-                                            <button class="btn btn-sm btn-info text-white" wire:click="confirmDuplicateCategory" title="Duplikat"><i class="ti ti-copy"></i></button>
-                                            <button class="btn btn-sm btn-outline-secondary" wire:click="cancelDuplicateCategory" title="Batal"><i class="ti ti-x"></i></button>
+                                            <input type="text" class="form-control form-control-sm" wire:model="duplicateCategoryName" wire:keydown.enter="confirmDuplicateCategory" wire:keydown.escape="cancelDuplicateCategory" placeholder="Nama kategori salinan..." aria-label="Nama kategori salinan">
+                                            <button type="button" class="btn btn-sm btn-info text-white" wire:click="confirmDuplicateCategory" title="Duplikat" aria-label="Konfirmasi duplikat kategori"><i class="ti ti-copy"></i></button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" wire:click="cancelDuplicateCategory" title="Batal" aria-label="Batal duplikat kategori"><i class="ti ti-x"></i></button>
                                         </div>
                                         @error('duplicateCategoryName') <span class="text-danger fs-2 px-3">{{ $message }}</span> @enderror
                                     @else
@@ -149,10 +149,10 @@
                                                 <span class="badge bg-warning-subtle text-warning ms-2 fs-1">{{ $category->competitionSeries->name }}</span>
                                             @endif
                                         </button>
-                                        <button class="btn btn-sm btn-outline-primary border-0" wire:click="startEditCategory({{ $category->id }})" title="Edit nama kategori">
+                                        <button type="button" class="btn btn-sm btn-outline-primary border-0" wire:click="startEditCategory({{ $category->id }})" title="Edit nama kategori" aria-label="Edit nama kategori {{ $category->name }}">
                                             <i class="ti ti-pencil"></i>
                                         </button>
-                                        <button class="btn btn-sm btn-outline-info border-0" wire:click="startDuplicateCategory({{ $category->id }})" title="Duplikat Kategori">
+                                        <button type="button" class="btn btn-sm btn-outline-info border-0" wire:click="startDuplicateCategory({{ $category->id }})" title="Duplikat Kategori" aria-label="Duplikat kategori {{ $category->name }}">
                                             <i class="ti ti-copy"></i>
                                         </button>
                                         <button class="btn btn-sm btn-outline-success border-0"
@@ -161,25 +161,25 @@
                                             title="Salin ke Tingkat Lain">
                                             <i class="ti ti-arrow-right-circle"></i> Salin Ke
                                         </button>
-                                        <button class="btn btn-sm btn-outline-danger border-0" wire:click="deleteCategory({{ $category->id }})" title="Hapus Kategori" wire:confirm="Yakin hapus Kategori ini beserta SELURUH Sub-kategorinya?">
+                                        <button type="button" class="btn btn-sm btn-outline-danger border-0" wire:click="deleteCategory({{ $category->id }})" title="Hapus Kategori" aria-label="Hapus kategori {{ $category->name }}" wire:confirm="Yakin hapus Kategori ini beserta SELURUH Sub-kategorinya?">
                                             <i class="ti ti-trash"></i>
                                         </button>
                                     @endif
                                 </h2>
 
                                 <div id="collapseCat-{{ $category->id }}" class="accordion-collapse collapse" aria-labelledby="headingCat-{{ $category->id }}" wire:ignore.self>
-                                    <div class="accordion-body bg-white pt-4" wire:sort="reorderSubCategories" wire:sort:group="subcategories" wire:sort:group-id="{{ $category->id }}">
+                                    <div class="accordion-body bg-body pt-4" wire:sort="reorderSubCategories" wire:sort:group="subcategories" wire:sort:group-id="{{ $category->id }}">
 
                                         @if($this->series->isNotEmpty() || $this->rounds->isNotEmpty())
                                             {{-- Penanda babak & seri: membatasi rubrik ini ke satu babak
                                                  dan/atau satu seri. Kosong = berlaku untuk semuanya. --}}
-                                            <div class="border bg-light p-3 mb-4">
+                                            <div class="border bg-body-tertiary rounded p-3 mb-4">
                                                 <div class="row g-2 align-items-end">
                                                     @if($this->rounds->isNotEmpty())
                                                         <div class="col-md-4">
-                                                            <label class="form-label fw-semibold fs-2 mb-1">Babak</label>
-                                                            <select class="form-select form-select-sm" wire:model="rubricRoundId.{{ $category->id }}">
-                                                                <option value="">— semua babak —</option>
+                                                            <label for="rubric-round-{{ $category->id }}" class="form-label fw-semibold fs-2 mb-1">Babak</label>
+                                                            <select id="rubric-round-{{ $category->id }}" class="form-select form-select-sm" wire:model="rubricRoundId.{{ $category->id }}">
+                                                                <option value="">Semua babak</option>
                                                                 @foreach($this->rounds as $round)
                                                                     <option value="{{ $round->id }}">{{ $round->name }}</option>
                                                                 @endforeach
@@ -188,9 +188,9 @@
                                                     @endif
                                                     @if($this->series->isNotEmpty())
                                                         <div class="col-md-4">
-                                                            <label class="form-label fw-semibold fs-2 mb-1">Seri</label>
-                                                            <select class="form-select form-select-sm" wire:model="rubricSeriesId.{{ $category->id }}">
-                                                                <option value="">— semua seri —</option>
+                                                            <label for="rubric-series-{{ $category->id }}" class="form-label fw-semibold fs-2 mb-1">Seri</label>
+                                                            <select id="rubric-series-{{ $category->id }}" class="form-select form-select-sm" wire:model="rubricSeriesId.{{ $category->id }}">
+                                                                <option value="">Semua seri</option>
                                                                 @foreach($this->series as $seri)
                                                                     <option value="{{ $seri->id }}">{{ $seri->name }}</option>
                                                                 @endforeach
@@ -198,7 +198,7 @@
                                                         </div>
                                                     @endif
                                                     <div class="col-md-4">
-                                                        <button class="btn btn-sm btn-primary" wire:click="saveRubricScope({{ $category->id }})">
+                                                        <button type="button" class="btn btn-sm btn-primary" wire:click="saveRubricScope({{ $category->id }})">
                                                             <i class="ti ti-device-floppy me-1"></i> Simpan Babak/Seri
                                                         </button>
                                                     </div>
@@ -214,7 +214,7 @@
                                              dari penugasan yang berlaku boleh mengisi —
                                              perilaku sebelum pembagian ada, jadi acara yang
                                              sudah berjalan tidak berubah. --}}
-                                        <div class="border bg-light p-3 mb-4">
+                                        <div class="border bg-body-tertiary rounded p-3 mb-4">
                                             <div class="d-flex align-items-center justify-content-between mb-2">
                                                 <span class="form-label fw-semibold fs-2 mb-0">Diisi Juri</span>
                                                 @if(in_array($category->id, $this->rubrikTanpaJuriReachable, true))
@@ -251,9 +251,9 @@
                                         </div>
 
                                         {{-- Form Tambah Sub Kategori --}}
-                                        <div class="d-flex mb-4 gap-2 align-items-center p-3 bg-light border">
-                                            <input type="text" class="form-control form-control-sm" wire:model="newSubCategoryNames.{{ $category->id }}" placeholder="Nama Sub-Kategori (Contoh: Gerakan Ditempat)">
-                                            <button class="btn btn-sm btn-secondary text-nowrap" wire:click="addSubCategory({{ $category->id }})">
+                                        <div class="d-flex mb-4 gap-2 align-items-center p-3 bg-body-tertiary border rounded">
+                                            <input type="text" class="form-control form-control-sm" wire:model="newSubCategoryNames.{{ $category->id }}" placeholder="Nama Sub-Kategori (Contoh: Gerakan Ditempat)" aria-label="Nama Sub-Kategori">
+                                            <button type="button" class="btn btn-sm btn-secondary text-nowrap" wire:click="addSubCategory({{ $category->id }})">
                                                 <i class="ti ti-plus"></i> Sub
                                             </button>
                                         </div>
@@ -264,9 +264,9 @@
                                                 <div class="card-header bg-secondary-subtle d-flex justify-content-between align-items-center py-2">
                                                     @if($editingSubCategoryId == $subCat->id)
                                                         <div class="d-flex align-items-center gap-2 flex-grow-1">
-                                                            <input type="text" class="form-control form-control-sm" wire:model="editSubCategoryName" wire:keydown.enter="saveEditSubCategory" wire:keydown.escape="cancelEditSubCategory" placeholder="Nama sub-kategori...">
-                                                            <button class="btn btn-sm btn-success" wire:click="saveEditSubCategory" title="Simpan"><i class="ti ti-check"></i></button>
-                                                            <button class="btn btn-sm btn-outline-secondary" wire:click="cancelEditSubCategory" title="Batal"><i class="ti ti-x"></i></button>
+                                                            <input type="text" class="form-control form-control-sm" wire:model="editSubCategoryName" wire:keydown.enter="saveEditSubCategory" wire:keydown.escape="cancelEditSubCategory" placeholder="Nama sub-kategori..." aria-label="Edit nama sub-kategori">
+                                                            <button type="button" class="btn btn-sm btn-success" wire:click="saveEditSubCategory" title="Simpan" aria-label="Simpan sub-kategori"><i class="ti ti-check"></i></button>
+                                                            <button type="button" class="btn btn-sm btn-outline-secondary" wire:click="cancelEditSubCategory" title="Batal" aria-label="Batal edit sub-kategori"><i class="ti ti-x"></i></button>
                                                         </div>
                                                     @else
                                                         <div class="d-flex align-items-center gap-2">
@@ -274,10 +274,10 @@
                                                             <h6 class="mb-0 fw-semibold text-secondary">{{ $subCat->name }}</h6>
                                                         </div>
                                                         <div class="d-flex gap-1">
-                                                            <button class="btn btn-sm btn-outline-primary border-0 p-1" wire:click="startEditSubCategory({{ $subCat->id }})" title="Edit">
+                                                            <button type="button" class="btn btn-sm btn-outline-primary border-0 p-1" wire:click="startEditSubCategory({{ $subCat->id }})" title="Edit" aria-label="Edit sub-kategori {{ $subCat->name }}">
                                                                 <i class="ti ti-pencil fs-5"></i>
                                                             </button>
-                                                            <button class="btn btn-sm btn-outline-danger border-0 p-1" wire:click="deleteSubCategory({{ $subCat->id }})" title="Hapus" wire:confirm="Hapus Sub-Kategori ini?">
+                                                            <button type="button" class="btn btn-sm btn-outline-danger border-0 p-1" wire:click="deleteSubCategory({{ $subCat->id }})" title="Hapus" aria-label="Hapus sub-kategori {{ $subCat->name }}" wire:confirm="Hapus Sub-Kategori ini?">
                                                                 <i class="ti ti-x fs-5"></i>
                                                             </button>
                                                         </div>
@@ -291,10 +291,10 @@
                                                             <table class="table table-sm align-middle mb-0">
                                                                 <thead class="table-light">
                                                                     <tr>
-                                                                        <th class="border-0 fw-semibold">Kriteria Penilaian</th>
-                                                                        <th class="border-0 fw-semibold" width="35%">Pilihan Nilai (Skor)</th>
-                                                                        <th class="border-0 fw-semibold text-center" width="70px">Bobot</th>
-                                                                        <th class="border-0 fw-semibold text-center" width="80px">Aksi</th>
+                                                                        <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Kriteria Penilaian</h6></th>
+                                                                        <th class="border-bottom-0" width="35%"><h6 class="fw-semibold mb-0">Pilihan Nilai (Skor)</h6></th>
+                                                                        <th class="border-bottom-0 text-center" width="70px"><h6 class="fw-semibold mb-0">Bobot</h6></th>
+                                                                        <th class="border-bottom-0 text-center" width="80px"><h6 class="fw-semibold mb-0">Aksi</h6></th>
                                                                     </tr>
                                                                 </thead>
                                                                 <tbody wire:sort="reorderCriterias">
@@ -308,23 +308,23 @@
                                                                                 <div class="d-flex flex-wrap gap-1">
                                                                                     @foreach($crit->score_options as $score)
                                                                                         @php $val = is_array($score) ? $score['score'] : $score; $lbl = is_array($score) ? ($score['label'] ?? null) : null; @endphp
-                                                                                        <span class="badge bg-primary">{{ $val }}@if($lbl) <small class="opacity-75">({{ $lbl }})</small>@endif</span>
+                                                                                        <span class="badge bg-primary-subtle text-primary">{{ $val }}@if($lbl) <small class="opacity-75">({{ $lbl }})</small>@endif</span>
                                                                                     @endforeach
                                                                                 </div>
                                                                             </td>
                                                                             <td class="text-center">
                                                                                 @if($crit->weight != 1)
-                                                                                    <span class="badge bg-info text-dark">{{ $crit->weight }}x</span>
+                                                                                    <span class="badge bg-info-subtle text-info">{{ $crit->weight }}x</span>
                                                                                 @else
                                                                                     <span class="text-muted">1x</span>
                                                                                 @endif
                                                                             </td>
                                                                             <td class="text-center">
                                                                                 <div class="d-flex justify-content-center gap-1">
-                                                                                    <button class="btn btn-sm btn-outline-primary p-1" wire:click="openCriteriaModal({{ $subCat->id }}, {{ $crit->id }})" title="Edit Kriteria" data-criteria-edit>
+                                                                                    <button type="button" class="btn btn-sm btn-outline-primary p-1" wire:click="openCriteriaModal({{ $subCat->id }}, {{ $crit->id }})" title="Edit Kriteria" aria-label="Edit kriteria {{ $crit->name }}" data-criteria-edit>
                                                                                         <i class="ti ti-pencil"></i>
                                                                                     </button>
-                                                                                    <button class="btn btn-sm btn-outline-danger p-1" wire:click="deleteCriteria({{ $crit->id }})" title="Hapus">
+                                                                                    <button type="button" class="btn btn-sm btn-outline-danger p-1" wire:click="deleteCriteria({{ $crit->id }})" title="Hapus" aria-label="Hapus kriteria {{ $crit->name }}">
                                                                                         <i class="ti ti-trash"></i>
                                                                                     </button>
                                                                                 </div>
@@ -339,7 +339,7 @@
                                                     @endif
 
                                                     {{-- Tambah Kriteria — reset form + set sub-kategori via Livewire, lalu buka modal lewat JS --}}
-                                                    <div class="bg-light p-3 border border-dashed text-center">
+                                                    <div class="bg-body-tertiary p-3 border border-dashed rounded text-center">
                                                         <button class="btn btn-primary btn-sm" type="button"
                                                             wire:click="prepareAddCriteria({{ $subCat->id }})">
                                                             <i class="ti ti-plus me-1"></i>Tambah Kriteria
@@ -361,17 +361,17 @@
                                                         <div class="card-header bg-danger-subtle d-flex justify-content-between align-items-center py-2">
                                                             @if($editingDeductionCategoryId == $deductionCat->id)
                                                                 <div class="d-flex align-items-center gap-2 flex-grow-1">
-                                                                    <input type="text" class="form-control form-control-sm" wire:model="editDeductionCategoryName" wire:keydown.enter="saveEditDeductionCategory" wire:keydown.escape="cancelEditDeductionCategory" placeholder="Nama kategori pengurangan...">
-                                                                    <button class="btn btn-sm btn-success" wire:click="saveEditDeductionCategory" title="Simpan"><i class="ti ti-check"></i></button>
-                                                                    <button class="btn btn-sm btn-outline-secondary" wire:click="cancelEditDeductionCategory" title="Batal"><i class="ti ti-x"></i></button>
+                                                                    <input type="text" class="form-control form-control-sm" wire:model="editDeductionCategoryName" wire:keydown.enter="saveEditDeductionCategory" wire:keydown.escape="cancelEditDeductionCategory" placeholder="Nama kategori pengurangan..." aria-label="Edit nama kategori pengurangan">
+                                                                    <button type="button" class="btn btn-sm btn-success" wire:click="saveEditDeductionCategory" title="Simpan" aria-label="Simpan kategori pengurangan"><i class="ti ti-check"></i></button>
+                                                                    <button type="button" class="btn btn-sm btn-outline-secondary" wire:click="cancelEditDeductionCategory" title="Batal" aria-label="Batal edit kategori pengurangan"><i class="ti ti-x"></i></button>
                                                                 </div>
                                                             @else
                                                                 <h6 class="mb-0 fw-semibold text-danger">{{ $deductionCat->name }}</h6>
                                                                 <div class="d-flex gap-1">
-                                                                    <button class="btn btn-sm btn-outline-primary border-0 p-1" wire:click="startEditDeductionCategory({{ $deductionCat->id }})" title="Edit">
+                                                                    <button type="button" class="btn btn-sm btn-outline-primary border-0 p-1" wire:click="startEditDeductionCategory({{ $deductionCat->id }})" title="Edit" aria-label="Edit kategori pengurangan {{ $deductionCat->name }}">
                                                                         <i class="ti ti-pencil fs-5"></i>
                                                                     </button>
-                                                                    <button class="btn btn-sm btn-outline-danger border-0 p-1" wire:click="deleteDeductionCategory({{ $deductionCat->id }})" title="Hapus" wire:confirm="Hapus kategori pengurangan ini beserta seluruh kriterianya?">
+                                                                    <button type="button" class="btn btn-sm btn-outline-danger border-0 p-1" wire:click="deleteDeductionCategory({{ $deductionCat->id }})" title="Hapus" aria-label="Hapus kategori pengurangan {{ $deductionCat->name }}" wire:confirm="Hapus kategori pengurangan ini beserta seluruh kriterianya?">
                                                                         <i class="ti ti-trash fs-5"></i>
                                                                     </button>
                                                                 </div>
@@ -385,9 +385,9 @@
                                                                     <table class="table table-sm align-middle mb-0">
                                                                         <thead class="table-light">
                                                                             <tr>
-                                                                                <th class="border-0 fw-semibold">Kriteria Pengurangan</th>
-                                                                                <th class="border-0 fw-semibold" width="40%">Opsi Pengurangan</th>
-                                                                                <th class="border-0 fw-semibold text-center" width="80px">Aksi</th>
+                                                                                <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Kriteria Pengurangan</h6></th>
+                                                                                <th class="border-bottom-0" width="40%"><h6 class="fw-semibold mb-0">Opsi Pengurangan</h6></th>
+                                                                                <th class="border-bottom-0 text-center" width="80px"><h6 class="fw-semibold mb-0">Aksi</h6></th>
                                                                             </tr>
                                                                         </thead>
                                                                         <tbody>
@@ -395,16 +395,16 @@
                                                                                 @if($editingDeductionCriteriaId == $deductionCrit->id)
                                                                                 <tr class="table-warning">
                                                                                     <td>
-                                                                                        <input type="text" class="form-control form-control-sm" wire:model="editDeductionCriteriaName" wire:keydown.enter="saveEditDeductionCriteria" wire:keydown.escape="cancelEditDeductionCriteria" placeholder="Nama kriteria">
+                                                                                        <input type="text" class="form-control form-control-sm" wire:model="editDeductionCriteriaName" wire:keydown.enter="saveEditDeductionCriteria" wire:keydown.escape="cancelEditDeductionCriteria" placeholder="Nama kriteria" aria-label="Edit nama kriteria pengurangan">
                                                                                     </td>
                                                                                     <td>
-                                                                                        <input type="text" class="form-control form-control-sm" wire:model="editDeductionCriteriaOptions" placeholder="-5,-10,-15" wire:keydown.enter="saveEditDeductionCriteria">
+                                                                                        <input type="text" class="form-control form-control-sm" wire:model="editDeductionCriteriaOptions" placeholder="-5,-10,-15" wire:keydown.enter="saveEditDeductionCriteria" aria-label="Edit opsi pengurangan">
                                                                                         <span class="text-muted fs-2">Negatif, pisah koma</span>
                                                                                     </td>
                                                                                     <td class="text-center">
                                                                                         <div class="d-flex justify-content-center gap-1">
-                                                                                            <button class="btn btn-sm btn-success p-1" wire:click="saveEditDeductionCriteria"><i class="ti ti-check"></i></button>
-                                                                                            <button class="btn btn-sm btn-outline-secondary p-1" wire:click="cancelEditDeductionCriteria"><i class="ti ti-x"></i></button>
+                                                                                            <button type="button" class="btn btn-sm btn-success p-1" wire:click="saveEditDeductionCriteria" aria-label="Simpan kriteria pengurangan"><i class="ti ti-check"></i></button>
+                                                                                            <button type="button" class="btn btn-sm btn-outline-secondary p-1" wire:click="cancelEditDeductionCriteria" aria-label="Batal edit kriteria pengurangan"><i class="ti ti-x"></i></button>
                                                                                         </div>
                                                                                     </td>
                                                                                 </tr>
@@ -414,14 +414,14 @@
                                                                                     <td>
                                                                                         <div class="d-flex flex-wrap gap-1">
                                                                                             @foreach($deductionCrit->deduction_options as $opt)
-                                                                                                <span class="badge bg-danger">{{ $opt }}</span>
+                                                                                                <span class="badge bg-danger-subtle text-danger">{{ $opt }}</span>
                                                                                             @endforeach
                                                                                         </div>
                                                                                     </td>
                                                                                     <td class="text-center">
                                                                                         <div class="d-flex justify-content-center gap-1">
-                                                                                            <button class="btn btn-sm btn-outline-primary p-1" wire:click="startEditDeductionCriteria({{ $deductionCrit->id }})"><i class="ti ti-pencil"></i></button>
-                                                                                            <button class="btn btn-sm btn-outline-danger p-1" wire:click="deleteDeductionCriteria({{ $deductionCrit->id }})"><i class="ti ti-trash"></i></button>
+                                                                                            <button type="button" class="btn btn-sm btn-outline-primary p-1" wire:click="startEditDeductionCriteria({{ $deductionCrit->id }})" aria-label="Edit kriteria pengurangan {{ $deductionCrit->name }}"><i class="ti ti-pencil"></i></button>
+                                                                                            <button type="button" class="btn btn-sm btn-outline-danger p-1" wire:click="deleteDeductionCriteria({{ $deductionCrit->id }})" aria-label="Hapus kriteria pengurangan {{ $deductionCrit->name }}"><i class="ti ti-trash"></i></button>
                                                                                         </div>
                                                                                     </td>
                                                                                 </tr>
@@ -435,17 +435,17 @@
                                                             @endif
 
                                                             {{-- Form Tambah Kriteria Pengurangan --}}
-                                                            <div class="bg-light p-3 border border-dashed">
+                                                            <div class="bg-body-tertiary p-3 border border-dashed rounded">
                                                                 <h6 class="fs-3 fw-semibold mb-2">Tambah Kriteria Pengurangan</h6>
                                                                 <div class="row align-items-end g-2">
                                                                     <div class="col-md-5">
-                                                                        <input type="text" class="form-control form-control-sm" wire:model="newDeductionCriteriaNames.{{ $deductionCat->id }}" placeholder="Nama (Cth: Terlambat masuk)">
+                                                                        <input type="text" class="form-control form-control-sm" wire:model="newDeductionCriteriaNames.{{ $deductionCat->id }}" placeholder="Nama (Cth: Terlambat masuk)" aria-label="Nama kriteria pengurangan">
                                                                     </div>
                                                                     <div class="col-md-5">
-                                                                        <input type="text" class="form-control form-control-sm" wire:model="newDeductionCriteriaOptions.{{ $deductionCat->id }}" placeholder="Opsi pengurangan (Cth: -5,-10,-15)">
+                                                                        <input type="text" class="form-control form-control-sm" wire:model="newDeductionCriteriaOptions.{{ $deductionCat->id }}" placeholder="Opsi pengurangan (Cth: -5,-10,-15)" aria-label="Opsi pengurangan">
                                                                     </div>
                                                                     <div class="col-md-2">
-                                                                        <button class="btn btn-sm btn-danger w-100" wire:click="addDeductionCriteria({{ $deductionCat->id }})">
+                                                                        <button type="button" class="btn btn-sm btn-danger w-100" wire:click="addDeductionCriteria({{ $deductionCat->id }})">
                                                                             <i class="ti ti-plus me-1"></i>Tambah
                                                                         </button>
                                                                     </div>
@@ -459,14 +459,14 @@
                                             @endif
 
                                             {{-- Form Tambah Kelompok Pengurangan --}}
-                                            <div class="bg-light p-3 border border-dashed border-danger-subtle">
+                                            <div class="bg-body-tertiary p-3 border border-dashed border-danger-subtle rounded">
                                                 <h6 class="fs-3 fw-semibold mb-2 text-danger"><i class="ti ti-plus me-1"></i> Tambah Kelompok Pengurangan</h6>
                                                 @if(session()->has("error_dedcat_{$category->id}"))
                                                     <div class="text-danger fs-2 mb-2"><i class="ti ti-alert-circle"></i> {{ session("error_dedcat_{$category->id}") }}</div>
                                                 @endif
                                                 <div class="d-flex gap-2">
-                                                    <input type="text" class="form-control form-control-sm" wire:model="newDeductionCategoryNames.{{ $category->id }}" placeholder="Nama kelompok (Cth: Pelanggaran Disiplin)">
-                                                    <button class="btn btn-sm btn-danger text-nowrap" wire:click="addDeductionCategory({{ $category->id }})">
+                                                    <input type="text" class="form-control form-control-sm" wire:model="newDeductionCategoryNames.{{ $category->id }}" placeholder="Nama kelompok (Cth: Pelanggaran Disiplin)" aria-label="Nama kelompok pengurangan">
+                                                    <button type="button" class="btn btn-sm btn-danger text-nowrap" wire:click="addDeductionCategory({{ $category->id }})">
                                                         <i class="ti ti-plus me-1"></i> Kelompok
                                                     </button>
                                                 </div>
@@ -517,17 +517,17 @@
                                         <div class="card-header bg-danger-subtle d-flex justify-content-between align-items-center py-2">
                                             @if($editingDeductionCategoryId == $deductionCat->id)
                                                 <div class="d-flex align-items-center gap-2 flex-grow-1">
-                                                    <input type="text" class="form-control form-control-sm" wire:model="editDeductionCategoryName" wire:keydown.enter="saveEditGlobalDeductionCategory" wire:keydown.escape="cancelEditDeductionCategory" placeholder="Nama kelompok pengurangan...">
-                                                    <button class="btn btn-sm btn-success" wire:click="saveEditGlobalDeductionCategory" title="Simpan"><i class="ti ti-check"></i></button>
-                                                    <button class="btn btn-sm btn-outline-secondary" wire:click="cancelEditDeductionCategory" title="Batal"><i class="ti ti-x"></i></button>
+                                                    <input type="text" class="form-control form-control-sm" wire:model="editDeductionCategoryName" wire:keydown.enter="saveEditGlobalDeductionCategory" wire:keydown.escape="cancelEditDeductionCategory" placeholder="Nama kelompok pengurangan..." aria-label="Edit nama kelompok pengurangan">
+                                                    <button type="button" class="btn btn-sm btn-success" wire:click="saveEditGlobalDeductionCategory" title="Simpan" aria-label="Simpan kelompok pengurangan"><i class="ti ti-check"></i></button>
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" wire:click="cancelEditDeductionCategory" title="Batal" aria-label="Batal edit kelompok pengurangan"><i class="ti ti-x"></i></button>
                                                 </div>
                                             @else
                                                 <h6 class="mb-0 fw-semibold text-danger">{{ $deductionCat->name }}</h6>
                                                 <div class="d-flex gap-1">
-                                                    <button class="btn btn-sm btn-outline-primary border-0 p-1" wire:click="startEditGlobalDeductionCategory({{ $deductionCat->id }})" title="Edit">
+                                                    <button type="button" class="btn btn-sm btn-outline-primary border-0 p-1" wire:click="startEditGlobalDeductionCategory({{ $deductionCat->id }})" title="Edit" aria-label="Edit kelompok pengurangan {{ $deductionCat->name }}">
                                                         <i class="ti ti-pencil fs-5"></i>
                                                     </button>
-                                                    <button class="btn btn-sm btn-outline-danger border-0 p-1" wire:click="deleteGlobalDeductionCategory({{ $deductionCat->id }})" title="Hapus" wire:confirm="Hapus kelompok pengurangan ini beserta seluruh kriterianya?">
+                                                    <button type="button" class="btn btn-sm btn-outline-danger border-0 p-1" wire:click="deleteGlobalDeductionCategory({{ $deductionCat->id }})" title="Hapus" aria-label="Hapus kelompok pengurangan {{ $deductionCat->name }}" wire:confirm="Hapus kelompok pengurangan ini beserta seluruh kriterianya?">
                                                         <i class="ti ti-trash fs-5"></i>
                                                     </button>
                                                 </div>
@@ -539,14 +539,14 @@
                                                      babak (perilaku lama). Sanksi fase grup yang dibiarkan
                                                      tanpa batas ikut memotong NILAI AKHIR di fase final. --}}
                                                 <div class="d-flex align-items-center gap-2 mb-3">
-                                                    <label class="form-label fw-semibold fs-2 mb-0 text-nowrap">Berlaku di</label>
-                                                    <select class="form-select form-select-sm w-auto" wire:model="deductionRoundId.{{ $deductionCat->id }}">
-                                                        <option value="">— semua babak —</option>
+                                                    <label for="deduction-round-{{ $deductionCat->id }}" class="form-label fw-semibold fs-2 mb-0 text-nowrap">Berlaku di</label>
+                                                    <select id="deduction-round-{{ $deductionCat->id }}" class="form-select form-select-sm w-auto" wire:model="deductionRoundId.{{ $deductionCat->id }}">
+                                                        <option value="">Semua babak</option>
                                                         @foreach($this->rounds as $round)
                                                             <option value="{{ $round->id }}">{{ $round->name }}</option>
                                                         @endforeach
                                                     </select>
-                                                    <button class="btn btn-sm btn-outline-danger text-nowrap" wire:click="saveDeductionScope({{ $deductionCat->id }})">
+                                                    <button type="button" class="btn btn-sm btn-outline-danger text-nowrap" wire:click="saveDeductionScope({{ $deductionCat->id }})">
                                                         <i class="ti ti-device-floppy me-1"></i> Simpan Babak
                                                     </button>
                                                 </div>
@@ -556,9 +556,9 @@
                                                     <table class="table table-sm align-middle mb-0">
                                                         <thead class="table-light">
                                                             <tr>
-                                                                <th class="border-0 fw-semibold">Kriteria Pengurangan</th>
-                                                                <th class="border-0 fw-semibold" width="40%">Opsi Pengurangan</th>
-                                                                <th class="border-0 fw-semibold text-center" width="80px">Aksi</th>
+                                                                <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Kriteria Pengurangan</h6></th>
+                                                                <th class="border-bottom-0" width="40%"><h6 class="fw-semibold mb-0">Opsi Pengurangan</h6></th>
+                                                                <th class="border-bottom-0 text-center" width="80px"><h6 class="fw-semibold mb-0">Aksi</h6></th>
                                                             </tr>
                                                         </thead>
                                                         <tbody>
@@ -566,16 +566,16 @@
                                                                 @if($editingDeductionCriteriaId == $deductionCrit->id)
                                                                 <tr class="table-warning">
                                                                     <td>
-                                                                        <input type="text" class="form-control form-control-sm" wire:model="editDeductionCriteriaName" wire:keydown.enter="saveEditDeductionCriteria" wire:keydown.escape="cancelEditDeductionCriteria" placeholder="Nama kriteria">
+                                                                        <input type="text" class="form-control form-control-sm" wire:model="editDeductionCriteriaName" wire:keydown.enter="saveEditDeductionCriteria" wire:keydown.escape="cancelEditDeductionCriteria" placeholder="Nama kriteria" aria-label="Edit nama kriteria pengurangan">
                                                                     </td>
                                                                     <td>
-                                                                        <input type="text" class="form-control form-control-sm" wire:model="editDeductionCriteriaOptions" placeholder="-5,-10,-15" wire:keydown.enter="saveEditDeductionCriteria">
+                                                                        <input type="text" class="form-control form-control-sm" wire:model="editDeductionCriteriaOptions" placeholder="-5,-10,-15" wire:keydown.enter="saveEditDeductionCriteria" aria-label="Edit opsi pengurangan">
                                                                         <span class="text-muted fs-2">Negatif, pisah koma</span>
                                                                     </td>
                                                                     <td class="text-center">
                                                                         <div class="d-flex justify-content-center gap-1">
-                                                                            <button class="btn btn-sm btn-success p-1" wire:click="saveEditDeductionCriteria"><i class="ti ti-check"></i></button>
-                                                                            <button class="btn btn-sm btn-outline-secondary p-1" wire:click="cancelEditDeductionCriteria"><i class="ti ti-x"></i></button>
+                                                                            <button type="button" class="btn btn-sm btn-success p-1" wire:click="saveEditDeductionCriteria" aria-label="Simpan kriteria pengurangan"><i class="ti ti-check"></i></button>
+                                                                            <button type="button" class="btn btn-sm btn-outline-secondary p-1" wire:click="cancelEditDeductionCriteria" aria-label="Batal edit kriteria pengurangan"><i class="ti ti-x"></i></button>
                                                                         </div>
                                                                     </td>
                                                                 </tr>
@@ -585,14 +585,14 @@
                                                                     <td>
                                                                         <div class="d-flex flex-wrap gap-1">
                                                                             @foreach($deductionCrit->deduction_options as $opt)
-                                                                                <span class="badge bg-danger">{{ $opt }}</span>
+                                                                                <span class="badge bg-danger-subtle text-danger">{{ $opt }}</span>
                                                                             @endforeach
                                                                         </div>
                                                                     </td>
                                                                     <td class="text-center">
                                                                         <div class="d-flex justify-content-center gap-1">
-                                                                            <button class="btn btn-sm btn-outline-primary p-1" wire:click="startEditDeductionCriteria({{ $deductionCrit->id }})"><i class="ti ti-pencil"></i></button>
-                                                                            <button class="btn btn-sm btn-outline-danger p-1" wire:click="deleteDeductionCriteria({{ $deductionCrit->id }})"><i class="ti ti-trash"></i></button>
+                                                                            <button type="button" class="btn btn-sm btn-outline-primary p-1" wire:click="startEditDeductionCriteria({{ $deductionCrit->id }})" aria-label="Edit kriteria pengurangan {{ $deductionCrit->name }}"><i class="ti ti-pencil"></i></button>
+                                                                            <button type="button" class="btn btn-sm btn-outline-danger p-1" wire:click="deleteDeductionCriteria({{ $deductionCrit->id }})" aria-label="Hapus kriteria pengurangan {{ $deductionCrit->name }}"><i class="ti ti-trash"></i></button>
                                                                         </div>
                                                                     </td>
                                                                 </tr>
@@ -605,17 +605,17 @@
                                                 <p class="text-muted fs-3 mb-3"><i>Belum ada kriteria pengurangan.</i></p>
                                             @endif
 
-                                            <div class="bg-light p-3 border border-dashed">
+                                            <div class="bg-body-tertiary p-3 border border-dashed rounded">
                                                 <h6 class="fs-3 fw-semibold mb-2">Tambah Kriteria Pengurangan</h6>
                                                 <div class="row align-items-end g-2">
                                                     <div class="col-md-5">
-                                                        <input type="text" class="form-control form-control-sm" wire:model="newDeductionCriteriaNames.{{ $deductionCat->id }}" placeholder="Nama (Cth: Terlambat masuk)">
+                                                        <input type="text" class="form-control form-control-sm" wire:model="newDeductionCriteriaNames.{{ $deductionCat->id }}" placeholder="Nama (Cth: Terlambat masuk)" aria-label="Nama kriteria pengurangan">
                                                     </div>
                                                     <div class="col-md-5">
-                                                        <input type="text" class="form-control form-control-sm" wire:model="newDeductionCriteriaOptions.{{ $deductionCat->id }}" placeholder="Opsi pengurangan (Cth: -5,-10,-15)">
+                                                        <input type="text" class="form-control form-control-sm" wire:model="newDeductionCriteriaOptions.{{ $deductionCat->id }}" placeholder="Opsi pengurangan (Cth: -5,-10,-15)" aria-label="Opsi pengurangan">
                                                     </div>
                                                     <div class="col-md-2">
-                                                        <button class="btn btn-sm btn-danger w-100" wire:click="addDeductionCriteria({{ $deductionCat->id }})">
+                                                        <button type="button" class="btn btn-sm btn-danger w-100" wire:click="addDeductionCriteria({{ $deductionCat->id }})">
                                                             <i class="ti ti-plus me-1"></i>Tambah
                                                         </button>
                                                     </div>
@@ -628,14 +628,14 @@
                                 <p class="text-muted fs-3 mb-3"><i>Belum ada pengurangan nilai untuk tingkat ini.</i></p>
                             @endif
 
-                            <div class="bg-light p-3 border border-dashed border-danger-subtle">
+                            <div class="bg-body-tertiary p-3 border border-dashed border-danger-subtle rounded">
                                 <h6 class="fs-3 fw-semibold mb-2 text-danger"><i class="ti ti-plus me-1"></i> Tambah Kelompok Pengurangan Tingkat</h6>
                                 @if(session()->has('error_dedcat_global'))
                                     <div class="text-danger fs-2 mb-2"><i class="ti ti-alert-circle"></i> {{ session('error_dedcat_global') }}</div>
                                 @endif
                                 <div class="d-flex gap-2">
-                                    <input type="text" class="form-control form-control-sm" wire:model="newGlobalDeductionCategoryName" placeholder="Nama kelompok (Cth: Sanksi Lapangan)">
-                                    <button class="btn btn-sm btn-danger text-nowrap" wire:click="addGlobalDeductionCategory">
+                                    <input type="text" class="form-control form-control-sm" wire:model="newGlobalDeductionCategoryName" placeholder="Nama kelompok (Cth: Sanksi Lapangan)" aria-label="Nama kelompok pengurangan tingkat">
+                                    <button type="button" class="btn btn-sm btn-danger text-nowrap" wire:click="addGlobalDeductionCategory">
                                         <i class="ti ti-plus me-1"></i> Kelompok
                                     </button>
                                 </div>
@@ -649,32 +649,37 @@
 
         {{-- Panel Kanan --}}
         <div class="col-md-3">
-            <div class="card w-100">
-                <div class="card-body">
-                    <h5 class="card-title fw-semibold mb-3">Buat Kategori Utama</h5>
-                    <p class="fs-3 text-muted">Contoh kategori: PBB, Formasi, atau Kostum. Rubrik pengurangan diatur di dalam masing-masing kategori.</p>
+            <div class="card w-100 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-semibold mb-1">Buat Kategori Utama</h5>
+                    <p class="text-muted small mb-3">Contoh kategori: PBB, Formasi, atau Kostum. Rubrik pengurangan diatur di dalam masing-masing kategori.</p>
 
                     @if($activeTab !== '')
-                        <div class="alert alert-info bg-info-subtle border-0 fs-2 py-2 mb-3">
+                        <div class="alert alert-info bg-info-subtle text-info border-0 fs-2 py-2 mb-3">
                             <i class="ti ti-info-circle me-1"></i> Format akan disimpan untuk: <strong>{{ $this->competitionCategories->firstWhere('id', $activeTab)?->full_name }}</strong>
                         </div>
                     @endif
 
                     <form wire:submit="addCategory">
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Nama Kategori</label>
-                            <input type="text" class="form-control @error('newCategoryName') is-invalid @enderror" wire:model="newCategoryName" placeholder="Masukkan nama kategori" required>
+                            <label for="newCategoryName" class="form-label fw-semibold">Nama Kategori</label>
+                            <input type="text" id="newCategoryName" class="form-control @error('newCategoryName') is-invalid @enderror" wire:model="newCategoryName" placeholder="Masukkan nama kategori" required>
                             @error('newCategoryName') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
-                        <button type="submit" class="btn btn-primary w-100" wire:loading.attr="disabled">
-                            <i class="ti ti-plus me-1"></i> Tambah Kategori
+                        <button type="submit" class="btn btn-primary w-100" wire:loading.attr="disabled" wire:target="addCategory">
+                            <span wire:loading.remove wire:target="addCategory">
+                                <i class="ti ti-plus me-1"></i> Tambah Kategori
+                            </span>
+                            <span wire:loading wire:target="addCategory">
+                                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menambahkan...
+                            </span>
                         </button>
                     </form>
                 </div>
             </div>
 
-            <div class="card w-100 mb-0 bg-primary-subtle border-0 mt-3">
-                <div class="card-body">
+            <div class="card w-100 mb-4 bg-primary-subtle border-0">
+                <div class="card-body p-4">
                     <h6 class="fw-semibold text-primary"><i class="ti ti-info-circle me-1"></i> Petunjuk Pengisian Skor</h6>
                     <p class="fs-2 mb-0">Isi opsi nilai secara manual dengan pemisah koma (,). Kustomisasi ini membebaskan penilaian Anda, misal: <br><code>1, 2, 3, 4, 5</code> atau <br><code>50, 60, 70, 80, 90, 100</code>.</p>
                     <hr class="my-2">
@@ -687,19 +692,19 @@
                  memegangnya bisa membaca & menyalin rubrik, tidak bisa
                  mengubahnya. Tidak ada data peserta/juri/nilai yang ikut
                  terbuka; yang berpindah hanya definisi rubrik. --}}
-            <div class="card w-100 mt-3">
-                <div class="card-body">
-                    <h5 class="card-title fw-semibold mb-2">
+            <div class="card w-100 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-semibold mb-1">
                         <i class="ti ti-share me-1"></i> Bagikan Format Penilaian
                     </h5>
 
                     @if($this->formatShareCode)
-                        <p class="fs-2 text-muted mb-2">
+                        <p class="text-muted small mb-2">
                             Berikan kode ini ke panitia event lain yang ingin memakai rubrik Anda. Yang punya kode
-                            hanya bisa <strong>melihat &amp; menyalin</strong> — tidak bisa mengubah rubrik Anda.
+                            hanya bisa <strong>melihat &amp; menyalin</strong>, tidak bisa mengubah rubrik Anda.
                         </p>
                         <div class="input-group input-group-sm mb-2">
-                            <input type="text" class="form-control font-monospace fw-semibold" value="{{ $this->formatShareCode }}" readonly onclick="this.select()">
+                            <input type="text" class="form-control font-monospace fw-semibold" value="{{ $this->formatShareCode }}" readonly onclick="this.select()" aria-label="Kode berbagi format penilaian">
                             <button type="button" class="btn btn-outline-primary" onclick="navigator.clipboard.writeText('{{ $this->formatShareCode }}');this.blur();">
                                 <i class="ti ti-copy"></i> Salin
                             </button>
@@ -717,7 +722,7 @@
                             tetap utuh.
                         </p>
                     @else
-                        <p class="fs-2 text-muted mb-2">
+                        <p class="text-muted small mb-2">
                             {{ $this->formatShareRevoked
                                 ? 'Kode berbagi sudah dicabut. Event lain tidak bisa lagi membaca rubrik Anda.'
                                 : 'Belum ada kode berbagi. Event lain tidak bisa membaca rubrik Anda sampai Anda membuat kodenya.' }}
@@ -726,14 +731,14 @@
                             <i class="ti ti-key me-1"></i> Buat kode berbagi
                         </button>
                         <p class="fs-2 text-muted mb-0 mt-2">
-                            Kode dibuat acak oleh sistem — kode lemah adalah satu-satunya hal yang berdiri antara
+                            Kode dibuat acak oleh sistem. Kode lemah adalah satu-satunya hal yang berdiri antara
                             rubrik Anda dan siapa pun yang menebaknya.
                         </p>
                     @endif
                 </div>
             </div>
 
-            <button type="button" class="btn btn-warning w-100 mt-3" data-bs-toggle="modal" data-bs-target="#previewModal">
+            <button type="button" class="btn btn-warning w-100" data-bs-toggle="modal" data-bs-target="#previewModal">
                 <i class="ti ti-eye me-1"></i> Pratinjau Juri
             </button>
         </div>
@@ -748,17 +753,17 @@
                     <h5 class="modal-title text-white fw-semibold" id="previewModalLabel">Pratinjau Lembar Penilaian Juri</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body bg-light">
+                <div class="modal-body bg-body-tertiary">
 
                     @if($this->categories->isEmpty())
-                        <div class="alert alert-info border-0 bg-info-subtle">
+                        <div class="alert alert-info border-0 bg-info-subtle text-info">
                             Belum ada format yang dibuat. Silakan tambahkan pada panel utama.
                         </div>
                     @else
-                        <div class="bg-white p-4 border mx-auto" style="max-width: 900px;">
+                        <div class="bg-body p-4 border mx-auto" style="max-width: 900px;">
                             <div class="text-center mb-4">
                                 <h3 class="fw-semibold fs-6">LEMBAR PENILAIAN</h3>
-                                <hr class="border-2 border-dark" />
+                                <hr class="border-2" />
                             </div>
 
                             @foreach($this->categories as $category)
@@ -767,7 +772,7 @@
 
                                     @foreach($category->subCategories as $subCat)
                                         <div class="ms-3 mb-3">
-                                            <div class="fw-semibold bg-light p-2 mb-2 border">{{ $subCat->name }}</div>
+                                            <div class="fw-semibold bg-body-tertiary p-2 mb-2 border">{{ $subCat->name }}</div>
 
                                             @if($subCat->criterias->isNotEmpty())
                                                 <table class="table table-bordered mb-0">
@@ -873,13 +878,13 @@
                 {{-- Nama & Bobot --}}
                 <div class="row g-3 mb-4">
                     <div class="col-md-8">
-                        <label class="form-label fw-semibold">Nama Kriteria <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" wire:model="criteriaModalName" placeholder="Cth: Sikap Istirahat">
-                        @error('criteriaModalName') <span class="text-danger fs-2">{{ $message }}</span> @enderror
+                        <label for="criteriaModalName" class="form-label fw-semibold">Nama Kriteria <span class="text-danger">*</span></label>
+                        <input type="text" id="criteriaModalName" class="form-control @error('criteriaModalName') is-invalid @enderror" wire:model="criteriaModalName" placeholder="Cth: Sikap Istirahat">
+                        @error('criteriaModalName') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold">Bobot</label>
-                        <input type="number" class="form-control" wire:model="criteriaModalWeight" min="0" step="0.5" value="1">
+                        <label for="criteriaModalWeight" class="form-label fw-semibold">Bobot</label>
+                        <input type="number" id="criteriaModalWeight" class="form-control" wire:model="criteriaModalWeight" min="0" step="0.5" value="1">
                     </div>
                 </div>
 
@@ -889,11 +894,11 @@
                 <div class="d-flex align-items-center justify-content-between mb-3">
                     <h6 class="fw-semibold mb-0"><i class="ti ti-tags text-primary me-1"></i> Kelompok Nilai (Label)</h6>
                     <div class="d-flex gap-1">
-                        <button class="btn btn-sm btn-outline-primary" wire:click="addLabelRow"><i class="ti ti-plus me-1"></i>Baris</button>
-                        <button class="btn btn-sm btn-outline-secondary" wire:click="fillLabelPreset">⚡ Preset</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" wire:click="addLabelRow"><i class="ti ti-plus me-1"></i>Baris</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" wire:click="fillLabelPreset">⚡ Preset</button>
                     </div>
                 </div>
-                <p class="text-muted fs-3 mb-3">Kelompokkan nilai ke dalam label agar mudah dinilai juri. Label bebas diketik — kosongkan untuk nilai biasa.</p>
+                <p class="text-muted fs-3 mb-3">Kelompokkan nilai ke dalam label agar mudah dinilai juri. Label bebas diketik, kosongkan untuk nilai biasa.</p>
 
                 {{-- Datalist, bukan daftar tetap: panitia mengetik istilahnya
                      sendiri, dan saran di bawah hanya mempercepat pengetikan
@@ -905,33 +910,35 @@
                     @endforeach
                 </datalist>
 
-                <table class="table table-sm align-middle mb-3 border">
-                    <thead class="table-light">
-                        <tr>
-                            <th class="fw-semibold" width="30%">Label</th>
-                            <th class="fw-semibold">Angka Skor</th>
-                            <th class="text-center" width="50px"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($labelGroups as $idx => $group)
-                        <tr>
-                            <td>
-                                <input type="text" class="form-control form-control-sm" list="labelSaran"
-                                       wire:model="labelGroups.{{ $idx }}.label" placeholder="Cth: Sangat Baik (boleh kosong)">
-                            </td>
-                            <td>
-                                <input type="text" class="form-control form-control-sm" wire:model="labelGroups.{{ $idx }}.scores" placeholder="Cth: 23, 30 atau rentang 0 – 25">
-                            </td>
-                            <td class="text-center">
-                                @if(count($labelGroups) > 1)
-                                <button class="btn btn-sm btn-outline-danger p-1" wire:click="removeLabelRow({{ $idx }})" title="Hapus"><i class="ti ti-x"></i></button>
-                                @endif
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm align-middle mb-0 border">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="border-bottom-0" width="30%"><h6 class="fw-semibold mb-0">Label</h6></th>
+                                <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Angka Skor</h6></th>
+                                <th class="border-bottom-0 text-center" width="50px"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($labelGroups as $idx => $group)
+                            <tr>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm" list="labelSaran"
+                                           wire:model="labelGroups.{{ $idx }}.label" placeholder="Cth: Sangat Baik (boleh kosong)" aria-label="Label kelompok nilai">
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm" wire:model="labelGroups.{{ $idx }}.scores" placeholder="Cth: 23, 30 atau rentang 0 - 25" aria-label="Angka skor">
+                                </td>
+                                <td class="text-center">
+                                    @if(count($labelGroups) > 1)
+                                    <button type="button" class="btn btn-sm btn-outline-danger p-1" wire:click="removeLabelRow({{ $idx }})" title="Hapus" aria-label="Hapus baris label"><i class="ti ti-x"></i></button>
+                                    @endif
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
 
                 {{-- Preview --}}
                 @php
@@ -940,11 +947,11 @@
                     $previewScores = $this->scoreOptionPreview;
                 @endphp
                 @if(!empty($previewScores))
-                <div class="bg-light p-3 rounded border">
+                <div class="bg-body-tertiary p-3 rounded border">
                     <span class="fs-2 fw-semibold text-muted d-block mb-2">Preview:</span>
                     <div class="d-flex flex-wrap gap-1">
                         @foreach($previewScores as $ps)
-                            <span class="badge bg-primary px-2 py-1">{{ $ps }}</span>
+                            <span class="badge bg-primary-subtle text-primary px-2 py-1">{{ $ps }}</span>
                         @endforeach
                     </div>
                 </div>
@@ -952,8 +959,13 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-primary" wire:click="saveCriteriaModal">
-                    <i class="ti ti-check me-1"></i> {{ $criteriaModalTargetId ? 'Simpan Perubahan' : 'Tambah Kriteria' }}
+                <button type="button" class="btn btn-primary" wire:click="saveCriteriaModal" wire:loading.attr="disabled" wire:target="saveCriteriaModal">
+                    <span wire:loading.remove wire:target="saveCriteriaModal">
+                        <i class="ti ti-check me-1"></i> {{ $criteriaModalTargetId ? 'Simpan Perubahan' : 'Tambah Kriteria' }}
+                    </span>
+                    <span wire:loading wire:target="saveCriteriaModal">
+                        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...
+                    </span>
                 </button>
             </div>
         </div>
@@ -1069,7 +1081,7 @@
                 <h5 class="modal-title text-white fw-semibold">
                     <i class="ti ti-arrow-right-circle me-1"></i> Salin Rubrik ke Tingkat Lain
                 </h5>
-                <button type="button" class="btn-close btn-close-white" wire:click="closeCopyToModal"></button>
+                <button type="button" class="btn-close btn-close-white" wire:click="closeCopyToModal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 @php
@@ -1084,24 +1096,29 @@
                     </div>
                 @endif
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Salin ke Tingkat</label>
-                    <select class="form-select" wire:model.live="copyToTargetCompetitionCategoryId">
-                        <option value="">― Pilih Tingkat Tujuan ―</option>
+                    <label for="copyToTargetCompetitionCategoryId" class="form-label fw-semibold">Salin ke Tingkat</label>
+                    <select id="copyToTargetCompetitionCategoryId" class="form-select" wire:model.live="copyToTargetCompetitionCategoryId">
+                        <option value="">Pilih Tingkat Tujuan</option>
                         @foreach($this->competitionCategories as $cc)
                             @if($cc->id != ($copySourceCat?->competition_category_id))
                                 <option value="{{ $cc->id }}">{{ $cc->full_name }}</option>
                             @endif
                         @endforeach
                     </select>
-                    <small class="form-text text-muted">Struktur rubrik (sub-kategori & kriteria) disalin sebagai kategori baru di tingkat tujuan.</small>
+                    <small class="form-text text-muted">Struktur rubrik (sub-kategori &amp; kriteria) disalin sebagai kategori baru di tingkat tujuan.</small>
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" wire:click="closeCopyToModal">
+                <button type="button" class="btn btn-secondary" wire:click="closeCopyToModal">
                     <i class="ti ti-x me-1"></i> Batal
                 </button>
-                <button class="btn btn-success" wire:click="confirmCopyTo" {{ !$copyToTargetCompetitionCategoryId ? 'disabled' : '' }}>
-                    <i class="ti ti-copy me-1"></i> Salin Rubrik
+                <button type="button" class="btn btn-success" wire:click="confirmCopyTo" wire:loading.attr="disabled" wire:target="confirmCopyTo" {{ !$copyToTargetCompetitionCategoryId ? 'disabled' : '' }}>
+                    <span wire:loading.remove wire:target="confirmCopyTo">
+                        <i class="ti ti-copy me-1"></i> Salin Rubrik
+                    </span>
+                    <span wire:loading wire:target="confirmCopyTo">
+                        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyalin...
+                    </span>
                 </button>
             </div>
         </div>

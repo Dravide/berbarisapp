@@ -17,6 +17,7 @@ class Profile extends Component
     use WithFileUploads;
 
     public $eventnerId;
+    public $slug = '';
     public $nama_event;
     public $deskripsi;
     public $diselenggarakan_oleh;
@@ -78,6 +79,7 @@ class Profile extends Component
         Gate::authorize('manage', $eventner);
 
         $this->eventnerId = $eventner->id;
+        $this->slug = $eventner->slug ?? '';
         $this->nama_event = $eventner->nama_event;
         $this->deskripsi = $eventner->deskripsi;
         $this->diselenggarakan_oleh = $eventner->diselenggarakan_oleh;
@@ -280,6 +282,7 @@ class Profile extends Component
 
             'logo_event' => $eventner->logo_event,
             'poster' => $eventner->poster,
+            'header_banner' => $eventner->header_banner,
             'theme_config' => [
                 'preset' => $this->theme_preset,
                 'primary_color' => $this->theme_primary,
@@ -295,8 +298,17 @@ class Profile extends Component
 
         $this->newLogo = null;
         $this->newPoster = null;
+        $this->newHeaderBanner = null;
+        $this->theme_bg = null;
 
         session()->flash('success', 'Profil Event berhasil diperbarui!');
+    }
+
+    public function selectThemePreset(string $preset, string $primary, string $accent): void
+    {
+        $this->theme_preset = $preset;
+        $this->theme_primary = $primary;
+        $this->theme_accent = $accent;
     }
 
     public function generateScoringCode()

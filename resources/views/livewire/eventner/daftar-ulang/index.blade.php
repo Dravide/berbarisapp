@@ -29,13 +29,13 @@
 
     {{-- Magic Link Petugas Daftar Ulang (Tanpa Login) --}}
     @if($scanMagicUrl)
-    <div class="card w-100 mb-3">
-        <div class="card-body py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="card w-100 mb-4">
+        <div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div class="min-w-0 flex-grow-1">
-                <div class="fw-semibold text-deep-slate" style="font-size: 13px;">
+                <h5 class="card-title fw-semibold mb-1">
                     <i class="ti ti-link text-primary me-1"></i> Magic Link Scan Petugas (Tanpa Login)
-                </div>
-                <div class="text-muted text-truncate" style="font-size: 12px;">
+                </h5>
+                <div class="text-muted small text-truncate">
                     <code class="text-primary">{{ $scanMagicUrl }}</code>
                 </div>
             </div>
@@ -60,28 +60,28 @@
     @endif
 
     {{-- Saringan meja: tingkat, cari sekolah, sisa antrean --}}
-    <div class="card w-100 mb-3">
-        <div class="card-body">
+    <div class="card w-100 mb-4">
+        <div class="card-body p-4">
             <div class="row align-items-end g-3">
                 <div class="col-md-4">
-                    <label class="form-label fw-semibold">Tingkat Lomba</label>
-                    <select class="form-select" wire:model.live="activeTab">
+                    <label for="daftarUlangCategory" class="form-label fw-semibold">Tingkat Lomba</label>
+                    <select id="daftarUlangCategory" class="form-select" wire:model.live="activeTab">
                         @foreach($categories as $cat)
-                            @php $tabLabel = !empty($cat['parent']) ? $cat['parent']['name'] . ' — ' . $cat['name'] : $cat['name']; @endphp
+                            @php $tabLabel = !empty($cat['parent']) ? $cat['parent']['name'] . ' - ' . $cat['name'] : $cat['name']; @endphp
                             <option value="{{ $cat['id'] }}">{{ $tabLabel }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="col-md-5">
-                    <label class="form-label fw-semibold">Cari Sekolah</label>
+                    <label for="daftarUlangSearch" class="form-label fw-semibold">Cari Sekolah</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="ti ti-search"></i></span>
-                        <input type="text" class="form-control" placeholder="Ketik nama sekolah…"
+                        <input type="text" id="daftarUlangSearch" class="form-control" placeholder="Ketik nama sekolah..."
                             wire:model.live.debounce.300ms="search">
                     </div>
                 </div>
                 <div class="col-md-3">
-                    <div class="border rounded p-2 text-center">
+                    <div class="bg-body-tertiary border rounded p-2 text-center">
                         <div class="text-muted fs-2">Belum hadir</div>
                         <div class="fs-5 fw-semibold {{ $this->belumHadir > 0 ? 'text-danger' : 'text-success' }}">
                             {{ $this->belumHadir }}
@@ -103,23 +103,23 @@
         </div>
     @endif
 
-    <div class="card w-100">
+    <div class="card w-100 mb-4">
         <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
             <h5 class="card-title fw-semibold mb-0 text-white">
                 <i class="ti ti-clipboard-check me-2"></i> Peserta
             </h5>
             <span class="fs-2">{{ $this->participants->count() }} sekolah tampil</span>
         </div>
-        <div class="card-body">
+        <div class="card-body p-4">
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
+                <table class="table table-hover align-middle mb-3">
                     <thead class="table-light">
                         <tr>
-                            <th>Sekolah</th>
-                            <th style="width: 90px;" class="text-center">Hadir</th>
-                            <th style="width: 190px;">Grup</th>
-                            <th style="width: 190px;">Seri</th>
-                            <th style="width: 120px;">Undian</th>
+                            <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Sekolah</h6></th>
+                            <th class="border-bottom-0 text-center" style="width: 90px;"><h6 class="fw-semibold mb-0">Hadir</h6></th>
+                            <th class="border-bottom-0" style="width: 190px;"><h6 class="fw-semibold mb-0">Grup</h6></th>
+                            <th class="border-bottom-0" style="width: 190px;"><h6 class="fw-semibold mb-0">Seri</h6></th>
+                            <th class="border-bottom-0" style="width: 120px;"><h6 class="fw-semibold mb-0">Undian</h6></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -132,7 +132,7 @@
                                             Pasukan {{ $peserta->label_pasukan }}
                                         @endif
                                         @if($peserta->daftar_ulang_at)
-                                            · daftar ulang {{ $peserta->daftar_ulang_at->format('H:i') }}
+                                            &middot; daftar ulang {{ $peserta->daftar_ulang_at->format('H:i') }}
                                         @endif
                                     </div>
                                 </td>
@@ -140,14 +140,15 @@
                                     <button type="button"
                                         class="btn btn-sm {{ $peserta->daftar_ulang_at ? 'btn-success' : 'btn-outline-secondary' }}"
                                         wire:click="toggleHadir({{ $peserta->id }})"
-                                        title="{{ $peserta->daftar_ulang_at ? 'Batalkan tanda hadir' : 'Tandai sudah daftar ulang' }}">
+                                        title="{{ $peserta->daftar_ulang_at ? 'Batalkan tanda hadir' : 'Tandai sudah daftar ulang' }}"
+                                        aria-label="{{ $peserta->daftar_ulang_at ? 'Batalkan tanda hadir' : 'Tandai sudah daftar ulang' }}">
                                         <i class="ti ti-{{ $peserta->daftar_ulang_at ? 'check' : 'clock' }}"></i>
                                     </button>
                                 </td>
                                 <td>
-                                    <select class="form-select form-select-sm"
+                                    <select class="form-select form-select-sm" aria-label="Pilih grup"
                                         wire:change="setGroup({{ $peserta->id }}, $event.target.value)">
-                                        <option value="">― tanpa grup ―</option>
+                                        <option value="">-- tanpa grup --</option>
                                         @foreach($this->groups as $group)
                                             <option value="{{ $group->id }}"
                                                 @selected((string) $peserta->competition_group_id === (string) $group->id)>
@@ -157,9 +158,9 @@
                                     </select>
                                 </td>
                                 <td>
-                                    <select class="form-select form-select-sm"
+                                    <select class="form-select form-select-sm" aria-label="Pilih seri"
                                         wire:change="setSeries({{ $peserta->id }}, $event.target.value)">
-                                        <option value="">― tanpa seri ―</option>
+                                        <option value="">-- tanpa seri --</option>
                                         @foreach($this->series as $seri)
                                             <option value="{{ $seri->id }}"
                                                 @selected((string) $peserta->competition_series_id === (string) $seri->id)>
@@ -169,20 +170,24 @@
                                     </select>
                                 </td>
                                 <td>
-                                    <input type="number" min="1" class="form-control form-control-sm"
+                                    <input type="number" min="1" class="form-control form-control-sm" aria-label="Nomor undian"
                                         value="{{ $peserta->urutan_tampil }}"
                                         wire:change="setUndian({{ $peserta->id }}, $event.target.value)"
-                                        placeholder="—">
+                                        placeholder="-">
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="text-center text-muted py-4">
-                                    @if(trim($search) !== '')
-                                        Tidak ada sekolah yang cocok dengan "{{ $search }}".
-                                    @else
-                                        Belum ada peserta pada tingkat ini.
-                                    @endif
+                                <td colspan="5" class="text-center py-5">
+                                    <i class="ti ti-clipboard-off fs-10 text-muted d-block mb-3"></i>
+                                    <h5 class="fw-semibold text-muted">Data Peserta Tidak Ditemukan</h5>
+                                    <p class="text-muted mb-0">
+                                        @if(trim($search) !== '')
+                                            Tidak ada sekolah yang cocok dengan "{{ $search }}".
+                                        @else
+                                            Belum ada peserta pada tingkat ini.
+                                        @endif
+                                    </p>
                                 </td>
                             </tr>
                         @endforelse
@@ -192,7 +197,7 @@
 
             <p class="text-muted fs-2 mb-0">
                 Nomor undian hanya unik di dalam satu grup. Memindah grup mengosongkan nomor undiannya.
-                Seri tidak bisa dipindah setelah ada nilai juri — hapus nilainya dulu di halaman Input Nilai.
+                Seri tidak bisa dipindah setelah ada nilai juri, hapus nilainya dulu di halaman Input Nilai.
             </p>
         </div>
     </div>

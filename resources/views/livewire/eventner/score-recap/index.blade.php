@@ -21,10 +21,13 @@
     </div>
 
     {{-- Category Tabs --}}
-    <div class="card w-100">
+    <div class="card w-100 mb-4">
         <div class="card-body p-4">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h5 class="card-title fw-semibold mb-0">Rekapitulasi Nilai per Kategori</h5>
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div>
+                    <h5 class="card-title fw-semibold mb-1">Rekapitulasi Nilai per Kategori</h5>
+                    <p class="text-muted small mb-0">Ringkasan perolehan nilai dan peringkat peserta berdasarkan tingkat dan grup lomba.</p>
+                </div>
                 @if($selectedCategoryId)
                     <div class="d-flex gap-2 flex-wrap">
                         <a href="{{ route('eventner.score-recap.pdf', ['category_id' => $selectedCategoryId]) }}"
@@ -39,7 +42,7 @@
             <div class="mb-4 d-flex gap-2 flex-wrap">
                 <div class="input-group" style="max-width: 380px;">
                     <span class="input-group-text bg-primary text-white"><i class="ti ti-category"></i></span>
-                    <select class="form-select" wire:model.live="selectedCategoryId">
+                    <select class="form-select" wire:model.live="selectedCategoryId" aria-label="Pilih kategori lomba">
                         @foreach($categories as $cat)
                             <option value="{{ $cat->id }}">{{ $cat->full_name }} ({{ $cat->registrations_count }})</option>
                         @endforeach
@@ -48,7 +51,7 @@
                 @if($groups->isNotEmpty())
                     <div class="input-group" style="max-width: 220px;">
                         <span class="input-group-text bg-warning-subtle text-warning"><i class="ti ti-users-group"></i></span>
-                        <select class="form-select" wire:model.live="selectedGroupId">
+                        <select class="form-select" wire:model.live="selectedGroupId" aria-label="Pilih grup">
                             <option value="">Seluruh Tingkat</option>
                             @foreach($groups as $group)
                                 <option value="{{ $group->id }}">{{ $group->name }}</option>
@@ -78,8 +81,8 @@
                 @else
                     @foreach($topSections as $top)
                         @if($top['label'] ?? null)
-                            <h6 class="fw-semibold text-dark mt-4 mb-3 d-flex align-items-center gap-2">
-                                <span class="badge bg-{{ $top['badge'] ?? 'primary' }}">{{ $top['label'] }}</span>
+                            <h6 class="fw-semibold text-body mt-4 mb-3 d-flex align-items-center gap-2">
+                                <span class="badge bg-{{ $top['badge'] ?? 'primary' }}-subtle text-{{ $top['badge'] ?? 'primary' }}">{{ $top['label'] }}</span>
                                 <span class="text-muted fw-normal fs-3">{{ count($top['groups']) }} bagian</span>
                             </h6>
                         @endif
@@ -116,7 +119,7 @@
                                 <div class="alert alert-warning border-0 bg-warning-subtle text-warning py-2 fs-2">
                                     <i class="ti ti-alert-triangle me-1"></i>
                                     Peserta di bawah ini menunjuk grup yang bukan milik tingkat lomba ini
-                                    — grupnya mungkin sudah dihapus atau dibuat untuk tingkat lain.
+                                    karena grupnya mungkin sudah dihapus atau dibuat untuk tingkat lain.
                                     Perbaiki pembagian grupnya di halaman Peserta.
                                 </div>
                             @endif
@@ -143,7 +146,7 @@
                                             @endforeach
                                             <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0">Total</h6></th>
                                             <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0 text-danger">Pengurangan</h6></th>
-                                            <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0 text-dark">Nilai Akhir</h6></th>
+                                            <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0 text-body">Nilai Akhir</h6></th>
                                             <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0">PDF</h6></th>
                                         </tr>
                                     </thead>
@@ -152,11 +155,11 @@
                                             <tr>
                                                 <td class="text-center">
                                                     @if($data['rank'] === 1)
-                                                        <span class="badge bg-warning text-dark fw-semibold">🥇 1</span>
+                                                        <span class="badge bg-warning-subtle text-warning fw-semibold">🥇 1</span>
                                                     @elseif($data['rank'] === 2)
-                                                        <span class="badge bg-secondary text-white fw-semibold">🥈 2</span>
+                                                        <span class="badge bg-secondary-subtle text-secondary fw-semibold">🥈 2</span>
                                                     @elseif($data['rank'] === 3)
-                                                        <span class="badge bg-success text-white fw-semibold">🥉 3</span>
+                                                        <span class="badge bg-success-subtle text-success fw-semibold">🥉 3</span>
                                                     @else
                                                         <span class="text-muted fw-semibold">{{ $data['rank'] }}</span>
                                                     @endif
@@ -194,7 +197,7 @@
                                                     </td>
                                                 @endforeach
                                                 <td class="text-center">
-                                                    <span class="badge bg-primary fw-semibold fs-3 px-3">{{ \App\Support\ScoreOptions::format((float) $data['grandTotal']) }}</span>
+                                                    <span class="badge bg-primary-subtle text-primary fw-semibold fs-3 px-3">{{ \App\Support\ScoreOptions::format((float) $data['grandTotal']) }}</span>
                                                 </td>
                                                 <td class="text-center">
                                                     @if($data['totalDeduction'] < 0)
@@ -204,11 +207,11 @@
                                                     @endif
                                                 </td>
                                                 <td class="text-center">
-                                                    <span class="badge {{ $data['finalScore'] >= $data['grandTotal'] ? 'bg-primary' : 'bg-dark' }} fw-semibold fs-3 px-3">{{ \App\Support\ScoreOptions::format((float) $data['finalScore']) }}</span>
+                                                    <span class="badge {{ $data['finalScore'] >= $data['grandTotal'] ? 'bg-primary-subtle text-primary' : 'bg-secondary-subtle text-body' }} fw-semibold fs-3 px-3">{{ \App\Support\ScoreOptions::format((float) $data['finalScore']) }}</span>
                                                 </td>
                                                 <td class="text-center">
                                                     <a href="{{ route('eventner.scoring.pdf-participant', array_filter(['registration_id' => $data['participant']->id, 'round_id' => $section['round_id'] ?? null])) }}"
-                                                       class="btn btn-sm btn-outline-danger p-1" target="_blank" title="Download PDF">
+                                                       class="btn btn-sm btn-outline-danger p-1" target="_blank" title="Download PDF" aria-label="Download PDF {{ $data['participant']->display_name }}">
                                                         <i class="ti ti-file-type-pdf fs-4"></i>
                                                     </a>
                                                 </td>

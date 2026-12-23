@@ -17,7 +17,7 @@
                         </ol>
                     </nav>
                     <p class="mb-0 text-muted fs-2">
-                        Arahkan kamera ke QR kartu peserta — tanpa mencari satu per satu di tabel.
+                        Arahkan kamera ke QR kartu peserta tanpa perlu mencari satu per satu di tabel.
                     </p>
                 </div>
                 <div class="col-3 text-end">
@@ -29,19 +29,30 @@
         </div>
     </div>
 
-    <div class="row g-3">
+    <div class="row g-4">
         {{-- Kamera + input manual --}}
         <div class="col-lg-6">
-            <div class="card w-100 mb-3">
-                <div class="card-body">
-                    <label class="form-label fw-semibold">Kamera</label>
-                    <div id="qr-reader" class="border rounded p-2 bg-light"></div>
-                    <div class="input-group mt-3">
-                        <span class="input-group-text"><i class="ti ti-keyboard"></i></span>
-                        <input type="text" class="form-control" placeholder="Atau ketik kode di kartu (contoh: K7B2M9XQ)…"
-                            wire:model="manualCode"
-                            wire:keydown.enter="lookup()">
-                        <button class="btn btn-primary" type="button" wire:click="lookup()">Cari</button>
+            <div class="card w-100 mb-4">
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <h5 class="card-title fw-semibold mb-1">Kamera &amp; Input Manual</h5>
+                        <p class="text-muted small mb-0">Pindai QR kartu peserta atau ketik kode secara manual.</p>
+                    </div>
+                    <div id="qr-reader" class="border rounded p-2 bg-body-tertiary"></div>
+                    <div class="mt-3">
+                        <label for="manualCodeInput" class="form-label fw-semibold">Kode Kartu Manual</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="ti ti-keyboard"></i></span>
+                            <input type="text" id="manualCodeInput" class="form-control" placeholder="Ketik kode di kartu (contoh: K7B2M9XQ)..."
+                                wire:model="manualCode"
+                                wire:keydown.enter="lookup()">
+                            <button class="btn btn-primary" type="button" wire:click="lookup()" wire:loading.attr="disabled" wire:target="lookup">
+                                <span wire:loading.remove wire:target="lookup">Cari</span>
+                                <span wire:loading wire:target="lookup">
+                                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                </span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -49,14 +60,18 @@
 
         {{-- Kartu hasil --}}
         <div class="col-lg-6">
-            <div class="card w-100">
-                <div class="card-body">
-                    <label class="form-label fw-semibold">Hasil</label>
+            <div class="card w-100 mb-4">
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <h5 class="card-title fw-semibold mb-1">Hasil Scan</h5>
+                        <p class="text-muted small mb-0">Detail peserta dan konfirmasi kehadiran daftar ulang.</p>
+                    </div>
 
                     @if(!$result)
-                        <div class="text-center text-muted py-5">
-                            <i class="ti ti-qrcode fs-1 d-block mb-2 opacity-50"></i>
-                            <span class="fs-2">Hasil scan akan tampil di sini.</span>
+                        <div class="text-center py-5">
+                            <i class="ti ti-qrcode fs-10 text-muted d-block mb-3"></i>
+                            <h5 class="fw-semibold text-muted">Menunggu Scan QR</h5>
+                            <p class="text-muted mb-0">Hasil scan kartu peserta akan tampil di sini.</p>
                         </div>
                     @else
                         @if($result['kind'] === 'ready' || $result['kind'] === 'success' || $result['kind'] === 'already')
@@ -66,25 +81,30 @@
                                     @if($reg->logo_sekolah)
                                         <img src="{{ asset('storage/' . $reg->logo_sekolah) }}" class="rounded border" width="56" height="56" style="object-fit: cover;" alt="">
                                     @else
-                                        <div class="rounded border bg-light d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
+                                        <div class="rounded border bg-body-tertiary d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
                                             <i class="ti ti-school fs-3 text-muted"></i>
                                         </div>
                                     @endif
                                     <div class="min-w-0 flex-grow-1">
-                                        <div class="fw-semibold">{{ $reg->nama_sekolah }}{{ $reg->label_pasukan ? ' — ' . $reg->label_pasukan : '' }}</div>
+                                        <div class="fw-semibold">{{ $reg->nama_sekolah }}{{ $reg->label_pasukan ? ' - ' . $reg->label_pasukan : '' }}</div>
                                         <div class="text-muted fs-2">
-                                            {{ $reg->competitionCategory?->parent?->name }}{{ $reg->competitionCategory?->parent ? ' — ' : '' }}{{ $reg->competitionCategory?->name }}
+                                            {{ $reg->competitionCategory?->parent?->name }}{{ $reg->competitionCategory?->parent ? ' - ' : '' }}{{ $reg->competitionCategory?->name }}
                                         </div>
-                                        <div class="fs-2 text-muted">Pelatih: {{ $reg->nama_pelatih ?: '—' }}</div>
+                                        <div class="fs-2 text-muted">Pelatih: {{ $reg->nama_pelatih ?: '-' }}</div>
                                     </div>
                                 </div>
 
                                 @if($result['kind'] === 'ready')
                                     <div class="alert alert-success py-2 fs-2 mt-3 mb-3 border-0 bg-success-subtle text-success">
-                                        <i class="ti ti-user-check me-1"></i> Belum terdaftar ulang — siap ditandai hadir.
+                                        <i class="ti ti-user-check me-1"></i> Belum terdaftar ulang, siap ditandai hadir.
                                     </div>
-                                    <button class="btn btn-success w-100" wire:click="tandaiHadir({{ $reg->id }})">
-                                        <i class="ti ti-check me-1"></i> Tandai Hadir
+                                    <button class="btn btn-success w-100" wire:click="tandaiHadir({{ $reg->id }})" wire:loading.attr="disabled" wire:target="tandaiHadir">
+                                        <span wire:loading.remove wire:target="tandaiHadir">
+                                            <i class="ti ti-check me-1"></i> Tandai Hadir
+                                        </span>
+                                        <span wire:loading wire:target="tandaiHadir">
+                                            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Memproses...
+                                        </span>
                                     </button>
                                 @elseif($result['kind'] === 'success')
                                     <div class="alert alert-success py-2 fs-2 mt-3 mb-3 border-0 bg-success-subtle text-success">

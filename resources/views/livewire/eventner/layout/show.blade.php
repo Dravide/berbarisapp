@@ -174,7 +174,7 @@
                                         <i class="ti ti-lock text-secondary" title="Zona terkunci"></i>
                                     @endif
                                     @if($z->dp_number)
-                                        <span class="badge bg-light text-dark ms-auto">DP {{ $z->dp_number }}</span>
+                                        <span class="badge bg-body-tertiary text-body ms-auto">DP {{ $z->dp_number }}</span>
                                     @endif
                                 </div>
                             </button>
@@ -187,7 +187,7 @@
                 @if($terpilih)
                     <h6 class="fw-semibold mb-2">
                         {{ $terpilih->label_tipe }}
-                        <span class="badge bg-light text-dark">{{ $terpilih->name }}</span>
+                        <span class="badge bg-body-tertiary text-body">{{ $terpilih->name }}</span>
                         @if($terpilih->is_locked)
                             <span class="badge bg-secondary-subtle text-secondary">
                                 <i class="ti ti-lock me-1"></i> Terkunci
@@ -197,49 +197,49 @@
 
                     <form wire:submit="simpanZona">
                         <div class="mb-2">
-                            <label class="form-label small mb-1">Nama</label>
-                            <input class="form-control form-control-sm" wire:model="nama" required>
-                            @error('nama')<span class="text-danger small">{{ $message }}</span>@enderror
+                            <label for="zonaNama" class="form-label small fw-semibold mb-1">Nama</label>
+                            <input id="zonaNama" class="form-control form-control-sm @error('nama') is-invalid @enderror" wire:model="nama" required>
+                            @error('nama')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
 
                         @if($terpilih->type === \App\Models\LayoutZone::TYPE_DP)
                             <div class="mb-2">
-                                <label class="form-label small mb-1">Nomor DP</label>
-                                <input type="number" min="1" max="99" class="form-control form-control-sm" wire:model="nomorDp" placeholder="mis. 1">
+                                <label for="zonaNomorDp" class="form-label small fw-semibold mb-1">Nomor DP</label>
+                                <input type="number" id="zonaNomorDp" min="1" max="99" class="form-control form-control-sm @error('nomorDp') is-invalid @enderror" wire:model="nomorDp" placeholder="mis. 1">
                                 <div class="form-text">DP 1 selalu yang paling dekat arena.</div>
-                                @error('nomorDp')<span class="text-danger small">{{ $message }}</span>@enderror
+                                @error('nomorDp')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                         @endif
 
                         @if($terpilih->type === \App\Models\LayoutZone::TYPE_ARENA)
                             <div class="mb-2">
-                                <label class="form-label small mb-1">Ukuran Arena (m)</label>
+                                <label class="form-label small fw-semibold mb-1">Ukuran Arena (m)</label>
                                 <div class="input-group input-group-sm">
-                                    <input type="number" step="0.5" min="0.5" class="form-control"
+                                    <input type="number" step="0.5" min="0.5" class="form-control @error('arenaLebar') is-invalid @enderror"
                                            wire:model="arenaLebar" placeholder="15" aria-label="Lebar arena">
                                     <span class="input-group-text">&times;</span>
-                                    <input type="number" step="0.5" min="0.5" class="form-control"
+                                    <input type="number" step="0.5" min="0.5" class="form-control @error('arenaTinggi') is-invalid @enderror"
                                            wire:model="arenaTinggi" placeholder="15" aria-label="Tinggi arena">
                                 </div>
                                 @error('arenaLebar')<span class="text-danger small d-block">{{ $message }}</span>@enderror
                                 @error('arenaTinggi')<span class="text-danger small d-block">{{ $message }}</span>@enderror
                                 <div class="form-text">
                                     Arena lomba biasanya berukuran tetap. Isi ukurannya, dan kotaknya di kanvas
-                                    mengikuti — biarkan kosong kalau areanya cuma digambar seadanya.
+                                    mengikuti, biarkan kosong kalau areanya cuma digambar seadanya.
                                 </div>
                             </div>
                         @endif
 
                         <div class="mb-2">
-                            <label class="form-label small mb-1">Kapasitas</label>
-                            <input class="form-control form-control-sm" wire:model="kapasitas" placeholder="mis. 1 pasukan">
-                            @error('kapasitas')<span class="text-danger small">{{ $message }}</span>@enderror
+                            <label for="zonaKapasitas" class="form-label small fw-semibold mb-1">Kapasitas</label>
+                            <input id="zonaKapasitas" class="form-control form-control-sm @error('kapasitas') is-invalid @enderror" wire:model="kapasitas" placeholder="mis. 1 pasukan">
+                            @error('kapasitas')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
 
                         <div class="mb-2">
-                            <label class="form-label small mb-1">Catatan</label>
-                            <textarea class="form-control form-control-sm" rows="2" wire:model="catatan" placeholder="Opsional"></textarea>
-                            @error('catatan')<span class="text-danger small">{{ $message }}</span>@enderror
+                            <label for="zonaCatatan" class="form-label small fw-semibold mb-1">Catatan</label>
+                            <textarea id="zonaCatatan" class="form-control form-control-sm @error('catatan') is-invalid @enderror" rows="2" wire:model="catatan" placeholder="Opsional"></textarea>
+                            @error('catatan')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
 
                         {{-- Ukuran arena berukuran tetap sudah tertulis di kolom
@@ -295,27 +295,27 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Susun DP Otomatis</h5>
-                        <button type="button" class="btn-close" wire:click="tutupDpModal"></button>
+                        <h5 class="modal-title fw-semibold">Susun DP Otomatis</h5>
+                        <button type="button" class="btn-close" wire:click="tutupDpModal" aria-label="Tutup"></button>
                     </div>
                     <form wire:submit="susunDp">
                         <div class="modal-body">
                             <div class="row">
                                 <div class="col-6 mb-3">
-                                    <label class="form-label">Jumlah DP</label>
-                                    <input type="number" min="1" max="12" class="form-control" wire:model.live="dpJumlah" required>
-                                    @error('dpJumlah')<span class="text-danger small">{{ $message }}</span>@enderror
+                                    <label for="dpJumlah" class="form-label fw-semibold">Jumlah DP</label>
+                                    <input type="number" id="dpJumlah" min="1" max="12" class="form-control @error('dpJumlah') is-invalid @enderror" wire:model.live="dpJumlah" required>
+                                    @error('dpJumlah')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
                                 <div class="col-6 mb-3">
-                                    <label class="form-label">Tinggi Tiap DP (m)</label>
-                                    <input type="number" step="0.5" min="1" max="30" class="form-control" wire:model.live="dpTinggi" required>
-                                    @error('dpTinggi')<span class="text-danger small">{{ $message }}</span>@enderror
+                                    <label for="dpTinggi" class="form-label fw-semibold">Tinggi Tiap DP (m)</label>
+                                    <input type="number" id="dpTinggi" step="0.5" min="1" max="30" class="form-control @error('dpTinggi') is-invalid @enderror" wire:model.live="dpTinggi" required>
+                                    @error('dpTinggi')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">Letak Barisan</label>
-                                <select class="form-select" wire:model.live="dpLetak">
+                                <label for="dpLetak" class="form-label fw-semibold">Letak Barisan</label>
+                                <select id="dpLetak" class="form-select" wire:model.live="dpLetak">
                                     <option value="bawah">Di bawah arena</option>
                                     <option value="atas">Di atas arena</option>
                                     <option value="samping">Di samping kiri arena</option>
@@ -340,9 +340,10 @@
                             </p>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" wire:click="tutupDpModal">Batal</button>
-                            <button class="btn btn-primary" wire:loading.attr="disabled">
-                                <i class="ti ti-wand me-1"></i> Susun {{ $dpJumlah }} DP
+                            <button type="button" class="btn btn-light" wire:click="tutupDpModal">Batal</button>
+                            <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="susunDp">
+                                <span wire:loading.remove wire:target="susunDp"><i class="ti ti-wand me-1"></i> Susun {{ $dpJumlah }} DP</span>
+                                <span wire:loading wire:target="susunDp"><span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyusun...</span>
                             </button>
                         </div>
                     </form>
@@ -356,21 +357,21 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Ukuran Papan</h5>
-                        <button type="button" class="btn-close" wire:click="tutupPapanModal"></button>
+                        <h5 class="modal-title fw-semibold">Ukuran Papan</h5>
+                        <button type="button" class="btn-close" wire:click="tutupPapanModal" aria-label="Tutup"></button>
                     </div>
                     <form wire:submit="simpanPapan">
                         <div class="modal-body">
                             <div class="row">
                                 <div class="col-6 mb-3">
-                                    <label class="form-label">Lebar (m)</label>
-                                    <input type="number" step="0.1" min="1" class="form-control" wire:model="papanLebar" required>
-                                    @error('papanLebar')<span class="text-danger small">{{ $message }}</span>@enderror
+                                    <label for="papanLebar" class="form-label fw-semibold">Lebar (m)</label>
+                                    <input type="number" id="papanLebar" step="0.1" min="1" class="form-control @error('papanLebar') is-invalid @enderror" wire:model="papanLebar" required>
+                                    @error('papanLebar')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
                                 <div class="col-6 mb-3">
-                                    <label class="form-label">Tinggi (m)</label>
-                                    <input type="number" step="0.1" min="1" class="form-control" wire:model="papanTinggi" required>
-                                    @error('papanTinggi')<span class="text-danger small">{{ $message }}</span>@enderror
+                                    <label for="papanTinggi" class="form-label fw-semibold">Tinggi (m)</label>
+                                    <input type="number" id="papanTinggi" step="0.1" min="1" class="form-control @error('papanTinggi') is-invalid @enderror" wire:model="papanTinggi" required>
+                                    @error('papanTinggi')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
                             </div>
                             <p class="text-muted small mb-0">
@@ -379,8 +380,11 @@
                             </p>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" wire:click="tutupPapanModal">Batal</button>
-                            <button class="btn btn-primary">Simpan</button>
+                            <button type="button" class="btn btn-light" wire:click="tutupPapanModal">Batal</button>
+                            <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="simpanPapan">
+                                <span wire:loading.remove wire:target="simpanPapan">Simpan</span>
+                                <span wire:loading wire:target="simpanPapan"><span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...</span>
+                            </button>
                         </div>
                     </form>
                 </div>

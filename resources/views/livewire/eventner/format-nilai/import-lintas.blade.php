@@ -13,7 +13,7 @@
                 <div class="modal-header bg-primary text-white">
                     <h5 class="modal-title text-white fw-semibold" id="importLintasModalLabel">
                         <i class="ti ti-share me-1"></i> Import Format dari Event Lain
-                        <span class="badge bg-white text-primary ms-2 fs-1">Langkah {{ $step }} dari 3</span>
+                        <span class="badge bg-body text-primary ms-2 fs-1">Langkah {{ $step }} dari 3</span>
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" wire:click="closePreview"></button>
                 </div>
@@ -21,17 +21,17 @@
                 <div class="modal-body">
                     {{-- Langkah 1: pilih event sumber + kode berbagi --}}
                     @if($step === 1)
-                        <div class="alert alert-info border-0 bg-info-subtle fs-2 py-2">
+                        <div class="alert alert-info border-0 bg-info-subtle text-info fs-2 py-2">
                             <i class="ti ti-info-circle me-1"></i> Rubrik event lain hanya bisa dibaca bila panitianya
                             memberi Anda <strong>kode berbagi</strong>. Minta kode itu langsung ke panitia event sumber.
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Event Sumber</label>
-                            <select class="form-select @error('sourceEventnerId') is-invalid @enderror" wire:model="sourceEventnerId">
-                                <option value="">— Pilih event —</option>
+                            <label for="sourceEventnerId" class="form-label fw-semibold">Event Sumber</label>
+                            <select id="sourceEventnerId" class="form-select @error('sourceEventnerId') is-invalid @enderror" wire:model="sourceEventnerId">
+                                <option value="">Pilih event</option>
                                 @foreach($this->sumberEvents() as $ev)
-                                    <option value="{{ $ev->id }}">{{ $ev->nama_event }}@if($ev->subdomain) — {{ $ev->subdomain }}@endif</option>
+                                    <option value="{{ $ev->id }}">{{ $ev->nama_event }}@if($ev->subdomain) ({{ $ev->subdomain }})@endif</option>
                                 @endforeach
                             </select>
                             @error('sourceEventnerId') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -39,8 +39,9 @@
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Kode Berbagi dari Event Sumber</label>
+                            <label for="shareCode" class="form-label fw-semibold">Kode Berbagi dari Event Sumber</label>
                             <input type="text"
+                                   id="shareCode"
                                    class="form-control font-monospace @error('shareCode') is-invalid @enderror"
                                    wire:model="shareCode"
                                    placeholder="Contoh: PBB26-SMP-4KQ9"
@@ -50,13 +51,15 @@
                         </div>
 
                         <div class="d-flex gap-2">
-                            <button type="button" class="btn btn-primary" wire:click="verifyAndPreview" wire:loading.attr="disabled">
-                                <i class="ti ti-eye me-1"></i> Buka Pratinjau
+                            <button type="button" class="btn btn-primary" wire:click="verifyAndPreview" wire:loading.attr="disabled" wire:target="verifyAndPreview">
+                                <span wire:loading.remove wire:target="verifyAndPreview">
+                                    <i class="ti ti-eye me-1"></i> Buka Pratinjau
+                                </span>
+                                <span wire:loading wire:target="verifyAndPreview">
+                                    <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Memeriksa kode...
+                                </span>
                             </button>
                             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" wire:click="closePreview">Batal</button>
-                            <div wire:loading wire:target="verifyAndPreview" class="text-muted align-self-center">
-                                <span class="spinner-border spinner-border-sm me-1"></span> Memeriksa kode...
-                            </div>
                         </div>
                     @endif
 
@@ -64,7 +67,7 @@
                     @if($step === 2)
                         @php $summary = $this->selectedSummary(); @endphp
                         <div class="alert alert-success border-0 bg-success-subtle text-success mb-3">
-                            <i class="ti ti-check me-1"></i> Kode diterima — rubrik dimuat, <strong>belum disalin</strong>.
+                            <i class="ti ti-check me-1"></i> Kode diterima. Rubrik dimuat dan <strong>belum disalin</strong>.
                             Centang penilaian yang ingin diambil.
                         </div>
 
@@ -76,10 +79,10 @@
                         @endif
 
                         <div class="row g-2 mb-2">
-                            <div class="col-auto"><span class="badge bg-primary">{{ $summary['rubrikCount'] }} kategori rubrik dipilih</span></div>
-                            <div class="col-auto"><span class="badge bg-primary">{{ $summary['criteriaCount'] }} kriteria</span></div>
-                            <div class="col-auto"><span class="badge bg-danger">{{ $summary['penguranganCount'] }} kelompok pengurangan</span></div>
-                            <div class="col-auto"><span class="badge bg-danger">{{ $summary['deductionCriteriaCount'] }} kriteria pengurangan</span></div>
+                            <div class="col-auto"><span class="badge bg-primary-subtle text-primary">{{ $summary['rubrikCount'] }} kategori rubrik dipilih</span></div>
+                            <div class="col-auto"><span class="badge bg-primary-subtle text-primary">{{ $summary['criteriaCount'] }} kriteria</span></div>
+                            <div class="col-auto"><span class="badge bg-danger-subtle text-danger">{{ $summary['penguranganCount'] }} kelompok pengurangan</span></div>
+                            <div class="col-auto"><span class="badge bg-danger-subtle text-danger">{{ $summary['deductionCriteriaCount'] }} kriteria pengurangan</span></div>
                         </div>
 
                         <p class="fs-3 text-muted mb-3">
@@ -93,7 +96,7 @@
                             $globalItems = $previewMeta['penguranganTingkatItems'] ?? [];
                         @endphp
                         @if(!empty($rubrikItems) || !empty($globalItems))
-                            <div class="border rounded p-3 mb-3 bg-light-subtle">
+                            <div class="border rounded p-3 mb-3 bg-body-tertiary">
                                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                                     <div class="fw-semibold fs-3">Pilih penilaian yang akan disalin</div>
                                     <div class="d-flex gap-1">
@@ -156,12 +159,12 @@
                             <table class="table table-sm align-middle mb-0 border">
                                 <thead class="table-light sticky-top">
                                     <tr>
-                                        <th class="fw-semibold">Tipe</th>
-                                        <th class="fw-semibold">Kategori</th>
-                                        <th class="fw-semibold">Sub-Kategori</th>
-                                        <th class="fw-semibold">Kriteria</th>
-                                        <th class="fw-semibold" width="30%">Skor</th>
-                                        <th class="fw-semibold text-center" width="60px">Bobot</th>
+                                        <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Tipe</h6></th>
+                                        <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Kategori</h6></th>
+                                        <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Sub-Kategori</h6></th>
+                                        <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Kriteria</h6></th>
+                                        <th class="border-bottom-0" width="30%"><h6 class="fw-semibold mb-0">Skor</h6></th>
+                                        <th class="border-bottom-0 text-center" width="60px"><h6 class="fw-semibold mb-0">Bobot</h6></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -169,19 +172,24 @@
                                         <tr>
                                             <td>
                                                 @if($row['tipe'] === 'Pengurangan')
-                                                    <span class="badge bg-danger">Pengurangan</span>
+                                                    <span class="badge bg-danger-subtle text-danger">Pengurangan</span>
                                                 @else
-                                                    <span class="badge bg-primary">Rubrik</span>
+                                                    <span class="badge bg-primary-subtle text-primary">Rubrik</span>
                                                 @endif
                                             </td>
                                             <td class="fw-semibold">{{ $row['kategori'] }}</td>
                                             <td>{{ $row['sub'] }}</td>
                                             <td>{{ $row['kriteria'] }}</td>
                                             <td><span class="text-muted fs-2">{{ $row['skor'] }}</span></td>
-                                            <td class="text-center"><span class="text-muted">{{ $row['bobot'] ? $row['bobot'].'x' : '—' }}</span></td>
+                                            <td class="text-center"><span class="text-muted">{{ $row['bobot'] ? $row['bobot'].'x' : '-' }}</span></td>
                                         </tr>
                                     @empty
-                                        <tr><td colspan="6" class="text-center text-muted py-4">Tidak ada baris untuk ditampilkan.</td></tr>
+                                        <tr>
+                                            <td colspan="6" class="text-center py-5">
+                                                <i class="ti ti-file-off fs-10 text-muted d-block mb-2"></i>
+                                                <p class="text-muted mb-0">Tidak ada baris untuk ditampilkan.</p>
+                                            </td>
+                                        </tr>
                                     @endforelse
                                 </tbody>
                             </table>
@@ -191,7 +199,7 @@
                             <button type="button" class="btn btn-primary"
                                     wire:click="lanjutPilihTingkat"
                                     @disabled(!$summary['hasSelection'])>
-                                <i class="ti ti-arrow-right me-1"></i> Lanjut — Pilih Tingkat Tujuan
+                                <i class="ti ti-arrow-right me-1"></i> Lanjut: Pilih Tingkat Tujuan
                             </button>
                             <button type="button" class="btn btn-outline-secondary" wire:click="closePreview">Batal</button>
                         </div>
@@ -212,9 +220,9 @@
                             </div>
                         @else
                             <div class="mb-3">
-                                <label class="form-label fw-semibold">Simpan untuk Tingkat</label>
-                                <select class="form-select @error('activeTab') is-invalid @enderror" wire:model="activeTab">
-                                    <option value="">— Pilih tingkat —</option>
+                                <label for="importLintasActiveTab" class="form-label fw-semibold">Simpan untuk Tingkat</label>
+                                <select id="importLintasActiveTab" class="form-select @error('activeTab') is-invalid @enderror" wire:model="activeTab">
+                                    <option value="">Pilih tingkat</option>
                                     @foreach($this->competitionCategories() as $cc)
                                         <option value="{{ $cc->id }}">{{ $cc->full_name }}</option>
                                     @endforeach
@@ -224,7 +232,7 @@
                             </div>
 
                             @php $summaryStep3 = $this->selectedSummary(); @endphp
-                            <div class="alert alert-warning border-0 bg-warning-subtle fs-2 py-2">
+                            <div class="alert alert-warning border-0 bg-warning-subtle text-warning fs-2 py-2">
                                 <i class="ti ti-alert-triangle me-1"></i>
                                 <strong>Menambah, bukan mengganti.</strong>
                                 @if($summaryStep3['rubrikCount'] > 0)
@@ -238,20 +246,22 @@
                                 @endif
                                 dari <strong>{{ $previewMeta['sourceName'] }}</strong>
                                 akan <strong>ditambahkan</strong> ke <strong>{{ $previewMeta['targetName'] }}</strong>.
-                                Rubrik yang sudah ada di tingkat ini tidak dihapus — kategori dengan nama sama akan
+                                Rubrik yang sudah ada di tingkat ini tidak dihapus. Kategori dengan nama sama akan
                                 muncul dua kali, jadi periksa dulu sebelum menyimpan.
                             </div>
 
                             <div class="d-flex gap-2">
-                                <button type="button" class="btn btn-success" wire:click="mintaKonfirmasiSimpan" wire:loading.attr="disabled">
-                                    <i class="ti ti-check me-1"></i> Simpan ke Format
+                                <button type="button" class="btn btn-success" wire:click="mintaKonfirmasiSimpan" wire:loading.attr="disabled" wire:target="mintaKonfirmasiSimpan,confirmImport">
+                                    <span wire:loading.remove wire:target="mintaKonfirmasiSimpan,confirmImport">
+                                        <i class="ti ti-check me-1"></i> Simpan ke Format
+                                    </span>
+                                    <span wire:loading wire:target="mintaKonfirmasiSimpan,confirmImport">
+                                        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...
+                                    </span>
                                 </button>
                                 <button type="button" class="btn btn-outline-secondary" wire:click="kembaliKePratinjau">
                                     <i class="ti ti-arrow-left me-1"></i> Kembali
                                 </button>
-                                <div wire:loading wire:target="confirmImport" class="text-muted align-self-center">
-                                    <span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...
-                                </div>
                             </div>
                         @endif
                     @endif

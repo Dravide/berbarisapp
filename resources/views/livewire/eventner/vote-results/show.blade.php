@@ -1,6 +1,6 @@
 <div>
     {{-- Page Header (Template Standard) --}}
-    <div class="card bg-warning-subtle shadow-none position-relative overflow-hidden mb-4">
+    <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
         <div class="card-body px-4 py-3">
             <div class="row align-items-center">
                 <div class="col-9">
@@ -23,7 +23,7 @@
     {{-- Kontingen Info --}}
     <div class="card w-100 mb-4">
         <div class="card-body p-4">
-            <div class="d-flex align-items-center gap-3">
+            <div class="d-flex flex-wrap align-items-center gap-3">
                 @if($registration->logo_sekolah)
                     <img src="{{ asset('storage/' . $registration->logo_sekolah) }}" class="rounded-circle border" width="64" height="64" style="object-fit:cover;" alt="">
                 @else
@@ -79,12 +79,14 @@
     </div>
 
     {{-- Daftar Voter --}}
-    <div class="card w-100">
-        <div class="card-header bg-light d-flex justify-content-between align-items-center">
-            <h5 class="mb-0 fw-semibold"><i class="ti ti-users me-2"></i>Daftar Voter</h5>
+    <div class="card w-100 mb-4">
+        <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h5 class="card-title fw-semibold mb-0"><i class="ti ti-users me-2"></i>Daftar Voter</h5>
+            </div>
             <div class="input-group input-group-sm" style="max-width: 280px;">
                 <span class="input-group-text bg-transparent"><i class="ti ti-search text-muted"></i></span>
-                <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Cari nama, email, ID transaksi...">
+                <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Cari nama, email, ID transaksi..." aria-label="Cari voter">
             </div>
         </div>
         <div class="card-body p-0">
@@ -117,15 +119,15 @@
                                     </div>
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge bg-success text-white fw-semibold px-3 py-1 fs-3 rounded-pill">{{ number_format($v->votes_earned) }} Vote</span>
+                                    <span class="badge bg-success-subtle text-success fw-semibold px-3 py-1 fs-3 rounded-pill">{{ number_format($v->votes_earned) }} Vote</span>
                                 </td>
-                                <td class="text-end fw-semibold text-dark">
+                                <td class="text-end fw-semibold text-body">
                                     Rp {{ number_format($v->amount, 0, ',', '.') }}
                                 </td>
                                 <td>
                                     <div class="d-flex align-items-center gap-1">
-                                        <code class="text-primary fw-semibold fs-2 bg-light px-2 py-1 rounded" id="tx-{{ $v->id }}">{{ $v->autogopay_transaction_id }}</code>
-                                        <button type="button" class="btn btn p-0 text-muted" onclick="navigator.clipboard.writeText('{{ $v->autogopay_transaction_id }}'); alert('ID Transaksi berhasil disalin!');" title="Salin ID Transaksi">
+                                        <code class="text-primary fw-semibold fs-2 bg-body-tertiary px-2 py-1 rounded" id="tx-{{ $v->id }}">{{ $v->autogopay_transaction_id }}</code>
+                                        <button type="button" class="btn btn-sm p-0 text-muted" onclick="navigator.clipboard.writeText('{{ $v->autogopay_transaction_id }}'); alert('ID Transaksi berhasil disalin!');" title="Salin ID Transaksi" aria-label="Salin ID Transaksi">
                                             <i class="ti ti-copy fs-4"></i>
                                         </button>
                                     </div>
@@ -134,10 +136,10 @@
                                     <div>
                                         <div class="d-flex align-items-center gap-1">
                                             <span class="badge bg-success-subtle text-success py-0 px-2" style="font-size: 0.7rem;">Bayar</span>
-                                            <span class="text-dark fw-semibold fs-3">{{ $v->paid_at ? $v->paid_at->translatedFormat('d M Y H:i:s') : '-' }} WIB</span>
+                                            <span class="text-body fw-semibold fs-3">{{ $v->paid_at ? $v->paid_at->translatedFormat('d M Y H:i:s') : '-' }} WIB</span>
                                         </div>
                                         <div class="d-flex align-items-center gap-1 mt-1">
-                                            <span class="badge bg-light text-muted py-0 px-2" style="font-size: 0.7rem;">Dibuat</span>
+                                            <span class="badge bg-body-tertiary text-muted py-0 px-2" style="font-size: 0.7rem;">Dibuat</span>
                                             <span class="text-muted fs-2">{{ $v->created_at ? $v->created_at->translatedFormat('d M Y H:i:s') : '-' }} WIB</span>
                                         </div>
                                         @if($v->paid_at && $v->created_at)
@@ -152,7 +154,7 @@
                                     </div>
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge bg-success rounded-pill fw-semibold">{{ $v->status }}</span>
+                                    <span class="badge bg-success-subtle text-success rounded-pill fw-semibold">{{ $v->status }}</span>
                                 </td>
                             </tr>
                         @empty
@@ -169,7 +171,7 @@
             </div>
         </div>
         @if($voters->hasPages())
-            <div class="card-footer bg-light">
+            <div class="card-footer bg-transparent border-top">
                 {{ $voters->links() }}
             </div>
         @endif

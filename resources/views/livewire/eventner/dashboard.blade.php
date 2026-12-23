@@ -3,7 +3,7 @@
         <div class="col-12">
             {{-- Pending Approval Banner --}}
             @if($eventner->status === 'pending')
-                <div class="alert alert-warning border-0 rounded-3 shadow-sm d-flex align-items-center gap-3 mb-4 bg-warning-subtle text-warning" role="alert">
+                <div class="alert alert-warning border-0 d-flex align-items-center gap-3 mb-4 bg-warning-subtle text-warning" role="alert">
                     <i class="ti ti-hourglass-high fs-4 flex-shrink-0"></i>
                     <div class="flex-grow-1">
                         <strong>Akun Anda masih menunggu persetujuan.</strong>
@@ -24,7 +24,7 @@
             {{-- Trial Banner --}}
             @if($eventner->plan === 'free' && !$eventner->saasPlan)
                 @if($isTrialExpired && !empty($lockedFeatures))
-                    <div class="alert alert-warning border-0 rounded-3 shadow-sm d-flex align-items-center gap-3 mb-4 bg-warning-subtle text-warning" role="alert">
+                    <div class="alert alert-warning border-0 d-flex align-items-center gap-3 mb-4 bg-warning-subtle text-warning" role="alert">
                         <i class="ti ti-clock-off fs-4 flex-shrink-0"></i>
                         <div class="flex-grow-1">
                             <strong>Masa trial Anda telah berakhir.</strong>
@@ -35,7 +35,7 @@
                         </a>
                     </div>
                 @elseif(!$isTrialExpired && $trialDaysLeft > 0)
-                    <div class="alert alert-info border-0 rounded-3 shadow-sm d-flex align-items-center gap-3 mb-4 bg-info-subtle text-info" role="alert">
+                    <div class="alert alert-info border-0 d-flex align-items-center gap-3 mb-4 bg-info-subtle text-info" role="alert">
                         <i class="ti ti-clock-hour-4 fs-4 flex-shrink-0"></i>
                         <div class="flex-grow-1">
                             <strong>Masa trial tersisa {{ $trialDaysLeft }} hari.</strong>
@@ -59,22 +59,22 @@
                         <div class="col-9">
                             <h4 class="fw-semibold mb-8">Selamat Datang, Panitia {{ $eventner->nama_event }}</h4>
                             <nav aria-label="breadcrumb">
-                                <ol class="breadcrumb">
+                                <ol class="breadcrumb mb-0">
                                     <li class="breadcrumb-item">
                                         <a class="text-muted text-decoration-none" href="{{ route('dashboard') }}">Dashboard</a>
                                     </li>
-                                    <li class="breadcrumb-item" aria-current="page">Statistik Event</li>
+                                    <li class="breadcrumb-item active" aria-current="page">Statistik Event</li>
                                 </ol>
                             </nav>
 
-                            {{-- Paket aktif — rincian fitur di modal. --}}
+                            {{-- Paket aktif: rincian fitur di modal. --}}
                             @if(!empty($planInfo))
                                 <div class="d-flex align-items-center flex-wrap gap-2 mt-2">
                                     <span class="badge bg-{{ $planInfo['status_class'] }} fs-2">
                                         {{ $planInfo['status'] }}
                                     </span>
                                     <span class="fw-semibold fs-3">{{ $planInfo['name'] }}</span>
-                                    <button type="button" class="btn btn-sm btn-light border" data-bs-toggle="modal"
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal"
                                         data-bs-target="#planInfoModal">
                                         <i class="ti ti-info-circle me-1"></i> Fitur Paket
                                     </button>
@@ -85,10 +85,8 @@
                                 </div>
                             @endif
                         </div>
-                        <div class="col-3">
-                            <div class="text-center mb-n5">
-                                <img src="{{ asset('templates/assets/images/breadcrumb/ChatBc.png') }}" alt="" class="img-fluid mb-n4" />
-                            </div>
+                        <div class="col-3 text-end mb-n5">
+                            <img src="{{ asset('templates/assets/images/breadcrumb/ChatBc.png') }}" alt="" class="img-fluid mb-n4" style="max-height: 80px;" />
                         </div>
                     </div>
                 </div>
@@ -131,7 +129,7 @@
                                 @endif
 
                                 <p class="text-muted fs-2 mt-3 mb-0">
-                                    Fitur inti — data event, peserta, juri, penilaian, dan scoreboard —
+                                    Fitur inti (data event, peserta, juri, penilaian, dan scoreboard)
                                     selalu tersedia di semua paket.
                                 </p>
 
@@ -142,7 +140,7 @@
                                     </h6>
                                     <div class="d-flex flex-wrap gap-2">
                                         @foreach($lockedFeatures as $key => $label)
-                                            <span class="badge bg-light text-muted border rounded-1 px-3 py-2">
+                                            <span class="badge bg-secondary-subtle text-secondary rounded-1 px-3 py-2">
                                                 <i class="ti ti-lock me-1"></i>{{ $label }}
                                             </span>
                                         @endforeach
@@ -168,8 +166,8 @@
             @endif
 
             {{-- Quick Actions Bar --}}
-            <div class="card shadow-none border mb-4">
-                <div class="card-body py-2 px-3">
+            <div class="card w-100 mb-4">
+                <div class="card-body py-3 px-4">
                     <div class="d-flex align-items-center gap-2 flex-nowrap overflow-auto pb-1">
                         <small class="text-muted fw-semibold text-nowrap me-1 d-none d-sm-block">
                             <i class="ti ti-bolt me-1"></i>Aksi Cepat:
@@ -199,16 +197,19 @@
             </div>
 
             {{-- Event Readiness --}}
-            <div class="card border mb-4">
-                <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                    <h5 class="card-title fw-semibold mb-0">
-                        <i class="ti ti-list-check me-2 text-primary"></i> Kesiapan Event Anda
-                    </h5>
-                    <span class="fw-semibold fs-3 {{ $readinessPercent >= 80 ? 'text-success' : ($readinessPercent >= 50 ? 'text-warning' : 'text-danger') }}">
-                        {{ $readinessPercent }}% siap
-                    </span>
-                </div>
-                <div class="card-body">
+            <div class="card w-100 mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                        <div>
+                            <h5 class="card-title fw-semibold mb-1">
+                                <i class="ti ti-list-check me-2 text-primary"></i>Kesiapan Event Anda
+                            </h5>
+                            <p class="text-muted small mb-0">Lengkapi daftar persiapan sebelum hari pelaksanaan.</p>
+                        </div>
+                        <span class="fw-semibold fs-3 text-nowrap {{ $readinessPercent >= 80 ? 'text-success' : ($readinessPercent >= 50 ? 'text-warning' : 'text-danger') }}">
+                            {{ $readinessPercent }}% siap
+                        </span>
+                    </div>
                     <div class="progress mb-3" style="height: 10px;">
                         <div class="progress-bar {{ $readinessPercent >= 80 ? 'bg-success' : ($readinessPercent >= 50 ? 'bg-warning' : 'bg-danger') }}"
                              role="progressbar" style="width: {{ $readinessPercent }}%"
@@ -230,7 +231,7 @@
                                             <span class="small text-muted text-truncate">{{ $item['label'] }}</span>
                                         @endif
                                     </div>
-                                    <a href="{{ $item['route'] }}" class="btn btn-sm {{ $item['status'] === 'done' ? 'btn-light' : 'btn-outline-primary' }} text-nowrap flex-shrink-0">
+                                    <a href="{{ $item['route'] }}" class="btn btn-sm {{ $item['status'] === 'done' ? 'btn-outline-secondary' : 'btn-outline-primary' }} text-nowrap flex-shrink-0">
                                         {{ $item['action'] }}
                                     </a>
                                 </div>
@@ -262,15 +263,15 @@
                 </div>
             @endif
 
-            {{-- Dashboard Stats — 4 card konsolidasi --}}
+            {{-- Dashboard Stats: 4 card konsolidasi --}}
             @php
                 $fmt = fn ($v) => $v >= 1000000
                     ? number_format($v / 1000000, 1, ',', '.') . 'jt'
                     : ($v >= 1000 ? number_format($v / 1000, 0, ',', '.') . 'rb' : '0');
             @endphp
-            <div class="row mb-4">
+            <div class="row g-3 mb-4">
                 <div class="col-md-3">
-                    <div class="card bg-primary-subtle shadow-none h-100">
+                    <div class="card bg-primary-subtle shadow-none h-100 mb-0">
                         <div class="card-body">
                             <div class="d-flex align-items-center">
                                 <div class="bg-primary text-white rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
@@ -296,13 +297,13 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="card-footer bg-white border-0 pt-0 pb-2 text-end">
+                        <div class="card-footer bg-transparent border-0 pt-0 pb-2 text-end">
                             <a href="{{ route('eventner.participants.index') }}" class="small text-decoration-none">Kelola <i class="ti ti-arrow-right"></i></a>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-3">
-                    <div class="card bg-success-subtle shadow-none h-100">
+                    <div class="card bg-success-subtle shadow-none h-100 mb-0">
                         <div class="card-body">
                             <div class="d-flex align-items-center">
                                 <div class="bg-success text-white rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
@@ -315,13 +316,13 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="card-footer bg-white border-0 pt-0 pb-2 text-end">
+                        <div class="card-footer bg-transparent border-0 pt-0 pb-2 text-end">
                             <a href="{{ route('eventner.finance.index') }}" class="small text-decoration-none">Kelola <i class="ti ti-arrow-right"></i></a>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-3">
-                    <div class="card bg-danger-subtle shadow-none h-100">
+                    <div class="card bg-danger-subtle shadow-none h-100 mb-0">
                         <div class="card-body">
                             <div class="d-flex align-items-center">
                                 <div class="bg-danger text-white rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
@@ -343,20 +344,20 @@
                                     @elseif($voteStatus === 'belum')
                                         <span class="badge bg-info-subtle text-info border border-info-subtle mt-1">Belum Dimulai</span>
                                     @elseif($voteStatus === 'selesai')
-                                        <span class="badge bg-light text-dark border mt-1">Selesai</span>
+                                        <span class="badge bg-secondary-subtle text-secondary mt-1">Selesai</span>
                                     @else
-                                        <span class="badge bg-secondary-subtle text-secondary border mt-1">Nonaktif</span>
+                                        <span class="badge bg-secondary-subtle text-secondary mt-1">Nonaktif</span>
                                     @endif
                                 </div>
                             </div>
                         </div>
-                        <div class="card-footer bg-white border-0 pt-0 pb-2 text-end">
+                        <div class="card-footer bg-transparent border-0 pt-0 pb-2 text-end">
                             <a href="{{ route('eventner.vote-results.index') }}" class="small text-decoration-none">Kelola <i class="ti ti-arrow-right"></i></a>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-3">
-                    <div class="card bg-info-subtle shadow-none h-100">
+                    <div class="card bg-info-subtle shadow-none h-100 mb-0">
                         <div class="card-body">
                             <div class="d-flex align-items-center">
                                 <div class="bg-info text-white rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
@@ -373,18 +374,18 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="card-footer bg-white border-0 pt-0 pb-2 text-end">
+                        <div class="card-footer bg-transparent border-0 pt-0 pb-2 text-end">
                             <a href="{{ route('eventner.tickets.index') }}" class="small text-decoration-none">Kelola <i class="ti ti-arrow-right"></i></a>
                         </div>
                     </div>
                 </div>
             </div>
 
-            {{-- KPI Row 2 — Modul lain --}}
-            <div class="row mb-4">
+            {{-- KPI Row 2: Modul lain --}}
+            <div class="row g-3 mb-4">
                 <div class="col-md-3 col-6">
-                    <div class="card border shadow-none h-100">
-                        <div class="card-body py-2 px-3">
+                    <div class="card w-100 h-100 mb-0">
+                        <div class="card-body py-3 px-3">
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <small class="text-muted d-block">Juri</small>
@@ -396,14 +397,14 @@
                                 <i class="ti ti-gavel text-muted fs-5"></i>
                             </div>
                         </div>
-                        <div class="card-footer bg-white border-0 pt-0 pb-2 text-end">
+                        <div class="card-footer bg-transparent border-0 pt-0 pb-2 text-end">
                             <a href="{{ route('eventner.judges.index') }}" class="small text-decoration-none">Kelola <i class="ti ti-arrow-right"></i></a>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-3 col-6">
-                    <div class="card border shadow-none h-100">
-                        <div class="card-body py-2 px-3">
+                    <div class="card w-100 h-100 mb-0">
+                        <div class="card-body py-3 px-3">
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <small class="text-muted d-block">Kategori Lomba</small>
@@ -415,14 +416,14 @@
                                 <i class="ti ti-category text-muted fs-5"></i>
                             </div>
                         </div>
-                        <div class="card-footer bg-white border-0 pt-0 pb-2 text-end">
+                        <div class="card-footer bg-transparent border-0 pt-0 pb-2 text-end">
                             <a href="{{ route('eventner.competition-categories.index') }}" class="small text-decoration-none">Kelola <i class="ti ti-arrow-right"></i></a>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-3 col-6">
-                    <div class="card border shadow-none h-100">
-                        <div class="card-body py-2 px-3">
+                    <div class="card w-100 h-100 mb-0">
+                        <div class="card-body py-3 px-3">
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <small class="text-muted d-block">Undian</small>
@@ -432,14 +433,14 @@
                                 <i class="ti ti-arrows-shuffle text-muted fs-5"></i>
                             </div>
                         </div>
-                        <div class="card-footer bg-white border-0 pt-0 pb-2 text-end">
+                        <div class="card-footer bg-transparent border-0 pt-0 pb-2 text-end">
                             <a href="{{ route('eventner.drawing.index') }}" class="small text-decoration-none">Kelola <i class="ti ti-arrow-right"></i></a>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-3 col-6">
-                    <div class="card border shadow-none h-100">
-                        <div class="card-body py-2 px-3">
+                    <div class="card w-100 h-100 mb-0">
+                        <div class="card-body py-3 px-3">
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <small class="text-muted d-block">Skoring</small>
@@ -449,7 +450,7 @@
                                 <i class="ti ti-checklist text-muted fs-5"></i>
                             </div>
                         </div>
-                        <div class="card-footer bg-white border-0 pt-0 pb-2 text-end">
+                        <div class="card-footer bg-transparent border-0 pt-0 pb-2 text-end">
                             <a href="{{ route('eventner.scoring.index') }}" class="small text-decoration-none">Kelola <i class="ti ti-arrow-right"></i></a>
                         </div>
                     </div>
@@ -457,8 +458,8 @@
             </div>
 
             {{-- Event Meta Strip --}}
-            <div class="card shadow-none bg-light-subtle border mb-4">
-                <div class="card-body py-2">
+            <div class="card w-100 shadow-none bg-body-tertiary border mb-4">
+                <div class="card-body py-3 px-4">
                     <div class="d-flex flex-wrap gap-4 align-items-center">
                         <div>
                             <small class="text-muted d-block">Kategori Lomba</small>
@@ -482,9 +483,9 @@
                                     @elseif($daysUntilEvent === 1)
                                         <span class="badge bg-warning-subtle text-warning">Besok!</span>
                                     @elseif($daysUntilEvent === 0)
-                                        <span class="badge bg-danger">Hari ini!</span>
+                                        <span class="badge bg-danger-subtle text-danger">Hari ini!</span>
                                     @else
-                                        <span class="badge bg-light text-muted border">Sudah lewat</span>
+                                        <span class="badge bg-secondary-subtle text-secondary">Sudah lewat</span>
                                     @endif
                                 @endif
                             </span>
@@ -492,15 +493,15 @@
                         <div>
                             <small class="text-muted d-block">Voting</small>
                             <span class="fw-semibold">
-                                {{ $eventner->vote_start || $eventner->vote_end ? $eventner->vote_start?->translatedFormat('d M') . ' — ' . $eventner->vote_end?->translatedFormat('d M Y') : '-' }}
+                                {{ $eventner->vote_start || $eventner->vote_end ? $eventner->vote_start?->translatedFormat('d M') . ' - ' . $eventner->vote_end?->translatedFormat('d M Y') : '-' }}
                                 @if($voteStatus === 'berjalan')
-                                    <span class="badge bg-success">Berjalan</span>
+                                    <span class="badge bg-success-subtle text-success">Berjalan</span>
                                 @elseif($voteStatus === 'belum')
                                     <span class="badge bg-info-subtle text-info">Belum</span>
                                 @elseif($voteStatus === 'selesai')
-                                    <span class="badge bg-secondary">Selesai</span>
+                                    <span class="badge bg-secondary-subtle text-secondary">Selesai</span>
                                 @else
-                                    <span class="badge bg-light text-muted border">Nonaktif</span>
+                                    <span class="badge bg-secondary-subtle text-secondary">Nonaktif</span>
                                 @endif
                             </span>
                         </div>
@@ -520,14 +521,15 @@
             </div>
 
             {{-- Charts Row --}}
-            <div class="row mb-4">
+            <div class="row g-4 mb-4">
                 {{-- Scoring Progress --}}
                 <div class="col-lg-4">
-                    <div class="card h-100">
-                        <div class="card-header bg-white">
-                            <h5 class="card-title fw-semibold mb-0">Progress Scoring per Kategori</h5>
-                        </div>
-                        <div class="card-body">
+                    <div class="card w-100 h-100 mb-0">
+                        <div class="card-body p-4">
+                            <div class="mb-3">
+                                <h5 class="card-title fw-semibold mb-1">Progress Scoring per Kategori</h5>
+                                <p class="text-muted small mb-0">Jumlah peserta yang telah dinilai juri.</p>
+                            </div>
                             @forelse($scoringProgress as $progress)
                                 <div class="mb-3">
                                     <div class="d-flex justify-content-between mb-1">
@@ -542,8 +544,8 @@
                                 </div>
                             @empty
                                 <div class="text-center text-muted py-4">
-                                    <i class="ti ti-chart-donut-3 fs-8"></i>
-                                    <p class="mb-0 mt-2">Belum ada data penilaian.</p>
+                                    <i class="ti ti-chart-donut-3 fs-10 text-muted d-block mb-2"></i>
+                                    <p class="mb-0">Belum ada data penilaian.</p>
                                 </div>
                             @endforelse
                         </div>
@@ -552,12 +554,15 @@
 
                 {{-- Revenue Chart --}}
                 <div class="col-lg-4">
-                    <div class="card h-100">
-                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                            <h5 class="card-title fw-semibold mb-0">Revenue 30 Hari Terakhir</h5>
-                            <span class="badge bg-success-subtle text-success">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</span>
-                        </div>
-                        <div class="card-body">
+                    <div class="card w-100 h-100 mb-0">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                <div>
+                                    <h5 class="card-title fw-semibold mb-1">Revenue 30 Hari Terakhir</h5>
+                                    <p class="text-muted small mb-0">Pemasukan dari voting dan tiket.</p>
+                                </div>
+                                <span class="badge bg-success-subtle text-success text-nowrap">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</span>
+                            </div>
                             <div style="position: relative; height: 250px;">
                                 <canvas id="revenueChart"></canvas>
                             </div>
@@ -567,20 +572,21 @@
 
                 {{-- Top Participants --}}
                 <div class="col-lg-4">
-                    <div class="card h-100">
-                        <div class="card-header bg-white">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <h5 class="card-title fw-semibold mb-0">Top 10 Peserta</h5>
+                    <div class="card w-100 h-100 mb-0">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                <div>
+                                    <h5 class="card-title fw-semibold mb-1">Top 10 Peserta</h5>
+                                    <p class="text-muted small mb-0">Peringkat sementara berdasarkan skor.</p>
+                                </div>
                                 @if($categories->count() > 1)
-                                    <select class="form-select form-select-sm w-auto" wire:model.live="selectedChartCategory">
+                                    <select class="form-select form-select-sm w-auto" wire:model.live="selectedChartCategory" aria-label="Pilih kategori Top 10 Peserta">
                                         @foreach($categories as $cat)
                                             <option value="{{ $cat->id }}">{{ $cat->full_name }}</option>
                                         @endforeach
                                     </select>
                                 @endif
                             </div>
-                        </div>
-                        <div class="card-body">
                             <div style="position: relative; height: 250px;">
                                 <canvas id="topParticipantsChart"></canvas>
                             </div>
@@ -589,27 +595,28 @@
                 </div>
             </div>
 
-            <div class="row">
+            <div class="row g-4">
                 <!-- Left Column -->
                 <div class="col-lg-8">
                     <!-- Categories Table -->
-                    <div class="card">
-                        <div class="card-header bg-white">
-                            <h5 class="card-title fw-semibold mb-0">Status Kuota Lomba</h5>
+                    <div class="card w-100 mb-4">
+                        <div class="card-header bg-transparent border-bottom py-3 px-4">
+                            <h5 class="card-title fw-semibold mb-1">Status Kuota Lomba</h5>
+                            <p class="text-muted small mb-0">Ringkasan ketersediaan kuota untuk setiap kategori lomba.</p>
                         </div>
                         <div class="card-body p-0">
                             <div class="table-responsive">
                                 <table class="table table-hover align-middle mb-0">
                                     <thead class="table-light">
                                         <tr>
-                                            <th class="ps-4">Nama Kategori</th>
-                                            <th>Pelaksanaan</th>
-                                            <th class="text-center">Kuota (Terisi)</th>
-                                            <th class="text-center">Status</th>
+                                            <th class="border-bottom-0 ps-4"><h6 class="fw-semibold mb-0">Nama Kategori</h6></th>
+                                            <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Pelaksanaan</h6></th>
+                                            <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0">Kuota (Terisi)</h6></th>
+                                            <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0">Status</h6></th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @foreach($categories as $category)
+                                        @forelse($categories as $category)
                                             @php
                                                 $regCount = $category->registrations_count;
                                                 $kuota = $category->kuota ?: 0;
@@ -617,7 +624,7 @@
                                             @endphp
                                             <tr>
                                                 <td class="ps-4">
-                                                    <span class="fw-semibold text-dark">{{ $category->full_name }}</span>
+                                                    <span class="fw-semibold text-body">{{ $category->full_name }}</span>
                                                 </td>
                                                 <td>{{ $category->tanggal_pelaksanaan ?: '-' }}</td>
                                                 <td>
@@ -630,26 +637,36 @@
                                                 </td>
                                                 <td class="text-center">
                                                     @if($kuota > 0 && $regCount >= $kuota)
-                                                        <span class="badge bg-danger">Full</span>
+                                                        <span class="badge bg-danger-subtle text-danger">Full</span>
                                                     @else
-                                                        <span class="badge bg-success">Open</span>
+                                                        <span class="badge bg-success-subtle text-success">Open</span>
                                                     @endif
                                                 </td>
                                             </tr>
-                                        @endforeach
+                                        @empty
+                                            <tr>
+                                                <td colspan="4" class="text-center py-4 text-muted">
+                                                    <i class="ti ti-category fs-10 text-muted d-block mb-2"></i>
+                                                    Belum ada kategori lomba.
+                                                </td>
+                                            </tr>
+                                        @endforelse
                                     </tbody>
                                 </table>
                             </div>
                         </div>
-                        <div class="card-footer bg-white border-top text-center">
-                            <a href="{{ route('eventner.competition-categories.index') }}" class="btn btn-sm btn-light">Kelola Kategori <i class="ti ti-arrow-right ms-1"></i></a>
+                        <div class="card-footer bg-transparent border-top text-center py-3">
+                            <a href="{{ route('eventner.competition-categories.index') }}" class="btn btn-sm btn-outline-secondary">Kelola Kategori <i class="ti ti-arrow-right ms-1"></i></a>
                         </div>
                     </div>
 
                     <!-- Recent Registrations -->
-                    <div class="card">
-                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                            <h5 class="card-title fw-semibold mb-0">Pendaftar Terbaru</h5>
+                    <div class="card w-100 mb-4">
+                        <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="card-title fw-semibold mb-1">Pendaftar Terbaru</h5>
+                                <p class="text-muted small mb-0">Daftar pasukan yang paling baru mendaftar.</p>
+                            </div>
                             <span class="badge bg-info-subtle text-info">10 Terakhir</span>
                         </div>
                         <div class="card-body p-0">
@@ -657,10 +674,10 @@
                                 <table class="table align-middle mb-0">
                                     <thead class="table-light">
                                         <tr>
-                                            <th class="ps-4">Sekolah</th>
-                                            <th>Kategori</th>
-                                            <th>Tanggal</th>
-                                            <th class="text-center">Berkas</th>
+                                            <th class="border-bottom-0 ps-4"><h6 class="fw-semibold mb-0">Sekolah</h6></th>
+                                            <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Kategori</h6></th>
+                                            <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Tanggal</h6></th>
+                                            <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0">Berkas</h6></th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -686,15 +703,18 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="4" class="text-center p-4">Belum ada pendaftaran</td>
+                                                <td colspan="4" class="text-center py-4 text-muted">
+                                                    <i class="ti ti-users fs-10 text-muted d-block mb-2"></i>
+                                                    Belum ada pendaftaran.
+                                                </td>
                                             </tr>
                                         @endforelse
                                     </tbody>
                                 </table>
                             </div>
                         </div>
-                        <div class="card-footer bg-white border-top text-center">
-                            <a href="{{ route('eventner.participants.index') }}" class="btn btn-sm btn-light">Lihat Semua Peserta <i class="ti ti-arrow-right ms-1"></i></a>
+                        <div class="card-footer bg-transparent border-top text-center py-3">
+                            <a href="{{ route('eventner.participants.index') }}" class="btn btn-sm btn-outline-secondary">Lihat Semua Peserta <i class="ti ti-arrow-right ms-1"></i></a>
                         </div>
                     </div>
                 </div>
@@ -702,22 +722,25 @@
                 <!-- Right Column -->
                 <div class="col-lg-4">
                     {{-- Check-in mini-panel --}}
-                    <div class="card">
-                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                            <h5 class="card-title fw-semibold mb-0">
-                                <i class="ti ti-scan me-2 text-info"></i> Check-in Tiket
-                            </h5>
-                            @if($eventner->checkin_token)
-                                <a href="{{ event_url($eventner, 'checkin.scan', ['token' => $eventner->checkin_token]) }}" target="_blank" class="btn btn-sm btn-info">
-                                    <i class="ti ti-scan me-1"></i> Scan
-                                </a>
-                            @else
-                                <a href="{{ route('eventner.tickets.settings') }}" class="btn btn-sm btn-outline-info">
-                                    <i class="ti ti-settings me-1"></i> Aktifkan
-                                </a>
-                            @endif
-                        </div>
-                        <div class="card-body">
+                    <div class="card w-100 mb-4">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                <div>
+                                    <h5 class="card-title fw-semibold mb-1">
+                                        <i class="ti ti-scan me-2 text-info"></i>Check-in Tiket
+                                    </h5>
+                                    <p class="text-muted small mb-0">Pantauan kehadiran penonton di gerbang.</p>
+                                </div>
+                                @if($eventner->checkin_token)
+                                    <a href="{{ event_url($eventner, 'checkin.scan', ['token' => $eventner->checkin_token]) }}" target="_blank" class="btn btn-sm btn-info text-nowrap">
+                                        <i class="ti ti-scan me-1"></i> Scan
+                                    </a>
+                                @else
+                                    <a href="{{ route('eventner.tickets.settings') }}" class="btn btn-sm btn-outline-info text-nowrap">
+                                        <i class="ti ti-settings me-1"></i> Aktifkan
+                                    </a>
+                                @endif
+                            </div>
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <small class="text-muted d-block">Check-in hari ini</small>
@@ -739,13 +762,16 @@
                     </div>
 
                     {{-- Drawing Results Summary --}}
-                    <div class="card">
-                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                        <h5 class="card-title fw-semibold mb-0">
-                            <i class="ti ti-arrows-shuffle me-2"></i> Hasil Pengundian
-                        </h5>
+                    <div class="card w-100 mb-4">
+                    <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            <h5 class="card-title fw-semibold mb-1">
+                                <i class="ti ti-arrows-shuffle me-2"></i>Hasil Pengundian
+                            </h5>
+                            <p class="text-muted small mb-0">Progress pengundian nomor urut tampil.</p>
+                        </div>
                         <div class="d-flex gap-2">
-                            <a href="{{ route('eventner.drawing.index') }}" class="btn btn-sm btn-light">Kelola <i class="ti ti-arrow-right ms-1"></i></a>
+                            <a href="{{ route('eventner.drawing.index') }}" class="btn btn-sm btn-outline-secondary">Kelola <i class="ti ti-arrow-right ms-1"></i></a>
                             <a href="{{ event_url($eventner, 'drawing.spin') }}" target="_blank" class="btn btn-sm btn-primary">
                                 <i class="ti ti-arrows-shuffle me-1"></i> Layar Spin
                             </a>
@@ -793,13 +819,16 @@
                                                 @elseif($dd['drawn'] > 0)
                                                     <span class="badge bg-warning-subtle text-warning">{{ round($drawPercent) }}%</span>
                                                 @else
-                                                    <span class="badge bg-light text-dark border">Belum</span>
+                                                    <span class="badge bg-secondary-subtle text-secondary">Belum</span>
                                                 @endif
                                             </td>
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="3" class="text-center p-4 text-muted">Tidak ada kategori lomba.</td>
+                                            <td colspan="3" class="text-center py-4 text-muted">
+                                                <i class="ti ti-arrows-shuffle fs-10 text-muted d-block mb-2"></i>
+                                                Tidak ada kategori lomba.
+                                            </td>
                                         </tr>
                                     @endforelse
                                 </tbody>
@@ -809,11 +838,12 @@
                 </div>
 
                     {{-- Map Section --}}
-                    <div class="card">
-                        <div class="card-header bg-white">
-                            <h5 class="card-title fw-semibold mb-0">Lokasi Venue</h5>
-                        </div>
-                        <div class="card-body">
+                    <div class="card w-100 mb-4">
+                        <div class="card-body p-4">
+                            <div class="mb-3">
+                                <h5 class="card-title fw-semibold mb-1">Lokasi Venue</h5>
+                                <p class="text-muted small mb-0">Titik koordinat pelaksanaan perlombaan.</p>
+                            </div>
                             @if($eventner->latitude && $eventner->longitude)
                                 <div class="rounded overflow-hidden mb-3 border">
                                     <iframe
@@ -830,10 +860,10 @@
                                     <i class="ti ti-navigation me-2"></i> Buka Google Maps
                                 </a>
                             @else
-                                <div class="bg-light rounded p-4 text-center border">
-                                    <i class="ti ti-map-off fs-8 text-muted"></i>
-                                    <p class="mb-0 text-muted mt-2">Koordinat lokasi belum diset.</p>
-                                    <a href="{{ route('eventner.profile.index') }}" class="btn btn-sm btn-link">Setel Lokasi</a>
+                                <div class="bg-body-tertiary rounded p-4 text-center border">
+                                    <i class="ti ti-map-off fs-10 text-muted d-block mb-2"></i>
+                                    <p class="mb-0 text-muted">Koordinat lokasi belum diset.</p>
+                                    <a href="{{ route('eventner.profile.index') }}" class="btn btn-sm btn-outline-primary mt-2">Setel Lokasi</a>
                                 </div>
                             @endif
                         </div>

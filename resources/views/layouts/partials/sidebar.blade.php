@@ -14,7 +14,7 @@
         <img src="{{ $logoDark }}" class="dark-logo" width="180" alt="Logo-Dark" />
         <img src="{{ $logoLight }}" class="light-logo" width="180" alt="Logo-light" />
       </a>
-      <a href="javascript:void(0)" class="sidebartoggler ms-auto text-decoration-none fs-5 d-block d-xl-none">
+      <a href="javascript:void(0)" class="sidebartoggler ms-auto text-decoration-none fs-5 d-block d-xl-none" aria-label="Tutup navigasi">
         <i class="ti ti-x"></i>
       </a>
     </div>
@@ -28,9 +28,6 @@
           <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
           <span class="hide-menu">Home</span>
         </li>
-        <!-- ---------------------------------- -->
-        <!-- Dashboard -->
-        <!-- ---------------------------------- -->
         <li class="sidebar-item">
           <a class="sidebar-link {{ request()->routeIs('dashboard') || request()->routeIs('eventner.dashboard') || request()->routeIs('admin.dashboard') ? 'active' : '' }}"
             href="{{ route('dashboard') }}" aria-expanded="false">
@@ -91,28 +88,19 @@
           </li>
 
           {{-- ============================================ --}}
-          {{-- PENGATURAN --}}
+          {{-- BISNIS & KONTEN --}}
           {{-- ============================================ --}}
           <li class="nav-small-cap">
             <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
-            <span class="hide-menu">Pengaturan</span>
+            <span class="hide-menu">Bisnis &amp; Konten</span>
           </li>
           <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('admin.settings.index') && !request()->routeIs('admin.settings.landing-page') ? 'active' : '' }}"
-              href="{{ route('admin.settings.index') }}" aria-expanded="false">
+            <a class="sidebar-link {{ request()->routeIs('admin.revenue') ? 'active' : '' }}"
+              href="{{ route('admin.revenue') }}" aria-expanded="false">
               <span>
-                <i class="ti ti-settings"></i>
+                <i class="ti ti-chart-arcs"></i>
               </span>
-              <span class="hide-menu">Pengaturan Situs</span>
-            </a>
-          </li>
-          <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('admin.settings.landing-page') ? 'active' : '' }}"
-              href="{{ route('admin.settings.landing-page') }}" aria-expanded="false">
-              <span>
-                <i class="ti ti-layout"></i>
-              </span>
-              <span class="hide-menu">Landing Page</span>
+              <span class="hide-menu">Pendapatan Platform</span>
             </a>
           </li>
           <li class="sidebar-item">
@@ -121,7 +109,7 @@
               <span>
                 <i class="ti ti-cash"></i>
               </span>
-              <span class="hide-menu">Harga & Paket</span>
+              <span class="hide-menu">Harga &amp; Paket</span>
             </a>
           </li>
           <li class="sidebar-item">
@@ -134,15 +122,6 @@
             </a>
           </li>
           <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('admin.landing-partners') ? 'active' : '' }}"
-              href="{{ route('admin.landing-partners') }}" aria-expanded="false">
-              <span>
-                <i class="ti ti-heart-handshake"></i>
-              </span>
-              <span class="hide-menu">Sponsor Landing</span>
-            </a>
-          </li>
-          <li class="sidebar-item">
             <a class="sidebar-link {{ request()->routeIs('admin.eo-inquiries') ? 'active' : '' }}"
               href="{{ route('admin.eo-inquiries') }}" aria-expanded="false">
               <span>
@@ -152,12 +131,38 @@
             </a>
           </li>
           <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('admin.revenue') ? 'active' : '' }}"
-              href="{{ route('admin.revenue') }}" aria-expanded="false">
+            <a class="sidebar-link {{ request()->routeIs('admin.settings.landing-page') ? 'active' : '' }}"
+              href="{{ route('admin.settings.landing-page') }}" aria-expanded="false">
               <span>
-                <i class="ti ti-chart-arcs"></i>
+                <i class="ti ti-layout"></i>
               </span>
-              <span class="hide-menu">Pendapatan Platform</span>
+              <span class="hide-menu">Landing Page</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a class="sidebar-link {{ request()->routeIs('admin.landing-partners') ? 'active' : '' }}"
+              href="{{ route('admin.landing-partners') }}" aria-expanded="false">
+              <span>
+                <i class="ti ti-heart-handshake"></i>
+              </span>
+              <span class="hide-menu">Sponsor Landing</span>
+            </a>
+          </li>
+
+          {{-- ============================================ --}}
+          {{-- SISTEM & LOG --}}
+          {{-- ============================================ --}}
+          <li class="nav-small-cap">
+            <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
+            <span class="hide-menu">Sistem &amp; Log</span>
+          </li>
+          <li class="sidebar-item">
+            <a class="sidebar-link {{ request()->routeIs('admin.settings.index') && !request()->routeIs('admin.settings.landing-page') ? 'active' : '' }}"
+              href="{{ route('admin.settings.index') }}" aria-expanded="false">
+              <span>
+                <i class="ti ti-settings"></i>
+              </span>
+              <span class="hide-menu">Pengaturan Situs</span>
             </a>
           </li>
           <li class="sidebar-item">
@@ -182,12 +187,13 @@
 
         @if(auth()->user()->role === 'Eventner')
           @php $ev = auth()->user()->eventner; @endphp
+
           {{-- ============================================ --}}
-          {{-- ACARA --}}
+          {{-- 1. PERSIAPAN EVENT --}}
           {{-- ============================================ --}}
           <li class="nav-small-cap">
             <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
-            <span class="hide-menu">Acara</span>
+            <span class="hide-menu">Persiapan Event</span>
           </li>
           <li class="sidebar-item">
             <a class="sidebar-link {{ request()->routeIs('eventner.profile.*') ? 'active' : '' }}"
@@ -199,21 +205,12 @@
             </a>
           </li>
           <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('eventner.registration-fields.*') ? 'active' : '' }}"
-              href="{{ route('eventner.registration-fields.index') }}" aria-expanded="false">
+            <a class="sidebar-link {{ request()->routeIs('eventner.competition-categories.*') ? 'active' : '' }}"
+              href="{{ route('eventner.competition-categories.index') }}" aria-expanded="false">
               <span>
-                <i class="ti ti-forms"></i>
+                <i class="ti ti-layers-intersect"></i>
               </span>
-              <span class="hide-menu">Field Pendaftaran</span>
-            </a>
-          </li>
-          <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('eventner.event-qr.*') ? 'active' : '' }}"
-              href="{{ route('eventner.event-qr.index') }}" aria-expanded="false">
-              <span>
-                <i class="ti ti-qrcode"></i>
-              </span>
-              <span class="hide-menu">QR Link Event</span>
+              <span class="hide-menu">Kategori Lomba</span>
             </a>
           </li>
           <li class="sidebar-item">
@@ -236,30 +233,30 @@
             </a>
           </li>
           <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('eventner.documents.*') ? 'active' : '' }}"
-              href="{{ route('eventner.documents.index') }}" aria-expanded="false">
+            <a class="sidebar-link {{ request()->routeIs('eventner.registration-fields.*') ? 'active' : '' }}"
+              href="{{ route('eventner.registration-fields.index') }}" aria-expanded="false">
               <span>
-                <i class="ti ti-file-download"></i>
+                <i class="ti ti-forms"></i>
               </span>
-              <span class="hide-menu">Juknis &amp; Dokumen</span>
+              <span class="hide-menu">Field Pendaftaran</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a class="sidebar-link {{ request()->routeIs('eventner.judges.*') ? 'active' : '' }}"
+              href="{{ route('eventner.judges.index') }}" aria-expanded="false">
+              <span>
+                <i class="ti ti-user-check"></i>
+              </span>
+              <span class="hide-menu">Daftar Juri</span>
             </a>
           </li>
 
           {{-- ============================================ --}}
-          {{-- PESERTA --}}
+          {{-- 2. PESERTA & HARI-H --}}
           {{-- ============================================ --}}
           <li class="nav-small-cap">
             <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
-            <span class="hide-menu">Peserta</span>
-          </li>
-          <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('eventner.competition-categories.*') ? 'active' : '' }}"
-              href="{{ route('eventner.competition-categories.index') }}" aria-expanded="false">
-              <span>
-                <i class="ti ti-layers-intersect"></i>
-              </span>
-              <span class="hide-menu">Kategori Lomba</span>
-            </a>
+            <span class="hide-menu">Peserta &amp; Hari-H</span>
           </li>
           <li class="sidebar-item">
             <a class="sidebar-link {{ request()->routeIs('eventner.participants.*') ? 'active' : '' }}"
@@ -280,30 +277,12 @@
             </a>
           </li>
           <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('eventner.magic-links.*') ? 'active' : '' }}"
-              href="{{ route('eventner.magic-links.index') }}" aria-expanded="false">
-              <span>
-                <i class="ti ti-link"></i>
-              </span>
-              <span class="hide-menu">Pusat Magic Link</span>
-            </a>
-          </li>
-          <li class="sidebar-item">
             <a class="sidebar-link {{ request()->routeIs('eventner.dp-absensi.*') ? 'active' : '' }}"
               href="{{ route('eventner.dp-absensi.index') }}" aria-expanded="false">
               <span>
                 <i class="ti ti-camera"></i>
               </span>
               <span class="hide-menu">Absensi DP 1 &amp; 2</span>
-            </a>
-          </li>
-          <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('eventner.judges.*') ? 'active' : '' }}"
-              href="{{ route('eventner.judges.index') }}" aria-expanded="false">
-              <span>
-                <i class="ti ti-user-check"></i>
-              </span>
-              <span class="hide-menu">Daftar Juri</span>
             </a>
           </li>
           <li class="sidebar-item">
@@ -317,6 +296,16 @@
             </a>
           </li>
           <li class="sidebar-item">
+            <a class="sidebar-link {{ request()->routeIs('eventner.schedule.*') ? 'active' : '' }}"
+              href="{{ route('eventner.schedule.index') }}" aria-expanded="false">
+              <span>
+                <i class="ti ti-calendar-time"></i>
+              </span>
+              <span class="hide-menu">Jadwal Pertandingan</span>
+              @if($ev && !$ev->canAccessFeature('schedule')) <i class="ti ti-lock text-muted ms-auto" style="font-size: 0.7rem;"></i> @endif
+            </a>
+          </li>
+          <li class="sidebar-item">
             <a class="sidebar-link {{ request()->routeIs('eventner.rundown.*') ? 'active' : '' }}"
               href="{{ route('eventner.rundown.index') }}" aria-expanded="false">
               <span>
@@ -327,27 +316,23 @@
             </a>
           </li>
           <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('eventner.schedule.*') ? 'active' : '' }}"
-              href="{{ route('eventner.schedule.index') }}" aria-expanded="false">
+            <a class="sidebar-link {{ request()->routeIs('eventner.magic-links.*') ? 'active' : '' }}"
+              href="{{ route('eventner.magic-links.index') }}" aria-expanded="false">
               <span>
-                <i class="ti ti-calendar-time"></i>
+                <i class="ti ti-link"></i>
               </span>
-              <span class="hide-menu">Jadwal Pertandingan</span>
-              @if($ev && !$ev->canAccessFeature('schedule')) <i class="ti ti-lock text-muted ms-auto" style="font-size: 0.7rem;"></i> @endif
+              <span class="hide-menu">Pusat Magic Link</span>
             </a>
           </li>
 
           {{-- ============================================ --}}
-          {{-- PENILAIAN --}}
+          {{-- 3. PENILAIAN & JUARA --}}
           {{-- ============================================ --}}
           <li class="nav-small-cap">
             <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
-            <span class="hide-menu">Penilaian</span>
+            <span class="hide-menu">Penilaian &amp; Juara</span>
           </li>
           <li class="sidebar-item">
-            {{-- Unduh format (route format-nilai.download) kini menu di
-                 dropdown "Unduh & Import" halaman Builder — dua item menu
-                 untuk satu fitur jadi satu. --}}
             <a class="sidebar-link {{ request()->routeIs(['eventner.format-nilai.builder','eventner.format-nilai.copy-form','eventner.format-nilai.copy-execute','eventner.format-nilai.pdf','eventner.format-nilai.pdf-child','eventner.format-nilai.download','eventner.format-nilai.download-pdf','eventner.format-nilai.template']) ? 'active' : '' }}"
               href="{{ route('eventner.format-nilai.builder') }}" aria-expanded="false">
               <span>
@@ -397,31 +382,70 @@
           </li>
 
           {{-- ============================================ --}}
-          {{-- VOTING --}}
+          {{-- 4. KEUANGAN & TIKET --}}
+          {{-- ============================================ --}}
+          <li class="nav-small-cap">
+            <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
+            <span class="hide-menu">Keuangan &amp; Tiket</span>
+          </li>
+          <li class="sidebar-item">
+            <a class="sidebar-link {{ request()->routeIs('eventner.finance.*') ? 'active' : '' }}"
+              href="{{ route('eventner.finance.index') }}" aria-expanded="false">
+              <span>
+                <i class="ti ti-wallet"></i>
+              </span>
+              <span class="hide-menu">Dashboard Keuangan</span>
+              @php $paymentPendingCount = $ev ? \App\Models\RegistrationPayment::where('status', \App\Models\RegistrationPayment::STATUS_PENDING)->whereHas('registration', fn ($q) => $q->where('eventner_id', $ev->id))->count() : 0; @endphp
+              @if($paymentPendingCount > 0)
+                <span class="badge bg-warning rounded-pill ms-auto">{{ $paymentPendingCount }}</span>
+              @endif
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a class="sidebar-link {{ request()->routeIs('eventner.bank-accounts.*') ? 'active' : '' }}"
+              href="{{ route('eventner.bank-accounts.index') }}" aria-expanded="false">
+              <span>
+                <i class="ti ti-building-bank"></i>
+              </span>
+              <span class="hide-menu">Rekening Bank</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a class="sidebar-link {{ request()->routeIs('eventner.signatures.*') ? 'active' : '' }}"
+              href="{{ route('eventner.signatures.index') }}" aria-expanded="false">
+              <span>
+                <i class="ti ti-signature"></i>
+              </span>
+              <span class="hide-menu">TTD &amp; Stempel</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a class="sidebar-link {{ request()->routeIs('eventner.tickets.index') && !request()->routeIs('eventner.tickets.settings') ? 'active' : '' }}"
+              href="{{ route('eventner.tickets.index') }}" aria-expanded="false">
+              <span>
+                <i class="ti ti-receipt"></i>
+              </span>
+              <span class="hide-menu">Daftar Tiket</span>
+              @if($ev && !$ev->canAccessFeature('tickets')) <i class="ti ti-lock text-muted ms-auto" style="font-size: 0.7rem;"></i> @endif
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a class="sidebar-link {{ request()->routeIs('eventner.tickets.settings') ? 'active' : '' }}"
+              href="{{ route('eventner.tickets.settings') }}" aria-expanded="false">
+              <span>
+                <i class="ti ti-ticket"></i>
+              </span>
+              <span class="hide-menu">Pengaturan Tiket</span>
+              @if($ev && !$ev->canAccessFeature('ticket_settings')) <i class="ti ti-lock text-muted ms-auto" style="font-size: 0.7rem;"></i> @endif
+            </a>
+          </li>
+
+          {{-- ============================================ --}}
+          {{-- 5. VOTING --}}
           {{-- ============================================ --}}
           <li class="nav-small-cap">
             <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
             <span class="hide-menu">Voting</span>
-          </li>
-          <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('eventner.vote-settings.*') ? 'active' : '' }}"
-              href="{{ route('eventner.vote-settings.index') }}" aria-expanded="false">
-              <span>
-                <i class="ti ti-settings"></i>
-              </span>
-              <span class="hide-menu">Pengaturan Vote</span>
-              @if($ev && !$ev->canAccessFeature('vote_settings')) <i class="ti ti-lock text-muted ms-auto" style="font-size: 0.7rem;"></i> @endif
-            </a>
-          </li>
-          <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('eventner.vote-booster.*') ? 'active' : '' }}"
-              href="{{ route('eventner.vote-booster.index') }}" aria-expanded="false">
-              <span>
-                <i class="ti ti-bolt"></i>
-              </span>
-              <span class="hide-menu">Vote Booster</span>
-              @if($ev && !$ev->canAccessFeature('vote_booster')) <i class="ti ti-lock text-muted ms-auto" style="font-size: 0.7rem;"></i> @endif
-            </a>
           </li>
           <li class="sidebar-item">
             <a class="sidebar-link {{ request()->routeIs('eventner.vote-results.*') ? 'active' : '' }}"
@@ -453,107 +477,50 @@
               @if($ev && !$ev->canAccessFeature('vote_comments')) <i class="ti ti-lock text-muted ms-auto" style="font-size: 0.7rem;"></i> @endif
             </a>
           </li>
-
-          {{-- ============================================ --}}
-          {{-- TIKET --}}
-          {{-- ============================================ --}}
-          <li class="nav-small-cap">
-            <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
-            <span class="hide-menu">Tiket</span>
-          </li>
           <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('eventner.tickets.settings') ? 'active' : '' }}"
-              href="{{ route('eventner.tickets.settings') }}" aria-expanded="false">
+            <a class="sidebar-link {{ request()->routeIs('eventner.vote-booster.*') ? 'active' : '' }}"
+              href="{{ route('eventner.vote-booster.index') }}" aria-expanded="false">
               <span>
-                <i class="ti ti-ticket"></i>
+                <i class="ti ti-bolt"></i>
               </span>
-              <span class="hide-menu">Pengaturan Tiket</span>
-              @if($ev && !$ev->canAccessFeature('ticket_settings')) <i class="ti ti-lock text-muted ms-auto" style="font-size: 0.7rem;"></i> @endif
+              <span class="hide-menu">Vote Booster</span>
+              @if($ev && !$ev->canAccessFeature('vote_booster')) <i class="ti ti-lock text-muted ms-auto" style="font-size: 0.7rem;"></i> @endif
             </a>
           </li>
           <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('eventner.tickets.index') && !request()->routeIs('eventner.tickets.settings') ? 'active' : '' }}"
-              href="{{ route('eventner.tickets.index') }}" aria-expanded="false">
+            <a class="sidebar-link {{ request()->routeIs('eventner.vote-settings.*') ? 'active' : '' }}"
+              href="{{ route('eventner.vote-settings.index') }}" aria-expanded="false">
               <span>
-                <i class="ti ti-receipt"></i>
+                <i class="ti ti-settings"></i>
               </span>
-              <span class="hide-menu">Daftar Tiket</span>
-              @if($ev && !$ev->canAccessFeature('tickets')) <i class="ti ti-lock text-muted ms-auto" style="font-size: 0.7rem;"></i> @endif
+              <span class="hide-menu">Pengaturan Vote</span>
+              @if($ev && !$ev->canAccessFeature('vote_settings')) <i class="ti ti-lock text-muted ms-auto" style="font-size: 0.7rem;"></i> @endif
             </a>
           </li>
 
           {{-- ============================================ --}}
-          {{-- OVERLAY --}}
+          {{-- 6. PUBLIK & SIARAN --}}
           {{-- ============================================ --}}
           <li class="nav-small-cap">
             <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
-            <span class="hide-menu">Overlay</span>
+            <span class="hide-menu">Publik &amp; Siaran</span>
           </li>
           <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('eventner.livestream.*') ? 'active' : '' }}"
-              href="{{ route('eventner.livestream.index') }}" aria-expanded="false">
+            <a class="sidebar-link {{ request()->routeIs('eventner.event-qr.*') ? 'active' : '' }}"
+              href="{{ route('eventner.event-qr.index') }}" aria-expanded="false">
               <span>
-                <i class="ti ti-video"></i>
+                <i class="ti ti-qrcode"></i>
               </span>
-              <span class="hide-menu">Livestream Overlay</span>
-              @if($ev && !$ev->canAccessFeature('livestream')) <i class="ti ti-lock text-muted ms-auto" style="font-size: 0.7rem;"></i> @endif
-            </a>
-          </li>
-          {{-- Layar venue — buka langsung mode loop; semua mode lain
-               bertaut dari halaman Livestream Overlay. --}}
-          <li class="sidebar-item">
-            <a class="sidebar-link" href="{{ event_url($ev, 'videotron') }}?mode=loop" target="_blank" aria-expanded="false">
-              <span>
-                <i class="ti ti-device-tv"></i>
-              </span>
-              <span class="hide-menu">Videotron Display</span>
-            </a>
-          </li>
-          @if(auth()->user()->eventner && auth()->user()->eventner->scoring_code)
-          <li class="sidebar-item">
-            <a class="sidebar-link" href="{{ route('public.scoreboard', auth()->user()->eventner->scoring_code) }}" target="_blank" aria-expanded="false">
-              <span>
-                <i class="ti ti-presentation"></i>
-              </span>
-              <span class="hide-menu">Live Scoreboard</span>
-            </a>
-          </li>
-          @endif
-          @if(auth()->user()->eventner && auth()->user()->eventner->scoring_code)
-          <li class="sidebar-item">
-            <a class="sidebar-link" href="{{ route('public.champions', auth()->user()->eventner->scoring_code) }}" target="_blank" aria-expanded="false">
-              <span>
-                <i class="ti ti-trophy"></i>
-              </span>
-              <span class="hide-menu">Pengumuman Juara</span>
-            </a>
-          </li>
-          @endif
-
-          {{-- ============================================ --}}
-          {{-- LAINNYA --}}
-          {{-- ============================================ --}}
-          <li class="nav-small-cap">
-            <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
-            <span class="hide-menu">Lainnya</span>
-          </li>
-          <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('eventner.activity-log.*') ? 'active' : '' }}"
-              href="{{ route('eventner.activity-log.index') }}" aria-expanded="false">
-              <span>
-                <i class="ti ti-history"></i>
-              </span>
-              <span class="hide-menu">Activity Log</span>
-              @if($ev && !$ev->canAccessFeature('activity_log')) <i class="ti ti-lock text-muted ms-auto" style="font-size: 0.7rem;"></i> @endif
+              <span class="hide-menu">QR Link Event</span>
             </a>
           </li>
           <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('eventner.faq.*') ? 'active' : '' }}"
-              href="{{ route('eventner.faq.index') }}" aria-expanded="false">
+            <a class="sidebar-link {{ request()->routeIs('eventner.documents.*') ? 'active' : '' }}"
+              href="{{ route('eventner.documents.index') }}" aria-expanded="false">
               <span>
-                <i class="ti ti-info-circle"></i>
+                <i class="ti ti-file-download"></i>
               </span>
-              <span class="hide-menu">FAQ</span>
+              <span class="hide-menu">Juknis &amp; Dokumen</span>
             </a>
           </li>
           <li class="sidebar-item">
@@ -566,31 +533,13 @@
             </a>
           </li>
           <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('eventner.notification.*') ? 'active' : '' }}"
-              href="{{ route('eventner.notification.index') }}" aria-expanded="false">
+            <a class="sidebar-link {{ request()->routeIs('eventner.faq.*') ? 'active' : '' }}"
+              href="{{ route('eventner.faq.index') }}" aria-expanded="false">
               <span>
-                <i class="ti ti-bell"></i>
+                <i class="ti ti-info-circle"></i>
               </span>
-              <span class="hide-menu">Kirim Notifikasi</span>
-              @if($ev && !$ev->canAccessFeature('fcm_broadcast')) <i class="ti ti-lock text-muted ms-auto" style="font-size: 0.7rem;"></i> @endif
+              <span class="hide-menu">FAQ</span>
             </a>
-          </li>
-          <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('eventner.password.*') ? 'active' : '' }}"
-              href="{{ route('eventner.password.index') }}" aria-expanded="false">
-              <span>
-                <i class="ti ti-lock"></i>
-              </span>
-              <span class="hide-menu">Ganti Password</span>
-            </a>
-          </li>
-
-          {{-- ============================================ --}}
-          {{-- PARTNER & TENANT --}}
-          {{-- ============================================ --}}
-          <li class="nav-small-cap">
-            <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
-            <span class="hide-menu">Partner & Tenant</span>
           </li>
           <li class="sidebar-item">
             <a class="sidebar-link {{ request()->routeIs('eventner.sponsors.*') ? 'active' : '' }}"
@@ -598,7 +547,7 @@
               <span>
                 <i class="ti ti-affiliate"></i>
               </span>
-              <span class="hide-menu">Sponsor & Partner</span>
+              <span class="hide-menu">Sponsor &amp; Partner</span>
               @if($ev && !$ev->canAccessFeature('sponsors')) <i class="ti ti-lock text-muted ms-auto" style="font-size: 0.7rem;"></i> @endif
             </a>
           </li>
@@ -612,58 +561,87 @@
               @if($ev && !$ev->canAccessFeature('tenants')) <i class="ti ti-lock text-muted ms-auto" style="font-size: 0.7rem;"></i> @endif
             </a>
           </li>
+          <li class="sidebar-item">
+            <a class="sidebar-link {{ request()->routeIs('eventner.notification.*') ? 'active' : '' }}"
+              href="{{ route('eventner.notification.index') }}" aria-expanded="false">
+              <span>
+                <i class="ti ti-bell"></i>
+              </span>
+              <span class="hide-menu">Kirim Notifikasi</span>
+              @if($ev && !$ev->canAccessFeature('fcm_broadcast')) <i class="ti ti-lock text-muted ms-auto" style="font-size: 0.7rem;"></i> @endif
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a class="sidebar-link {{ request()->routeIs('eventner.livestream.*') ? 'active' : '' }}"
+              href="{{ route('eventner.livestream.index') }}" aria-expanded="false">
+              <span>
+                <i class="ti ti-video"></i>
+              </span>
+              <span class="hide-menu">Livestream Overlay</span>
+              @if($ev && !$ev->canAccessFeature('livestream')) <i class="ti ti-lock text-muted ms-auto" style="font-size: 0.7rem;"></i> @endif
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a class="sidebar-link" href="{{ event_url($ev, 'videotron') }}?mode=loop" target="_blank" rel="noopener" aria-expanded="false">
+              <span>
+                <i class="ti ti-device-tv"></i>
+              </span>
+              <span class="hide-menu">Videotron Display</span>
+            </a>
+          </li>
+          @if(auth()->user()->eventner && auth()->user()->eventner->scoring_code)
+          <li class="sidebar-item">
+            <a class="sidebar-link" href="{{ route('public.scoreboard', auth()->user()->eventner->scoring_code) }}" target="_blank" rel="noopener" aria-expanded="false">
+              <span>
+                <i class="ti ti-presentation"></i>
+              </span>
+              <span class="hide-menu">Live Scoreboard</span>
+            </a>
+          </li>
+          @endif
+          @if(auth()->user()->eventner && auth()->user()->eventner->scoring_code)
+          <li class="sidebar-item">
+            <a class="sidebar-link" href="{{ route('public.champions', auth()->user()->eventner->scoring_code) }}" target="_blank" rel="noopener" aria-expanded="false">
+              <span>
+                <i class="ti ti-trophy"></i>
+              </span>
+              <span class="hide-menu">Pengumuman Juara</span>
+            </a>
+          </li>
+          @endif
 
           {{-- ============================================ --}}
-          {{-- KEUANGAN --}}
+          {{-- 7. AKUN & SISTEM --}}
           {{-- ============================================ --}}
           <li class="nav-small-cap">
             <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
-            <span class="hide-menu">Keuangan</span>
+            <span class="hide-menu">Akun &amp; Sistem</span>
           </li>
           <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('eventner.finance.*') ? 'active' : '' }}"
-              href="{{ route('eventner.finance.index') }}" aria-expanded="false">
+            <a class="sidebar-link {{ request()->routeIs('eventner.activity-log.*') ? 'active' : '' }}"
+              href="{{ route('eventner.activity-log.index') }}" aria-expanded="false">
               <span>
-                <i class="ti ti-wallet"></i>
+                <i class="ti ti-history"></i>
               </span>
-              <span class="hide-menu">Dashboard Keuangan</span>
-              {{-- Dihitung per BUKTI pembayaran, sama dengan FinanceDashboard:
-                   satu pasukan bisa mengirim DP lalu pelunasan, dan lonceng yang
-                   menghitung pendaftaran akan berbunyi lebih kecil dari antrean. --}}
-              @php $paymentPendingCount = $ev ? \App\Models\RegistrationPayment::where('status', \App\Models\RegistrationPayment::STATUS_PENDING)->whereHas('registration', fn ($q) => $q->where('eventner_id', $ev->id))->count() : 0; @endphp
-              @if($paymentPendingCount > 0)
-                <span class="badge bg-warning rounded-pill ms-auto">{{ $paymentPendingCount }}</span>
-              @endif
+              <span class="hide-menu">Activity Log</span>
+              @if($ev && !$ev->canAccessFeature('activity_log')) <i class="ti ti-lock text-muted ms-auto" style="font-size: 0.7rem;"></i> @endif
             </a>
           </li>
           <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('eventner.bank-accounts.*') ? 'active' : '' }}"
-              href="{{ route('eventner.bank-accounts.index') }}" aria-expanded="false">
+            <a class="sidebar-link {{ request()->routeIs('eventner.password.*') ? 'active' : '' }}"
+              href="{{ route('eventner.password.index') }}" aria-expanded="false">
               <span>
-                <i class="ti ti-building-bank"></i>
+                <i class="ti ti-lock"></i>
               </span>
-              <span class="hide-menu">Rekening Bank</span>
+              <span class="hide-menu">Ganti Password</span>
             </a>
           </li>
-          <li class="sidebar-item">
-            <a class="sidebar-link {{ request()->routeIs('eventner.signatures.*') ? 'active' : '' }}"
-              href="{{ route('eventner.signatures.index') }}" aria-expanded="false">
-              <span>
-                <i class="ti ti-signature"></i>
-              </span>
-              <span class="hide-menu">TTD &amp; Stempel</span>
-            </a>
-          </li>
-          {{-- Identitas sudah bayar = registration_paid_at (bukan plan —
-               plan='paid' ter-set sejak daftar, sebelum membayar). Paket yatim
-               (plan='paid', tak ber-paket, belum bayar) tetap melihat menu ini
-               sebagai jalur pemulihan. --}}
           @if($ev && $ev->registration_paid_at === null)
             <li class="sidebar-item">
               <a class="sidebar-link {{ request()->routeIs('eventner.billing.*') ? 'active' : '' }}"
                 href="{{ route('eventner.billing.upgrade') }}" aria-expanded="false">
                 <span>
-                  <i class="ti ti-bolt"></i>
+                  <i class="ti ti-credit-card"></i>
                 </span>
                 <span class="hide-menu">Upgrade Paket</span>
               </a>
@@ -685,8 +663,8 @@
         </div>
         <form action="{{ route('logout') }}" method="POST" class="ms-auto">
           @csrf
-          <button type="submit" class="border-0 bg-transparent text-primary" tabindex="0" aria-label="logout"
-            data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="logout">
+          <button type="submit" class="border-0 bg-transparent text-primary" tabindex="0" aria-label="Logout"
+            data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Logout">
             <i class="ti ti-power fs-6"></i>
           </button>
         </form>

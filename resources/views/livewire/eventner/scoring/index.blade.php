@@ -66,7 +66,7 @@
     @endphp
     @if($view == 'categories')
         {{-- ========== STEP 1: SELECT CATEGORY ========== --}}
-        <div class="card w-100">
+        <div class="card w-100 mb-4">
             <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
                 <h5 class="mb-0 text-white fw-semibold"><i class="ti ti-category me-2"></i>Pilih Kategori Lomba</h5>
                 <a href="{{ route('eventner.scoring.csv') }}" class="btn btn-sm btn-light" target="_blank">
@@ -85,7 +85,7 @@
                                     <div class="bg-primary-subtle text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width:56px;height:56px;">
                                         <i class="ti ti-medal fs-7"></i>
                                     </div>
-                                    <h5 class="fw-semibold text-dark mb-1">{{ $cat->full_name }}</h5>
+                                    <h5 class="fw-semibold text-body mb-1">{{ $cat->full_name }}</h5>
                                     <p class="text-muted mb-3 fs-2">{{ $cat->registrations_count }} Peserta</p>
                                     <span class="btn btn-sm btn-primary">
                                         <i class="ti ti-edit me-1"></i> Input Nilai
@@ -102,15 +102,15 @@
         {{-- ========== STEP 1b: PILIH GRUP / BABAK ==========
              Muncul hanya untuk tingkat yang punya grup atau babak final.
              Tingkat polos melewati layar ini sepenuhnya. --}}
-        <div class="card w-100">
+        <div class="card w-100 mb-4">
             <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
                 <div class="d-flex align-items-center gap-2">
-                    <button wire:click="backToCategories" class="btn btn-sm btn-light">
+                    <button type="button" wire:click="backToCategories" class="btn btn-sm btn-light" aria-label="Kembali ke daftar kategori">
                         <i class="ti ti-arrow-left"></i>
                     </button>
                     <h5 class="mb-0 text-white fw-semibold">{{ $selectedCategory->full_name }}</h5>
                 </div>
-                <span class="badge bg-white text-primary fw-semibold">
+                <span class="badge bg-body text-primary fw-semibold">
                     {{ $groups->count() + ($rounds->contains(fn ($r) => $r->isFinal()) ? 1 : 0) + ($ungroupedCount > 0 ? 1 : 0) }} Pilihan
                 </span>
             </div>
@@ -130,7 +130,7 @@
                                     <div class="bg-primary-subtle text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width:56px;height:56px;">
                                         <i class="ti ti-users-group fs-7"></i>
                                     </div>
-                                    <h5 class="fw-semibold text-dark mb-1">{{ $grup->name }}</h5>
+                                    <h5 class="fw-semibold text-body mb-1">{{ $grup->name }}</h5>
                                     <p class="text-muted mb-2 fs-2">{{ $groupCounts[$grup->id] ?? 0 }} Peserta</p>
                                     {{-- Grup dan seri dua sumbu bebas, jadi satu grup boleh
                                          dihuni lebih dari satu seri. Tanpa pecahan ini operator
@@ -184,7 +184,7 @@
                                     <div class="bg-warning-subtle text-warning rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width:56px;height:56px;">
                                         <i class="ti ti-user-question fs-7"></i>
                                     </div>
-                                    <h5 class="fw-semibold text-dark mb-1">Belum Bergrup</h5>
+                                    <h5 class="fw-semibold text-body mb-1">Belum Bergrup</h5>
                                     <p class="text-muted mb-3 fs-2">{{ $ungroupedCount }} Peserta</p>
                                     <div>
                                         <span class="btn btn-sm btn-warning">
@@ -205,7 +205,7 @@
                                     <div class="bg-success-subtle text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width:56px;height:56px;">
                                         <i class="ti ti-flag fs-7"></i>
                                     </div>
-                                    <h5 class="fw-semibold text-dark mb-1">Babak Final</h5>
+                                    <h5 class="fw-semibold text-body mb-1">Babak Final</h5>
                                     <p class="text-muted mb-3 fs-2">{{ $finalistCount }} Finalis</p>
                                     <div>
                                         <span class="btn btn-sm btn-success">
@@ -226,7 +226,7 @@
                                     <div class="bg-secondary-subtle text-secondary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width:56px;height:56px;">
                                         <i class="ti ti-list fs-7"></i>
                                     </div>
-                                    <h5 class="fw-semibold text-dark mb-1">Semua Grup</h5>
+                                    <h5 class="fw-semibold text-body mb-1">Semua Grup</h5>
                                     <p class="text-muted mb-3 fs-2">{{ $totalCount }} Peserta</p>
                                     <div>
                                         <span class="btn btn-sm btn-outline-secondary">
@@ -243,32 +243,32 @@
 
     @elseif($view == 'participants')
         {{-- ========== STEP 2: SELECT PARTICIPANT ========== --}}
-        <div class="card w-100">
-            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-                <div class="d-flex align-items-center gap-2">
-                    <button wire:click="backFromParticipants" class="btn btn-sm btn-light">
+        <div class="card w-100 mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <button type="button" wire:click="backFromParticipants" class="btn btn-sm btn-light" aria-label="Kembali">
                         <i class="ti ti-arrow-left"></i>
                     </button>
-                    <h5 class="mb-0 text-white fw-semibold">{{ $selectedCategory->full_name }} — Pilih Peserta</h5>
+                    <h5 class="mb-0 text-white fw-semibold">{{ $selectedCategory->full_name }} - Pilih Peserta</h5>
                     @php
                         $grupAktif = $selectedGroupId ? ($groups ?? collect())->firstWhere('id', $selectedGroupId) : null;
                         $babakAktif = $selectedRound ?? null;
                     @endphp
                     @if($grupAktif)
-                        <span class="badge bg-white text-primary fw-semibold"><i class="ti ti-users-group me-1"></i>{{ $grupAktif->name }}</span>
+                        <span class="badge bg-body text-primary fw-semibold"><i class="ti ti-users-group me-1"></i>{{ $grupAktif->name }}</span>
                     @elseif($ungroupedOnly)
-                        <span class="badge bg-warning text-dark fw-semibold"><i class="ti ti-user-question me-1"></i>Belum Bergrup</span>
+                        <span class="badge bg-warning-subtle text-warning fw-semibold"><i class="ti ti-user-question me-1"></i>Belum Bergrup</span>
                     @elseif($babakAktif && $babakAktif->isFinal())
                         <span class="badge bg-success fw-semibold"><i class="ti ti-flag me-1"></i>{{ $babakAktif->name }}</span>
                     @elseif($groups->isNotEmpty())
-                        <span class="badge bg-white text-primary fw-semibold"><i class="ti ti-list me-1"></i>Semua Grup</span>
+                        <span class="badge bg-body text-primary fw-semibold"><i class="ti ti-list me-1"></i>Semua Grup</span>
                     @endif
                     {{-- Babak yang berlaku untuk semua sekolah ditulis apa adanya:
                          satu tingkat punya babak yang sama untuk seluruh peserta,
                          jadi ini bukan pilihan, hanya penanda rubrik mana yang
                          sedang dimuat form input. --}}
                     @if($babakAktif && ! $babakAktif->isFinal())
-                        <span class="badge bg-light text-dark fw-semibold">{{ $babakAktif->name }}</span>
+                        <span class="badge bg-body-tertiary text-body fw-semibold">{{ $babakAktif->name }}</span>
                     @endif
                 </div>
                 <div class="d-flex gap-2">
@@ -279,9 +279,15 @@
                             class="btn btn-sm btn-success"
                             wire:click="finalizeAllForCategory"
                             wire:loading.attr="disabled"
+                            wire:target="finalizeAllForCategory"
                             wire:confirm="Finalisasi semua nilai pada kategori ini? Semua nilai tersimpan seluruh peserta kategori {{ $selectedCategory->full_name }} akan dikunci permanen."
                             @if($simulateMode) disabled title="Tidak tersedia di mode simulasi" @endif>
-                        <i class="ti ti-lock me-1"></i> Finalisasi Semua
+                        <span wire:loading.remove wire:target="finalizeAllForCategory">
+                            <i class="ti ti-lock me-1"></i> Finalisasi Semua
+                        </span>
+                        <span wire:loading wire:target="finalizeAllForCategory">
+                            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Memproses...
+                        </span>
                     </button>
                 </div>
             </div>
@@ -290,7 +296,7 @@
                 <div class="mb-4">
                     <div class="input-group">
                         <span class="input-group-text bg-transparent"><i class="ti ti-search text-muted"></i></span>
-                        <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Cari nama sekolah atau kontingen...">
+                        <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Cari nama sekolah atau kontingen..." aria-label="Cari nama sekolah atau kontingen">
                     </div>
                 </div>
 
@@ -361,7 +367,7 @@
                     <div class="card-body p-4 {{ $simulateMode ? 'bg-warning' : 'bg-primary' }} text-white">
                         <div class="d-flex align-items-center justify-content-between">
                             <div class="d-flex align-items-center gap-3">
-                                <button wire:click="backToParticipants" class="btn btn-sm btn-light me-1">
+                                <button type="button" wire:click="backToParticipants" class="btn btn-sm btn-light me-1" aria-label="Kembali ke daftar peserta">
                                     <i class="ti ti-arrow-left"></i>
                                 </button>
                                 @if($simulateMode)
@@ -390,11 +396,11 @@
                                              menyiratkan lembar yang berbeda padahal sama. --}}
                                         @if(! $babakFinal)
                                             @if($selectedRegistration->competitionSeries)
-                                                <span class="badge bg-white text-primary fw-semibold">
+                                                <span class="badge bg-body text-primary fw-semibold">
                                                     <i class="ti ti-flag-2 me-1"></i>{{ $selectedRegistration->competitionSeries->name }}
                                                 </span>
                                             @else
-                                                <span class="badge bg-warning text-dark fw-semibold">Tanpa Seri</span>
+                                                <span class="badge bg-warning-subtle text-warning fw-semibold">Tanpa Seri</span>
                                             @endif
                                         @endif
                                     </div>
@@ -494,7 +500,7 @@
 
                                 @if($activeNote->notes)
                                     <div class="mt-2 pt-2 border-top border-primary border-opacity-10">
-                                        <p class="mb-0 small text-dark"><i class="ti ti-quote text-primary me-1"></i>{{ $activeNote->notes }}</p>
+                                        <p class="mb-0 small text-body"><i class="ti ti-quote text-primary me-1"></i>{{ $activeNote->notes }}</p>
                                     </div>
                                 @endif
                             </div>
@@ -513,7 +519,7 @@
                                 <p class="text-muted fs-2 mb-2">
                                     Tingkat <strong>{{ $selectedRegistration->competitionCategory->name ?? '-' }}</strong>
                                     belum punya baris penugasan sama sekali, jadi tak ada satu pun kolom
-                                    untuk mencentang juri. Tetapkan dulu penugasannya untuk grup &mdash;
+                                    untuk mencentang juri. Tetapkan dulu penugasannya untuk grup,
                                     atau untuk seluruh tingkat kalau memang tidak dibagi grup.
                                 </p>
                             @else
@@ -562,7 +568,7 @@
                         <div class="card w-100 mb-4">
                             <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
                                 <h5 class="mb-0 text-white fw-semibold"><i class="ti ti-category me-2"></i>{{ $assessmentCat->name }}</h5>
-                                <span class="badge bg-white text-primary fw-semibold">Subtotal: {{ \App\Support\ScoreOptions::format($categoryTotal) }}</span>
+                                <span class="badge bg-body text-primary fw-semibold">Subtotal: {{ \App\Support\ScoreOptions::format($categoryTotal) }}</span>
                             </div>
                             <div class="card-body p-4">
                                 @foreach($assessmentCat->subCategories as $subCat)
@@ -590,10 +596,10 @@
                                                 @endphp
                                                 <thead class="table-light">
                                                     <tr class="table-light">
-                                                        <th class="fw-semibold border-bottom-0" width="20%">Kriteria</th>
+                                                        <th class="border-bottom-0" width="20%"><h6 class="fw-semibold mb-0">Kriteria</h6></th>
                                                         @foreach($headerGroups as $g)
                                                             <th class="text-center border-bottom-0 px-1" colspan="{{ $g['count'] }}" width="{{ floor(80 / $totalOpts * $g['count']) }}%">
-                                                                <span class="badge bg-secondary bg-opacity-25 text-dark fw-semibold fs-2 d-inline-block w-100">{{ $g['label'] }}</span>
+                                                                <span class="badge bg-secondary-subtle text-body fw-semibold fs-2 d-inline-block w-100">{{ $g['label'] }}</span>
                                                             </th>
                                                         @endforeach
                                                         <th class="border-bottom-0" width="40px"></th>
@@ -639,7 +645,8 @@
                                                                     <button type="button"
                                                                             wire:click="clearScore({{ $criteria->id }})"
                                                                             class="btn btn-sm btn-outline-danger p-1"
-                                                                            title="Kosongkan nilai kriteria ini">
+                                                                            title="Kosongkan nilai kriteria ini"
+                                                                            aria-label="Kosongkan nilai {{ $criteria->name }}">
                                                                         <i class="ti ti-x"></i>
                                                                     </button>
                                                                 @endif
@@ -727,7 +734,7 @@
                                     @endphp
                                     <div class="d-flex justify-content-between align-items-center py-2 {{ !$loop->last ? 'border-bottom' : '' }}">
                                         <span class="text-muted small fw-semibold text-truncate me-2">{{ $assessmentCat->name }}</span>
-                                        <span class="fw-semibold text-dark">{{ \App\Support\ScoreOptions::format($catSub) }}</span>
+                                        <span class="fw-semibold text-body">{{ \App\Support\ScoreOptions::format($catSub) }}</span>
                                     </div>
                                 @endforeach
                             </div>
@@ -739,10 +746,10 @@
                                     @foreach($judgeTotals as $jt)
                                         <div class="d-flex justify-content-between align-items-center py-2 {{ !$loop->last ? 'border-bottom' : '' }}">
                                             <div class="d-flex align-items-center gap-2">
-                                                <span class="badge {{ $selectedJudgeId == $jt['judge']->id ? 'bg-primary' : 'bg-light text-dark border' }} rounded-circle" style="width:8px;height:8px;"></span>
+                                                <span class="badge {{ $selectedJudgeId == $jt['judge']->id ? 'bg-primary' : 'bg-body-tertiary text-body border' }} rounded-circle" style="width:8px;height:8px;"></span>
                                                 <span class="small fw-semibold">{{ $jt['judge']->name }}</span>
                                             </div>
-                                            <span class="fw-semibold {{ $selectedJudgeId == $jt['judge']->id ? 'text-primary' : 'text-dark' }}">{{ \App\Support\ScoreOptions::format((float) $jt['total']) }}</span>
+                                            <span class="fw-semibold {{ $selectedJudgeId == $jt['judge']->id ? 'text-primary' : 'text-body' }}">{{ \App\Support\ScoreOptions::format((float) $jt['total']) }}</span>
                                         </div>
                                     @endforeach
                                     {{-- Combined total --}}
@@ -750,7 +757,7 @@
                                         $combinedTotal = $judgeTotals->sum('total');
                                     @endphp
                                     <div class="d-flex justify-content-between align-items-center pt-3 mt-2 border-top border-2">
-                                        <span class="fw-semibold text-dark"><i class="ti ti-sum me-1"></i> Jumlah Semua Juri</span>
+                                        <span class="fw-semibold text-body"><i class="ti ti-sum me-1"></i> Jumlah Semua Juri</span>
                                         <span class="fw-semibold text-primary fs-5">{{ \App\Support\ScoreOptions::format((float) $combinedTotal) }}</span>
                                     </div>
                                 </div>
@@ -765,7 +772,7 @@
                                         @php $deds = $dedByAssessment->get($ac->id, collect()); @endphp
                                         @if($deds->isNotEmpty())
                                             @foreach($deds as $deductionCat)
-                                                <p class="text-muted small fw-semibold mb-2"><i class="ti ti-category me-1"></i>{{ $ac->name }} — {{ $deductionCat->name }}</p>
+                                                <p class="text-muted small fw-semibold mb-2"><i class="ti ti-category me-1"></i>{{ $ac->name }} - {{ $deductionCat->name }}</p>
                                                 @foreach($deductionCat->criterias as $deductionCrit)
                                                     <div class="mb-3">
                                                         <span class="d-block small fw-semibold mb-1">{{ $deductionCrit->name }}</span>
@@ -845,10 +852,11 @@
                                         @else
                                             <div class="d-flex flex-column gap-2 mb-3">
                                                 @foreach($manualDeductions as $mIndex => $manual)
-                                                    <div class="p-2 bg-light rounded border border-light-subtle" wire:key="manual-ded-{{ $mIndex }}">
+                                                    <div class="p-2 bg-body-tertiary rounded border" wire:key="manual-ded-{{ $mIndex }}">
                                                         <div class="mb-1">
-                                                            <label class="form-label text-muted fs-2 mb-0">Target Pengurangan</label>
-                                                            <select wire:model.live="manualDeductions.{{ $mIndex }}.assessment_category_id"
+                                                            <label for="manual-ded-target-{{ $mIndex }}" class="form-label text-muted fs-2 mb-0">Target Pengurangan</label>
+                                                            <select id="manual-ded-target-{{ $mIndex }}"
+                                                                    wire:model.live="manualDeductions.{{ $mIndex }}.assessment_category_id"
                                                                     class="form-select form-select-sm py-1"
                                                                     {{ $isFinalized ? 'disabled' : '' }}>
                                                                 <option value="">Nilai Akhir (Global / Memotong Total Skor)</option>
@@ -862,6 +870,7 @@
                                                                 <input type="text"
                                                                        wire:model="manualDeductions.{{ $mIndex }}.note"
                                                                        placeholder="Keterangan / Alasan..."
+                                                                       aria-label="Keterangan pengurangan manual"
                                                                        class="form-control form-control-sm py-1"
                                                                        {{ $isFinalized ? 'disabled' : '' }}>
                                                             </div>
@@ -871,6 +880,7 @@
                                                                        min="0"
                                                                        wire:model.live.debounce.300ms="manualDeductions.{{ $mIndex }}.amount"
                                                                        placeholder="Poin"
+                                                                       aria-label="Jumlah poin pengurangan"
                                                                        class="form-control form-control-sm py-1 text-end fw-semibold text-danger"
                                                                        {{ $isFinalized ? 'disabled' : '' }}>
                                                             </div>
@@ -879,7 +889,8 @@
                                                                     <button type="button"
                                                                             wire:click="removeManualDeduction({{ $mIndex }})"
                                                                             class="btn btn-sm btn-outline-danger py-1 px-2 w-100"
-                                                                            title="Hapus baris">
+                                                                            title="Hapus baris"
+                                                                            aria-label="Hapus baris pengurangan">
                                                                         <i class="ti ti-trash"></i>
                                                                     </button>
                                                                 @endif
@@ -905,7 +916,7 @@
 
                                     @if($simulateMode)
                                         <button type="button" disabled class="btn btn-secondary w-100 py-2 fw-semibold mt-3 opacity-75">
-                                            <i class="ti ti-device-floppy me-1"></i> Simulasi — Tidak Tersimpan
+                                            <i class="ti ti-device-floppy me-1"></i> Simulasi (Tidak Tersimpan)
                                         </button>
                                     @else
                                         <button wire:click="saveDeductions"
@@ -973,7 +984,7 @@
                                 <i class="ti ti-flask me-1"></i> Mode simulasi: tombol simpan dinonaktifkan.
                             </div>
                             <button type="button" disabled class="btn btn-secondary w-100 py-2 fw-semibold mb-2 opacity-75">
-                                <i class="ti ti-device-floppy me-2"></i> Simulasi — Tidak Tersimpan
+                                <i class="ti ti-device-floppy me-2"></i> Simulasi (Tidak Tersimpan)
                             </button>
 
                             <button wire:click="resetScores"
@@ -1024,12 +1035,12 @@
                             <i class="ti ti-arrow-left me-1"></i> Kembali ke Daftar Peserta
                         </button>
 
-                        <div class="mt-4 p-3 bg-light rounded">
+                        <div class="mt-4 p-3 bg-body-tertiary rounded">
                             <p class="text-muted small mb-2"><i class="ti ti-info-circle me-1"></i> Tips</p>
                             <ul class="text-muted small mb-0 ps-3">
                                 <li>Klik angka nilai untuk menilai tiap kriteria</li>
                                 <li>Nilai yang terpilih akan berwarna biru</li>
-                                <li>Subtotal & total terupdate otomatis</li>
+                                <li>Subtotal &amp; total terupdate otomatis</li>
                             </ul>
                         </div>
                     </div>
@@ -1042,7 +1053,7 @@
     <div class="modal fade" id="simulateModal" tabindex="-1" aria-labelledby="simulateModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-header {{ $simulateMode ? 'bg-warning' : 'bg-light' }}">
+                <div class="modal-header {{ $simulateMode ? 'bg-warning' : 'bg-body-tertiary' }}">
                     <h5 class="modal-title fw-semibold" id="simulateModalLabel">
                         <i class="ti ti-flask me-2 {{ $simulateMode ? 'text-white' : 'text-warning' }}"></i>
                         <span {{ $simulateMode ? 'class="text-white"' : '' }}>Mode Simulasi (Sandbox)</span>
@@ -1054,12 +1065,12 @@
                         <div class="alert alert-warning mb-3 d-flex align-items-start gap-2 border-0 bg-warning-subtle text-warning">
                             <i class="ti ti-alert-triangle fs-5 mt-1"></i>
                             <div class="small">
-                                <strong>Sedang aktif.</strong> Semua nilai yang diklik saat ini hanya latihan — tidak tersimpan ke database.
+                                <strong>Sedang aktif.</strong> Semua nilai yang diklik saat ini hanya latihan dan tidak tersimpan ke database.
                             </div>
                         </div>
                     @endif
                     <p class="text-muted small">
-                        Mode Simulasi memungkinkan Anda mencoba alur input nilai lengkap — pilih kategori, peserta, juri, klik nilai, lihat subtotal &amp; pengurangan — <strong>tanpa menyimpan apa pun</strong> ke database.
+                        Mode Simulasi memungkinkan Anda mencoba alur input nilai lengkap (pilih kategori, peserta, juri, klik nilai, lihat subtotal &amp; pengurangan) <strong>tanpa menyimpan apa pun</strong> ke database.
                     </p>
                     <ul class="text-muted small mb-0 ps-3">
                         <li>Simpan, finalisasi, dan reset dinonaktifkan</li>
@@ -1135,7 +1146,7 @@
                         <h5 class="modal-title fw-semibold">
                             <i class="ti ti-lock-open me-1"></i> Buka Kunci Nilai
                         </h5>
-                        <button type="button" class="btn-close" wire:click="closeUnlockModal"></button>
+                        <button type="button" class="btn-close" wire:click="closeUnlockModal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <dl class="row mb-3 small">
@@ -1143,7 +1154,7 @@
                             <dd class="col-7 fw-semibold mb-1">{{ $selectedRegistration?->display_name }}</dd>
                             <dt class="col-5 text-muted fw-normal">Juri</dt>
                             <dd class="col-7 fw-semibold mb-1">
-                                {{ collect($judges)->firstWhere('id', $selectedJudgeId)?->name ?? '—' }}
+                                {{ collect($judges)->firstWhere('id', $selectedJudgeId)?->name ?? '-' }}
                             </dd>
                             @if($selectedRoundId)
                                 <dt class="col-5 text-muted fw-normal">Babak</dt>
@@ -1169,7 +1180,7 @@
                                   class="form-control @error('unlockReason') is-invalid @enderror"
                                   placeholder="Misalnya: salah juri saat finalisasi, atau nilai tertukar dengan regu lain."></textarea>
                         @error('unlockReason')
-                            <span class="text-danger fs-2">{{ $message }}</span>
+                            <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
                     <div class="modal-footer">

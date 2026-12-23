@@ -64,21 +64,21 @@
     </div>
 
     {{-- Filter Card --}}
-    <div class="card mb-4">
-        <div class="card-body">
+    <div class="card w-100 mb-4">
+        <div class="card-body p-4">
             <div class="row g-3">
                 {{-- Search Input --}}
                 <div class="col-md-5">
-                    <label class="form-label small fw-semibold text-muted">Cari</label>
+                    <label for="tktSearch" class="form-label fw-semibold small text-muted">Cari</label>
                     <div class="input-group">
                         <span class="input-group-text bg-transparent"><i class="ti ti-search text-muted"></i></span>
-                        <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Kode order, nama, email, ID transaksi...">
+                        <input type="text" id="tktSearch" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Kode order, nama, email, ID transaksi...">
                     </div>
                 </div>
                 {{-- Filter Status --}}
                 <div class="col-md-3">
-                    <label class="form-label small fw-semibold text-muted">Status</label>
-                    <select class="form-select" wire:model.live="filterStatus">
+                    <label for="tktStatus" class="form-label fw-semibold small text-muted">Status</label>
+                    <select id="tktStatus" class="form-select" wire:model.live="filterStatus">
                         <option value="">Semua Status</option>
                         <option value="PAID">PAID</option>
                         <option value="PENDING">PENDING</option>
@@ -86,11 +86,11 @@
                         <option value="EXPIRED">EXPIRED</option>
                     </select>
                 </div>
-                {{-- Filter Tempat — hanya bila event punya tempat terdaftar --}}
+                {{-- Filter Tempat: hanya bila event punya tempat terdaftar --}}
                 @if($venueOptions->isNotEmpty())
                     <div class="col-md-3">
-                        <label class="form-label small fw-semibold text-muted">Tempat</label>
-                        <select class="form-select" wire:model.live="filterVenue">
+                        <label for="tktVenue" class="form-label fw-semibold small text-muted">Tempat</label>
+                        <select id="tktVenue" class="form-select" wire:model.live="filterVenue">
                             <option value="">Semua Tempat</option>
                             @foreach($venueOptions as $venue)
                                 <option value="{{ $venue->id }}">{{ $venue->name }}</option>
@@ -101,16 +101,16 @@
                 @endif
                 {{-- Filter Rentang Tanggal --}}
                 <div class="col-md-3">
-                    <label class="form-label small fw-semibold text-muted">Rentang Tanggal (Dibuat)</label>
+                    <label for="tktDateFrom" class="form-label fw-semibold small text-muted">Rentang Tanggal (Dibuat)</label>
                     <div class="input-group">
-                        <input type="date" class="form-control" wire:model.live="dateFrom">
-                        <span class="input-group-text bg-light">-</span>
-                        <input type="date" class="form-control" wire:model.live="dateTo">
+                        <input type="date" id="tktDateFrom" class="form-control" wire:model.live="dateFrom" aria-label="Tanggal mulai">
+                        <span class="input-group-text bg-body-tertiary">-</span>
+                        <input type="date" id="tktDateTo" class="form-control" wire:model.live="dateTo" aria-label="Tanggal akhir">
                     </div>
                 </div>
                 {{-- Reset Button --}}
                 <div class="col-md-1 d-flex align-items-end">
-                    <button class="btn btn-outline-secondary w-100" wire:click="resetFilters" title="Reset Filter">
+                    <button type="button" class="btn btn-outline-secondary w-100" wire:click="resetFilters" title="Reset Filter" aria-label="Reset Filter">
                         <i class="ti ti-refresh"></i>
                     </button>
                 </div>
@@ -118,20 +118,20 @@
         </div>
     </div>
 
-    {{-- Kuota per Tempat — hanya bila event punya tempat terdaftar --}}
+    {{-- Kuota per Tempat: hanya bila event punya tempat terdaftar --}}
     @if($venueStats->isNotEmpty())
-        <div class="row g-3 mb-3">
+        <div class="row g-3 mb-4">
             @foreach($venueStats as $stat)
                 @php $v = $stat['venue']; @endphp
                 <div class="col-md-4">
-                    <div class="card h-100">
+                    <div class="card w-100 h-100 mb-0">
                         <div class="card-body p-3">
                             <h6 class="fw-semibold mb-2 text-primary">
                                 <i class="ti ti-map-pin"></i> {{ $v->name }}
                             </h6>
                             <div class="d-flex justify-content-between align-items-baseline mb-1">
                                 <span class="text-muted small">Terjual</span>
-                                <span class="fw-semibold text-dark">
+                                <span class="fw-semibold text-body">
                                     {{ $stat['sold'] }}
                                     @if($v->ticket_kuota !== null)
                                         <span class="text-muted fw-normal">/ {{ $v->ticket_kuota }}</span>
@@ -151,8 +151,8 @@
                             @if($stat['pending'] > 0)
                                 <div class="alert alert-warning py-1 px-2 mb-0 mt-2 small border-0 bg-warning-subtle text-warning">
                                     <i class="ti ti-clock"></i>
-                                    {{ $stat['pending'] }} tiket menunggu bayar &mdash; slot masih tertahan.
-                                    <button class="btn btn-sm btn-link p-0 ms-1 align-baseline" wire:click="syncPending">
+                                    {{ $stat['pending'] }} tiket menunggu bayar, slot masih tertahan.
+                                    <button type="button" class="btn btn-sm btn-link p-0 ms-1 align-baseline" wire:click="syncPending">
                                         Sinkronkan
                                     </button>
                                 </div>
@@ -165,10 +165,10 @@
     @endif
 
     {{-- Daftar Tiket --}}
-    <div class="card w-100">
-        <div class="card-header bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <h5 class="mb-0 fw-semibold"><i class="ti ti-ticket me-2"></i>Daftar Tiket</h5>
-            <div class="d-flex gap-2">
+    <div class="card w-100 mb-4">
+        <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h5 class="card-title mb-0 fw-semibold"><i class="ti ti-ticket me-2"></i>Daftar Tiket</h5>
+            <div class="d-flex flex-wrap gap-2">
                 <a href="{{ route('eventner.handover.berita-acara-pdf') }}" target="_blank" class="btn btn-sm btn-outline-primary">
                     <i class="ti ti-file-certificate me-1"></i> Berita Acara Serah Terima
                 </a>
@@ -198,10 +198,10 @@
                         <div class="col-lg-6">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h6 class="fw-semibold mb-0"><i class="ti ti-scan me-1"></i> Scan / Input Kode Tiket</h6>
-                                <button wire:click="closeCheckIn" class="btn btn-sm btn-outline-secondary"><i class="ti ti-x"></i></button>
+                                <button type="button" wire:click="closeCheckIn" class="btn btn-sm btn-outline-secondary" aria-label="Tutup panel check-in"><i class="ti ti-x"></i></button>
                             </div>
                             <div class="input-group mb-3">
-                                <input type="text" wire:model="checkInCode" class="form-control text-center fw-semibold" placeholder="Masukkan kode (contoh: TKT-XXXXXX)" style="text-transform:uppercase; letter-spacing:2px;">
+                                <input type="text" wire:model="checkInCode" class="form-control text-center fw-semibold" placeholder="Masukkan kode (contoh: TKT-XXXXXX)" aria-label="Kode tiket" style="text-transform:uppercase; letter-spacing:2px;">
                                 <button wire:click="lookupTicket" class="btn btn-success px-4 fw-semibold">
                                     <i class="ti ti-search me-1"></i> Cari
                                 </button>
@@ -267,7 +267,7 @@
                                 <td><span class="fw-semibold text-primary">{{ $t->order_code }}</span></td>
                                 <td>
                                     @if($t->venue)
-                                        <span class="badge bg-light-warning text-warning"><i class="ti ti-map-pin"></i> {{ $t->venue->name }}</span>
+                                        <span class="badge bg-warning-subtle text-warning"><i class="ti ti-map-pin"></i> {{ $t->venue->name }}</span>
                                     @else
                                         <span class="text-muted small">Semua gerbang</span>
                                     @endif
@@ -277,14 +277,14 @@
                                         {{ $t->quantity }}
                                     </span>
                                 </td>
-                                <td class="text-end fw-semibold text-dark">
+                                <td class="text-end fw-semibold text-body">
                                     Rp {{ number_format($t->total_amount, 0, ',', '.') }}
                                 </td>
                                 <td>
                                     @if($t->autogopay_transaction_id)
                                         <div class="d-flex align-items-center gap-1">
-                                            <code class="text-primary fw-semibold fs-2 bg-light px-2 py-1 rounded" id="tx-{{ $t->id }}">{{ $t->autogopay_transaction_id }}</code>
-                                            <button type="button" class="btn p-0 text-muted" onclick="navigator.clipboard.writeText('{{ $t->autogopay_transaction_id }}'); alert('ID Transaksi berhasil disalin!');" title="Salin ID Transaksi">
+                                            <code class="text-primary fw-semibold fs-2 bg-body-tertiary px-2 py-1 rounded" id="tx-{{ $t->id }}">{{ $t->autogopay_transaction_id }}</code>
+                                            <button type="button" class="btn btn-sm p-0 text-muted" onclick="navigator.clipboard.writeText('{{ $t->autogopay_transaction_id }}'); alert('ID Transaksi berhasil disalin!');" title="Salin ID Transaksi" aria-label="Salin ID Transaksi">
                                                 <i class="ti ti-copy fs-4"></i>
                                             </button>
                                         </div>
@@ -297,7 +297,7 @@
                                         @if($t->status === 'PAID' || $t->status === 'CHECKED_IN')
                                             <div class="d-flex align-items-center gap-1">
                                                 <span class="badge bg-success-subtle text-success py-0 px-2" style="font-size: 0.7rem;">Bayar</span>
-                                                <span class="text-dark fw-semibold fs-3">{{ $t->paid_at ? $t->paid_at->translatedFormat('d M Y H:i:s') : '-' }} WIB</span>
+                                                <span class="text-body fw-semibold fs-3">{{ $t->paid_at ? $t->paid_at->translatedFormat('d M Y H:i:s') : '-' }} WIB</span>
                                             </div>
                                         @endif
                                         @if($t->status === 'CHECKED_IN')
@@ -307,22 +307,22 @@
                                             </div>
                                         @endif
                                         <div class="d-flex align-items-center gap-1 mt-1">
-                                            <span class="badge bg-light text-muted py-0 px-2" style="font-size: 0.7rem;">Dibuat</span>
+                                            <span class="badge bg-body-tertiary text-muted py-0 px-2" style="font-size: 0.7rem;">Dibuat</span>
                                             <span class="text-muted fs-2">{{ $t->created_at ? $t->created_at->translatedFormat('d M Y H:i:s') : '-' }} WIB</span>
                                         </div>
                                     </div>
                                 </td>
                                 <td class="text-center">
                                     @if($t->status === 'PAID')
-                                        <span class="badge bg-success rounded-pill fw-semibold">{{ $t->status }}</span>
+                                        <span class="badge bg-success-subtle text-success rounded-pill fw-semibold">{{ $t->status }}</span>
                                     @elseif($t->status === 'PENDING')
-                                        <span class="badge bg-warning text-dark rounded-pill fw-semibold">{{ $t->status }}</span>
+                                        <span class="badge bg-warning-subtle text-warning rounded-pill fw-semibold">{{ $t->status }}</span>
                                     @elseif($t->status === 'CHECKED_IN')
-                                        <span class="badge bg-info rounded-pill fw-semibold">CHECKED IN</span>
+                                        <span class="badge bg-info-subtle text-info rounded-pill fw-semibold">CHECKED IN</span>
                                     @elseif($t->status === 'EXPIRED')
-                                        <span class="badge bg-light text-muted rounded-pill fw-semibold border">{{ $t->status }}</span>
+                                        <span class="badge bg-secondary-subtle text-secondary rounded-pill fw-semibold">{{ $t->status }}</span>
                                     @else
-                                        <span class="badge bg-danger rounded-pill fw-semibold">{{ $t->status }}</span>
+                                        <span class="badge bg-danger-subtle text-danger rounded-pill fw-semibold">{{ $t->status }}</span>
                                     @endif
                                 </td>
                                 <td class="text-center">
@@ -353,7 +353,7 @@
             </div>
         </div>
         @if($tickets->hasPages())
-            <div class="card-footer bg-light">
+            <div class="card-footer bg-transparent border-top">
                 {{ $tickets->links() }}
             </div>
         @endif

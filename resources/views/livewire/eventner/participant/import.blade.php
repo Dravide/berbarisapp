@@ -21,7 +21,7 @@
                         <h5 class="modal-title fw-semibold">
                             <i class="ti ti-file-import me-1"></i> Import Pendaftar dari Excel
                         </h5>
-                        <button type="button" class="btn-close" wire:click="closeImportModal"></button>
+                        <button type="button" class="btn-close" wire:click="closeImportModal" aria-label="Tutup"></button>
                     </div>
 
                     <div class="modal-body">
@@ -55,8 +55,8 @@
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label fw-semibold">File Excel (.xlsx / .xls)</label>
-                                <input type="file" class="form-control @error('file') is-invalid @enderror"
+                                <label for="importExcelFile" class="form-label fw-semibold">File Excel (.xlsx / .xls)</label>
+                                <input type="file" id="importExcelFile" class="form-control @error('file') is-invalid @enderror"
                                        wire:model="file" accept=".xlsx,.xls">
                                 @error('file') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 <small class="form-text text-muted">
@@ -67,17 +67,17 @@
 
                             <div class="mb-3">
                                 <label class="form-label fw-semibold">Simpan ke Kategori</label>
-                                <div class="form-control bg-light" readonly>{{ $this->targetName() }}</div>
+                                <div class="form-control bg-body-tertiary" readonly>{{ $this->targetName() }}</div>
                                 <small class="form-text text-muted">
                                     Mengikuti kategori yang sedang dibuka di halaman ini. Ganti kategori di
                                     halaman, lalu buka import lagi.
                                 </small>
                             </div>
 
-                            <div class="card bg-light border-0 p-3 mb-3">
+                            <div class="card bg-body-tertiary border-0 p-3 mb-3">
                                 <div class="form-check form-switch mb-1">
                                     <input class="form-check-input" type="checkbox" role="switch" id="importDirectHardcopy1" wire:model.live="directHardcopyVerify">
-                                    <label class="form-check-label fw-semibold text-dark" for="importDirectHardcopy1">
+                                    <label class="form-check-label fw-semibold text-body" for="importDirectHardcopy1">
                                         <i class="ti ti-shield-check text-success me-1"></i> Tandai seluruh pendaftar yang diimpor sebagai Terverifikasi Berkas Fisik (Hardcopy)
                                     </label>
                                 </div>
@@ -86,22 +86,24 @@
                                 </div>
                                 @if($directHardcopyVerify)
                                     <div class="mt-2 ps-4">
-                                        <label class="form-label small fw-semibold text-muted mb-1">Catatan Verifikasi (Opsional):</label>
-                                        <input type="text" class="form-control form-control-sm" wire:model="verificationNotes" placeholder="Contoh: Berkas fisik diserahkan saat TM">
+                                        <label for="importVerificationNotes1" class="form-label small fw-semibold text-muted mb-1">Catatan Verifikasi (Opsional):</label>
+                                        <input type="text" id="importVerificationNotes1" class="form-control form-control-sm" wire:model="verificationNotes" placeholder="Contoh: Berkas fisik diserahkan saat TM">
                                     </div>
                                 @endif
                             </div>
 
                             <div class="d-flex gap-2 align-items-center">
-                                <button type="button" class="btn btn-primary" wire:click="uploadExcel" wire:loading.attr="disabled">
-                                    <i class="ti ti-file-text me-1"></i> Unggah &amp; Pratinjau
+                                <button type="button" class="btn btn-primary" wire:click="uploadExcel" wire:loading.attr="disabled" wire:target="uploadExcel">
+                                    <span wire:loading.remove wire:target="uploadExcel">
+                                        <i class="ti ti-file-text me-1"></i> Unggah &amp; Pratinjau
+                                    </span>
+                                    <span wire:loading wire:target="uploadExcel">
+                                        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Membaca file...
+                                    </span>
                                 </button>
                                 <a href="{{ route('eventner.participants.template') }}" class="btn btn-outline-secondary">
                                     <i class="ti ti-download me-1"></i> Download Template
                                 </a>
-                                <div wire:loading wire:target="uploadExcel" class="text-muted">
-                                    <span class="spinner-border spinner-border-sm me-1"></span> Membaca file...
-                                </div>
                             </div>
                         @else
                             {{-- Langkah 2: pratinjau sebelum simpan --}}
@@ -111,10 +113,10 @@
                             </div>
 
                             <div class="row g-2 mb-3">
-                                <div class="col-auto"><span class="badge bg-primary">{{ $previewMeta['baru'] ?? 0 }} siap diimpor</span></div>
-                                <div class="col-auto"><span class="badge bg-warning text-dark">{{ $previewMeta['duplikat'] ?? 0 }} duplikat dilewati</span></div>
-                                <div class="col-auto"><span class="badge bg-danger">{{ $previewMeta['error'] ?? 0 }} bermasalah</span></div>
-                                <div class="col-auto"><span class="badge bg-secondary">{{ $previewMeta['targetName'] ?? '-' }}</span></div>
+                                <div class="col-auto"><span class="badge bg-primary-subtle text-primary">{{ $previewMeta['baru'] ?? 0 }} siap diimpor</span></div>
+                                <div class="col-auto"><span class="badge bg-warning-subtle text-warning">{{ $previewMeta['duplikat'] ?? 0 }} duplikat dilewati</span></div>
+                                <div class="col-auto"><span class="badge bg-danger-subtle text-danger">{{ $previewMeta['error'] ?? 0 }} bermasalah</span></div>
+                                <div class="col-auto"><span class="badge bg-secondary-subtle text-secondary">{{ $previewMeta['targetName'] ?? '-' }}</span></div>
                                 @if($directHardcopyVerify)
                                     <div class="col-auto">
                                         <span class="badge bg-success-subtle text-success border border-success">
@@ -124,7 +126,7 @@
                                 @endif
                                 @if(!empty($previewMeta['kolomDiabaikan']))
                                     <div class="col-auto">
-                                        <span class="badge bg-light text-dark border"
+                                        <span class="badge bg-secondary-subtle text-secondary"
                                               title="Kolom ini tidak dikenal dan tidak ikut diimpor">
                                             Kolom diabaikan: {{ implode(', ', $previewMeta['kolomDiabaikan']) }}
                                         </span>
@@ -136,12 +138,12 @@
                                 <table class="table table-sm align-middle mb-0 border">
                                     <thead class="table-light sticky-top">
                                         <tr>
-                                            <th class="fw-semibold" width="60px">Baris</th>
-                                            <th class="fw-semibold">Nama Sekolah</th>
-                                            <th class="fw-semibold">NPSN</th>
-                                            <th class="fw-semibold">Nama Pasukan</th>
-                                            <th class="fw-semibold">Pelatih</th>
-                                            <th class="fw-semibold" width="120px">Status</th>
+                                            <th class="border-bottom-0" width="60px"><h6 class="fw-semibold mb-0">Baris</h6></th>
+                                            <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Nama Sekolah</h6></th>
+                                            <th class="border-bottom-0"><h6 class="fw-semibold mb-0">NPSN</h6></th>
+                                            <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Nama Pasukan</h6></th>
+                                            <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Pelatih</h6></th>
+                                            <th class="border-bottom-0" width="120px"><h6 class="fw-semibold mb-0">Status</h6></th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -149,22 +151,22 @@
                                             <tr class="{{ $row['status'] === 'baru' ? '' : 'table-warning' }}">
                                                 <td class="text-muted">{{ $row['row'] }}</td>
                                                 <td class="fw-semibold">{{ $row['nama_sekolah'] }}</td>
-                                                <td>{{ $row['npsn'] !== '' ? $row['npsn'] : '—' }}</td>
-                                                <td>{{ $row['label_pasukan'] !== '' ? $row['label_pasukan'] : '—' }}</td>
+                                                <td>{{ $row['npsn'] !== '' ? $row['npsn'] : '-' }}</td>
+                                                <td>{{ $row['label_pasukan'] !== '' ? $row['label_pasukan'] : '-' }}</td>
                                                 <td>{{ $row['pelatih'] }}</td>
                                                 <td>
                                                     @if($row['status'] === 'baru')
                                                         @if($directHardcopyVerify)
-                                                            <span class="badge bg-success" title="Akan diverifikasi berkas fisik (hardcopy)">
+                                                            <span class="badge bg-success-subtle text-success" title="Akan diverifikasi berkas fisik (hardcopy)">
                                                                 <i class="ti ti-shield-check me-1"></i>Hardcopy
                                                             </span>
                                                         @else
-                                                            <span class="badge bg-primary">Baru</span>
+                                                            <span class="badge bg-primary-subtle text-primary">Baru</span>
                                                         @endif
                                                     @elseif($row['status'] === 'duplikat')
-                                                        <span class="badge bg-warning text-dark" title="{{ $row['catatan'] }}">Duplikat</span>
+                                                        <span class="badge bg-warning-subtle text-warning" title="{{ $row['catatan'] }}">Duplikat</span>
                                                     @else
-                                                        <span class="badge bg-danger" title="{{ $row['catatan'] }}">Bermasalah</span>
+                                                        <span class="badge bg-danger-subtle text-danger" title="{{ $row['catatan'] }}">Bermasalah</span>
                                                     @endif
                                                 </td>
                                             </tr>
@@ -175,10 +177,10 @@
                                 </table>
                             </div>
 
-                            <div class="card bg-light border-0 p-3 mt-3 mb-2">
+                            <div class="card bg-body-tertiary border-0 p-3 mt-3 mb-2">
                                 <div class="form-check form-switch mb-1">
                                     <input class="form-check-input" type="checkbox" role="switch" id="importDirectHardcopy2" wire:model.live="directHardcopyVerify">
-                                    <label class="form-check-label fw-semibold text-dark" for="importDirectHardcopy2">
+                                    <label class="form-check-label fw-semibold text-body" for="importDirectHardcopy2">
                                         <i class="ti ti-shield-check text-success me-1"></i> Tandai seluruh pendaftar yang diimpor sebagai Terverifikasi Berkas Fisik (Hardcopy)
                                     </label>
                                 </div>
@@ -187,8 +189,8 @@
                                 </div>
                                 @if($directHardcopyVerify)
                                     <div class="mt-2 ps-4">
-                                        <label class="form-label small fw-semibold text-muted mb-1">Catatan Verifikasi (Opsional):</label>
-                                        <input type="text" class="form-control form-control-sm" wire:model="verificationNotes" placeholder="Contoh: Berkas fisik diserahkan saat TM">
+                                        <label for="importVerificationNotes2" class="form-label small fw-semibold text-muted mb-1">Catatan Verifikasi (Opsional):</label>
+                                        <input type="text" id="importVerificationNotes2" class="form-control form-control-sm" wire:model="verificationNotes" placeholder="Contoh: Berkas fisik diserahkan saat TM">
                                     </div>
                                 @endif
                             </div>
@@ -196,15 +198,17 @@
                             <div class="mt-3 d-flex gap-2 align-items-center">
                                 <button type="button" class="btn btn-primary" wire:click="confirmImport"
                                         wire:confirm="Simpan {{ $previewMeta['baru'] ?? 0 }} pendaftar baru ke kategori {{ $previewMeta['targetName'] ?? '' }}?"
-                                        wire:loading.attr="disabled">
-                                    <i class="ti ti-check me-1"></i> Simpan {{ $previewMeta['baru'] ?? 0 }} Pendaftar
+                                        wire:loading.attr="disabled" wire:target="confirmImport">
+                                    <span wire:loading.remove wire:target="confirmImport">
+                                        <i class="ti ti-check me-1"></i> Simpan {{ $previewMeta['baru'] ?? 0 }} Pendaftar
+                                    </span>
+                                    <span wire:loading wire:target="confirmImport">
+                                        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...
+                                    </span>
                                 </button>
                                 <button type="button" class="btn btn-outline-secondary" wire:click="closePreview">
                                     <i class="ti ti-x me-1"></i> Batal
                                 </button>
-                                <div wire:loading wire:target="confirmImport" class="text-muted">
-                                    <span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...
-                                </div>
                             </div>
                         @endif
                     </div>

@@ -1,5 +1,5 @@
 <div>
-    <div class="card bg-warning-subtle shadow-none position-relative overflow-hidden mb-4">
+    <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
         <div class="card-body px-4 py-3">
             <div class="row align-items-center">
                 <div class="col-9">
@@ -7,7 +7,7 @@
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item"><a class="text-muted text-decoration-none" href="{{ route('dashboard') }}">Home</a></li>
-                            <li class="breadcrumb-item" aria-current="page">Voting</li>
+                            <li class="breadcrumb-item active" aria-current="page">Voting</li>
                         </ol>
                     </nav>
                 </div>
@@ -51,15 +51,15 @@
         </div>
     @endif
 
-    <div class="card">
+    <div class="card w-100 mb-4">
         <div class="card-body p-4">
-            <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
                     <h5 class="card-title fw-semibold mb-1">Klasemen Voting Peserta</h5>
-                    <p class="text-muted mb-0">Berdasarkan total nominal yang berhasil terverifikasi (PAID)</p>
+                    <p class="text-muted small mb-0">Berdasarkan total nominal yang berhasil terverifikasi (PAID)</p>
                 </div>
                 <div class="text-end d-flex flex-wrap align-items-center gap-2">
-                    <span class="badge bg-primary rounded-pill px-3 py-2">1 Vote = Rp {{ number_format($votePrice, 0, ',', '.') }}</span>
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">1 Vote = Rp {{ number_format($votePrice, 0, ',', '.') }}</span>
                     @if(count($results) > 0)
                         <button type="button" class="btn btn-dark btn-sm px-3" onclick="openVoteStoryModal()">
                             <i class="ti ti-brand-instagram me-1"></i> Gambar Story IG / WA
@@ -76,9 +76,10 @@
 
             <!-- Kategori Select -->
             <div class="mb-4" style="max-width: 380px;">
+                <label for="voteResultCategory" class="form-label fw-semibold">Kategori Lomba</label>
                 <div class="input-group">
                     <span class="input-group-text bg-primary text-white"><i class="ti ti-category"></i></span>
-                    <select class="form-select" wire:model.live="activeTab">
+                    <select id="voteResultCategory" class="form-select" wire:model.live="activeTab">
                         @forelse ($categories as $category)
                             <option value="{{ $category->id }}">{{ $category->full_name }}</option>
                         @empty
@@ -94,7 +95,7 @@
                     @if(count($results) > 0)
                         <div class="table-responsive">
                             <table class="table text-nowrap align-middle mb-0">
-                                <thead class="table-light text-dark fs-4">
+                                <thead class="table-light">
                                     <tr>
                                         <th class="border-bottom-0" style="width: 50px;"><h6 class="fw-semibold mb-0">Rank</h6></th>
                                         <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Sekolah / Kontingen</h6></th>
@@ -160,8 +161,9 @@
                         </div>
                     @else
                         <div class="text-center py-5">
-                            <i class="ti ti-chart-bar fs-10 text-muted"></i>
-                            <p class="text-muted mt-3 mb-0">Belum ada data voting yang masuk untuk kategori ini.</p>
+                            <i class="ti ti-chart-bar fs-10 text-muted d-block mb-3"></i>
+                            <h5 class="fw-semibold text-muted">Belum Ada Data Voting</h5>
+                            <p class="text-muted mb-0">Belum ada data voting yang masuk untuk kategori ini.</p>
                         </div>
                     @endif
                 </div>
@@ -204,8 +206,8 @@
                         <div class="row g-4 align-items-start">
                             <div class="col-lg-6">
                                 <div class="mb-3">
-                                    <label class="form-label fw-semibold">Kategori Lomba</label>
-                                    <input type="text" id="vsCatNameInput" class="form-control bg-light" value="{{ $storyPayload['catName'] }}" readonly>
+                                    <label class="form-label fw-semibold" for="vsCatNameInput">Kategori Lomba</label>
+                                    <input type="text" id="vsCatNameInput" class="form-control bg-body-tertiary" value="{{ $storyPayload['catName'] }}" readonly>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label fw-semibold" for="vsLabelInput">Label Status Klasemen</label>

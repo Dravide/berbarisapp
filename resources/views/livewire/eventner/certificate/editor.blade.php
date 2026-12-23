@@ -32,11 +32,11 @@
     </div>
 
     {{-- Toolbar --}}
-    <div class="card mb-3">
+    <div class="card w-100 mb-3">
         <div class="card-body py-2">
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
                 <span class="fw-semibold text-nowrap small"><i class="ti ti-plus me-1"></i>Tambah Field:</span>
-                <select class="form-select form-select-sm" style="max-width: 250px;" wire:model.live="newFieldKey">
+                <select class="form-select form-select-sm" style="max-width: 250px;" wire:model.live="newFieldKey" aria-label="Pilih field">
                     <option value="">-- Pilih Field --</option>
                     @foreach($availableFieldKeys as $key => $label)
                         @if(!in_array($key, $usedFieldKeys))
@@ -44,7 +44,7 @@
                         @endif
                     @endforeach
                 </select>
-                <button class="btn btn-primary btn-sm" wire:click="addTextField" @if(!$newFieldKey) disabled @endif>
+                <button type="button" class="btn btn-primary btn-sm" wire:click="addTextField" @if(!$newFieldKey) disabled @endif>
                     <i class="ti ti-plus me-1"></i> Tambah
                 </button>
             </div>
@@ -52,12 +52,12 @@
     </div>
 
     {{-- Download & Preview --}}
-    <div class="card mb-3">
+    <div class="card w-100 mb-3">
         <div class="card-body py-2">
             <div class="row g-2 align-items-end">
                 <div class="col-md-3 col-6">
-                    <label class="form-label small fw-semibold mb-1">Kategori Juara</label>
-                    <select class="form-select form-select-sm" wire:model.live="previewChampionCategoryId">
+                    <label for="certPreviewChampCat" class="form-label small fw-semibold mb-1">Kategori Juara</label>
+                    <select id="certPreviewChampCat" class="form-select form-select-sm" wire:model.live="previewChampionCategoryId">
                         <option value="">-- Pilih --</option>
                         @foreach($championCategories as $cc)
                             <option value="{{ $cc->id }}">{{ $cc->name }}</option>
@@ -65,26 +65,26 @@
                     </select>
                 </div>
                 <div class="col-md-3 col-6">
-                    <label class="form-label small fw-semibold mb-1">Kategori Lomba</label>
-                    <select class="form-select form-select-sm" wire:model.live="previewCompetitionCategoryId">
+                    <label for="certPreviewCompCat" class="form-label small fw-semibold mb-1">Kategori Lomba</label>
+                    <select id="certPreviewCompCat" class="form-select form-select-sm" wire:model.live="previewCompetitionCategoryId">
                         <option value="">-- Pilih --</option>
                         @foreach($competitionCategories as $cat)
-                            <option value="{{ $cat->id }}">{{ $cat->parent ? $cat->parent->name . ' — ' : '' }}{{ $cat->name }}</option>
+                            <option value="{{ $cat->id }}">{{ $cat->parent ? $cat->parent->name . ' - ' : '' }}{{ $cat->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="col-md-2 col-6">
-                    <label class="form-label small fw-semibold mb-1">Mode Sertifikat</label>
-                    <select class="form-select form-select-sm" wire:model.live="previewMode">
+                    <label for="certPreviewMode" class="form-label small fw-semibold mb-1">Mode Sertifikat</label>
+                    <select id="certPreviewMode" class="form-select form-select-sm" wire:model.live="previewMode">
                         <option value="participant">Per Siswa</option>
                         <option value="school">Per Pasukan</option>
                     </select>
                 </div>
                 <div class="col-md-2 col-6">
-                    <label class="form-label small fw-semibold mb-1">Sekolah</label>
-                    <select class="form-select form-select-sm" wire:model.live="previewSchool"
+                    <label for="certPreviewSchool" class="form-label small fw-semibold mb-1">Sekolah</label>
+                    <select id="certPreviewSchool" class="form-select form-select-sm" wire:model.live="previewSchool"
                             @if(!$previewCompetitionCategoryId) disabled @endif>
-                        <option value="">— Semua Sekolah —</option>
+                        <option value="">-- Semua Sekolah --</option>
                         @foreach($schoolOptions as $opt)
                             <option value="{{ $opt['key'] }}">{{ $opt['label'] }}</option>
                         @endforeach
@@ -92,7 +92,7 @@
                 </div>
                 <div class="col-md-3 col-6 d-flex gap-2">
                     @php $previewReady = $previewChampionCategoryId && $previewCompetitionCategoryId; @endphp
-                    <button class="btn btn-sm btn-outline-info flex-fill" wire:click="togglePreview"
+                    <button type="button" class="btn btn-sm btn-outline-info flex-fill" wire:click="togglePreview"
                             @if(!$previewReady) disabled @endif>
                         <i class="ti ti-eye me-1"></i> {{ $showPreview ? 'Sembunyikan' : 'Preview' }}
                     </button>
@@ -113,8 +113,8 @@
     </div>
 
     {{-- Canvas --}}
-    <div class="card mb-3">
-        <div class="card-body d-flex justify-content-center bg-light p-3" style="min-height: 620px;">
+    <div class="card w-100 mb-3">
+        <div class="card-body d-flex justify-content-center bg-body-tertiary p-3" style="min-height: 620px;">
             @if($template && $template['image_url'])
                 <div id="certificate-canvas"
                      data-template-w="{{ $template['width'] }}"
@@ -235,23 +235,30 @@
     {{-- Field List + Properties --}}
     <div class="row g-3">
         <div class="col-lg-5">
-            <div class="card">
-                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <div class="card w-100">
+                <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
                     <h6 class="card-title mb-0 fw-semibold">Daftar Field <span class="badge bg-primary-subtle text-primary ms-1">{{ count($textFields) }}</span></h6>
                 </div>
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light"><tr><th>Field</th><th style="width:80px;">Size</th><th style="width:50px;">Warna</th><th style="width:60px;">Posisi</th></tr></thead>
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Field</h6></th>
+                                <th class="border-bottom-0" style="width:80px;"><h6 class="fw-semibold mb-0">Size</h6></th>
+                                <th class="border-bottom-0" style="width:50px;"><h6 class="fw-semibold mb-0">Warna</h6></th>
+                                <th class="border-bottom-0" style="width:60px;"><h6 class="fw-semibold mb-0">Posisi</h6></th>
+                            </tr>
+                        </thead>
                         <tbody>
                             @forelse($textFields as $field)
-                                <tr wire:click="selectField({{ $field['id'] }})" class="{{ $selectedFieldId == $field['id'] ? 'table-primary' : '' }}" style="cursor:pointer;">
+                                <tr wire:key="field-{{ $field['id'] }}" wire:click="selectField({{ $field['id'] }})" class="{{ $selectedFieldId == $field['id'] ? 'table-primary' : '' }}" style="cursor:pointer;">
                                     <td><div class="fw-semibold small">{{ $field['label'] }}</div><small class="text-muted">{{ $field['field_key'] }}</small></td>
-                                    <td><span class="badge bg-light text-dark">{{ $field['font_size'] }}pt</span></td>
+                                    <td><span class="badge bg-body-tertiary text-body">{{ $field['font_size'] }}pt</span></td>
                                     <td><span class="d-inline-block rounded-circle border" style="width:18px;height:18px;background:{{ $field['font_color'] }};"></span></td>
                                     <td class="small text-muted">{{ $field['x'] }}, {{ $field['y'] }}</td>
                                 </tr>
                             @empty
-                                <tr><td colspan="4" class="text-center text-muted py-4"><i class="ti ti-text-plus fs-8"></i><p class="mb-0 mt-2">Belum ada field teks</p></td></tr>
+                                <tr><td colspan="4" class="text-center text-muted py-4"><i class="ti ti-text-plus fs-10 text-muted d-block mb-2"></i><p class="mb-0">Belum ada field teks</p></td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -259,9 +266,9 @@
             </div>
         </div>
         <div class="col-lg-7">
-            <div class="card">
-                <div class="card-header bg-white"><h6 class="card-title mb-0 fw-semibold">Properti Field</h6></div>
-                <div class="card-body">
+            <div class="card w-100">
+                <div class="card-header bg-transparent border-bottom py-3 px-4"><h6 class="card-title mb-0 fw-semibold">Properti Field</h6></div>
+                <div class="card-body p-4">
                     @if($selectedFieldId)
                         <div class="row g-3">
                             <div class="col-md-4"><label class="form-label small fw-semibold">Field</label><input type="text" class="form-control form-control-sm" value="{{ $editingField['label'] }}" readonly></div>
@@ -272,9 +279,9 @@
                             <div class="col-md-4">
                                 <label class="form-label small fw-semibold">Text Align</label>
                                 <div class="btn-group w-100">
-                                    <input type="radio" class="btn-check" id="align-left" wire:model.live="editingField.text_align" value="left"><label class="btn btn-sm btn-outline-secondary" for="align-left"><i class="ti ti-align-left"></i></label>
-                                    <input type="radio" class="btn-check" id="align-center" wire:model.live="editingField.text_align" value="center"><label class="btn btn-sm btn-outline-secondary" for="align-center"><i class="ti ti-align-center"></i></label>
-                                    <input type="radio" class="btn-check" id="align-right" wire:model.live="editingField.text_align" value="right"><label class="btn btn-sm btn-outline-secondary" for="align-right"><i class="ti ti-align-right"></i></label>
+                                    <input type="radio" class="btn-check" id="align-left" wire:model.live="editingField.text_align" value="left"><label class="btn btn-sm btn-outline-secondary" for="align-left" aria-label="Rata kiri"><i class="ti ti-align-left"></i></label>
+                                    <input type="radio" class="btn-check" id="align-center" wire:model.live="editingField.text_align" value="center"><label class="btn btn-sm btn-outline-secondary" for="align-center" aria-label="Rata tengah"><i class="ti ti-align-center"></i></label>
+                                    <input type="radio" class="btn-check" id="align-right" wire:model.live="editingField.text_align" value="right"><label class="btn btn-sm btn-outline-secondary" for="align-right" aria-label="Rata kanan"><i class="ti ti-align-right"></i></label>
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -286,18 +293,18 @@
                             </div>
                             <div class="col-md-4"><label class="form-label small fw-semibold">Max Width (mm)</label><input type="number" class="form-control form-control-sm" wire:model.live="editingField.max_width" step="1" min="10" placeholder="-"></div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold text-muted d-flex justify-content-between"><span>X</span> <span class="fw-semibold text-dark">{{ $editingField['x'] }} mm</span></label>
+                                <label class="form-label small fw-semibold text-muted d-flex justify-content-between"><span>X</span> <span class="fw-semibold text-body">{{ $editingField['x'] }} mm</span></label>
                                 <input type="range" class="form-range" min="0" max="{{ $template['width'] }}" step="0.5" value="{{ $editingField['x'] }}" wire:model.live.debounce.100ms="editingField.x">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold text-muted d-flex justify-content-between"><span>Y</span> <span class="fw-semibold text-dark">{{ $editingField['y'] }} mm</span></label>
+                                <label class="form-label small fw-semibold text-muted d-flex justify-content-between"><span>Y</span> <span class="fw-semibold text-body">{{ $editingField['y'] }} mm</span></label>
                                 <input type="range" class="form-range" min="0" max="{{ $template['height'] }}" step="0.5" value="{{ $editingField['y'] }}" wire:model.live.debounce.100ms="editingField.y">
                             </div>
                         </div>
                         <hr>
-                        <button class="btn btn-outline-danger btn-sm" wire:click="deleteField({{ $selectedFieldId }})"><i class="ti ti-trash me-1"></i> Hapus Field</button>
+                        <button type="button" class="btn btn-outline-danger btn-sm" wire:click="deleteField({{ $selectedFieldId }})"><i class="ti ti-trash me-1"></i> Hapus Field</button>
                     @else
-                        <div class="text-center text-muted py-4"><i class="ti ti-click fs-8"></i><p class="mb-0 mt-2">Klik baris field di tabel kiri</p><small>atau klik langsung pada canvas</small></div>
+                        <div class="text-center text-muted py-4"><i class="ti ti-click fs-10 text-muted d-block mb-2"></i><p class="mb-0">Klik baris field di tabel kiri</p><small>atau klik langsung pada canvas</small></div>
                     @endif
                 </div>
             </div>

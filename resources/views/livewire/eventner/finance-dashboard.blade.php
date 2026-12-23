@@ -5,9 +5,9 @@
                 <div class="col-9">
                     <h4 class="fw-semibold mb-8">Dashboard Keuangan</h4>
                     <nav aria-label="breadcrumb">
-                        <ol class="breadcrumb">
+                        <ol class="breadcrumb mb-0">
                             <li class="breadcrumb-item"><a class="text-muted text-decoration-none" href="{{ route('dashboard') }}">Home</a></li>
-                            <li class="breadcrumb-item" aria-current="page">Keuangan</li>
+                            <li class="breadcrumb-item active" aria-current="page">Keuangan</li>
                         </ol>
                     </nav>
                 </div>
@@ -22,12 +22,12 @@
     </div>
 
     {{-- Revenue Stats Cards --}}
-    <div class="row mb-4">
+    <div class="row g-3 mb-4">
         <div class="col-md-3">
-            <div class="card shadow-none border">
-                <div class="card-body">
+            <div class="card w-100 h-100 mb-0">
+                <div class="card-body p-4">
                     <div class="d-flex align-items-center">
-                        <div class="bg-primary text-white rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        <div class="bg-primary text-white rounded-circle p-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 50px; height: 50px;">
                             <i class="ti ti-wallet fs-6"></i>
                         </div>
                         <div class="ms-3">
@@ -39,10 +39,10 @@
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card shadow-none border">
-                <div class="card-body">
+            <div class="card w-100 h-100 mb-0">
+                <div class="card-body p-4">
                     <div class="d-flex align-items-center">
-                        <div class="bg-success text-white rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        <div class="bg-success text-white rounded-circle p-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 50px; height: 50px;">
                             <i class="ti ti-cash fs-6"></i>
                         </div>
                         <div class="ms-3">
@@ -55,10 +55,10 @@
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card shadow-none border">
-                <div class="card-body">
+            <div class="card w-100 h-100 mb-0">
+                <div class="card-body p-4">
                     <div class="d-flex align-items-center">
-                        <div class="bg-warning text-white rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        <div class="bg-warning text-white rounded-circle p-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 50px; height: 50px;">
                             <i class="ti ti-receipt fs-6"></i>
                         </div>
                         <div class="ms-3">
@@ -71,10 +71,10 @@
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card shadow-none border">
-                <div class="card-body">
+            <div class="card w-100 h-100 mb-0">
+                <div class="card-body p-4">
                     <div class="d-flex align-items-center">
-                        <div class="bg-info text-white rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        <div class="bg-info text-white rounded-circle p-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 50px; height: 50px;">
                             <i class="ti ti-ticket fs-6"></i>
                         </div>
                         <div class="ms-3">
@@ -88,14 +88,15 @@
     </div>
 
     {{-- Chart + Pending --}}
-    <div class="row mb-4">
+    <div class="row g-4 mb-4">
         {{-- Revenue Chart --}}
         <div class="col-lg-7">
-            <div class="card h-100">
-                <div class="card-header bg-white">
-                    <h5 class="card-title fw-semibold mb-0">Revenue 30 Hari Terakhir</h5>
-                </div>
-                <div class="card-body">
+            <div class="card w-100 h-100 mb-0">
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <h5 class="card-title fw-semibold mb-1">Revenue 30 Hari Terakhir</h5>
+                        <p class="text-muted small mb-0">Grafik pemasukan harian dari pendaftaran, voting, dan tiket.</p>
+                    </div>
                     <canvas id="financeRevenueChart" height="280"></canvas>
                 </div>
             </div>
@@ -103,11 +104,14 @@
 
         {{-- Verifikasi Pembayaran (via modal) --}}
         <div class="col-lg-5">
-            <div class="card h-100">
-                <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                    <h5 class="card-title fw-semibold mb-0">Verifikasi Pembayaran</h5>
+            <div class="card w-100 h-100 mb-0">
+                <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex justify-content-between align-items-center gap-2">
+                    <div>
+                        <h5 class="card-title fw-semibold mb-1">Verifikasi Pembayaran</h5>
+                        <p class="text-muted small mb-0">Bukti transfer pendaftaran yang menunggu pengecekan.</p>
+                    </div>
                     @if($pendingVerificationCount > 0)
-                        <span class="badge bg-warning rounded-pill">{{ $pendingVerificationCount }} Bukti Menunggu</span>
+                        <span class="badge bg-warning-subtle text-warning rounded-pill text-nowrap">{{ $pendingVerificationCount }} Bukti Menunggu</span>
                     @endif
                 </div>
                 <div class="card-body p-0">
@@ -130,15 +134,16 @@
                                 @endif
                             </small>
                             <div class="d-flex gap-2 mt-2">
-                                <button class="btn btn-sm btn-primary" wire:click="openPaymentModal({{ $bayar->id }})">
-                                    <i class="ti ti-eye"></i> Review
+                                <button type="button" class="btn btn-sm btn-primary" wire:click="openPaymentModal({{ $bayar->id }})" wire:loading.attr="disabled" wire:target="openPaymentModal({{ $bayar->id }})">
+                                    <span wire:loading.remove wire:target="openPaymentModal({{ $bayar->id }})"><i class="ti ti-eye me-1"></i> Review</span>
+                                    <span wire:loading wire:target="openPaymentModal({{ $bayar->id }})"><span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Memuat...</span>
                                 </button>
                             </div>
                         </div>
                     @empty
                         <div class="text-center py-5 text-muted">
-                            <i class="ti ti-circle-check fs-8 d-block mb-2 text-success"></i>
-                            Tidak ada pembayaran yang menunggu verifikasi.
+                            <i class="ti ti-circle-check fs-10 text-muted d-block mb-2"></i>
+                            <p class="mb-0">Tidak ada pembayaran yang menunggu verifikasi.</p>
                         </div>
                     @endforelse
                 </div>
@@ -147,11 +152,15 @@
     </div>
 
     {{-- Category Breakdown --}}
-    <div class="card mb-4">
-        <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <h5 class="card-title fw-semibold mb-0">Pendapatan per Kategori Lomba</h5>
-            <button class="btn btn-sm btn-primary" wire:click="openDetailModal">
-                <i class="ti ti-list-details me-1"></i> Detail Pembayaran
+    <div class="card w-100 mb-4">
+        <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h5 class="card-title fw-semibold mb-1">Pendapatan per Kategori Lomba</h5>
+                <p class="text-muted small mb-0">Rekap status pelunasan dan sisa tagihan pendaftaran per kategori.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" wire:click="openDetailModal" wire:loading.attr="disabled" wire:target="openDetailModal">
+                <span wire:loading.remove wire:target="openDetailModal"><i class="ti ti-list-details me-1"></i> Detail Pembayaran</span>
+                <span wire:loading wire:target="openDetailModal"><span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Memuat...</span>
             </button>
         </div>
         <div class="card-body p-0">
@@ -159,16 +168,16 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th class="ps-4">Kategori</th>
-                            <th class="text-center">Biaya/Pasukan</th>
-                            <th class="text-center">Total Daftar</th>
-                            <th class="text-center">Lunas</th>
-                            <th class="text-center">DP</th>
-                            <th class="text-center">Menunggu</th>
-                            <th class="text-center">Belum Bayar</th>
-                            <th class="text-end pe-4">Terkumpul</th>
-                            <th class="text-end pe-4">Sisa Tagihan</th>
-                            <th class="text-center pe-4">Aksi</th>
+                            <th class="border-bottom-0 ps-4"><h6 class="fw-semibold mb-0">Kategori</h6></th>
+                            <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0">Biaya/Pasukan</h6></th>
+                            <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0">Total Daftar</h6></th>
+                            <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0">Lunas</h6></th>
+                            <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0">DP</h6></th>
+                            <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0">Menunggu</h6></th>
+                            <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0">Belum Bayar</h6></th>
+                            <th class="border-bottom-0 text-end pe-4"><h6 class="fw-semibold mb-0">Terkumpul</h6></th>
+                            <th class="border-bottom-0 text-end pe-4"><h6 class="fw-semibold mb-0">Sisa Tagihan</h6></th>
+                            <th class="border-bottom-0 text-center pe-4"><h6 class="fw-semibold mb-0">Aksi</h6></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -179,7 +188,7 @@
                                     @if($cat['fee'])
                                         Rp {{ number_format($cat['fee'], 0, ',', '.') }}
                                     @else
-                                        <span class="badge bg-light text-muted border">Gratis</span>
+                                        <span class="badge bg-secondary-subtle text-secondary">Gratis</span>
                                     @endif
                                 </td>
                                 <td class="text-center fw-semibold">{{ $cat['total_registrations'] }}</td>
@@ -210,14 +219,17 @@
                                 <td class="text-end pe-4 fw-semibold text-success">Rp {{ number_format($cat['paid_revenue'], 0, ',', '.') }}</td>
                                 <td class="text-end pe-4 text-muted">Rp {{ number_format($cat['sisa_tagihan'], 0, ',', '.') }}</td>
                                 <td class="text-center pe-4">
-                                    <button class="btn btn-sm btn-light" wire:click="openDetailModal({{ $cat['id'] }})"
+                                    <button type="button" class="btn btn-sm btn-outline-primary" wire:click="openDetailModal({{ $cat['id'] }})"
+                                            wire:loading.attr="disabled" wire:target="openDetailModal({{ $cat['id'] }})"
                                             title="Detail pembayaran kategori {{ $cat['name'] }}">
-                                        <i class="ti ti-list-details"></i> Detail
+                                        <i class="ti ti-list-details me-1"></i> Detail
                                     </button>
                                 </td>
-                            </tr>                        @empty
+                            </tr>
+                        @empty
                             <tr>
                                 <td colspan="10" class="text-center py-4 text-muted">
+                                    <i class="ti ti-category fs-10 text-muted d-block mb-2"></i>
                                     Belum ada kategori lomba.
                                 </td>
                             </tr>
@@ -236,7 +248,7 @@
                     <h5 class="modal-title fw-semibold">
                         Detail Pembayaran
                         @if($detailCategoryId !== 'all')
-                            <span class="text-muted fs-6 fw-normal">— {{ $this->detailCategories->firstWhere('id', (int) $detailCategoryId)?->full_name }}</span>
+                            <span class="text-muted fs-6 fw-normal">- {{ $this->detailCategories->firstWhere('id', (int) $detailCategoryId)?->full_name }}</span>
                         @endif
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -251,11 +263,11 @@
 
                     @if($this->editingRegistration)
                         @php $editReg = $this->editingRegistration; @endphp
-                        <div class="card border border-primary-subtle bg-light-subtle mb-3">
-                            <div class="card-header bg-white d-flex justify-content-between align-items-center py-2">
+                        <div class="card w-100 border border-primary-subtle bg-body-tertiary mb-3">
+                            <div class="card-header bg-transparent border-bottom d-flex justify-content-between align-items-center py-3 px-4">
                                 <div>
                                     <h6 class="fw-semibold mb-0">
-                                        <i class="ti ti-edit me-1 text-primary"></i> Perbaikan Nominal — {{ $editReg->display_name }}
+                                        <i class="ti ti-edit me-1 text-primary"></i> Perbaikan Nominal: {{ $editReg->display_name }}
                                     </h6>
                                     <small class="text-muted">
                                         {{ $editReg->competitionCategory?->full_name }}
@@ -263,21 +275,21 @@
                                         &middot; Tercatat Dibayar: <strong class="text-success">Rp {{ number_format((float) $editReg->amount_paid, 0, ',', '.') }}</strong>
                                     </small>
                                 </div>
-                                <button type="button" class="btn btn-sm btn-light" wire:click="closeKoreksiNominal">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" wire:click="closeKoreksiNominal">
                                     <i class="ti ti-x me-1"></i> Tutup Perbaikan
                                 </button>
                             </div>
-                            <div class="card-body py-3">
+                            <div class="card-body p-4">
                                 @if($editReg->registrationPayments->isNotEmpty())
                                     <div class="table-responsive">
-                                        <table class="table table-sm align-middle mb-0 bg-white">
+                                        <table class="table table-sm align-middle mb-0">
                                             <thead class="table-light">
                                                 <tr>
-                                                    <th>Jenis</th>
-                                                    <th>Status</th>
-                                                    <th>Tanggal</th>
-                                                    <th style="width: 220px;">Nominal (Rp)</th>
-                                                    <th class="text-end">Aksi</th>
+                                                    <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Jenis</h6></th>
+                                                    <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Status</h6></th>
+                                                    <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Tanggal</h6></th>
+                                                    <th class="border-bottom-0" style="width: 220px;"><h6 class="fw-semibold mb-0">Nominal (Rp)</h6></th>
+                                                    <th class="border-bottom-0 text-end"><h6 class="fw-semibold mb-0">Aksi</h6></th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -300,6 +312,7 @@
                                                         <td class="text-muted small">{{ ($bayar->verified_at ?? $bayar->created_at)?->format('d M Y H:i') }}</td>
                                                         <td>
                                                             <input type="number" min="0" step="1000" class="form-control form-control-sm"
+                                                                aria-label="Nominal perbaikan pembayaran"
                                                                 wire:model="koreksiNominal.{{ $bayar->id }}">
                                                             @error('koreksiNominal.' . $bayar->id)
                                                                 <small class="text-danger">{{ $message }}</small>
@@ -307,8 +320,11 @@
                                                         </td>
                                                         <td class="text-end">
                                                             <button type="button" class="btn btn-sm btn-primary"
-                                                                wire:click="simpanKoreksiNominal({{ $bayar->id }})">
-                                                                <i class="ti ti-device-floppy me-1"></i> Simpan
+                                                                wire:click="simpanKoreksiNominal({{ $bayar->id }})"
+                                                                wire:loading.attr="disabled"
+                                                                wire:target="simpanKoreksiNominal({{ $bayar->id }})">
+                                                                <span wire:loading.remove wire:target="simpanKoreksiNominal({{ $bayar->id }})"><i class="ti ti-device-floppy me-1"></i> Simpan</span>
+                                                                <span wire:loading wire:target="simpanKoreksiNominal({{ $bayar->id }})"><span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...</span>
                                                             </button>
                                                         </td>
                                                     </tr>
@@ -319,8 +335,8 @@
                                 @else
                                     <div class="row g-2 align-items-end">
                                         <div class="col-md-6">
-                                            <label class="form-label small fw-semibold mb-1">Nominal Dibayar (Rp)</label>
-                                            <input type="number" min="0" step="1000" class="form-control form-control-sm"
+                                            <label for="koreksiManualNominal" class="form-label fw-semibold mb-1">Nominal Dibayar (Rp)</label>
+                                            <input type="number" id="koreksiManualNominal" min="0" step="1000" class="form-control form-control-sm"
                                                 wire:model="koreksiManualNominal">
                                             @error('koreksiManualNominal')
                                                 <small class="text-danger">{{ $message }}</small>
@@ -328,8 +344,9 @@
                                             <small class="text-muted d-block mt-1">Belum ada catatan transaksi; menyimpan akan membuat entri terverifikasi baru.</small>
                                         </div>
                                         <div class="col-md-auto">
-                                            <button type="button" class="btn btn-sm btn-primary" wire:click="simpanKoreksiManual">
-                                                <i class="ti ti-device-floppy me-1"></i> Simpan Perbaikan
+                                            <button type="button" class="btn btn-sm btn-primary" wire:click="simpanKoreksiManual" wire:loading.attr="disabled" wire:target="simpanKoreksiManual">
+                                                <span wire:loading.remove wire:target="simpanKoreksiManual"><i class="ti ti-device-floppy me-1"></i> Simpan Perbaikan</span>
+                                                <span wire:loading wire:target="simpanKoreksiManual"><span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...</span>
                                             </button>
                                         </div>
                                     </div>
@@ -339,9 +356,10 @@
                     @endif
 
                     {{-- Filter --}}
-                    <div class="row g-2 mb-3">
+                    <div class="row g-3 align-items-end mb-3">
                         <div class="col-md-5">
-                            <select class="form-select" wire:model.live="detailCategoryId">
+                            <label for="detailCategoryFilter" class="form-label fw-semibold">Filter Kategori</label>
+                            <select id="detailCategoryFilter" class="form-select" wire:model.live="detailCategoryId" aria-label="Filter kategori pembayaran">
                                 <option value="all">Semua Kategori</option>
                                 @foreach($this->detailCategories as $cat)
                                     <option value="{{ $cat->id }}">{{ $cat->full_name }}</option>
@@ -349,7 +367,8 @@
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <select class="form-select" wire:model.live="detailStatus">
+                            <label for="detailStatusFilter" class="form-label fw-semibold">Filter Status</label>
+                            <select id="detailStatusFilter" class="form-select" wire:model.live="detailStatus" aria-label="Filter status pembayaran">
                                 <option value="all">Semua Status</option>
                                 <option value="paid">Lunas</option>
                                 <option value="dp_paid">Baru DP</option>
@@ -368,13 +387,13 @@
                         <table class="table table-hover align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Sekolah</th>
-                                    <th>Kategori</th>
-                                    <th class="text-center">Status</th>
-                                    <th class="text-end">Total Biaya</th>
-                                    <th class="text-end">Dibayar</th>
-                                    <th class="text-end">Sisa</th>
-                                    <th class="text-center">Aksi</th>
+                                    <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Sekolah</h6></th>
+                                    <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Kategori</h6></th>
+                                    <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0">Status</h6></th>
+                                    <th class="border-bottom-0 text-end"><h6 class="fw-semibold mb-0">Total Biaya</h6></th>
+                                    <th class="border-bottom-0 text-end"><h6 class="fw-semibold mb-0">Dibayar</h6></th>
+                                    <th class="border-bottom-0 text-end"><h6 class="fw-semibold mb-0">Sisa</h6></th>
+                                    <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0">Aksi</h6></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -392,7 +411,7 @@
                                             @elseif($reg->payment_status === 'unpaid')
                                                 <span class="badge bg-danger-subtle text-danger px-3 py-2"><i class="ti ti-circle-x me-1"></i>Belum Bayar</span>
                                             @else
-                                                <span class="badge bg-light text-muted border px-3 py-2">{{ $reg->payment_status }}</span>
+                                                <span class="badge bg-secondary-subtle text-secondary px-3 py-2">{{ $reg->payment_status }}</span>
                                             @endif
                                         </td>
                                         <td class="text-end fw-semibold">Rp {{ number_format($reg->total_fee, 0, ',', '.') }}</td>
@@ -401,6 +420,8 @@
                                         <td class="text-center">
                                             <button type="button" class="btn btn-sm btn-outline-primary"
                                                 wire:click="openKoreksiNominal({{ $reg->id }})"
+                                                wire:loading.attr="disabled"
+                                                wire:target="openKoreksiNominal({{ $reg->id }})"
                                                 title="Perbaiki nominal pembayaran">
                                                 <i class="ti ti-edit me-1"></i> Perbaiki
                                             </button>
@@ -409,6 +430,7 @@
                                 @empty
                                     <tr>
                                         <td colspan="7" class="text-center py-4 text-muted">
+                                            <i class="ti ti-receipt-off fs-10 text-muted d-block mb-2"></i>
                                             Tidak ada data sesuai filter.
                                         </td>
                                     </tr>
@@ -418,7 +440,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
                 </div>
             </div>
         </div>
@@ -476,7 +498,7 @@
                                     <td class="text-muted">Rekening Tujuan</td>
                                     <td>
                                         @if($bayar->bankAccount)
-                                            {{ $bayar->bankAccount->bank_name }} — {{ $bayar->bankAccount->account_number }}
+                                            {{ $bayar->bankAccount->bank_name }} - {{ $bayar->bankAccount->account_number }}
                                             ({{ $bayar->bankAccount->account_name }})
                                         @else
                                             <span class="text-muted">Tidak tercatat</span>
@@ -492,8 +514,8 @@
                                     <img src="{{ asset('storage/' . $bayar->proof) }}" class="img-fluid rounded border w-100" alt="Bukti pembayaran">
                                 </a>
                             @else
-                                <div class="text-center py-5 bg-light-subtle rounded border text-muted">
-                                    <i class="ti ti-file-off fs-8 d-block mb-2"></i>
+                                <div class="text-center py-5 bg-body-tertiary rounded border text-muted">
+                                    <i class="ti ti-file-off fs-10 text-muted d-block mb-2"></i>
                                     Tidak ada bukti pembayaran.
                                 </div>
                             @endif
@@ -522,14 +544,14 @@
                             @endif
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Nominal final diterima (Rp)</label>
-                            <input type="number" min="0" step="1000" class="form-control" wire:model="nominalDiterima">
+                            <label for="nominalDiterima" class="form-label fw-semibold">Nominal final diterima (Rp)</label>
+                            <input type="number" id="nominalDiterima" min="0" step="1000" class="form-control" wire:model="nominalDiterima">
                             @error('nominalDiterima') <small class="text-danger">{{ $message }}</small> @enderror
                             <small class="text-muted d-block mt-1">Isi sesuai angka di mutasi rekening. Angka inilah yang dicatat.</small>
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold">Alasan penolakan (opsional)</label>
-                            <input type="text" class="form-control" wire:model="alasanTolak" placeholder="Contoh: nominal tidak sesuai mutasi">
+                            <label for="alasanTolak" class="form-label fw-semibold">Alasan penolakan (opsional)</label>
+                            <input type="text" id="alasanTolak" class="form-control" wire:model="alasanTolak" placeholder="Contoh: nominal tidak sesuai mutasi">
                             <small class="text-muted d-block mt-1">Peserta melihat alasan ini di portal dan dapat mengunggah ulang.</small>
                         </div>
                     </div>
@@ -540,13 +562,15 @@
                 @endif
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
                 @if($this->selectedPayment)
-                    <button type="button" class="btn btn-outline-danger" wire:click="rejectPayment({{ $this->selectedPayment->id }})">
-                        <i class="ti ti-x"></i> Tolak
+                    <button type="button" class="btn btn-outline-danger" wire:click="rejectPayment({{ $this->selectedPayment->id }})" wire:loading.attr="disabled" wire:target="rejectPayment, verifyPayment">
+                        <span wire:loading.remove wire:target="rejectPayment({{ $this->selectedPayment->id }})"><i class="ti ti-x me-1"></i> Tolak</span>
+                        <span wire:loading wire:target="rejectPayment({{ $this->selectedPayment->id }})"><span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Memproses...</span>
                     </button>
-                    <button type="button" class="btn btn-success" wire:click="verifyPayment({{ $this->selectedPayment->id }})">
-                        <i class="ti ti-circle-check"></i> Terima
+                    <button type="button" class="btn btn-success" wire:click="verifyPayment({{ $this->selectedPayment->id }})" wire:loading.attr="disabled" wire:target="verifyPayment, rejectPayment">
+                        <span wire:loading.remove wire:target="verifyPayment({{ $this->selectedPayment->id }})"><i class="ti ti-circle-check me-1"></i> Terima</span>
+                        <span wire:loading wire:target="verifyPayment({{ $this->selectedPayment->id }})"><span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Memproses...</span>
                     </button>
                 @endif
             </div>

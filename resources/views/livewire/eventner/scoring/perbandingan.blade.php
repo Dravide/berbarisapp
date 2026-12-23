@@ -15,7 +15,7 @@
             \App\Services\JudgeScoreComparison::KELAS_TAK_KONSISTEN => 'warning',
             \App\Services\JudgeScoreComparison::KELAS_SEIMBANG => 'success',
             \App\Services\JudgeScoreComparison::KELAS_KURANG => 'secondary',
-            \App\Services\JudgeScoreComparison::KELAS_TAK_BISA => 'light',
+            \App\Services\JudgeScoreComparison::KELAS_TAK_BISA => 'secondary',
         ];
 
         $labelKeadaan = [
@@ -23,7 +23,7 @@
             'tanpa_juri' => ['Belum ada juri', 'Tingkat ini belum punya juri yang ditugaskan, jadi tak ada yang bisa dibandingkan.', 'ti-user-off'],
             'tanpa_rubrik' => ['Belum ada rubrik', 'Juri sudah ditugaskan, tapi belum ada rubrik yang boleh mereka nilai untuk peserta di tingkat ini.', 'ti-file-off'],
             'tanpa_nilai' => ['Belum ada nilai', 'Juri sudah ditugaskan, tapi belum ada satu pun nilai tersimpan untuk tingkat ini.', 'ti-clipboard-x'],
-            'tanpa_pembanding' => ['Tidak ada sel pembanding', 'Nilai sudah ada, tapi tiap juri memegang kriteria yang berbeda — tak ada penilaian yang bisa dibandingkan. Itu pembagian rubrik, bukan selisih nilai.', 'ti-git-compare'],
+            'tanpa_pembanding' => ['Tidak ada sel pembanding', 'Nilai sudah ada, tapi tiap juri memegang kriteria yang berbeda, sehingga tak ada penilaian yang bisa dibandingkan. Itu pembagian rubrik, bukan selisih nilai.', 'ti-git-compare'],
         ];
     @endphp
 
@@ -50,7 +50,7 @@
     </div>
 
     {{-- Penyaring --}}
-    <div class="card w-100">
+    <div class="card w-100 mb-4">
         <div class="card-body p-4">
             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                 <div>
@@ -105,20 +105,20 @@
 
     @if(! $hasil['punya_data'])
         @php $k = $labelKeadaan[$hasil['keadaan']] ?? ['Belum ada data', 'Tidak ada yang bisa dianalisis untuk pilihan ini.', 'ti-database-off']; @endphp
-        <div class="card w-100">
+        <div class="card w-100 mb-4">
             <div class="card-body p-5 text-center">
-                <i class="ti {{ $k[2] }} text-muted" style="font-size: 3rem;"></i>
-                <h5 class="fw-semibold mt-3 mb-2">{{ $k[0] }}</h5>
+                <i class="ti {{ $k[2] }} fs-10 text-muted d-block mb-3"></i>
+                <h5 class="fw-semibold text-muted mb-2">{{ $k[0] }}</h5>
                 <p class="text-muted mb-0" style="max-width: 520px; margin-inline: auto;">{{ $k[1] }}</p>
             </div>
         </div>
     @else
         @if($hasil['keadaan'] === 'tanpa_pembanding')
-            <div class="alert alert-secondary d-flex align-items-start gap-2">
+            <div class="alert alert-secondary border-0 bg-secondary-subtle text-body d-flex align-items-start gap-2 mb-4">
                 <i class="ti ti-git-compare fs-5 mt-1"></i>
                 <div class="small">
                     <strong>Tidak ada sel pembanding.</strong>
-                    Nilai sudah tersimpan, tapi tidak ada satu pun penilaian yang diisi lebih dari satu juri pada tingkat/babak/grup ini —
+                    Nilai sudah tersimpan, tapi tidak ada satu pun penilaian yang diisi lebih dari satu juri pada tingkat/babak/grup ini karena
                     tiap juri memegang kriteria sendiri. Pembagian rubrik seperti itu memang sah; yang tidak bisa dilakukan hanyalah
                     membandingkan nilai antar juri.
                 </div>
@@ -184,9 +184,9 @@
         @if($hasil['temuan'] !== [])
             <div class="card w-100 mb-4">
                 <div class="card-body p-4">
-                    <h6 class="fw-semibold mb-3 d-flex align-items-center gap-2">
+                    <h5 class="card-title fw-semibold mb-3 d-flex align-items-center gap-2">
                         <i class="ti ti-alert-circle"></i> Yang perlu ditinjau
-                    </h6>
+                    </h5>
                     <ul class="list-unstyled mb-0">
                         @foreach($hasil['temuan'] as $t)
                             @php $perhatian = $t['tingkat'] === 'perhatian'; @endphp
@@ -207,11 +207,11 @@
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
                     <div>
-                        <h6 class="fw-semibold mb-1">Per Juri</h6>
+                        <h5 class="card-title fw-semibold mb-1">Per Juri</h5>
                         <p class="text-muted small mb-0">
                             Bias = rata-rata selisih nilai juri ini terhadap rekannya, dihitung hanya pada sel yang mereka berdua isi.
                             Nilai positif berarti cenderung lebih tinggi. Angka di bawah {{ \App\Services\JudgeScoreComparison::MIN_SEL }} sel pembanding tidak
-                            diberi putusan — terlalu sedikit untuk disimpulkan.
+                            diberi putusan karena terlalu sedikit untuk disimpulkan.
                         </p>
                     </div>
                     {{-- Pertanyaan yang paling sering datang ("juri A dan B ini
@@ -229,13 +229,13 @@
                     <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th>Juri</th>
-                                <th>Penugasan</th>
-                                <th class="text-center">Sel dinilai</th>
-                                <th class="text-center">Pembanding</th>
-                                <th class="text-end">Bias</th>
-                                <th class="text-end">Sebaran</th>
-                                <th>Putusan</th>
+                                <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Juri</h6></th>
+                                <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Penugasan</h6></th>
+                                <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0">Sel dinilai</h6></th>
+                                <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0">Pembanding</h6></th>
+                                <th class="border-bottom-0 text-end"><h6 class="fw-semibold mb-0">Bias</h6></th>
+                                <th class="border-bottom-0 text-end"><h6 class="fw-semibold mb-0">Sebaran</h6></th>
+                                <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Putusan</h6></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -255,18 +255,18 @@
                                                 {{ $j['bias'] > 0 ? '+' : '' }}{{ number_format($j['bias'] * 100, 1, ',', '.') }}%
                                             </span>
                                         @else
-                                            <span class="text-muted">—</span>
+                                            <span class="text-muted">-</span>
                                         @endif
                                     </td>
                                     <td class="text-end">
                                         @if($j['sigma'] !== null)
                                             {{ number_format($j['sigma'] * 100, 1, ',', '.') }}%
                                         @else
-                                            <span class="text-muted">—</span>
+                                            <span class="text-muted">-</span>
                                         @endif
                                     </td>
                                     <td>
-                                        <span class="badge bg-{{ $warna }}{{ in_array($warna, ['light'], true) ? ' text-dark' : '' }}">
+                                        <span class="badge bg-{{ $warna }}-subtle text-{{ $warna }}">
                                             {{ $j['kelas'] }}
                                         </span>
                                         @if($j['konsisten'] === true)
@@ -293,7 +293,7 @@
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                     <div>
-                        <h6 class="fw-semibold mb-1">Sel Berselisih</h6>
+                        <h5 class="card-title fw-semibold mb-1">Sel Berselisih</h5>
                         <p class="text-muted small mb-0">
                             Peserta × kriteria yang selisih nilai antar jurinya lewat {{ (int) round(\App\Services\JudgeScoreComparison::AMBANG_RENTANG_SEL * 100) }}% skala.
                             Klik satu baris untuk melihat nilai tiap jurinya.
@@ -312,14 +312,14 @@
                         <table class="table table-hover align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Peserta</th>
-                                    <th>Kriteria</th>
-                                    <th class="text-center">Juri</th>
-                                    <th class="text-end">Terendah</th>
-                                    <th class="text-end">Tertinggi</th>
-                                    <th class="text-end">Selisih</th>
-                                    <th>Paling jauh</th>
-                                    <th></th>
+                                    <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Peserta</h6></th>
+                                    <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Kriteria</h6></th>
+                                    <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0">Juri</h6></th>
+                                    <th class="border-bottom-0 text-end"><h6 class="fw-semibold mb-0">Terendah</h6></th>
+                                    <th class="border-bottom-0 text-end"><h6 class="fw-semibold mb-0">Tertinggi</h6></th>
+                                    <th class="border-bottom-0 text-end"><h6 class="fw-semibold mb-0">Selisih</h6></th>
+                                    <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Paling jauh</h6></th>
+                                    <th class="border-bottom-0"></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -346,7 +346,7 @@
                                             {{ \App\Support\ScoreOptions::format((float) $selisihPoin) }}
                                             <span class="text-muted small fw-normal">({{ number_format($sel['rentang'] * 100, 0, ',', '.') }}%)</span>
                                         </td>
-                                        <td class="small">{{ $namaJuri[$sel['menyimpang']] ?? '—' }}</td>
+                                        <td class="small">{{ $namaJuri[$sel['menyimpang']] ?? '-' }}</td>
                                         <td class="text-end">
                                             <i class="ti ti-chevron-right text-muted"></i>
                                         </td>
@@ -363,9 +363,9 @@
         @if($kriteriaKriteria !== [])
             <div class="card w-100 mb-4">
                 <div class="card-body p-4">
-                    <h6 class="fw-semibold mb-1">Per Kriteria</h6>
+                    <h5 class="card-title fw-semibold mb-1">Per Kriteria</h5>
                     <p class="text-muted small mb-3">
-                        Diurutkan dari rentang terlebar. Rentang diukur dalam persen skala, bukan poin — supaya kriteria berskala 0–100
+                        Diurutkan dari rentang terlebar. Rentang diukur dalam persen skala, bukan poin, supaya kriteria berskala 0–100
                         tidak selalu terlihat lebih bermasalah daripada yang berskala 0–25.
                     </p>
 
@@ -373,14 +373,14 @@
                         <table class="table table-sm table-hover align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Kriteria</th>
-                                    <th class="text-center">Skala</th>
-                                    <th class="text-center">n</th>
-                                    <th class="text-end">Rerata</th>
-                                    <th class="text-end">Median</th>
-                                    <th class="text-end">Terendah</th>
-                                    <th class="text-end">Tertinggi</th>
-                                    <th class="text-end">Rentang</th>
+                                    <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Kriteria</h6></th>
+                                    <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0">Skala</h6></th>
+                                    <th class="border-bottom-0 text-center"><h6 class="fw-semibold mb-0">n</h6></th>
+                                    <th class="border-bottom-0 text-end"><h6 class="fw-semibold mb-0">Rerata</h6></th>
+                                    <th class="border-bottom-0 text-end"><h6 class="fw-semibold mb-0">Median</h6></th>
+                                    <th class="border-bottom-0 text-end"><h6 class="fw-semibold mb-0">Terendah</h6></th>
+                                    <th class="border-bottom-0 text-end"><h6 class="fw-semibold mb-0">Tertinggi</h6></th>
+                                    <th class="border-bottom-0 text-end"><h6 class="fw-semibold mb-0">Rentang</h6></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -412,15 +412,15 @@
 
         {{-- Catatan metode. Ditulis apa adanya supaya panitia tak menghitung
              sendiri lalu salah — terutama soal bobot dan total per juri. --}}
-        <div class="card w-100 mb-4 shadow-none border-0 bg-light-subtle">
+        <div class="card w-100 mb-4 shadow-none border-0 bg-body-tertiary">
             <div class="card-body p-4">
-                <h6 class="fw-semibold mb-2 d-flex align-items-center gap-2">
+                <h5 class="card-title fw-semibold mb-2 d-flex align-items-center gap-2">
                     <i class="ti ti-info-circle"></i> Cara angka ini dihitung
-                </h6>
+                </h5>
                 <ul class="small text-muted mb-0 ps-3">
                     <li class="mb-1">
                         Satuan analisisnya <strong>sel</strong> (peserta × kriteria), bukan total per juri. Total per juri tidak setara
-                        sejak rubrik boleh dibagi antar juri — juri A bisa memegang kriteria berskala 0–25 sementara juri B 0–100.
+                        sejak rubrik boleh dibagi antar juri, misalnya juri A memegang kriteria berskala 0–25 sementara juri B 0–100.
                     </li>
                     <li class="mb-1">
                         Juri hanya dibandingkan dengan juri lain pada sel yang <strong>mereka berdua isi</strong>. Dua juri tanpa satu pun
@@ -438,7 +438,7 @@
                     <li>
                         Kelas <em>Seimbang</em> berarti |bias| ≤ {{ (int) round(\App\Services\JudgeScoreComparison::AMBANG_BIAS * 100) }}% skala
                         <strong>dan</strong> sebaran ≤ {{ (int) round(\App\Services\JudgeScoreComparison::AMBANG_SIGMA * 100) }}%. Rata-rata seimbang
-                        tapi sebaran lebar masuk <em>Tak konsisten</em> — itu dua hal berbeda.
+                        tapi sebaran lebar masuk <em>Tak konsisten</em> karena itu dua hal berbeda.
                     </li>
                 </ul>
             </div>
@@ -472,8 +472,8 @@
 
                     <div class="d-flex align-items-end gap-2 mb-3 flex-wrap">
                         <div class="flex-grow-1" style="min-width: 160px;">
-                            <label class="form-label small fw-semibold mb-1">Juri pertama</label>
-                            <select class="form-select form-select-sm" wire:model.live="juriAId" aria-label="Juri pertama">
+                            <label for="juriAId" class="form-label small fw-semibold mb-1">Juri pertama</label>
+                            <select id="juriAId" class="form-select form-select-sm" wire:model.live="juriAId">
                                 <option value="">Pilih juri</option>
                                 @foreach($kriteriaJuri as $j)
                                     <option value="{{ $j['judge']->id }}">{{ $j['judge']->name }}</option>
@@ -482,8 +482,8 @@
                         </div>
                         <div class="pb-2"><span class="text-muted small fw-semibold">vs</span></div>
                         <div class="flex-grow-1" style="min-width: 160px;">
-                            <label class="form-label small fw-semibold mb-1">Juri kedua</label>
-                            <select class="form-select form-select-sm" wire:model.live="juriBId" aria-label="Juri kedua">
+                            <label for="juriBId" class="form-label small fw-semibold mb-1">Juri kedua</label>
+                            <select id="juriBId" class="form-select form-select-sm" wire:model.live="juriBId">
                                 <option value="">Pilih juri</option>
                                 @foreach($kriteriaJuri as $j)
                                     <option value="{{ $j['judge']->id }}">{{ $j['judge']->name }}</option>
@@ -494,12 +494,12 @@
 
                     @if(! $pasangan || $pasangan['keadaan'] === 'belum_lengkap')
                         <div class="text-center text-muted small py-5">
-                            <i class="ti ti-users-minus" style="font-size: 2rem;"></i>
-                            <p class="mt-2 mb-0">Pilih dua juri untuk melihat di mana nilai mereka berbeda.</p>
+                            <i class="ti ti-users-minus fs-10 text-muted d-block mb-2"></i>
+                            <p class="mb-0">Pilih dua juri untuk melihat di mana nilai mereka berbeda.</p>
                         </div>
                     @elseif($pasangan['keadaan'] === 'juri_sama')
                         <div class="alert alert-warning small mb-0 border-0 bg-warning-subtle text-warning">
-                            <strong>Juri yang sama.</strong> Pilih dua juri yang berbeda — membandingkan seseorang dengan dirinya sendiri
+                            <strong>Juri yang sama.</strong> Pilih dua juri yang berbeda karena membandingkan seseorang dengan dirinya sendiri
                             selalu menghasilkan selisih nol dan tidak berarti apa-apa.
                         </div>
                     @elseif($pasangan['keadaan'] === 'juri_tidak_ada')
@@ -579,12 +579,12 @@
 
                         {{-- Analisis. Sengaja kalimat, bukan hanya angka: yang
                              dicari panitia adalah "jadi ini masalah atau bukan". --}}
-                        <div class="alert {{ $seimbang ? 'alert-success' : 'alert-warning' }} small border-0 bg-success-subtle text-success">
+                        <div class="alert {{ $seimbang ? 'alert-success bg-success-subtle text-success' : 'alert-warning bg-warning-subtle text-warning' }} small border-0">
                             <ul class="mb-0 ps-3">
                                 @if($seimbang)
                                     <li>
                                         <strong>Seimbang.</strong> Rata-rata selisih {{ $namaA }} dan {{ $namaB }} hanya
-                                        {{ number_format(abs($r['rerata_selisih']) * 100, 1, ',', '.') }}% skala — di bawah ambang
+                                        {{ number_format(abs($r['rerata_selisih']) * 100, 1, ',', '.') }}% skala, di bawah ambang
                                         {{ (int) round(\App\Services\JudgeScoreComparison::AMBANG_BIAS * 100) }}%, jadi tidak ada yang
                                         cenderung lebih tinggi.
                                     </li>
@@ -599,10 +599,10 @@
                                 <li>
                                     @if($r['konsisten'])
                                         Selisihnya <strong>searah dan konsisten</strong> (sebarannya cuma
-                                        {{ number_format($r['sigma_selisih'] * 100, 1, ',', '.') }}% skala) —
-                                        ini kecenderungan tetap yang bisa dikoreksi dengan memberi tahu jurinya, bukan perbedaan sesaat.
+                                        {{ number_format($r['sigma_selisih'] * 100, 1, ',', '.') }}% skala).
+                                        Ini kecenderungan tetap yang bisa dikoreksi dengan memberi tahu jurinya, bukan perbedaan sesaat.
                                     @else
-                                        Sebaran selisihnya <strong>lebar</strong> ({{ number_format($r['sigma_selisih'] * 100, 1, ',', '.') }}% skala) —
+                                        Sebaran selisihnya <strong>lebar</strong> ({{ number_format($r['sigma_selisih'] * 100, 1, ',', '.') }}% skala),
                                         kadang {{ $namaA }} lebih tinggi, kadang {{ $namaB }}.
                                         Jadi bukan salah satu yang selalu lebih tinggi, melainkan keduanya tidak sepakat soal peserta mana
                                         yang bagus. Itu dua hal berbeda, dan penanganannya juga berbeda.
@@ -613,7 +613,7 @@
                                     <li>
                                         Di luar itu, {{ $namaA }} mengisi <strong>{{ $r['hanya_a'] }}</strong> sel yang {{ $namaB }} belum isi,
                                         dan sebaliknya <strong>{{ $r['hanya_b'] }}</strong> sel. Isian yang belum lengkap tidak dihitung sebagai
-                                        selisih — ia belum ada, bukan berbeda.
+                                        selisih karena datanya belum ada, bukan berbeda.
                                     </li>
                                 @endif
                             </ul>
@@ -624,11 +624,11 @@
                             <table class="table table-sm table-hover align-middle mb-0">
                                 <thead class="table-light">
                                     <tr>
-                                        <th>Peserta</th>
-                                        <th>Kriteria</th>
-                                        <th class="text-end">{{ $namaA }}</th>
-                                        <th class="text-end">{{ $namaB }}</th>
-                                        <th class="text-end">Selisih</th>
+                                        <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Peserta</h6></th>
+                                        <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Kriteria</h6></th>
+                                        <th class="border-bottom-0 text-end"><h6 class="fw-semibold mb-0">{{ $namaA }}</h6></th>
+                                        <th class="border-bottom-0 text-end"><h6 class="fw-semibold mb-0">{{ $namaB }}</h6></th>
+                                        <th class="border-bottom-0 text-end"><h6 class="fw-semibold mb-0">Selisih</h6></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -698,42 +698,44 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" wire:click="tutupSel"></button>
                     </div>
                     <div class="modal-body">
-                        <table class="table table-sm align-middle mb-3">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Juri</th>
-                                    <th class="text-end">Nilai</th>
-                                    <th class="text-end">% skala</th>
-                                    <th class="text-end">Selisih dari rerata</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($mentah as $judgeId => $v)
-                                    @php $d = $v['porsi'] - $selTerbuka['rerata']; @endphp
-                                    <tr class="{{ $judgeId === $selTerbuka['menyimpang'] ? 'table-warning' : '' }}">
-                                        <td class="fw-semibold">{{ $namaJuri[$judgeId] ?? 'Juri #' . $judgeId }}</td>
-                                        <td class="text-end">{{ \App\Support\ScoreOptions::format($v['raw']) }}</td>
-                                        <td class="text-end text-muted">{{ number_format($v['porsi'] * 100, 0, ',', '.') }}%</td>
-                                        <td class="text-end">
-                                            <span class="fw-semibold {{ $d > 0 ? 'text-danger' : ($d < 0 ? 'text-info' : '') }}">
-                                                {{ $d > 0 ? '+' : '' }}{{ number_format($d * 100, 1, ',', '.') }}%
-                                            </span>
-                                        </td>
+                        <div class="table-responsive mb-3">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Juri</h6></th>
+                                        <th class="border-bottom-0 text-end"><h6 class="fw-semibold mb-0">Nilai</h6></th>
+                                        <th class="border-bottom-0 text-end"><h6 class="fw-semibold mb-0">% skala</h6></th>
+                                        <th class="border-bottom-0 text-end"><h6 class="fw-semibold mb-0">Selisih dari rerata</h6></th>
                                     </tr>
-                                @endforeach
-                            </tbody>
-                            <tfoot>
-                                <tr class="table-light">
-                                    <td class="fw-semibold">Rerata</td>
-                                    <td class="text-end fw-semibold">{{ \App\Support\ScoreOptions::format($selTerbuka['rerata'] * $skala) }}</td>
-                                    <td class="text-end" colspan="2"></td>
-                                </tr>
-                            </tfoot>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    @foreach($mentah as $judgeId => $v)
+                                        @php $d = $v['porsi'] - $selTerbuka['rerata']; @endphp
+                                        <tr class="{{ $judgeId === $selTerbuka['menyimpang'] ? 'table-warning' : '' }}">
+                                            <td class="fw-semibold">{{ $namaJuri[$judgeId] ?? 'Juri #' . $judgeId }}</td>
+                                            <td class="text-end">{{ \App\Support\ScoreOptions::format($v['raw']) }}</td>
+                                            <td class="text-end text-muted">{{ number_format($v['porsi'] * 100, 0, ',', '.') }}%</td>
+                                            <td class="text-end">
+                                                <span class="fw-semibold {{ $d > 0 ? 'text-danger' : ($d < 0 ? 'text-info' : '') }}">
+                                                    {{ $d > 0 ? '+' : '' }}{{ number_format($d * 100, 1, ',', '.') }}%
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-light">
+                                        <td class="fw-semibold">Rerata</td>
+                                        <td class="text-end fw-semibold">{{ \App\Support\ScoreOptions::format($selTerbuka['rerata'] * $skala) }}</td>
+                                        <td class="text-end" colspan="2"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
 
                         <div class="small text-muted">
                             Rentang {{ number_format($selTerbuka['rentang'] * 100, 0, ',', '.') }}% skala.
-                            Yang paling jauh dari rerata: <strong>{{ $namaJuri[$selTerbuka['menyimpang']] ?? '—' }}</strong>.
+                            Yang paling jauh dari rerata: <strong>{{ $namaJuri[$selTerbuka['menyimpang']] ?? '-' }}</strong>.
                         </div>
                     </div>
                     <div class="modal-footer">
