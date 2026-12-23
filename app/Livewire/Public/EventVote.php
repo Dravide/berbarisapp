@@ -564,11 +564,15 @@ class EventVote extends Component
     {
         return $this->eventner->competitionCategories()
             ->whereNotNull('parent_id')
-            ->with(['registrations' => function ($q) {
-                $q->withSum(['voteTransactions as total_votes' => function ($q) {
-                    $q->where('status', 'PAID');
-                }], 'votes_earned')->orderByDesc('total_votes');
-            }])
+            ->with([
+                'parent',
+                'registrations' => function ($q) {
+                    $q->withSum(['voteTransactions as total_votes' => function ($q) {
+                        $q->where('status', 'PAID');
+                    }], 'votes_earned')->orderByDesc('total_votes');
+                },
+            ])
+            ->orderBy('sort_order')
             ->get();
     }
 
