@@ -1,21 +1,28 @@
 <div class="min-h-screen bg-surface">
 
-    <div class="relative overflow-hidden arena-subhero text-white py-10 md:py-16">
-        <div class="container-landing relative z-10 flex flex-col items-center text-center arena-enter">
-            <h1 class="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl md:text-4xl max-w-4xl leading-tight">
-                Denah Lapangan
-            </h1>
-            <p class="mt-2.5 text-xs font-medium text-white md:text-sm max-w-xl">
-                Arena, pos penilaian, dan daerah persiapan (DP) tiap tingkat lomba di
-                <strong class="font-semibold text-white">{{ $eventner->nama_event }}</strong>.
-            </p>
-            <div class="mt-4">
-                <a href="{{ event_url($eventner, 'detail') }}" class="btn-ghost !border-white/20 !text-white hover:!bg-white/10 text-xs py-2 px-4 leading-normal inline-flex items-center gap-1.5 text-decoration-none">
+    <section class="border-b-4 border-secondary bg-white py-7 md:py-9">
+        <div class="container-landing">
+            <nav class="mb-2.5 flex items-center gap-1.5 text-xs font-medium text-on-surface-variant" aria-label="Breadcrumb">
+                <a href="{{ event_url($eventner, 'detail') }}" class="text-primary hover:underline text-decoration-none">Beranda Event</a>
+                <i class="ti ti-chevron-right text-outline" aria-hidden="true"></i>
+                <span>Denah Lapangan</span>
+            </nav>
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h1 class="font-display text-2xl font-extrabold tracking-tight text-deep-slate sm:text-3xl md:text-4xl leading-tight">
+                        Denah Lapangan
+                    </h1>
+                    <p class="mt-2 text-xs font-medium text-on-surface-variant sm:text-sm max-w-2xl">
+                        Arena, pos penilaian, dan daerah persiapan (DP) tiap tingkat lomba di
+                        <strong class="font-semibold text-deep-slate">{{ $eventner->nama_event }}</strong>.
+                    </p>
+                </div>
+                <a href="{{ event_url($eventner, 'detail') }}" class="btn-ghost text-xs py-2 px-4 leading-normal inline-flex items-center gap-1.5 text-decoration-none">
                     <i class="ti ti-arrow-left"></i> Kembali Ke Detail Event
                 </a>
             </div>
         </div>
-    </div>
+    </section>
 
     <div class="container-landing py-8 space-y-6">
 

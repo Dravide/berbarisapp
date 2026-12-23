@@ -8,41 +8,39 @@
         $rundownLocations = $rundowns->pluck('location')->filter()->unique()->values();
     @endphp
 
-    {{-- ========== HERO ========== --}}
-    <div class="relative overflow-hidden arena-subhero text-white py-10 md:py-14">
-        <div class="container-landing relative z-10 max-w-5xl mx-auto">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 arena-enter">
+    {{-- ========== HEADER SERAGAM ========== --}}
+    <section class="border-b-4 border-secondary bg-white py-7 md:py-9">
+        <div class="container-landing max-w-5xl mx-auto">
+            <nav class="mb-2.5 flex items-center gap-1.5 text-xs font-medium text-on-surface-variant" aria-label="Breadcrumb">
+                <a href="{{ event_url($eventner, 'detail') }}" class="text-primary hover:underline text-decoration-none">Beranda Event</a>
+                <i class="ti ti-chevron-right text-outline" aria-hidden="true"></i>
+                <span>Rundown Acara</span>
+            </nav>
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
-                    <div class="flex flex-wrap items-center gap-2 mb-3">
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white border border-white/15">
-                            <i class="ti ti-list-details"></i> Susunan Acara
-                        </span>
-                        @if($eventner->tanggal)
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-white/90 border border-white/10">
-                                <i class="ti ti-calendar"></i> {{ \Carbon\Carbon::parse($eventner->tanggal)->translatedFormat('d F Y') }}
-                            </span>
-                        @endif
-                    </div>
-                    <h1 class="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight m-0">
+                    <h1 class="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-deep-slate leading-tight m-0">
                         Rundown Acara
                     </h1>
-                    <p class="mt-2 text-xs sm:text-sm font-medium text-white/80 max-w-2xl m-0">
-                        Jadwal pelaksanaan resmi <strong class="text-white">{{ $eventner->nama_event }}</strong>@if($eventner->venue) di {{ $eventner->venue }}@endif.
+                    <p class="mt-2 text-xs sm:text-sm font-medium text-on-surface-variant max-w-2xl m-0">
+                        Jadwal pelaksanaan resmi <strong class="text-deep-slate">{{ $eventner->nama_event }}</strong>@if($eventner->venue) di {{ $eventner->venue }}@endif
+                        @if($eventner->tanggal)
+                            &middot; {{ \Carbon\Carbon::parse($eventner->tanggal)->translatedFormat('d F Y') }}
+                        @endif
                     </p>
                 </div>
 
                 <div class="shrink-0">
                     <a href="{{ event_url($eventner, 'detail') }}"
-                       class="btn-ghost !border-white/25 !text-white hover:!bg-white/10 text-xs py-2.5 px-4 inline-flex items-center gap-1.5 text-decoration-none rounded-xl">
+                       class="btn-ghost text-xs py-2.5 px-4 inline-flex items-center gap-1.5 text-decoration-none">
                         <i class="ti ti-arrow-left"></i> Kembali Ke Detail Event
                     </a>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
     {{-- ========== QUICK STATS ========== --}}
-    <div class="container-landing max-w-5xl mx-auto -mt-7 relative z-20">
+    <div class="container-landing max-w-5xl mx-auto pt-6">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
             <div class="surface-card p-4 sm:p-5">
                 <div class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Total Agenda</div>

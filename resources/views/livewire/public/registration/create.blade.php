@@ -1,39 +1,36 @@
 <div class="min-h-screen bg-surface">
 
-    {{-- ========== HEADER INFO BLOCK (EDITORIAL ARENA) ========== --}}
-    <div class="arena-subhero text-white">
-        <div class="container-landing py-7 md:py-9 arena-enter">
-            @if($eventner->header_banner)
-                <div class="relative w-full aspect-[21/9] md:aspect-[3/1] rounded-2xl overflow-hidden border border-white/15 bg-black/20 mb-5 shadow-lg">
-                    <img src="{{ asset('storage/' . $eventner->header_banner) }}" alt="Banner {{ $eventner->nama_event }}" class="w-full h-full object-cover">
-                </div>
-            @endif
-            <div class="rounded-2xl bg-slate-900/90 border border-white/15 p-5 md:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
-                <div class="flex items-center gap-4 min-w-0">
+    {{-- ========== HEADER SERAGAM ========== --}}
+    <section class="border-b-4 border-secondary bg-white py-7 md:py-9">
+        <div class="container-landing">
+            <nav class="mb-2.5 flex items-center gap-1.5 text-xs font-medium text-on-surface-variant" aria-label="Breadcrumb">
+                <a href="{{ event_url($eventner, 'detail') }}" class="text-primary hover:underline text-decoration-none">Beranda Event</a>
+                <i class="ti ti-chevron-right text-outline" aria-hidden="true"></i>
+                <span>Pendaftaran Kontingen</span>
+            </nav>
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div class="flex items-center gap-3.5 min-w-0">
                     @if($eventner->logo_event)
-                        <img src="{{ asset('storage/' . $eventner->logo_event) }}" class="h-14 w-14 rounded-xl object-cover border border-white/15 shrink-0 shadow-sm" alt="{{ $eventner->nama_event }}">
+                        <img src="{{ asset('storage/' . $eventner->logo_event) }}" class="h-12 w-12 rounded-xl object-cover border border-outline-variant/50 shrink-0" alt="{{ $eventner->nama_event }}">
                     @else
-                        <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-white/10 text-secondary border border-white/15 shrink-0">
-                            <i class="ti ti-flag-filled text-2xl"></i>
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-deep-slate text-secondary shrink-0">
+                            <i class="ti ti-flag-filled text-xl"></i>
                         </div>
                     @endif
                     <div class="min-w-0">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-secondary block mb-0.5">
-                            Pendaftaran Kontingen
-                        </span>
-                        <h1 class="font-display text-xl sm:text-2xl font-extrabold text-white leading-tight m-0 truncate">
-                            {{ $eventner->nama_event }}
+                        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-deep-slate leading-tight m-0 truncate">
+                            Pendaftaran {{ $eventner->nama_event }}
                         </h1>
-                        <div class="flex flex-wrap items-center gap-3 mt-1 text-xs text-white/75 font-medium">
+                        <div class="flex flex-wrap items-center gap-3 mt-1 text-xs text-on-surface-variant font-medium">
                             @if($eventner->tanggal_mulai)
                                 <span class="inline-flex items-center gap-1">
-                                    <i class="ti ti-calendar text-secondary"></i>
+                                    <i class="ti ti-calendar text-primary"></i>
                                     {{ \Carbon\Carbon::parse($eventner->tanggal_mulai)->translatedFormat('d M Y') }}
                                 </span>
                             @endif
                             @if($eventner->lokasi)
                                 <span class="inline-flex items-center gap-1">
-                                    <i class="ti ti-map-pin text-secondary"></i>
+                                    <i class="ti ti-map-pin text-primary"></i>
                                     {{ $eventner->lokasi }}
                                 </span>
                             @endif
@@ -41,13 +38,13 @@
                     </div>
                 </div>
                 <div class="shrink-0">
-                    <a href="{{ event_url($eventner, 'detail') }}" class="btn-ghost-light py-2 px-3.5 text-xs font-semibold leading-normal inline-flex items-center gap-1.5 text-decoration-none">
+                    <a href="{{ event_url($eventner, 'detail') }}" class="btn-ghost py-2 px-3.5 text-xs font-semibold leading-normal inline-flex items-center gap-1.5 text-decoration-none">
                         <i class="ti ti-arrow-left"></i> Informasi Event
                     </a>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
     {{-- ========== FLASH MESSAGES ========== --}}
     @if(session('error'))

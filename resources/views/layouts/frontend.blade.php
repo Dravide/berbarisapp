@@ -201,23 +201,20 @@
             </a>
 
             {{-- Desktop navigation --}}
-            <nav class="hidden items-center gap-2 md:flex">
+            <nav class="hidden items-center gap-1 md:flex">
                 @isset($eventner?->slug)
-                    <a href="{{ event_url($eventner, 'detail') }}" class="rounded-md px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-primary/5 hover:text-primary {{ request()->routeIs('event.detail') || request()->routeIs('subdomain.detail') ? 'text-primary bg-primary/5' : '' }}">Info</a>
-                    <a href="{{ event_url($eventner, 'participant') }}" class="rounded-md px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-primary/5 hover:text-primary {{ request()->routeIs('event.participant') || request()->routeIs('subdomain.participant') ? 'text-primary bg-primary/5' : '' }}">Peserta</a>
-                    <a href="{{ event_url($eventner, 'results') }}" class="rounded-md px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-primary/5 hover:text-primary {{ request()->routeIs('event.results') || request()->routeIs('subdomain.results') ? 'text-primary bg-primary/5' : '' }}">Hasil</a>
+                    <a href="{{ event_url($eventner, 'detail') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.detail') || request()->routeIs('subdomain.detail') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Info</a>
+                    <a href="{{ event_url($eventner, 'participant') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.participant') || request()->routeIs('subdomain.participant') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Peserta</a>
+                    <a href="{{ event_url($eventner, 'rundown') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.rundown') || request()->routeIs('subdomain.rundown') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Rundown</a>
+                    <a href="{{ event_url($eventner, 'results') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.results') || request()->routeIs('subdomain.results') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Hasil</a>
                     @if($eventner?->hasPublishedLayout())
-                        {{-- Denah draf tak punya rute publik, jadi menu ini hanya
-                             muncul saat halamannya benar-benar ada isinya. --}}
-                        <a href="{{ event_url($eventner, 'denah') }}" class="rounded-md px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-primary/5 hover:text-primary {{ request()->routeIs('event.denah') || request()->routeIs('subdomain.denah') ? 'text-primary bg-primary/5' : '' }}">Denah</a>
+                        <a href="{{ event_url($eventner, 'denah') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.denah') || request()->routeIs('subdomain.denah') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Denah</a>
                     @endif
-                    {{-- Vote disembunyikan bila penyelenggara mematikannya di
-                         /eventner/vote-settings — pola sama dengan Tiket. --}}
                     @if($eventner?->vote_active)
-                        <a href="{{ event_url($eventner, 'vote') }}" class="rounded-md px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-primary/5 hover:text-primary {{ request()->routeIs('event.vote') || request()->routeIs('subdomain.vote') ? 'text-primary bg-primary/5' : '' }}">Vote</a>
+                        <a href="{{ event_url($eventner, 'vote') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.vote') || request()->routeIs('subdomain.vote') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Vote</a>
                     @endif
                     @if($eventner?->ticket_active && $eventner?->hasTicketPrice())
-                        <a href="{{ event_url($eventner, 'ticket') }}" class="rounded-md px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-primary/5 hover:text-primary {{ request()->routeIs('event.ticket') || request()->routeIs('subdomain.ticket') ? 'text-primary bg-primary/5' : '' }}">Tiket</a>
+                        <a href="{{ event_url($eventner, 'ticket') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.ticket') || request()->routeIs('subdomain.ticket') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Tiket</a>
                     @endif
                 @else
                     <a href="{{ url('/') }}#features" class="rounded-md px-3 py-2 text-sm font-semibold text-on-surface-variant hover:text-primary">Fitur</a>

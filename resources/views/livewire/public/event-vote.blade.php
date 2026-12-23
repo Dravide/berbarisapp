@@ -1,145 +1,150 @@
 <div class="min-h-screen bg-surface" x-data="{ showMobileForm: false }">
 
-    <div class="relative overflow-hidden arena-subhero text-white py-10 md:py-16">
-        <div class="container-landing relative z-10 flex flex-col items-center text-center arena-enter">
-            @if($view === 'closed')
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md border border-white/10 mb-3">
-                    <i class="ti ti-trophy text-secondary"></i>
-                    Voting Telah Berakhir
-                </span>
-                <h1 class="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl md:text-4xl max-w-4xl leading-tight">
-                    Hasil Akhir Voting
-                </h1>
-                <p class="mt-2.5 text-xs font-medium text-white/90 md:text-sm max-w-xl">
-                    Rekapitulasi suara resmi untuk event <strong class="font-semibold text-white">{{ $eventner->nama_event }}</strong>.
-                    @if($eventner->vote_end)
-                        Ditutup pada {{ \Carbon\Carbon::parse($eventner->vote_end)->translatedFormat('d F Y, H:i') }} WIB.
-                    @endif
-                </p>
-            @else
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md border border-white/10 mb-3">
-                    <i class="ti ti-heart-filled text-emerald-400"></i>
-                    Voting Digital
-                </span>
-                <h1 class="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl md:text-4xl max-w-4xl leading-tight">
-                    Dukung Tim Jagoan Anda!
-                </h1>
-                <p class="mt-2.5 text-xs font-medium text-white md:text-sm max-w-xl">
-                    Setiap vote sangat berarti untuk menentukan juara terfavorit di event <strong class="font-semibold text-white">{{ $eventner->nama_event }}</strong>.
-                </p>
-            @endif
+    <section class="border-b-4 border-secondary bg-white py-7 md:py-9">
+        <div class="container-landing">
+            <nav class="mb-2.5 flex items-center gap-1.5 text-xs font-medium text-on-surface-variant" aria-label="Breadcrumb">
+                <a href="{{ event_url($eventner, 'detail') }}" class="text-primary hover:underline text-decoration-none">Beranda Event</a>
+                <i class="ti ti-chevron-right text-outline" aria-hidden="true"></i>
+                <span>Voting Favorit</span>
+            </nav>
 
-            {{-- Countdown Timer Voting --}}
-            @if($eventner->vote_active && $eventner->vote_start && \Carbon\Carbon::parse($eventner->vote_start)->isFuture())
-                <div class="mt-5 w-full max-w-md mx-auto"
-                     x-data="{
-                        target: new Date('{{ \Carbon\Carbon::parse($eventner->vote_start)->toIso8601String() }}').getTime(),
-                        days: '00', hours: '00', minutes: '00', seconds: '00',
-                        refreshed: false,
-                        init() {
-                            this.update();
-                            setInterval(() => this.update(), 1000);
-                        },
-                        update() {
-                            const diff = this.target - Date.now();
-                            if (diff <= 0) {
-                                this.days = '00'; this.hours = '00'; this.minutes = '00'; this.seconds = '00';
-                                if (!this.refreshed) {
-                                    this.refreshed = true;
-                                    $wire.$refresh();
-                                }
-                                return;
-                            }
-                            this.days = String(Math.floor(diff / 86400000)).padStart(2, '0');
-                            this.hours = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
-                            this.minutes = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-                            this.seconds = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-                        }
-                     }">
-                    <span class="mb-2.5 block text-center text-[11px] font-semibold uppercase tracking-wider text-white/80">
-                        <i class="ti ti-clock-play me-1"></i> Voting Dimulai Dalam
-                    </span>
-                    <div class="grid grid-cols-4 gap-2 sm:gap-3 max-w-[280px] sm:max-w-[320px] mx-auto">
-                        <div class="flex flex-col bg-white/15 backdrop-blur-md border border-white/20 rounded-xl p-2 sm:p-2.5 items-center justify-center">
-                            <span class="font-display text-lg sm:text-2xl font-extrabold text-white leading-tight" x-text="days">00</span>
-                            <span class="text-[9px] sm:text-[10px] text-white/80 uppercase font-semibold tracking-wider mt-0.5">Hari</span>
-                        </div>
-                        <div class="flex flex-col bg-white/15 backdrop-blur-md border border-white/20 rounded-xl p-2 sm:p-2.5 items-center justify-center">
-                            <span class="font-display text-lg sm:text-2xl font-extrabold text-white leading-tight" x-text="hours">00</span>
-                            <span class="text-[9px] sm:text-[10px] text-white/80 uppercase font-semibold tracking-wider mt-0.5">Jam</span>
-                        </div>
-                        <div class="flex flex-col bg-white/15 backdrop-blur-md border border-white/20 rounded-xl p-2 sm:p-2.5 items-center justify-center">
-                            <span class="font-display text-lg sm:text-2xl font-extrabold text-white leading-tight" x-text="minutes">00</span>
-                            <span class="text-[9px] sm:text-[10px] text-white/80 uppercase font-semibold tracking-wider mt-0.5">Menit</span>
-                        </div>
-                        <div class="flex flex-col bg-white/15 backdrop-blur-md border border-white/20 rounded-xl p-2 sm:p-2.5 items-center justify-center">
-                            <span class="font-display text-lg sm:text-2xl font-extrabold text-white leading-tight" x-text="seconds">00</span>
-                            <span class="text-[9px] sm:text-[10px] text-white/80 uppercase font-semibold tracking-wider mt-0.5">Detik</span>
-                        </div>
-                    </div>
-                    <p class="mt-2 text-[11px] text-white/70">
-                        Mulai: {{ \Carbon\Carbon::parse($eventner->vote_start)->translatedFormat('l, d F Y · H:i') }} WIB
-                    </p>
+            <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                    @if($view === 'closed')
+                        <span class="mb-2 inline-flex items-center gap-1.5 rounded-full bg-surface-container-high px-3 py-0.5 text-xs font-bold text-on-surface-variant">
+                            <i class="ti ti-trophy text-primary"></i>
+                            Voting Telah Berakhir
+                        </span>
+                        <h1 class="font-display text-2xl font-extrabold tracking-tight text-deep-slate sm:text-3xl md:text-4xl leading-tight">
+                            Hasil Akhir Voting
+                        </h1>
+                        <p class="mt-2 text-xs font-medium text-on-surface-variant sm:text-sm max-w-2xl">
+                            Rekapitulasi suara resmi untuk event <strong class="font-semibold text-deep-slate">{{ $eventner->nama_event }}</strong>.
+                            @if($eventner->vote_end)
+                                Ditutup pada {{ \Carbon\Carbon::parse($eventner->vote_end)->translatedFormat('d F Y, H:i') }} WIB.
+                            @endif
+                        </p>
+                    @else
+                        <span class="mb-2 inline-flex items-center gap-1.5 rounded-full bg-secondary/30 px-3 py-0.5 text-xs font-bold text-[#2c4703]">
+                            <i class="ti ti-thumb-up"></i>
+                            Voting Digital
+                        </span>
+                        <h1 class="font-display text-2xl font-extrabold tracking-tight text-deep-slate sm:text-3xl md:text-4xl leading-tight">
+                            Dukung Tim Jagoan Anda!
+                        </h1>
+                        <p class="mt-2 text-xs font-medium text-on-surface-variant sm:text-sm max-w-2xl">
+                            Setiap vote sangat berarti untuk menentukan juara terfavorit di event <strong class="font-semibold text-deep-slate">{{ $eventner->nama_event }}</strong>.
+                        </p>
+                    @endif
                 </div>
-            @elseif($eventner->vote_active && $eventner->vote_end && \Carbon\Carbon::parse($eventner->vote_end)->isFuture())
-                <div class="mt-5 w-full max-w-md mx-auto"
-                     x-data="{
-                        target: new Date('{{ \Carbon\Carbon::parse($eventner->vote_end)->toIso8601String() }}').getTime(),
-                        days: '00', hours: '00', minutes: '00', seconds: '00',
-                        refreshed: false,
-                        init() {
-                            this.update();
-                            setInterval(() => this.update(), 1000);
-                        },
-                        update() {
-                            const diff = this.target - Date.now();
-                            if (diff <= 0) {
-                                this.days = '00'; this.hours = '00'; this.minutes = '00'; this.seconds = '00';
-                                if (!this.refreshed) {
-                                    this.refreshed = true;
-                                    $wire.$refresh();
+
+                <div class="flex flex-col items-start gap-3 sm:flex-row sm:items-center lg:items-end">
+                    {{-- Countdown Timer Voting --}}
+                    @if($eventner->vote_active && $eventner->vote_start && \Carbon\Carbon::parse($eventner->vote_start)->isFuture())
+                        <div class="rounded-2xl border border-outline-variant/60 bg-surface-container-low px-4 py-3"
+                             x-data="{
+                                target: new Date('{{ \Carbon\Carbon::parse($eventner->vote_start)->toIso8601String() }}').getTime(),
+                                days: '00', hours: '00', minutes: '00', seconds: '00',
+                                refreshed: false,
+                                init() {
+                                    this.update();
+                                    setInterval(() => this.update(), 1000);
+                                },
+                                update() {
+                                    const diff = this.target - Date.now();
+                                    if (diff <= 0) {
+                                        this.days = '00'; this.hours = '00'; this.minutes = '00'; this.seconds = '00';
+                                        if (!this.refreshed) {
+                                            this.refreshed = true;
+                                            $wire.$refresh();
+                                        }
+                                        return;
+                                    }
+                                    this.days = String(Math.floor(diff / 86400000)).padStart(2, '0');
+                                    this.hours = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+                                    this.minutes = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+                                    this.seconds = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
                                 }
-                                return;
-                            }
-                            this.days = String(Math.floor(diff / 86400000)).padStart(2, '0');
-                            this.hours = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
-                            this.minutes = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-                            this.seconds = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-                        }
-                     }">
-                    <span class="mb-2.5 block text-center text-[11px] font-semibold uppercase tracking-wider text-white/80">
-                        <i class="ti ti-clock-hour-4 me-1"></i> Voting Berakhir Dalam
-                    </span>
-                    <div class="grid grid-cols-4 gap-2 sm:gap-3 max-w-[280px] sm:max-w-[320px] mx-auto">
-                        <div class="flex flex-col bg-white/15 backdrop-blur-md border border-white/20 rounded-xl p-2 sm:p-2.5 items-center justify-center">
-                            <span class="font-display text-lg sm:text-2xl font-extrabold text-white leading-tight" x-text="days">00</span>
-                            <span class="text-[9px] sm:text-[10px] text-white/80 uppercase font-semibold tracking-wider mt-0.5">Hari</span>
+                             }">
+                            <span class="mb-2 block text-center font-mono text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">
+                                <i class="ti ti-clock-play me-1"></i> Voting Dimulai Dalam
+                            </span>
+                            <div class="grid grid-cols-4 gap-2">
+                                <div class="rounded-lg border border-outline-variant/40 bg-white px-2.5 py-1.5 text-center">
+                                    <span class="block font-mono text-base font-extrabold leading-tight text-deep-slate" x-text="days">00</span>
+                                    <span class="text-[9px] font-semibold uppercase text-on-surface-variant">Hari</span>
+                                </div>
+                                <div class="rounded-lg border border-outline-variant/40 bg-white px-2.5 py-1.5 text-center">
+                                    <span class="block font-mono text-base font-extrabold leading-tight text-deep-slate" x-text="hours">00</span>
+                                    <span class="text-[9px] font-semibold uppercase text-on-surface-variant">Jam</span>
+                                </div>
+                                <div class="rounded-lg border border-outline-variant/40 bg-white px-2.5 py-1.5 text-center">
+                                    <span class="block font-mono text-base font-extrabold leading-tight text-deep-slate" x-text="minutes">00</span>
+                                    <span class="text-[9px] font-semibold uppercase text-on-surface-variant">Mnt</span>
+                                </div>
+                                <div class="rounded-lg border border-outline-variant/40 bg-white px-2.5 py-1.5 text-center">
+                                    <span class="block font-mono text-base font-extrabold leading-tight text-deep-slate" x-text="seconds">00</span>
+                                    <span class="text-[9px] font-semibold uppercase text-on-surface-variant">Det</span>
+                                </div>
+                            </div>
                         </div>
-                        <div class="flex flex-col bg-white/15 backdrop-blur-md border border-white/20 rounded-xl p-2 sm:p-2.5 items-center justify-center">
-                            <span class="font-display text-lg sm:text-2xl font-extrabold text-white leading-tight" x-text="hours">00</span>
-                            <span class="text-[9px] sm:text-[10px] text-white/80 uppercase font-semibold tracking-wider mt-0.5">Jam</span>
+                    @elseif($eventner->vote_active && $eventner->vote_end && \Carbon\Carbon::parse($eventner->vote_end)->isFuture())
+                        <div class="rounded-2xl border border-outline-variant/60 bg-surface-container-low px-4 py-3"
+                             x-data="{
+                                target: new Date('{{ \Carbon\Carbon::parse($eventner->vote_end)->toIso8601String() }}').getTime(),
+                                days: '00', hours: '00', minutes: '00', seconds: '00',
+                                refreshed: false,
+                                init() {
+                                    this.update();
+                                    setInterval(() => this.update(), 1000);
+                                },
+                                update() {
+                                    const diff = this.target - Date.now();
+                                    if (diff <= 0) {
+                                        this.days = '00'; this.hours = '00'; this.minutes = '00'; this.seconds = '00';
+                                        if (!this.refreshed) {
+                                            this.refreshed = true;
+                                            $wire.$refresh();
+                                        }
+                                        return;
+                                    }
+                                    this.days = String(Math.floor(diff / 86400000)).padStart(2, '0');
+                                    this.hours = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+                                    this.minutes = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+                                    this.seconds = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+                                }
+                             }">
+                            <span class="mb-2 block text-center font-mono text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">
+                                <i class="ti ti-clock-hour-4 me-1"></i> Voting Berakhir Dalam
+                            </span>
+                            <div class="grid grid-cols-4 gap-2">
+                                <div class="rounded-lg border border-outline-variant/40 bg-white px-2.5 py-1.5 text-center">
+                                    <span class="block font-mono text-base font-extrabold leading-tight text-red-600" x-text="days">00</span>
+                                    <span class="text-[9px] font-semibold uppercase text-on-surface-variant">Hari</span>
+                                </div>
+                                <div class="rounded-lg border border-outline-variant/40 bg-white px-2.5 py-1.5 text-center">
+                                    <span class="block font-mono text-base font-extrabold leading-tight text-red-600" x-text="hours">00</span>
+                                    <span class="text-[9px] font-semibold uppercase text-on-surface-variant">Jam</span>
+                                </div>
+                                <div class="rounded-lg border border-outline-variant/40 bg-white px-2.5 py-1.5 text-center">
+                                    <span class="block font-mono text-base font-extrabold leading-tight text-red-600" x-text="minutes">00</span>
+                                    <span class="text-[9px] font-semibold uppercase text-on-surface-variant">Mnt</span>
+                                </div>
+                                <div class="rounded-lg border border-outline-variant/40 bg-white px-2.5 py-1.5 text-center">
+                                    <span class="block font-mono text-base font-extrabold leading-tight text-red-600" x-text="seconds">00</span>
+                                    <span class="text-[9px] font-semibold uppercase text-on-surface-variant">Det</span>
+                                </div>
+                            </div>
                         </div>
-                        <div class="flex flex-col bg-white/15 backdrop-blur-md border border-white/20 rounded-xl p-2 sm:p-2.5 items-center justify-center">
-                            <span class="font-display text-lg sm:text-2xl font-extrabold text-white leading-tight" x-text="minutes">00</span>
-                            <span class="text-[9px] sm:text-[10px] text-white/80 uppercase font-semibold tracking-wider mt-0.5">Menit</span>
-                        </div>
-                        <div class="flex flex-col bg-white/15 backdrop-blur-md border border-white/20 rounded-xl p-2 sm:p-2.5 items-center justify-center">
-                            <span class="font-display text-lg sm:text-2xl font-extrabold text-white leading-tight" x-text="seconds">00</span>
-                            <span class="text-[9px] sm:text-[10px] text-white/80 uppercase font-semibold tracking-wider mt-0.5">Detik</span>
-                        </div>
-                    </div>
-                    <p class="mt-2 text-[11px] text-white/70">
-                        Hingga {{ \Carbon\Carbon::parse($eventner->vote_end)->translatedFormat('l, d F Y · H:i') }} WIB
-                    </p>
+                    @endif
+
+                    <a href="{{ event_url($eventner, 'detail') }}" class="btn-ghost text-xs py-2.5 px-4 leading-normal inline-flex items-center gap-1.5 text-decoration-none shrink-0">
+                        <i class="ti ti-arrow-left"></i> Kembali Ke Detail Event
+                    </a>
                 </div>
-            @endif
-            <div class="mt-4">
-                <a href="{{ event_url($eventner, 'detail') }}" class="btn-ghost !border-white/20 !text-white hover:!bg-white/10 text-xs py-2 px-4 leading-normal inline-flex items-center gap-1.5 text-decoration-none">
-                    <i class="ti ti-arrow-left"></i> Kembali Ke Detail Event
-                </a>
             </div>
         </div>
-    </div>
+    </section>
 
     {{-- ========== MAIN CONTENT ========== --}}
     <div class="container-landing py-8">

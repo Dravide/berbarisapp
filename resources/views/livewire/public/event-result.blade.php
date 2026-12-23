@@ -1,31 +1,34 @@
 <div class="min-h-screen bg-surface">
 
-    <div class="relative overflow-hidden arena-subhero text-white py-10 md:py-16">
-        <div class="container-landing relative z-10 flex flex-col items-center text-center arena-enter">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md border border-white/10 mb-3">
-                <i class="ti ti-trophy text-amber-400"></i>
-                Hasil Perlombaan
-            </span>
-            <h1 class="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl md:text-4xl max-w-4xl leading-tight">
-                Pengumuman Juara
-            </h1>
-            <p class="mt-2.5 text-xs font-medium text-white md:text-sm max-w-xl">
-                Hasil penilaian dan peringkat juara resmi dari event <strong class="font-semibold text-white">{{ $eventner->nama_event }}</strong>.
-            </p>
-            <div class="mt-4">
-                <a href="{{ event_url($eventner, 'detail') }}" class="btn-ghost !border-white/20 !text-white hover:!bg-white/10 text-xs py-2 px-4 leading-normal inline-flex items-center gap-1.5 text-decoration-none">
+    <section class="border-b-4 border-secondary bg-white py-7 md:py-9">
+        <div class="container-landing">
+            <nav class="mb-2.5 flex items-center gap-1.5 text-xs font-medium text-on-surface-variant" aria-label="Breadcrumb">
+                <a href="{{ event_url($eventner, 'detail') }}" class="text-primary hover:underline text-decoration-none">Beranda Event</a>
+                <i class="ti ti-chevron-right text-outline" aria-hidden="true"></i>
+                <span>Hasil Perlombaan</span>
+            </nav>
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h1 class="font-display text-2xl font-extrabold tracking-tight text-deep-slate sm:text-3xl md:text-4xl leading-tight">
+                        Pengumuman Juara
+                    </h1>
+                    <p class="mt-2 text-xs font-medium text-on-surface-variant sm:text-sm max-w-2xl">
+                        Hasil penilaian dan peringkat juara resmi dari event <strong class="font-semibold text-deep-slate">{{ $eventner->nama_event }}</strong>.
+                    </p>
+                </div>
+                <a href="{{ event_url($eventner, 'detail') }}" class="btn-ghost text-xs py-2 px-4 leading-normal inline-flex items-center gap-1.5 text-decoration-none">
                     <i class="ti ti-arrow-left"></i> Kembali Ke Detail Event
                 </a>
             </div>
         </div>
-    </div>
+    </section>
 
     {{-- ========== QUICK STATS ========== --}}
     @php
         $totalChampionPublic = \App\Models\ChampionCategory::where('eventner_id', $eventner->id)->where('is_public', true)->count();
         $totalChampionAll = \App\Models\ChampionCategory::where('eventner_id', $eventner->id)->count();
     @endphp
-    <div class="container-landing -mt-8 relative z-20">
+    <div class="container-landing pt-6">
         <div class="surface-card p-6">
             <div class="grid gap-6 grid-cols-2 md:grid-cols-3">
                 <div class="text-center">
