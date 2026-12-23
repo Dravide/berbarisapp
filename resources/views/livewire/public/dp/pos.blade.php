@@ -1,3 +1,9 @@
+@php
+    $dp1Role = $eventner->dpPosRole('dp1');
+    $fotoPosNum = $eventner->dpPosNumberForRole('foto');
+    $absenPosNum = $eventner->dpPosNumberForRole('absen');
+@endphp
+
 <div class="min-h-screen bg-surface pb-12">
     {{-- Header Pos DP --}}
     <div class="bg-slate-900 text-white py-5 border-b border-white/10">
@@ -7,13 +13,13 @@
                     <img src="{{ asset('storage/' . $eventner->logo_event) }}" alt="{{ $eventner->nama_event }}" class="h-11 w-11 rounded-xl object-cover border border-white/15 shrink-0">
                 @else
                     <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-secondary shrink-0">
-                        <i class="ti {{ $pos === 'dp1' ? 'ti-camera' : 'ti-user-check' }} text-xl"></i>
+                        <i class="ti {{ $activeRole === 'foto' ? 'ti-camera' : 'ti-user-check' }} text-xl"></i>
                     </span>
                 @endif
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <span class="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider {{ $pos === 'dp1' ? 'bg-purple-500/30 text-purple-200 border border-purple-400/40' : 'bg-blue-500/30 text-blue-200 border border-blue-400/40' }}">
-                            {{ $pos === 'dp1' ? 'Pos DP 1 • Foto Pasukan' : 'Pos DP 2 • Absen Siswa' }}
+                        <span class="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider {{ $activeRole === 'foto' ? 'bg-purple-500/30 text-purple-200 border border-purple-400/40' : 'bg-blue-500/30 text-blue-200 border border-blue-400/40' }}">
+                            Pos {{ $posNumber }} &bull; {{ $posRoleLabel }}
                         </span>
                     </div>
                     <h1 class="font-display text-base sm:text-lg font-extrabold text-white m-0 truncate mt-0.5">
@@ -56,27 +62,27 @@
             {{-- LEFT: Antrean Urutan Tampil --}}
             <div class="lg:col-span-5 surface-card overflow-hidden">
                 <div class="p-4 border-b border-outline-variant/40 bg-surface-container-low space-y-2.5">
-                    <select wire:model.live="selectedCategoryId" class="field-input w-full text-xs font-semibold">
+                    <select wire:model.live="selectedCategoryId" class="field-input w-full text-xs font-semibold" aria-label="Pilih kategori lomba">
                         <option value="">Semua Kategori</option>
                         @foreach($categories as $cat)
-                            <option value="{{ $cat->id }}">{{ $cat->parent ? $cat->parent->name . ' — ' : '' }}{{ $cat->name }}</option>
+                            <option value="{{ $cat->id }}">{{ $cat->parent ? $cat->parent->name . ' - ' : '' }}{{ $cat->name }}</option>
                         @endforeach
                     </select>
-                    <input type="text" wire:model.live.debounce.250ms="search" placeholder="Cari sekolah atau no. urut..." class="field-input w-full text-xs">
+                    <input type="text" wire:model.live.debounce.250ms="search" placeholder="Cari sekolah atau no. urut..." class="field-input w-full text-xs" aria-label="Cari sekolah atau nomor urut">
                 </div>
 
                 <div class="divide-y divide-outline-variant/30 max-h-[65vh] overflow-y-auto">
                     @forelse($queue as $item)
                         @php
                             $isSelected = (int) $activeRegistrationId === (int) $item->id;
-                            $dp1Done = (bool) $item->dp1_at;
-                            $dp2Done = (bool) $item->dp2_at;
+                            $dp1Done = $dp1Role === 'absen' ? (bool) $item->dp2_at : (bool) $item->dp1_at;
+                            $dp2Done = $dp1Role === 'absen' ? (bool) $item->dp1_at : (bool) $item->dp2_at;
                         @endphp
                         <button type="button"
                                 wire:click="selectRegistration({{ $item->id }})"
                                 class="w-full text-left px-4 py-3 flex items-center gap-3 transition cursor-pointer {{ $isSelected ? 'bg-primary/10' : 'hover:bg-surface-container-low' }}">
                             <span class="flex h-9 w-9 items-center justify-center rounded-lg font-mono text-xs font-extrabold shrink-0 {{ $isSelected ? 'bg-primary text-white' : 'bg-surface-container text-deep-slate' }}">
-                                {{ $item->urutan_tampil ? str_pad($item->urutan_tampil, 2, '0', STR_PAD_LEFT) : '—' }}
+                                {{ $item->urutan_tampil ? str_pad($item->urutan_tampil, 2, '0', STR_PAD_LEFT) : '-' }}
                             </span>
                             <div class="flex-1 min-w-0">
                                 <div class="text-xs sm:text-sm font-bold text-deep-slate truncate">{{ $item->display_name }}</div>
@@ -100,18 +106,18 @@
                 </div>
             </div>
 
-            {{-- RIGHT: Workspace DP 1 atau DP 2 --}}
+            {{-- RIGHT: Workspace Foto Pasukan atau Absen Siswa --}}
             <div class="lg:col-span-7">
                 @if(!$activeReg)
                     <div class="surface-card p-10 text-center">
-                        <i class="ti {{ $pos === 'dp1' ? 'ti-camera' : 'ti-user-check' }} text-5xl text-on-surface-variant/30 block mb-3"></i>
+                        <i class="ti {{ $activeRole === 'foto' ? 'ti-camera' : 'ti-user-check' }} text-5xl text-on-surface-variant/30 block mb-3"></i>
                         <h2 class="font-display text-base font-bold text-deep-slate mb-1">Pilih Pasukan atau Scan QR</h2>
                         <p class="text-xs text-on-surface-variant m-0">
-                            {{ $pos === 'dp1' ? 'Pilih sekolah dari antrean untuk mengambil foto dokumentasi di DP 1.' : 'Pilih sekolah dari antrean untuk mencocokkan wajah & absensi siswa di DP 2.' }}
+                            {{ $activeRole === 'foto' ? "Pilih sekolah dari antrean untuk mengambil foto dokumentasi di {$posNumber}." : "Pilih sekolah dari antrean untuk mencocokkan wajah dan absensi siswa di {$posNumber}." }}
                         </p>
                     </div>
-                @elseif($pos === 'dp1')
-                    {{-- ==================== WORKSPACE DP 1: FOTO PASUKAN ==================== --}}
+                @elseif($activeRole === 'foto')
+                    {{-- ==================== WORKSPACE: FOTO PASUKAN ==================== --}}
                     <div class="surface-card p-5 space-y-4"
                          x-data="{
                              stream: null,
@@ -177,9 +183,14 @@
                          }">
                         <div class="flex items-start justify-between gap-3 pb-3 border-b border-outline-variant/40">
                             <div>
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-primary">
-                                    {{ $activeReg->urutan_tampil ? 'Urutan #' . str_pad($activeReg->urutan_tampil, 2, '0', STR_PAD_LEFT) . ' · ' : '' }}{{ $activeReg->competitionCategory?->full_name }}
-                                </span>
+                                <div class="flex flex-wrap items-center gap-2 mb-1">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-primary">
+                                        {{ $activeReg->urutan_tampil ? 'Urutan #' . str_pad($activeReg->urutan_tampil, 2, '0', STR_PAD_LEFT) . ' · ' : '' }}{{ $activeReg->competitionCategory?->full_name }}
+                                    </span>
+                                    @if($pos === 'dp2' && $activeReg->dp2_at)
+                                        <span class="rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-bold">✓ Lolos DP 1 (Absen)</span>
+                                    @endif
+                                </div>
                                 <h2 class="font-display text-lg font-extrabold text-deep-slate m-0">{{ $activeReg->display_name }}</h2>
                             </div>
                             @if($activeReg->dp1_at)
@@ -206,14 +217,14 @@
                         <div x-show="!cameraOpen">
                             <template x-if="preview">
                                 <div class="mb-3">
-                                    <img :src="preview" alt="Preview DP 1" class="w-full max-h-80 object-cover rounded-xl border border-primary/40">
+                                    <img :src="preview" alt="Preview {{ $posNumber }}" class="w-full max-h-80 object-cover rounded-xl border border-primary/40">
                                 </div>
                             </template>
                             @if($activeReg->dp1_photo_path)
                                 <div x-show="!preview" class="mb-3">
                                     <img src="{{ asset('storage/' . $activeReg->dp1_photo_path) }}"
-                                         wire:click="openZoom('{{ asset('storage/' . $activeReg->dp1_photo_path) }}', 'Foto DP 1 — {{ addslashes($activeReg->display_name) }}')"
-                                         alt="Foto DP 1"
+                                         wire:click="openZoom('{{ asset('storage/' . $activeReg->dp1_photo_path) }}', 'Foto {{ $posNumber }} - {{ addslashes($activeReg->display_name) }}')"
+                                         alt="Foto {{ $posNumber }}"
                                          class="w-full max-h-80 object-cover rounded-xl border border-outline-variant/60 cursor-pointer">
                                 </div>
                             @endif
@@ -230,17 +241,20 @@
                         </div>
 
                         <div>
-                            <label class="text-xs font-bold text-deep-slate block mb-1">Catatan Awal DP 1 (Opsional)</label>
-                            <input type="text" wire:model="dp1Notes" placeholder="Contoh: Pasukan lengkap, atribut rapi" class="field-input w-full text-xs">
+                            <label for="dpFotoNotes" class="text-xs font-bold text-deep-slate block mb-1">Catatan Petugas {{ $posNumber }} (Opsional)</label>
+                            <input type="text" id="dpFotoNotes" wire:model="dp1Notes" placeholder="Contoh: Pasukan lengkap, atribut rapi" class="field-input w-full text-xs">
                         </div>
 
                         <button type="button" wire:click="saveDp1" wire:loading.attr="disabled" class="btn-primary w-full py-3 text-sm font-bold cursor-pointer">
-                            <span wire:loading.remove wire:target="saveDp1"><i class="ti ti-check mr-1"></i> Simpan Foto DP 1 &amp; Kirim ke DP 2</span>
+                            <span wire:loading.remove wire:target="saveDp1">
+                                <i class="ti ti-check mr-1"></i>
+                                {{ $pos === 'dp1' ? 'Simpan Foto DP 1 & Kirim ke DP 2' : 'Simpan Foto DP 2 & Siap Masuk Lapangan' }}
+                            </span>
                             <span wire:loading wire:target="saveDp1">Menyimpan...</span>
                         </button>
                     </div>
                 @else
-                    {{-- ==================== WORKSPACE DP 2: ABSEN FOTO SISWA ==================== --}}
+                    {{-- ==================== WORKSPACE: ABSEN FOTO SISWA ==================== --}}
                     @php
                         $hadirCount = collect($memberStatuses)->filter(fn ($s) => $s === 'hadir')->count() + ($dp2DantonStatus === 'hadir' ? 1 : 0);
                         $cadanganCount = collect($memberStatuses)->filter(fn ($s) => $s === 'cadangan')->count();
@@ -253,8 +267,8 @@
                                     <span class="text-[11px] font-bold uppercase tracking-wider text-primary">
                                         {{ $activeReg->urutan_tampil ? 'Urutan #' . str_pad($activeReg->urutan_tampil, 2, '0', STR_PAD_LEFT) . ' · ' : '' }}{{ $activeReg->competitionCategory?->full_name }}
                                     </span>
-                                    @if($activeReg->dp1_at)
-                                        <span class="rounded-full bg-purple-100 text-purple-800 px-2 py-0.5 text-[10px] font-bold">✓ Lolos DP 1</span>
+                                    @if($pos === 'dp2' && $activeReg->dp1_at)
+                                        <span class="rounded-full bg-purple-100 text-purple-800 px-2 py-0.5 text-[10px] font-bold">✓ Lolos DP 1 (Foto)</span>
                                     @endif
                                 </div>
                                 <h2 class="font-display text-lg font-extrabold text-deep-slate m-0">{{ $activeReg->display_name }}</h2>
@@ -266,14 +280,14 @@
                                 </button>
                                 <button type="button"
                                         wire:click="resetDp2"
-                                        wire:confirm="Reset seluruh kehadiran DP 2 untuk pasukan {{ addslashes($activeReg->display_name) }}?"
+                                        wire:confirm="Reset seluruh kehadiran {{ $posNumber }} untuk pasukan {{ addslashes($activeReg->display_name) }}?"
                                         class="rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-700 py-2 px-3.5 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 transition-colors">
                                     <i class="ti ti-rotate-clockwise"></i> Reset Kehadiran
                                 </button>
                             </div>
                         </div>
 
-                        {{-- Ringkasan Kehadiran + Thumbnail DP 1 --}}
+                        {{-- Ringkasan Kehadiran + Thumbnail Foto Pasukan (jika sudah difoto) --}}
                         <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-container-low border border-outline-variant/50 p-3">
                             <div>
                                 <div class="text-[11px] font-semibold text-on-surface-variant">Kehadiran Terverifikasi</div>
@@ -286,10 +300,10 @@
                             </div>
                             @if($activeReg->dp1_photo_path)
                                 <button type="button"
-                                        wire:click="openZoom('{{ asset('storage/' . $activeReg->dp1_photo_path) }}', 'Foto DP 1 — {{ addslashes($activeReg->display_name) }}')"
+                                        wire:click="openZoom('{{ asset('storage/' . $activeReg->dp1_photo_path) }}', 'Foto {{ $fotoPosNum }} - {{ addslashes($activeReg->display_name) }}')"
                                         class="inline-flex items-center gap-2 rounded-lg bg-white border border-outline-variant/60 px-2.5 py-1.5 text-xs font-bold text-deep-slate cursor-pointer">
                                     <img src="{{ asset('storage/' . $activeReg->dp1_photo_path) }}" class="h-8 w-8 rounded object-cover" alt="">
-                                    <span>Lihat Foto DP 1</span>
+                                    <span>Lihat Foto {{ $fotoPosNum }}</span>
                                 </button>
                             @endif
                         </div>
@@ -300,7 +314,7 @@
                             <div class="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3">
                                 @if($activeReg->danton_foto)
                                     <img src="{{ asset('storage/' . $activeReg->danton_foto) }}"
-                                         wire:click="openZoom('{{ asset('storage/' . $activeReg->danton_foto) }}', 'Danton — {{ addslashes($activeReg->danton_nama ?? $activeReg->display_name) }}')"
+                                         wire:click="openZoom('{{ asset('storage/' . $activeReg->danton_foto) }}', 'Danton - {{ addslashes($activeReg->danton_nama ?? $activeReg->display_name) }}')"
                                          class="h-12 w-12 rounded-xl object-cover border border-primary/40 shrink-0 cursor-pointer" alt="Danton">
                                 @else
                                     <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-white border border-outline-variant/60 text-on-surface-variant shrink-0">
@@ -349,12 +363,15 @@
                         </div>
 
                         <div>
-                            <label class="text-xs font-bold text-deep-slate block mb-1">Catatan Petugas DP 2 (Opsional)</label>
-                            <textarea wire:model="dp2Notes" rows="2" placeholder="Contoh: Anggota no. 2 diganti cadangan, atribut lengkap..." class="field-input w-full text-xs resize-none"></textarea>
+                            <label for="dpAbsenNotes" class="text-xs font-bold text-deep-slate block mb-1">Catatan Petugas {{ $posNumber }} (Opsional)</label>
+                            <textarea id="dpAbsenNotes" wire:model="dp2Notes" rows="2" placeholder="Contoh: Anggota no. 2 diganti cadangan, atribut lengkap..." class="field-input w-full text-xs resize-none"></textarea>
                         </div>
 
                         <button type="button" wire:click="saveDp2" wire:loading.attr="disabled" class="btn-primary w-full py-3 text-sm font-bold cursor-pointer">
-                            <span wire:loading.remove wire:target="saveDp2"><i class="ti ti-circle-check mr-1"></i> Selesai Absen DP 2 &amp; Siap Masuk Lapangan</span>
+                            <span wire:loading.remove wire:target="saveDp2">
+                                <i class="ti ti-circle-check mr-1"></i>
+                                {{ $pos === 'dp1' ? 'Simpan Absen DP 1 & Kirim ke DP 2' : 'Selesai Absen DP 2 & Siap Masuk Lapangan' }}
+                            </span>
                             <span wire:loading wire:target="saveDp2">Menyimpan...</span>
                         </button>
                     </div>
@@ -369,7 +386,7 @@
             <div class="max-w-lg w-full rounded-2xl bg-white overflow-hidden shadow-2xl" wire:click.stop>
                 <div class="flex items-center justify-between px-4 py-3 border-b border-outline-variant/40">
                     <strong class="text-sm text-deep-slate truncate">{{ $zoomPhotoTitle }}</strong>
-                    <button type="button" wire:click="closeZoom" class="p-1 text-on-surface-variant cursor-pointer"><i class="ti ti-x text-lg"></i></button>
+                    <button type="button" wire:click="closeZoom" class="p-1 text-on-surface-variant cursor-pointer" aria-label="Tutup pratinjau"><i class="ti ti-x text-lg"></i></button>
                 </div>
                 <div class="p-3 bg-black/5 flex justify-center">
                     <img src="{{ $zoomPhotoUrl }}" alt="{{ $zoomPhotoTitle }}" class="max-h-[70vh] rounded-xl object-contain">

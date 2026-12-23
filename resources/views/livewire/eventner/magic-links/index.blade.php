@@ -50,26 +50,32 @@
                         </div>
                     </div>
 
-                    {{-- Pos DP 1 (Foto Pasukan) --}}
+                    {{-- Pos DP 1 --}}
+                    @php
+                        $dp1Label = $eventner->dpPosLabel('dp1');
+                        $dp1Icon = $eventner->dpPosIcon('dp1');
+                        $dp2Label = $eventner->dpPosLabel('dp2');
+                        $dp2Icon = $eventner->dpPosIcon('dp2');
+                    @endphp
                     <div class="p-3 rounded-3 border bg-body-tertiary">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="fw-semibold text-body"><i class="ti ti-camera text-warning me-1"></i> Pos DP 1 (Foto Pasukan)</span>
+                            <span class="fw-semibold text-body"><i class="ti {{ $dp1Icon }} text-primary me-1"></i> Pos DP 1 ({{ $dp1Label }})</span>
                         </div>
                         <code class="d-block text-truncate small mb-2">{{ $dp1Url }}</code>
                         <div class="d-flex gap-2">
                             <button type="button" class="btn btn-sm btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ $dp1Url }}'); this.innerHTML='<i class=\'ti ti-check me-1\'></i>Tersalin!'">
                                 <i class="ti ti-copy me-1"></i> Salin
                             </button>
-                            <a href="{{ $dp1Url }}" target="_blank" class="btn btn-sm btn-warning">
+                            <a href="{{ $dp1Url }}" target="_blank" class="btn btn-sm btn-primary">
                                 <i class="ti ti-external-link me-1"></i> Buka
                             </a>
                         </div>
                     </div>
 
-                    {{-- Pos DP 2 (Absen Siswa) --}}
+                    {{-- Pos DP 2 --}}
                     <div class="p-3 rounded-3 border bg-body-tertiary">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="fw-semibold text-body"><i class="ti ti-user-check text-success me-1"></i> Pos DP 2 (Absen Siswa)</span>
+                            <span class="fw-semibold text-body"><i class="ti {{ $dp2Icon }} text-success me-1"></i> Pos DP 2 ({{ $dp2Label }})</span>
                         </div>
                         <code class="d-block text-truncate small mb-2">{{ $dp2Url }}</code>
                         <div class="d-flex gap-2">

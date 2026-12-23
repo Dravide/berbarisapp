@@ -95,11 +95,12 @@ class Pos extends Component
 
     public function saveDp1(): void
     {
-        if ($this->pos !== 'dp1' || ! $this->activeRegistrationId) {
+        if ($this->eventner->dpPosRole($this->pos) !== 'foto' || ! $this->activeRegistrationId) {
             return;
         }
 
         $reg = Registration::where('eventner_id', $this->eventner->id)->findOrFail($this->activeRegistrationId);
+        $posLabel = $this->pos === 'dp1' ? 'DP 1' : 'DP 2';
 
         $photoPath = $reg->dp1_photo_path;
         if (is_string($this->dp1PhotoData) && preg_match('/^data:image\/(jpeg|jpg|png|webp);base64,(.+)$/i', $this->dp1PhotoData, $m)) {
@@ -116,7 +117,7 @@ class Pos extends Component
         }
 
         if (! $photoPath) {
-            session()->flash('error', 'Silakan ambil atau unggah foto pasukan di DP 1 terlebih dahulu.');
+            session()->flash('error', "Silakan ambil atau unggah foto pasukan di {$posLabel} terlebih dahulu.");
             return;
         }
 
@@ -127,7 +128,8 @@ class Pos extends Component
         ]);
 
         $this->dp1PhotoData = null;
-        session()->flash('success', "Foto DP 1 {$reg->display_name} tersimpan & siap masuk ke DP 2.");
+        $nextMsg = $this->pos === 'dp1' ? 'tersimpan & siap masuk ke DP 2.' : 'tersimpan & siap masuk lapangan!';
+        session()->flash('success', "Foto {$posLabel} {$reg->display_name} {$nextMsg}");
     }
 
     public function setDantonStatus(string $status): void
@@ -156,7 +158,7 @@ class Pos extends Component
 
     public function saveDp2(): void
     {
-        if ($this->pos !== 'dp2' || ! $this->activeRegistrationId) {
+        if ($this->eventner->dpPosRole($this->pos) !== 'absen' || ! $this->activeRegistrationId) {
             return;
         }
 
@@ -177,12 +179,14 @@ class Pos extends Component
             'dp2_notes' => trim(strip_tags($this->dp2Notes)) ?: null,
         ]);
 
-        session()->flash('success', "Absensi DP 2 {$reg->display_name} tersimpan — Siap masuk lapangan!");
+        $posLabel = $this->pos === 'dp1' ? 'DP 1' : 'DP 2';
+        $nextMsg = $this->pos === 'dp1' ? 'tersimpan & siap masuk ke DP 2.' : 'tersimpan & siap masuk lapangan!';
+        session()->flash('success', "Absensi {$posLabel} {$reg->display_name} {$nextMsg}");
     }
 
     public function resetDp2(): void
     {
-        if ($this->pos !== 'dp2' || ! $this->activeRegistrationId) {
+        if ($this->eventner->dpPosRole($this->pos) !== 'absen' || ! $this->activeRegistrationId) {
             return;
         }
 
@@ -204,7 +208,8 @@ class Pos extends Component
         $this->dp2DantonStatus = 'hadir';
         $this->dp2Notes = '';
 
-        session()->flash('success', "Kehadiran DP 2 {$reg->display_name} berhasil direset.");
+        $posLabel = $this->pos === 'dp1' ? 'DP 1' : 'DP 2';
+        session()->flash('success', "Kehadiran {$posLabel} {$reg->display_name} berhasil direset.");
     }
 
     public function openZoom(string $url, string $title): void
@@ -247,12 +252,18 @@ class Pos extends Component
                 ->find($this->activeRegistrationId)
             : null;
 
-        $posTitle = $this->pos === 'dp1' ? 'Pos DP 1 — Foto Pasukan' : 'Pos DP 2 — Absensi Siswa';
+        $activeRole = $this->eventner->dpPosRole($this->pos);
+        $posNumber = $this->pos === 'dp1' ? 'DP 1' : 'DP 2';
+        $posRoleLabel = $this->eventner->dpPosLabel($this->pos);
+        $posTitle = "Pos {$posNumber} - {$posRoleLabel}";
 
         return view('livewire.public.dp.pos', [
             'categories' => $categories,
             'queue' => $queue,
             'activeReg' => $activeReg,
+            'activeRole' => $activeRole,
+            'posNumber' => $posNumber,
+            'posRoleLabel' => $posRoleLabel,
         ])->title($posTitle . ' - ' . $this->eventner->nama_event);
     }
 }

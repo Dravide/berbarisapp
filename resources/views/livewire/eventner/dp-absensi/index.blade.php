@@ -1,3 +1,13 @@
+@php
+    $dp1Label = $eventner->dpPosLabel('dp1');
+    $dp1Icon = $eventner->dpPosIcon('dp1');
+    $dp1Desc = $eventner->dpPosDescription('dp1');
+
+    $dp2Label = $eventner->dpPosLabel('dp2');
+    $dp2Icon = $eventner->dpPosIcon('dp2');
+    $dp2Desc = $eventner->dpPosDescription('dp2');
+@endphp
+
 <div>
     {{-- Page Header --}}
     <div class="card bg-info-subtle shadow-none position-relative overflow-hidden mb-4">
@@ -13,11 +23,41 @@
                             <li class="breadcrumb-item active" aria-current="page">Absensi Pos DP</li>
                         </ol>
                     </nav>
-                    <p class="mb-0 text-muted fs-2">Pantau dokumentasi pasukan di DP 1 dan absensi wajah siswa di DP 2 secara real-time.</p>
+                    <p class="mb-0 text-muted fs-2">
+                        Pantau {{ strtolower($dp1Label) }} di DP 1 dan {{ strtolower($dp2Label) }} di DP 2 secara real-time.
+                    </p>
                 </div>
                 <div class="col-3 text-end">
                     <button type="button" wire:click="resetDpToken" wire:confirm="Reset Magic Link DP 1 & DP 2?" class="btn btn-outline-danger btn-sm">
                         <i class="ti ti-refresh me-1"></i> Reset Token DP
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Pengaturan Urutan Peran Pos DP (Per Event) --}}
+    <div class="card w-100 mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div>
+                    <h5 class="card-title fw-semibold mb-1">Urutan Pos DP Event Ini</h5>
+                    <p class="text-muted small mb-0">
+                        Sesuaikan peran DP 1 dan DP 2 mengikuti alur lapangan event Anda. Data foto dan absensi yang sudah masuk tetap aman saat ditukar.
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2" role="group" aria-label="Pilih urutan peran pos DP">
+                    <button type="button"
+                        wire:click="setDp1Role('absen')"
+                        wire:loading.attr="disabled"
+                        class="btn btn-sm {{ $dp1Role === 'absen' ? 'btn-primary' : 'btn-outline-secondary' }}">
+                        <i class="ti ti-user-check me-1"></i> DP 1: Absen Siswa &rarr; DP 2: Foto Pasukan
+                    </button>
+                    <button type="button"
+                        wire:click="setDp1Role('foto')"
+                        wire:loading.attr="disabled"
+                        class="btn btn-sm {{ $dp1Role === 'foto' ? 'btn-primary' : 'btn-outline-secondary' }}">
+                        <i class="ti ti-camera me-1"></i> DP 1: Foto Pasukan &rarr; DP 2: Absen Siswa
                     </button>
                 </div>
             </div>
@@ -30,15 +70,15 @@
             <div class="card w-100 h-100 mb-0">
                 <div class="card-body p-4">
                     <h5 class="card-title fw-semibold text-primary mb-1">
-                        <i class="ti ti-camera me-1"></i> Magic Link Petugas DP 1 (Foto Pasukan)
+                        <i class="ti {{ $dp1Icon }} me-1"></i> Magic Link Petugas DP 1 ({{ $dp1Label }})
                     </h5>
-                    <p class="text-muted small mb-2">Bagikan tautan ini kepada petugas pos dokumentasi pasukan.</p>
+                    <p class="text-muted small mb-2">{{ $dp1Desc }}</p>
                     <code class="d-block text-truncate small mb-3">{{ $dp1Url }}</code>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-sm btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ $dp1Url }}'); this.innerHTML='<i class=\'ti ti-check me-1\'></i>Tersalin!'">
                             <i class="ti ti-copy me-1"></i> Salin Link DP 1
                         </button>
-                        <a href="{{ $dp1Url }}" target="_blank" class="btn btn-sm btn-primary">
+                        <a href="{{ $dp1Url }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary">
                             <i class="ti ti-external-link me-1"></i> Buka
                         </a>
                     </div>
@@ -49,15 +89,15 @@
             <div class="card w-100 h-100 mb-0">
                 <div class="card-body p-4">
                     <h5 class="card-title fw-semibold text-success mb-1">
-                        <i class="ti ti-user-check me-1"></i> Magic Link Petugas DP 2 (Absen Siswa)
+                        <i class="ti {{ $dp2Icon }} me-1"></i> Magic Link Petugas DP 2 ({{ $dp2Label }})
                     </h5>
-                    <p class="text-muted small mb-2">Bagikan tautan ini kepada petugas absensi wajah siswa.</p>
+                    <p class="text-muted small mb-2">{{ $dp2Desc }}</p>
                     <code class="d-block text-truncate small mb-3">{{ $dp2Url }}</code>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-sm btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ $dp2Url }}'); this.innerHTML='<i class=\'ti ti-check me-1\'></i>Tersalin!'">
                             <i class="ti ti-copy me-1"></i> Salin Link DP 2
                         </button>
-                        <a href="{{ $dp2Url }}" target="_blank" class="btn btn-sm btn-success">
+                        <a href="{{ $dp2Url }}" target="_blank" rel="noopener" class="btn btn-sm btn-success">
                             <i class="ti ti-external-link me-1"></i> Buka
                         </a>
                     </div>
@@ -91,8 +131,8 @@
                         <tr>
                             <th class="border-bottom-0" width="70px"><h6 class="fw-semibold mb-0">Urut</h6></th>
                             <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Sekolah / Pasukan</h6></th>
-                            <th class="border-bottom-0"><h6 class="fw-semibold mb-0">DP 1 (Foto Pasukan)</h6></th>
-                            <th class="border-bottom-0"><h6 class="fw-semibold mb-0">DP 2 (Absen Siswa)</h6></th>
+                            <th class="border-bottom-0"><h6 class="fw-semibold mb-0">DP 1 ({{ $dp1Label }})</h6></th>
+                            <th class="border-bottom-0"><h6 class="fw-semibold mb-0">DP 2 ({{ $dp2Label }})</h6></th>
                             <th class="border-bottom-0"><h6 class="fw-semibold mb-0">Catatan</h6></th>
                         </tr>
                     </thead>
@@ -102,6 +142,9 @@
                                 $hadir = $reg->participants->where('dp2_status', 'hadir')->count() + ($reg->dp2_danton_status === 'hadir' ? 1 : 0);
                                 $cad = $reg->participants->where('dp2_status', 'cadangan')->count();
                                 $total = $reg->participants->count() + 1;
+
+                                $fotoPosLabel = $eventner->dpPosNumberForRole('foto');
+                                $absenPosLabel = $eventner->dpPosNumberForRole('absen');
                             @endphp
                             <tr wire:key="dp-row-{{ $reg->id }}">
                                 <td class="font-monospace fw-semibold">
@@ -111,30 +154,58 @@
                                     <div class="fw-semibold">{{ $reg->display_name }}</div>
                                     <div class="text-muted small">{{ $reg->competitionCategory?->full_name }}</div>
                                 </td>
+
+                                {{-- Kolom DP 1 --}}
                                 <td>
-                                    @if($reg->dp1_at && $reg->dp1_photo_path)
-                                        <button type="button"
-                                                wire:click="openPhoto('{{ asset('storage/' . $reg->dp1_photo_path) }}', 'DP 1 - {{ addslashes($reg->display_name) }}')"
-                                                class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-2 py-1 px-2">
-                                            <img src="{{ asset('storage/' . $reg->dp1_photo_path) }}" class="rounded" style="width: 28px; height: 28px; object-fit: cover;" alt="">
-                                            <span>Lihat Foto ({{ $reg->dp1_at->format('H:i') }})</span>
-                                        </button>
+                                    @if($dp1Role === 'absen')
+                                        @if($reg->dp2_at)
+                                            <span class="badge bg-success-subtle text-success fw-semibold">
+                                                <i class="ti ti-check me-1"></i>{{ $hadir }}/{{ $total }} Hadir @if($cad > 0)({{ $cad }} Cad)@endif &middot; {{ $reg->dp2_at->format('H:i') }}
+                                            </span>
+                                        @else
+                                            <span class="badge bg-secondary-subtle text-secondary">Belum DP 1</span>
+                                        @endif
                                     @else
-                                        <span class="badge bg-secondary-subtle text-secondary">Belum DP 1</span>
+                                        @if($reg->dp1_at && $reg->dp1_photo_path)
+                                            <button type="button"
+                                                    wire:click="openPhoto('{{ asset('storage/' . $reg->dp1_photo_path) }}', 'DP 1 - {{ addslashes($reg->display_name) }}')"
+                                                    class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-2 py-1 px-2">
+                                                <img src="{{ asset('storage/' . $reg->dp1_photo_path) }}" class="rounded" style="width: 28px; height: 28px; object-fit: cover;" alt="">
+                                                <span>Lihat Foto ({{ $reg->dp1_at->format('H:i') }})</span>
+                                            </button>
+                                        @else
+                                            <span class="badge bg-secondary-subtle text-secondary">Belum DP 1</span>
+                                        @endif
                                     @endif
                                 </td>
+
+                                {{-- Kolom DP 2 --}}
                                 <td>
-                                    @if($reg->dp2_at)
-                                        <span class="badge bg-success-subtle text-success fw-semibold">
-                                            <i class="ti ti-check me-1"></i>{{ $hadir }}/{{ $total }} Hadir @if($cad > 0)({{ $cad }} Cad)@endif &middot; {{ $reg->dp2_at->format('H:i') }}
-                                        </span>
+                                    @if($dp2Role === 'foto')
+                                        @if($reg->dp1_at && $reg->dp1_photo_path)
+                                            <button type="button"
+                                                    wire:click="openPhoto('{{ asset('storage/' . $reg->dp1_photo_path) }}', 'DP 2 - {{ addslashes($reg->display_name) }}')"
+                                                    class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-2 py-1 px-2">
+                                                <img src="{{ asset('storage/' . $reg->dp1_photo_path) }}" class="rounded" style="width: 28px; height: 28px; object-fit: cover;" alt="">
+                                                <span>Lihat Foto ({{ $reg->dp1_at->format('H:i') }})</span>
+                                            </button>
+                                        @else
+                                            <span class="badge bg-secondary-subtle text-secondary">Menunggu DP 2</span>
+                                        @endif
                                     @else
-                                        <span class="badge bg-secondary-subtle text-secondary">Menunggu DP 2</span>
+                                        @if($reg->dp2_at)
+                                            <span class="badge bg-success-subtle text-success fw-semibold">
+                                                <i class="ti ti-check me-1"></i>{{ $hadir }}/{{ $total }} Hadir @if($cad > 0)({{ $cad }} Cad)@endif &middot; {{ $reg->dp2_at->format('H:i') }}
+                                            </span>
+                                        @else
+                                            <span class="badge bg-secondary-subtle text-secondary">Menunggu DP 2</span>
+                                        @endif
                                     @endif
                                 </td>
+
                                 <td class="small text-muted">
-                                    @if($reg->dp1_notes)<div><strong>DP1:</strong> {{ $reg->dp1_notes }}</div>@endif
-                                    @if($reg->dp2_notes)<div><strong>DP2:</strong> {{ $reg->dp2_notes }}</div>@endif
+                                    @if($reg->dp2_notes)<div><strong>{{ $absenPosLabel }}:</strong> {{ $reg->dp2_notes }}</div>@endif
+                                    @if($reg->dp1_notes)<div><strong>{{ $fotoPosLabel }}:</strong> {{ $reg->dp1_notes }}</div>@endif
                                     @if(!$reg->dp1_notes && !$reg->dp2_notes)-@endif
                                 </td>
                             </tr>
@@ -143,7 +214,7 @@
                                 <td colspan="5" class="text-center py-5">
                                     <i class="ti ti-camera-off fs-10 text-muted d-block mb-3"></i>
                                     <h5 class="fw-semibold text-muted">Belum Ada Data Peserta</h5>
-                                    <p class="text-muted mb-0">Data dokumentasi DP 1 dan absensi DP 2 akan tampil di sini.</p>
+                                    <p class="text-muted mb-0">Data {{ strtolower($dp1Label) }} (DP 1) dan {{ strtolower($dp2Label) }} (DP 2) akan tampil di sini.</p>
                                 </td>
                             </tr>
                         @endforelse

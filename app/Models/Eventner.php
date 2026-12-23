@@ -74,6 +74,7 @@ class Eventner extends Model
         'checkin_pin',
         'daftar_ulang_token',
         'dp_token',
+        'dp1_role',
         'panitia_token',
         'panitia_pin',
         'active_signature_id',
@@ -664,6 +665,41 @@ class Eventner extends Model
         }
 
         return route('dp.pos', ['pos' => $pos, 'token' => $token]);
+    }
+
+    /**
+     * Peran pos DP untuk event ini ('absen' atau 'foto').
+     * Default: DP 1 = Absen Siswa, DP 2 = Foto Pasukan.
+     */
+    public function dpPosRole(string $pos = 'dp1'): string
+    {
+        $dp1Role = $this->dp1_role === 'foto' ? 'foto' : 'absen';
+
+        return $pos === 'dp1'
+            ? $dp1Role
+            : ($dp1Role === 'absen' ? 'foto' : 'absen');
+    }
+
+    public function dpPosLabel(string $pos = 'dp1'): string
+    {
+        return $this->dpPosRole($pos) === 'foto' ? 'Foto Pasukan' : 'Absen Siswa';
+    }
+
+    public function dpPosIcon(string $pos = 'dp1'): string
+    {
+        return $this->dpPosRole($pos) === 'foto' ? 'ti-camera' : 'ti-user-check';
+    }
+
+    public function dpPosDescription(string $pos = 'dp1'): string
+    {
+        return $this->dpPosRole($pos) === 'foto'
+            ? 'Bagikan tautan ini kepada petugas pos dokumentasi foto pasukan.'
+            : 'Bagikan tautan ini kepada petugas pos absensi wajah siswa.';
+    }
+
+    public function dpPosNumberForRole(string $role): string
+    {
+        return $this->dpPosRole('dp1') === $role ? 'DP 1' : 'DP 2';
     }
 
     public function approvedBy()

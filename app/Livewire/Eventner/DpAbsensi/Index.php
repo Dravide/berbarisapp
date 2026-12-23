@@ -13,6 +13,7 @@ use Livewire\Component;
 class Index extends Component
 {
     public $eventner;
+    public string $dp1Role = 'absen';
     public string $activeCategoryId = '';
     public string $search = '';
     public ?string $previewPhotoUrl = null;
@@ -26,6 +27,23 @@ class Index extends Component
         }
 
         $this->eventner->getOrCreateDpToken();
+        $this->dp1Role = $this->eventner->dpPosRole('dp1');
+    }
+
+    public function setDp1Role(string $role): void
+    {
+        if (! in_array($role, ['absen', 'foto'], true)) {
+            return;
+        }
+
+        $this->eventner->update(['dp1_role' => $role]);
+        $this->eventner->refresh();
+        $this->dp1Role = $this->eventner->dpPosRole('dp1');
+
+        $label = $role === 'absen'
+            ? 'DP 1: Absen Siswa, DP 2: Foto Pasukan'
+            : 'DP 1: Foto Pasukan, DP 2: Absen Siswa';
+        session()->flash('success', "Pengaturan Pos DP diperbarui ({$label}).");
     }
 
     public function resetDpToken(): void
@@ -74,6 +92,8 @@ class Index extends Component
             'registrations' => $registrations,
             'dp1Url' => $this->eventner->dpPosUrl('dp1'),
             'dp2Url' => $this->eventner->dpPosUrl('dp2'),
+            'dp1Role' => $this->eventner->dpPosRole('dp1'),
+            'dp2Role' => $this->eventner->dpPosRole('dp2'),
         ])->title('Absensi DP 1 & DP 2 - ' . $this->eventner->nama_event);
     }
 }
