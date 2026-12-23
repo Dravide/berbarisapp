@@ -1,32 +1,34 @@
 @php
     $data = json_decode($section?->content ?? 'null', true) ?? $defaults ?? [];
-    $heading = $data['heading'] ?? 'Siap Mengelola Event Lebih Efisien?';
-    $description = $data['description'] ?? ('Mulai gunakan ' . app_name() . ' sekarang dan rasakan kemudahan mengelola event dan kompetisi secara digital. Daftar gratis dan langsung gunakan.');
-    $buttonText = $data['button_text'] ?? 'Daftar Sekarang';
-    $buttonUrl = $data['button_url'] ?? route('login');
-    $image = $data['image'] ?? '';
+    $heading = $data['heading'] ?? 'Siap menyiapkan event berikutnya?';
+    $description = $data['description'] ?? ('Daftarkan penyelenggara di ' . app_name() . ' sekarang dan susun halaman pendaftaran, format nilai juri, sampai sertifikat di satu tempat.');
+    $buttonText = $data['button_text'] ?? 'Daftarkan Event Sekarang';
+    $buttonUrl = $data['button_url'] ?? route('register.eventner');
+    $kontak = json_decode(\App\Models\Setting::get('landing_contact') ?? 'null', true) ?? [];
+    $waUrl = wa_me_url($kontak['phone'] ?? '');
 @endphp
 
-<section class="section-pad bg-surface">
+<section id="cta" class="bg-secondary py-16 text-deep-slate md:py-24">
     <div class="container-landing">
-        {{-- Panel gelap solid: satu-satunya blok gelap di halaman, jadi penutup
-             yang menonjol tanpa gradien dan tanpa glow (R-01/R-13). --}}
-        <div class="rounded-3xl bg-deep-slate px-6 py-16 text-center md:px-12 md:py-20">
-            <div class="mx-auto max-w-2xl">
-                @if($image)
-                <div class="mx-auto mb-8 overflow-hidden rounded-2xl border border-white/20">
-                    <img src="{{ Storage::url($image) }}" alt="CTA" class="max-h-64 w-full object-cover">
-                </div>
-                @endif
+        <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1fr_auto] lg:gap-12">
+            <div>
+                <h2 class="max-w-xl font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-deep-slate sm:text-4xl lg:text-5xl">
+                    {{ $heading }}
+                </h2>
+                <p class="mt-4 max-w-2xl text-base text-[#1f2937] md:text-lg">
+                    {{ $description }}
+                </p>
+            </div>
 
-                <h2 class="font-display text-3xl font-extrabold leading-tight text-white md:text-4xl">{{ $heading }}</h2>
-                <p class="mx-auto mt-4 max-w-xl text-white/80">{{ $description }}</p>
-
-                <div class="mt-8 flex justify-center">
-                    <a href="{{ $buttonUrl }}" class="btn-primary">
-                        {{ $buttonText }}
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="{{ $buttonUrl }}" class="btn-dark min-h-[48px] px-6">
+                    {{ $buttonText }}
+                </a>
+                @if($waUrl)
+                    <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="btn-outline-dark min-h-[48px] px-6">
+                        Konsultasi Dulu
                     </a>
-                </div>
+                @endif
             </div>
         </div>
     </div>

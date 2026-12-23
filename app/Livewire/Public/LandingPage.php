@@ -207,8 +207,19 @@ class LandingPage extends Component
             'team' => $this->teamRenderable(),
         ];
 
+        $upcomingEvent = Eventner::approved()
+            ->where(function ($q) {
+                $q->whereDate('tanggal_akhir', '>=', today())
+                  ->orWhere(function ($q2) {
+                      $q2->whereNull('tanggal_akhir')->whereDate('tanggal', '>=', today());
+                  });
+            })
+            ->orderBy('tanggal')
+            ->first();
+
         return view('livewire.public.landing-page', [
             'eventners' => $eventners,
+            'upcomingEvent' => $upcomingEvent,
             'ticketEvents' => $ticketEvents,
             'voteEvents' => $voteEvents,
         ])

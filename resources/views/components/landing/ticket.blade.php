@@ -1,19 +1,23 @@
 @php
     $data = json_decode($section?->content ?? 'null', true) ?? $defaults ?? [];
-    $title = $data['title'] ?? 'E-Tiket Digital';
-    $subtitle = $data['subtitle'] ?? 'Beli tiket event favoritmu secara online. Praktis, aman, dengan QR code check-in.';
+    $title = $data['title'] ?? 'Tiket penonton';
+    $subtitle = $data['subtitle'] ?? 'Beli tiket masuk langsung dari halaman event. E-tiket dengan QR dikirim otomatis.';
     $events = $events ?? collect();
+    $inPair = $inPair ?? false;
 @endphp
 
 @if($events->count() > 0)
-<section id="ticket" class="section-pad bg-surface-container-low">
-    <div class="container-landing">
-        <div class="mx-auto max-w-2xl text-center">
-            <h2 class="text-3xl font-bold md:text-4xl">{{ $title }}</h2>
-            <p class="mt-4 text-on-surface-variant">{{ $subtitle }}</p>
+<section id="ticket" class="{{ $inPair ? 'min-w-0' : 'section-pad bg-surface-container-low' }}">
+    @unless($inPair)<div class="container-landing"><div class="max-w-3xl">@endunless
+        <div>
+            <h2 class="flex items-center gap-2.5 font-display text-2xl font-extrabold tracking-tight text-deep-slate md:text-3xl">
+                <i class="ti ti-ticket text-primary" aria-hidden="true"></i>
+                <span>{{ $title }}</span>
+            </h2>
+            <p class="mt-2 text-sm text-on-surface-variant md:text-base">{{ $subtitle }}</p>
         </div>
 
-        <div class="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ul class="mt-6 space-y-3">
             @foreach($events as $event)
             @php
                 $tgl = $event->tanggal
@@ -21,51 +25,45 @@
                         ? \Illuminate\Support\Carbon::parse($event->tanggal)->translatedFormat('d M') . ' - ' . \Illuminate\Support\Carbon::parse($event->tanggal_akhir)->translatedFormat('d M Y')
                         : \Illuminate\Support\Carbon::parse($event->tanggal)->translatedFormat('d M Y'))
                     : null;
+                $mulaiHarga = $event->startingTicketPrice();
             @endphp
-            <div class="surface-card surface-card-hover group flex flex-col overflow-hidden p-0">
-                <a href="{{ event_url($event, 'detail') }}" class="relative block aspect-[4/3] overflow-hidden">
+            <li class="grid grid-cols-[56px_minmax(0,1fr)] items-center gap-3.5 rounded-2xl border border-outline-variant/60 bg-white p-3.5 shadow-[0_1px_3px_rgba(17,24,39,0.05)] transition hover:border-primary/40 sm:grid-cols-[56px_minmax(0,1fr)_auto]">
+                <a href="{{ event_url($event, 'detail') }}" class="block h-14 w-14 overflow-hidden rounded-xl bg-surface-container-high">
                     @if($event->poster)
                         <img src="{{ Storage::url($event->poster) }}" alt="{{ $event->nama_event }}" class="h-full w-full object-cover">
                     @else
-                        <div class="flex h-full w-full items-center justify-center bg-surface-container-high">
-                            <span class="font-display text-4xl font-extrabold text-primary/50">
-                                {{ strtoupper(substr($event->nama_event ?? '?', 0, 1)) }}
-                            </span>
-                        </div>
-                    @endif
-                    {{-- Harga bisa datang dari event atau dari tempat. Menampilkan
-                         `ticket_price` saja membuat event yang menjual per tempat
-                         terlabel GRATIS di landing. --}}
-                    @php $mulaiHarga = $event->startingTicketPrice(); @endphp
-                    @if($mulaiHarga)
-                    <span class="absolute bottom-3 left-3 rounded-full bg-deep-slate/85 px-3 py-1 text-xs font-bold text-secondary backdrop-blur">
-                        @if($event->sellsTicketPerVenue())Mulai @endif Rp {{ number_format($mulaiHarga, 0, ',', '.') }}
-                    </span>
-                    @else
-                    <span class="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-deep-slate backdrop-blur">GRATIS</span>
+                        <span class="flex h-full w-full items-center justify-center font-display text-lg font-extrabold text-primary/60">
+                            {{ strtoupper(substr($event->nama_event ?? '?', 0, 1)) }}
+                        </span>
                     @endif
                 </a>
 
-                <div class="flex flex-1 flex-col p-5">
-                    <h3 class="text-base font-bold leading-snug text-deep-slate transition-colors duration-200 group-hover:text-primary">{{ $event->nama_event }}</h3>
-                    <p class="mt-1 text-xs text-on-surface-variant">{{ $event->diselenggarakan_oleh }}</p>
+                <div class="min-w-0">
+                    <h3 class="truncate font-display text-sm font-bold text-deep-slate sm:text-base">
+                        <a href="{{ event_url($event, 'detail') }}" class="hover:text-primary">{{ $event->nama_event }}</a>
+                    </h3>
+                    <p class="mt-0.5 truncate text-xs text-on-surface-variant">
+                        @if($tgl){{ $tgl }}@endif
+                        @if($tgl && $event->lokasi) &middot; @endif
+                        @if($event->lokasi){{ \Illuminate\Support\Str::limit($event->lokasi, 28) }}@endif
+                    </p>
+                    @if($mulaiHarga)
+                        <span class="mt-1.5 inline-block rounded-full bg-deep-slate px-2.5 py-0.5 text-[11px] font-bold text-secondary">
+                            @if($event->sellsTicketPerVenue())Mulai @endif Rp {{ number_format($mulaiHarga, 0, ',', '.') }}
+                        </span>
+                    @else
+                        <span class="mt-1.5 inline-block rounded-full border border-outline-variant bg-white px-2.5 py-0.5 text-[11px] font-bold text-deep-slate">GRATIS</span>
+                    @endif
+                </div>
 
-                    <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-outline-variant/50 pt-3 text-xs text-on-surface-variant">
-                        @if($event->lokasi)
-                        <span class="inline-flex items-center gap-1"><i class="ti ti-map-pin text-primary"></i>{{ \Illuminate\Support\Str::limit($event->lokasi, 15) }}</span>
-                        @endif
-                        @if($tgl)
-                        <span class="inline-flex items-center gap-1"><i class="ti ti-calendar-event text-on-surface-variant"></i>{{ $tgl }}</span>
-                        @endif
-                    </div>
-
-                    <a href="{{ event_url($event, 'ticket') }}" class="btn-primary mt-4 w-full">
+                <div class="col-span-2 border-t-2 border-dashed border-outline-variant/70 pt-3 sm:col-span-1 sm:border-t-0 sm:border-l-2 sm:pl-4 sm:pt-0">
+                    <a href="{{ event_url($event, 'ticket') }}" class="btn-secondary w-full py-2.5 text-xs sm:w-auto">
                         Beli Tiket
                     </a>
                 </div>
-            </div>
+            </li>
             @endforeach
-        </div>
-    </div>
+        </ul>
+    @unless($inPair)</div></div>@endunless
 </section>
 @endif

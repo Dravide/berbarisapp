@@ -1,6 +1,6 @@
 @php
     $data = json_decode($section?->content ?? 'null', true) ?? $defaults ?? [];
-    $title = $data['title'] ?? 'Fitur Lengkap untuk Event Sukses';
+    $title = $data['title'] ?? 'Dari meja daftar ulang sampai papan skor';
     $items = $data['items'] ?? [
         ['icon' => 'icon3.png', 'title' => 'Manajemen Pendaftaran', 'description' => 'Kelola pendaftaran peserta secara digital dengan verifikasi otomatis dan tracking status real-time.'],
         ['icon' => 'icon4.png', 'title' => 'Penilaian Juri Digital', 'description' => 'Sistem penilaian digital dengan format kustom, perhitungan otomatis, dan rekap nilai instan.'],
@@ -13,40 +13,18 @@
         ['icon' => 'icon11.png', 'title' => 'Sponsor & Tenant', 'description' => 'Kelola sponsor, stan tenant, dan peta lokasi venue dalam satu halaman publik event.'],
     ];
 
-    // Ikon dipilih dari arti fiturnya. Tiga entri terakhir sempat hilang dan
-    // membuat Sertifikat/Livestream/Sponsor semuanya jatuh ke `ti-star` yang
-    // sama; `icon7` juga dulu `ti-scoreboard`, yang tidak ada glifnya di font
-    // Tabler lokal yang dipakai halaman ini — hasilnya ikon kosong begitu
-    // CDN gagal dimuat. `ti-podium` ada di font lokal maupun CDN.
     $iconMap = [
-        'icon3.png' => 'ti-forms',          // pendaftaran = formulir
-        'icon4.png' => 'ti-award',          // penilaian = penghargaan
-        'icon5.png' => 'ti-star',           // voting = bintang
-        'icon6.png' => 'ti-ticket',         // tiket = tiket
-        'icon7.png' => 'ti-podium',         // skor = podium
-        'icon8.png' => 'ti-list-numbers',   // undian = nomor urut
-        'icon9.png' => 'ti-certificate',    // sertifikat
-        'icon10.png' => 'ti-broadcast',     // overlay siaran
-        'icon11.png' => 'ti-building-store', // sponsor & tenant = stan
+        'icon3.png' => 'ti-forms',
+        'icon4.png' => 'ti-award',
+        'icon5.png' => 'ti-star',
+        'icon6.png' => 'ti-ticket',
+        'icon7.png' => 'ti-podium',
+        'icon8.png' => 'ti-list-numbers',
+        'icon9.png' => 'ti-certificate',
+        'icon10.png' => 'ti-broadcast',
+        'icon11.png' => 'ti-building-store',
     ];
 
-    // Laman depan hanya memuat EMPAT fitur; sisanya hidup di /fitur. Dulu
-    // sembilan kartu sekaligus, dan yang benar-benar utama tenggelam di
-    // antaranya.
-    //
-    // Yang dipilih ditandai per ITEM (`featured`), bukan per indeks: indeks
-    // bergeser tiap admin menghapus satu baris (removeFeatureItem memanggil
-    // array_values), jadi penanda berbasis indeks akan menunjuk item yang
-    // salah setelah satu penghapusan. Dibandingkan lewat KUNCI indeks, bukan
-    // lewat isi item: dua item bisa saja punya judul+deskripsi+ikon identik
-    // (admin menduplikasi), dan pencocokan isi akan membuang yang salah.
-    //
-    // Data di produksi belum punya kunci ini sama sekali. Kalau tidak ada yang
-    // ditandai, yang tampil adalah empat fitur utama versi kode (pendaftaran,
-    // penilaian, skor, sertifikat) — bukan empat teratas daftar, karena
-    // urutan daftar mengikuti seeder dan bukan prioritas pemasaran. Halaman
-    // depan jadi benar tanpa admin menyentuh apa pun, dan begitu ia menandai
-    // sendiri, pilihannya yang dipakai.
     $FITUR_UTAMA = ['icon3.png', 'icon4.png', 'icon7.png', 'icon9.png'];
 
     $tampil = collect($items)->filter(fn ($i) => ! empty($i['featured']))->keys();
@@ -57,17 +35,12 @@
             ->keys();
     }
 
-    // Daftar yang isinya tidak satu pun ikon kanonik (mis. semua diganti ikon
-    // unggahan sendiri) tetap harus menampilkan sesuatu.
     if ($tampil->isEmpty()) {
         $tampil = collect($items)->keys();
     }
 
-    $tampil = $tampil->take(4);
+    $tampil = $tampil->take(4)->values();
 
-    // Poin dari section "Tentang" yang dibuang. Dulu tiga blok ceklis
-    // tersendiri beberapa layar di bawah section ini dan mengulang hal yang
-    // sama; sekarang jadi satu baris chip di bawah judul.
     $about = json_decode(\App\Models\Setting::get('landing_about') ?? 'null', true) ?? [];
     $poin = collect($about['points'] ?? [])
         ->pluck('title')
@@ -75,14 +48,14 @@
         ->take(4);
 @endphp
 
-<section id="features" class="section-pad bg-surface">
+<section id="features" class="section-pad bg-[#0b1120] text-white">
     <div class="container-landing">
-        <div class="mx-auto max-w-2xl text-center">
-            <h2 class="text-3xl font-bold md:text-4xl">{{ $title }}</h2>
-            <p class="mt-4 text-on-surface-variant">Semua yang Anda butuhkan untuk menyelenggarakan event &amp; kompetisi dalam satu platform terpadu.</p>
+        <div class="max-w-2xl">
+            <h2 class="text-3xl font-extrabold tracking-tight !text-white md:text-4xl">{{ $title }}</h2>
+            <p class="mt-4 text-base text-[#c6cbd6] md:text-lg">Empat tahap yang paling sering dipakai panitia pada hari pelaksanaan, tersambung dalam satu alur.</p>
 
             @if($poin->isNotEmpty())
-            <ul class="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-medium text-deep-slate">
+            <ul class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-[#e7eaef]">
                 @foreach($poin as $p)
                 <li class="inline-flex items-center gap-1.5">
                     <i class="ti ti-check text-secondary"></i>
@@ -93,39 +66,97 @@
             @endif
         </div>
 
-        {{-- Empat kartu, semuanya seukuran: 2×2 di layar lebar, 2 baris
-             bertumpuk di ponsel. Dulu bento enam kolom dengan dua kartu
-             unggulan dan tujuh kartu padat — hierarki yang tidak lagi ada
-             gunanya begitu isinya dipangkas jadi empat. Kelas span ditulis
-             LITERAL, bukan dirakit dari variabel: Tailwind memindai berkas
-             dan tidak pernah menjalankan Blade, jadi kelas hasil rakitan
-             tidak masuk CSS hasil build (pelajaran dari komponen harga). --}}
-        <div class="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            @foreach($tampil as $index)
-            @php $item = $items[$index] ?? []; @endphp
-            <div class="surface-card surface-card-hover p-6" wire:key="feature-{{ $index }}">
-                <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    @if(!empty($item['icon_custom']))
-                        <img src="{{ Storage::url($item['icon_custom']) }}" alt="{{ $item['title'] ?? '' }}" class="h-6 w-6 object-contain">
-                    @else
-                        <i class="ti {{ $iconMap[$item['icon'] ?? ''] ?? 'ti-star' }} text-xl"></i>
-                    @endif
-                </div>
-
-                <x-landing.feature-miniature :item="$item" />
-
-                <h3 class="text-lg font-bold text-deep-slate">{{ $item['title'] ?? '' }}</h3>
-                <p class="mt-2 text-sm leading-relaxed text-on-surface-variant">{{ $item['description'] ?? '' }}</p>
+        <div class="mt-10 grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-10" id="landing-features-tabs">
+            {{-- Daftar langkah di kiri --}}
+            <div class="flex flex-col gap-2.5 lg:col-span-5">
+                @foreach($tampil as $step => $index)
+                    @php
+                        $item = $items[$index] ?? [];
+                        $isFirst = $step === 0;
+                    @endphp
+                    <button type="button"
+                            data-feat-btn="{{ $step }}"
+                            aria-expanded="{{ $isFirst ? 'true' : 'false' }}"
+                            aria-controls="landing-feat-panel-{{ $step }}"
+                            wire:key="feature-btn-{{ $index }}"
+                            class="grid w-full grid-cols-[44px_1fr_20px] items-start gap-x-3 gap-y-1 rounded-2xl border p-4 text-left transition {{ $isFirst ? 'border-white/50 bg-white/10' : 'border-white/15 bg-transparent hover:bg-white/[0.06]' }}">
+                        <span class="font-mono text-sm font-bold text-secondary">#0{{ $step + 1 }}</span>
+                        <span>
+                            <span class="flex items-center gap-2 font-display text-base font-bold text-white">
+                                @if(!empty($item['icon_custom']))
+                                    <img src="{{ Storage::url($item['icon_custom']) }}" alt="{{ $item['title'] ?? '' }}" class="h-5 w-5 rounded object-contain">
+                                @else
+                                    <i class="ti {{ $iconMap[$item['icon'] ?? ''] ?? 'ti-star' }} text-lg text-[#c6cbd6]" aria-hidden="true"></i>
+                                @endif
+                                <span>{{ $item['title'] ?? '' }}</span>
+                            </span>
+                            <span class="mt-1 block text-xs leading-relaxed text-[#c6cbd6]">{{ $item['description'] ?? '' }}</span>
+                        </span>
+                        <i class="ti ti-chevron-down mt-0.5 text-[#c6cbd6] transition-transform duration-200 {{ $isFirst ? 'rotate-180' : '' }}" data-feat-chev aria-hidden="true"></i>
+                    </button>
+                @endforeach
             </div>
-            @endforeach
+
+            {{-- Panel pratinjau putih di kanan --}}
+            <div class="lg:col-span-7">
+                @foreach($tampil as $step => $index)
+                    @php
+                        $item = $items[$index] ?? [];
+                        $isFirst = $step === 0;
+                    @endphp
+                    <div id="landing-feat-panel-{{ $step }}"
+                         data-feat-panel="{{ $step }}"
+                         wire:key="feature-{{ $index }}"
+                         @unless($isFirst) hidden @endunless
+                         class="rounded-2xl bg-white p-6 text-on-surface shadow-[0_18px_40px_rgba(0,0,0,0.3)] md:p-7">
+                        <div class="mb-4 flex items-center justify-between gap-3">
+                            <div>
+                                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-primary">Tahap 0{{ $step + 1 }}</span>
+                                <h3 class="text-lg font-bold text-deep-slate">{{ $item['title'] ?? '' }}</h3>
+                            </div>
+                        </div>
+
+                        <x-landing.feature-miniature :item="$item" />
+
+                        <p class="mt-2 text-sm leading-relaxed text-on-surface-variant">{{ $item['description'] ?? '' }}</p>
+                    </div>
+                @endforeach
+            </div>
         </div>
 
-        {{-- Laman depan cuma memuat empat fitur; sisanya hidup di /fitur. --}}
-        <div class="mt-10 text-center">
-            <a href="{{ route('public.features') }}" class="btn-ghost">
+        <div class="mt-8">
+            <a href="{{ route('public.features') }}" class="btn-ghost-light">
                 Lihat Semua Fitur
                 <i class="ti ti-arrow-right"></i>
             </a>
         </div>
     </div>
+
+    <script>
+        (function () {
+            var root = document.getElementById('landing-features-tabs');
+            if (!root) return;
+            var btns = Array.from(root.querySelectorAll('[data-feat-btn]'));
+            var panels = Array.from(root.querySelectorAll('[data-feat-panel]'));
+
+            btns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var target = btn.getAttribute('data-feat-btn');
+                    btns.forEach(function (b) {
+                        var active = b.getAttribute('data-feat-btn') === target;
+                        b.setAttribute('aria-expanded', active ? 'true' : 'false');
+                        b.classList.toggle('border-white/50', active);
+                        b.classList.toggle('bg-white/10', active);
+                        b.classList.toggle('border-white/15', !active);
+                        b.classList.toggle('bg-transparent', !active);
+                        var chev = b.querySelector('[data-feat-chev]');
+                        if (chev) chev.classList.toggle('rotate-180', active);
+                    });
+                    panels.forEach(function (p) {
+                        p.hidden = p.getAttribute('data-feat-panel') !== target;
+                    });
+                });
+            });
+        })();
+    </script>
 </section>

@@ -193,14 +193,13 @@
                     $menuLayanan = array_values(array_filter([
                         $tautanCert ? ['label' => 'Unduh E-Sertifikat', 'icon' => 'ti-file-search', 'url' => $tautanCert] : null,
                         $tautanEo ? ['label' => 'Jasa Event Organizer', 'icon' => 'ti-briefcase', 'url' => $tautanEo] : null,
-                        ['label' => 'Daftar Eventner', 'icon' => 'ti-user-plus', 'url' => route('register.eventner')],
                     ]));
                 @endphp
-                <nav class="hidden items-center gap-8 lg:flex" id="landing-desktop-nav">
+                <nav class="hidden items-center gap-1 lg:flex" id="landing-desktop-nav">
                     @foreach($navItems as [$id, $label, $gate])
                         @if($id === 'hero' || $navTampil($gate))
                             <a href="{{ $prefiksNav }}#{{ $id }}" data-nav="{{ $id }}"
-                               class="text-sm font-medium transition-colors duration-200 text-on-surface-variant hover:text-primary">
+                               class="rounded-md px-3 py-2 text-sm font-medium transition-colors duration-200 text-on-surface-variant hover:bg-surface-container-low hover:text-primary">
                                 {{ $label }}
                             </a>
                         @endif
@@ -208,30 +207,29 @@
                 </nav>
 
                 {{-- Desktop CTAs --}}
-                <div class="hidden items-center gap-3 lg:flex">
-                    {{-- Menu layanan: dua tautan lintas host + pendaftaran
-                         eventner, dilipat jadi satu supaya sisi kanan navbar
-                         tidak berdesakan dengan nav section. Panel-nya absolute
-                         dan tidak menggeser apa pun saat dibuka. --}}
+                <div class="hidden items-center gap-2.5 lg:flex">
+                    @if(count($menuLayanan) > 0)
                     <div class="relative" id="landing-menu-layanan">
                         <button type="button" id="landing-menu-layanan-toggle"
-                                class="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-on-surface-variant transition hover:bg-surface-container hover:text-primary"
+                                class="inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-on-surface-variant transition hover:bg-surface-container-low hover:text-primary"
                                 aria-haspopup="true" aria-expanded="false" aria-controls="landing-menu-layanan-panel">
-                            Menu
+                            Layanan
                             <i class="ti ti-chevron-down text-base transition-transform duration-200" data-chevron></i>
                         </button>
                         <div id="landing-menu-layanan-panel"
-                             class="absolute right-0 z-50 mt-2 hidden w-64 overflow-hidden rounded-xl border border-outline-variant/60 bg-white py-1.5 shadow-[0_12px_32px_rgba(17,24,39,0.14)]">
+                             class="absolute right-0 z-50 mt-2 hidden w-60 overflow-hidden rounded-xl border border-outline-variant/60 bg-white py-1.5 shadow-[0_12px_32px_rgba(17,24,39,0.14)]">
                             @foreach($menuLayanan as $entri)
                                 <a href="{{ $entri['url'] }}"
-                                   class="flex items-center gap-3 px-4 py-2.5 text-sm text-on-surface-variant transition hover:bg-surface-container hover:text-primary">
+                                   class="flex items-center gap-3 px-4 py-2.5 text-sm text-on-surface-variant transition hover:bg-surface-container-low hover:text-primary">
                                     <i class="ti {{ $entri['icon'] }} text-lg"></i>
                                     {{ $entri['label'] }}
                                 </a>
                             @endforeach
                         </div>
                     </div>
+                    @endif
                     <a href="{{ route('login') }}" class="btn-ghost">Login</a>
+                    <a href="{{ route('register.eventner') }}" class="btn-primary">Daftarkan Event</a>
                 </div>
 
                 {{-- Mobile hamburger --}}
@@ -259,6 +257,7 @@
                         </a>
                     @endforeach
                     <a href="{{ route('login') }}" class="btn-ghost w-full">Login</a>
+                    <a href="{{ route('register.eventner') }}" class="btn-primary w-full">Daftarkan Event</a>
                 </div>
             </nav>
         </div>

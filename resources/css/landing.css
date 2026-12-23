@@ -105,6 +105,29 @@
         @apply inline-flex items-center justify-center gap-2 rounded-md border border-white/25 px-5 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-white/10 hover:border-white/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40;
     }
 
+    /* Tombol gelap solid untuk CTA di atas latar Neon Lime */
+    .btn-dark {
+        @apply inline-flex items-center justify-center gap-2 rounded-md bg-deep-slate px-5 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#1f2937] focus:outline-none focus-visible:ring-2 focus-visible:ring-deep-slate/50;
+    }
+
+    .btn-outline-dark {
+        @apply inline-flex items-center justify-center gap-2 rounded-md border border-deep-slate px-5 py-3 text-sm font-semibold text-deep-slate transition-colors duration-200 hover:bg-deep-slate/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-deep-slate/50;
+    }
+
+    /* Hero scoreboard bar grow animation */
+    @keyframes landingBarGrow {
+        from { transform: scaleX(0); }
+        to { transform: scaleX(1); }
+    }
+    .landing-bar-fill {
+        transform-origin: left;
+        animation: landingBarGrow 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Collapsible comparison table */
+    .compare-details > summary::-webkit-details-marker { display: none; }
+    .compare-details[open] > summary .ti-chevron-down { @apply rotate-180; }
+
     /* Cards — permukaan putih, elevasi satu tingkat. Bayangan tipis untuk
        menandai level 1 di atas kanvas (DESIGN.md "Tonal Layers"); naik
        hanya di hover sebagai penanda elemen aktif, bukan default semua. */
@@ -329,7 +352,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .arena-enter, .arena-enter-d1, .arena-enter-d2, .arena-podium-rise {
+    .arena-enter, .arena-enter-d1, .arena-enter-d2, .arena-podium-rise, .landing-bar-fill {
         animation: none !important;
     }
 }
