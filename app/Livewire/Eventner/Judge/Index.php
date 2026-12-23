@@ -28,6 +28,11 @@ class Index extends Component
     public $isEditMode = false;
     public $editingId = null;
 
+    /** Tab aktif di modal tambah juri: 'existing' (pilih yang ada) atau 'new' (tambah baru). */
+    public string $modalTab = 'new';
+    public string $existingSearch = '';
+    public array $selectedExistingIds = [];
+
     public $selectedJudgeId = null;
     public $selectedJudgePdfLevel = '';
 
@@ -190,12 +195,169 @@ class Index extends Component
     }
 
     /**
+     * Daftar juri yang sudah terdaftar di event lain (dideduplikasi per nama),
+     * mengecualikan juri yang namanya sudah ada di event ini.
+     */
+    #[Computed]
+    public function existingJudges()
+    {
+        $existingNames = $this->judges
+            ->pluck('name')
+            ->map(fn ($n) => mb_strtolower(trim((string) $n)))
+            ->filter()
+            ->flip();
+
+        $needle = trim($this->existingSearch);
+
+        $rows = Judge::with('eventner:id,nama_event')
+            ->where('eventner_id', '!=', $this->eventnerId)
+            ->when($needle !== '', fn ($q) => $q->where('name', 'like', '%' . $needle . '%'))
+            ->orderByRaw('CASE WHEN photo IS NOT NULL AND photo != "" THEN 0 ELSE 1 END')
+            ->latest('id')
+            ->limit(150)
+            ->get();
+
+        $grouped = [];
+        foreach ($rows as $row) {
+            $key = mb_strtolower(trim((string) $row->name));
+            if ($key === '' || $existingNames->has($key)) {
+                continue;
+            }
+            if (! isset($grouped[$key])) {
+                $grouped[$key] = [
+                    'id' => $row->id,
+                    'name' => $row->name,
+                    'phone_number' => $row->phone_number,
+                    'photo' => $row->photo,
+                    'last_event' => $row->eventner?->nama_event,
+                    'event_count' => 1,
+                ];
+            } else {
+                $grouped[$key]['event_count']++;
+            }
+        }
+
+        return collect(array_values($grouped))->take(30);
+    }
+
+    /**
+     * Salin berkas foto juri ke path baru agar penghapusan di satu event
+     * tidak ikut menghapus foto milik event lain.
+     */
+    private function copyJudgePhoto(?string $sourcePath): ?string
+    {
+        if (! $sourcePath || ! Storage::disk('public')->exists($sourcePath)) {
+            return null;
+        }
+
+        $ext = pathinfo($sourcePath, PATHINFO_EXTENSION) ?: 'jpg';
+        $newPath = 'judges/' . \Illuminate\Support\Str::uuid() . '.' . $ext;
+        Storage::disk('public')->copy($sourcePath, $newPath);
+
+        return $newPath;
+    }
+
+    /**
      * Siapkan form mode tambah (reset semua) lalu buka modal lewat JS.
      */
     public function openCreate()
     {
-        $this->reset(['name', 'phone_number', 'photo', 'currentPhotoPath', 'isEditMode', 'editingId']);
+        $this->reset(['name', 'phone_number', 'photo', 'currentPhotoPath', 'isEditMode', 'editingId', 'existingSearch', 'selectedExistingIds']);
+        $this->modalTab = 'new';
         $this->dispatch('open-judge-modal');
+    }
+
+    public function openExistingPicker()
+    {
+        $this->reset(['name', 'phone_number', 'photo', 'currentPhotoPath', 'isEditMode', 'editingId', 'existingSearch', 'selectedExistingIds']);
+        $this->modalTab = 'existing';
+        $this->dispatch('open-judge-modal');
+    }
+
+    public function switchToCreateFromSearch()
+    {
+        $this->name = trim($this->existingSearch);
+        $this->modalTab = 'new';
+    }
+
+    public function addExistingJudge(int $judgeId)
+    {
+        $source = Judge::where('eventner_id', '!=', $this->eventnerId)->findOrFail($judgeId);
+
+        $alreadyExists = Judge::where('eventner_id', $this->eventnerId)
+            ->whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower(trim($source->name))])
+            ->exists();
+
+        if ($alreadyExists) {
+            $this->toast("Juri {$source->name} sudah ada di event ini.", 'info');
+            return;
+        }
+
+        Judge::create([
+            'eventner_id' => $this->eventnerId,
+            'name' => $source->name,
+            'phone_number' => $source->phone_number,
+            'photo' => $this->copyJudgePhoto($source->photo),
+        ]);
+
+        $this->selectedExistingIds = array_values(array_diff($this->selectedExistingIds, [$judgeId, (string) $judgeId]));
+        unset($this->judges, $this->existingJudges);
+
+        $this->toast("Juri {$source->name} berhasil ditambahkan ke event ini.");
+    }
+
+    public function addSelectedExistingJudges()
+    {
+        $ids = collect($this->selectedExistingIds)
+            ->map(fn ($id) => (int) $id)
+            ->filter()
+            ->unique()
+            ->values();
+
+        if ($ids->isEmpty()) {
+            $this->toast('Pilih minimal satu juri terlebih dahulu.', 'warning');
+            return;
+        }
+
+        $sources = Judge::where('eventner_id', '!=', $this->eventnerId)
+            ->whereIn('id', $ids)
+            ->get();
+
+        $existingNames = Judge::where('eventner_id', $this->eventnerId)
+            ->pluck('name')
+            ->map(fn ($n) => mb_strtolower(trim((string) $n)))
+            ->flip();
+
+        $added = 0;
+        foreach ($sources as $source) {
+            $key = mb_strtolower(trim((string) $source->name));
+            if ($key === '' || $existingNames->has($key)) {
+                continue;
+            }
+
+            Judge::create([
+                'eventner_id' => $this->eventnerId,
+                'name' => $source->name,
+                'phone_number' => $source->phone_number,
+                'photo' => $this->copyJudgePhoto($source->photo),
+            ]);
+
+            $existingNames[$key] = true;
+            $added++;
+        }
+
+        $this->selectedExistingIds = [];
+        unset($this->judges, $this->existingJudges);
+
+        if ($added > 0) {
+            $this->toast("{$added} juri berhasil ditambahkan. Langkah berikutnya: tentukan grup yang dinilai.",
+                'success',
+                route('eventner.competition-categories.index'),
+                'Buka Kategori Lomba');
+            $this->dispatch('close-judge-modal');
+        } else {
+            $this->toast('Semua juri yang dipilih sudah ada di event ini.', 'info');
+        }
     }
 
     public function selectJudgeForPdf($id)
@@ -208,6 +370,7 @@ class Index extends Component
     {
         $judge = Judge::where('eventner_id', $this->eventnerId)->findOrFail($id);
         $this->isEditMode = true;
+        $this->modalTab = 'new';
         $this->editingId = $judge->id;
         $this->name = $judge->name;
         $this->phone_number = $judge->phone_number ?? '';

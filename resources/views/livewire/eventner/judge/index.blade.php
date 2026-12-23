@@ -40,8 +40,11 @@
                             title="Link + PIN untuk petugas yang mengetik nilai (bukan kartu juri)">
                         <i class="ti ti-keyboard me-1"></i> Akses Entry Panitia
                     </button>
+                    <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" wire:click="openExistingPicker">
+                        <i class="ti ti-users-plus me-1"></i> Pilih Juri Terdaftar
+                    </button>
                     <button type="button" class="btn btn-primary btn-sm fw-semibold" wire:click="openCreate">
-                        <i class="ti ti-plus me-1"></i> Tambah Juri
+                        <i class="ti ti-plus me-1"></i> Tambah Juri Baru
                     </button>
                 </div>
             </div>
@@ -50,10 +53,15 @@
                 <div class="text-center py-5">
                     <i class="ti ti-users-minus fs-10 text-muted d-block mb-3" aria-hidden="true"></i>
                     <h5 class="fw-semibold text-muted">Belum ada Juri</h5>
-                    <p class="text-muted mb-3">Tambahkan profil juri untuk mulai menugaskan penilaian.</p>
-                    <button type="button" class="btn btn-primary btn-sm" wire:click="openCreate">
-                        <i class="ti ti-plus me-1"></i> Tambah Juri
-                    </button>
+                    <p class="text-muted mb-3">Tambahkan profil juri baru atau pilih dari daftar juri yang sudah pernah terdaftar.</p>
+                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                        <button type="button" class="btn btn-outline-primary btn-sm" wire:click="openExistingPicker">
+                            <i class="ti ti-users-plus me-1"></i> Pilih Juri Terdaftar
+                        </button>
+                        <button type="button" class="btn btn-primary btn-sm" wire:click="openCreate">
+                            <i class="ti ti-plus me-1"></i> Tambah Juri Baru
+                        </button>
+                    </div>
                 </div>
             @else
                 <div class="table-responsive">
@@ -394,54 +402,185 @@
             <div class="modal-content">
                 <div class="modal-header border-bottom">
                     <h5 class="modal-title fw-semibold">
-                        <i class="ti ti-user text-primary me-1"></i>{{ $isEditMode ? 'Edit Data Juri' : 'Tambah Juri Baru' }}
+                        <i class="ti ti-user text-primary me-1"></i>{{ $isEditMode ? 'Edit Data Juri' : 'Tambah Juri' }}
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
-                <form wire:submit="save">
+
+                @if(!$isEditMode)
+                    <div class="px-4 pt-3 border-bottom">
+                        <ul class="nav nav-tabs ev-settings-tabs border-0" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button type="button"
+                                    class="nav-link {{ $modalTab === 'existing' ? 'active' : '' }}"
+                                    wire:click="$set('modalTab', 'existing')"
+                                    role="tab"
+                                    aria-selected="{{ $modalTab === 'existing' ? 'true' : 'false' }}">
+                                    <i class="ti ti-users-plus"></i>
+                                    <span>Pilih dari Juri Terdaftar</span>
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button type="button"
+                                    class="nav-link {{ $modalTab === 'new' ? 'active' : '' }}"
+                                    wire:click="$set('modalTab', 'new')"
+                                    role="tab"
+                                    aria-selected="{{ $modalTab === 'new' ? 'true' : 'false' }}">
+                                    <i class="ti ti-user-plus"></i>
+                                    <span>Tambah Juri Baru</span>
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                @endif
+
+                @if(!$isEditMode && $modalTab === 'existing')
                     <div class="modal-body p-4">
-                        {{-- Foto Profile --}}
                         <div class="mb-3">
-                            <label for="judge-photo" class="form-label fw-semibold">Foto Profil</label>
-                            <div class="text-center mb-2">
-                                @if ($photo && $photo->isPreviewable())
-                                    <img src="{{ $photo->temporaryUrl() }}" alt="Preview" class="rounded-circle object-fit-cover" style="width: 80px; height: 80px;">
-                                @elseif($currentPhotoPath)
-                                    <img src="{{ asset('storage/' . $currentPhotoPath) }}" alt="Current" class="rounded-circle object-fit-cover" style="width: 80px; height: 80px;">
-                                @else
-                                    <div class="bg-body-tertiary border rounded-circle d-flex align-items-center justify-content-center mx-auto" style="width: 80px; height: 80px;">
-                                        <i class="ti ti-user text-muted" style="font-size: 32px;"></i>
-                                    </div>
+                            <label for="existing-judge-search" class="form-label fw-semibold">Cari Juri yang Sudah Ada</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="ti ti-search" aria-hidden="true"></i></span>
+                                <input type="text" id="existing-judge-search" class="form-control"
+                                    wire:model.live.debounce.250ms="existingSearch"
+                                    placeholder="Ketik nama juri...">
+                                @if($existingSearch !== '')
+                                    <button type="button" class="btn btn-outline-secondary" wire:click="$set('existingSearch', '')" aria-label="Hapus pencarian">
+                                        <i class="ti ti-x" aria-hidden="true"></i>
+                                    </button>
                                 @endif
                             </div>
-                            <input type="file" id="judge-photo" class="form-control @error('photo') is-invalid @enderror" wire:model="photo" accept="image/*">
-                            @error('photo') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            <div class="form-text">Format: JPG, PNG. Maks 2MB.</div>
+                            <div class="form-text">Foto dan data juri akan disalin ke event ini dengan token akses tablet baru.</div>
                         </div>
 
-                        <div class="mb-3">
-                            <label for="judge-name" class="form-label fw-semibold">Nama Lengkap <span class="text-danger">*</span></label>
-                            <input type="text" id="judge-name" class="form-control @error('name') is-invalid @enderror" wire:model="name" placeholder="Misal: H. Ahmad Dahlan, S.Pd." required>
-                            @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                        <div class="mb-0">
-                            <label for="judge-phone" class="form-label fw-semibold">No. Telepon <span class="text-muted fw-normal">(Opsional)</span></label>
-                            <input type="text" id="judge-phone" class="form-control @error('phone_number') is-invalid @enderror" wire:model="phone_number" placeholder="Misal: 08123456789">
-                            @error('phone_number') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        @if($this->existingJudges->isEmpty())
+                            <div class="text-center py-4 border rounded bg-body-tertiary">
+                                <i class="ti ti-user-search fs-9 text-muted d-block mb-2" aria-hidden="true"></i>
+                                <p class="text-muted small mb-3">
+                                    @if(trim($existingSearch) !== '')
+                                        Juri dengan nama <strong>{{ $existingSearch }}</strong> belum ditemukan.
+                                    @else
+                                        Belum ada juri lain yang tersedia untuk ditambahkan.
+                                    @endif
+                                </p>
+                                <button type="button" class="btn btn-primary btn-sm" wire:click="switchToCreateFromSearch">
+                                    <i class="ti ti-user-plus me-1"></i>
+                                    {{ trim($existingSearch) !== '' ? 'Tambah "' . trim($existingSearch) . '" sebagai Juri Baru' : 'Tambah Juri Baru' }}
+                                </button>
+                            </div>
+                        @else
+                            <div class="list-group" style="max-height: 360px; overflow-y: auto;">
+                                @foreach($this->existingJudges as $ej)
+                                    <div wire:key="existing-judge-{{ $ej['id'] }}"
+                                         class="list-group-item d-flex align-items-center justify-content-between gap-3 py-2.5">
+                                        <label class="d-flex align-items-center gap-3 mb-0 flex-grow-1 min-w-0" style="cursor: pointer;">
+                                            <input type="checkbox" class="form-check-input mt-0 flex-shrink-0"
+                                                value="{{ $ej['id'] }}"
+                                                wire:model.live="selectedExistingIds">
+                                            @if($ej['photo'])
+                                                <img src="{{ asset('storage/' . $ej['photo']) }}"
+                                                     alt="{{ $ej['name'] }}"
+                                                     class="rounded-circle object-fit-cover flex-shrink-0"
+                                                     style="width: 40px; height: 40px;">
+                                            @else
+                                                <div class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center fw-semibold flex-shrink-0"
+                                                     style="width: 40px; height: 40px; font-size: 15px;">
+                                                    {{ strtoupper(substr($ej['name'], 0, 1)) }}
+                                                </div>
+                                            @endif
+                                            <div class="min-w-0">
+                                                <div class="fw-semibold text-truncate">{{ $ej['name'] }}</div>
+                                                <div class="text-muted small text-truncate">
+                                                    @if($ej['last_event'])
+                                                        {{ $ej['last_event'] }}
+                                                        @if($ej['event_count'] > 1)
+                                                            <span>(+{{ $ej['event_count'] - 1 }} event lain)</span>
+                                                        @endif
+                                                    @else
+                                                        Juri terdaftar
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        </label>
+                                        <button type="button"
+                                            class="btn btn-sm btn-outline-primary flex-shrink-0"
+                                            wire:click="addExistingJudge({{ $ej['id'] }})"
+                                            wire:loading.attr="disabled"
+                                            wire:target="addExistingJudge({{ $ej['id'] }})">
+                                            <i class="ti ti-plus me-1"></i> Tambah
+                                        </button>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                    <div class="modal-footer justify-content-between">
+                        <span class="small text-muted">
+                            @if(count($selectedExistingIds) > 0)
+                                <strong>{{ count($selectedExistingIds) }}</strong> juri dipilih
+                            @else
+                                Centang beberapa juri atau klik Tambah langsung.
+                            @endif
+                        </span>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button>
+                            @if(count($selectedExistingIds) > 0)
+                                <button type="button" class="btn btn-primary" wire:click="addSelectedExistingJudges" wire:loading.attr="disabled" wire:target="addSelectedExistingJudges">
+                                    <span wire:loading.remove wire:target="addSelectedExistingJudges">
+                                        <i class="ti ti-check me-1"></i> Tambahkan Terpilih ({{ count($selectedExistingIds) }})
+                                    </span>
+                                    <span wire:loading wire:target="addSelectedExistingJudges">
+                                        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menambahkan...
+                                    </span>
+                                </button>
+                            @endif
                         </div>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="save">
-                            <span wire:loading.remove wire:target="save">
-                                <i class="ti ti-{{ $isEditMode ? 'device-floppy' : 'plus' }} me-1"></i> {{ $isEditMode ? 'Simpan' : 'Tambahkan' }}
-                            </span>
-                            <span wire:loading wire:target="save">
-                                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...
-                            </span>
-                        </button>
-                    </div>
-                </form>
+                @else
+                    <form wire:submit="save">
+                        <div class="modal-body p-4">
+                            {{-- Foto Profile --}}
+                            <div class="mb-3">
+                                <label for="judge-photo" class="form-label fw-semibold">Foto Profil</label>
+                                <div class="text-center mb-2">
+                                    @if ($photo && $photo->isPreviewable())
+                                        <img src="{{ $photo->temporaryUrl() }}" alt="Preview" class="rounded-circle object-fit-cover" style="width: 80px; height: 80px;">
+                                    @elseif($currentPhotoPath)
+                                        <img src="{{ asset('storage/' . $currentPhotoPath) }}" alt="Current" class="rounded-circle object-fit-cover" style="width: 80px; height: 80px;">
+                                    @else
+                                        <div class="bg-body-tertiary border rounded-circle d-flex align-items-center justify-content-center mx-auto" style="width: 80px; height: 80px;">
+                                            <i class="ti ti-user text-muted" style="font-size: 32px;"></i>
+                                        </div>
+                                    @endif
+                                </div>
+                                <input type="file" id="judge-photo" class="form-control @error('photo') is-invalid @enderror" wire:model="photo" accept="image/*">
+                                @error('photo') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                <div class="form-text">Format: JPG, PNG. Maks 2MB.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="judge-name" class="form-label fw-semibold">Nama Lengkap <span class="text-danger">*</span></label>
+                                <input type="text" id="judge-name" class="form-control @error('name') is-invalid @enderror" wire:model="name" placeholder="Misal: H. Ahmad Dahlan, S.Pd." required>
+                                @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="mb-0">
+                                <label for="judge-phone" class="form-label fw-semibold">No. Telepon <span class="text-muted fw-normal">(Opsional)</span></label>
+                                <input type="text" id="judge-phone" class="form-control @error('phone_number') is-invalid @enderror" wire:model="phone_number" placeholder="Misal: 08123456789">
+                                @error('phone_number') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="save">
+                                <span wire:loading.remove wire:target="save">
+                                    <i class="ti ti-{{ $isEditMode ? 'device-floppy' : 'plus' }} me-1"></i> {{ $isEditMode ? 'Simpan' : 'Tambahkan' }}
+                                </span>
+                                <span wire:loading wire:target="save">
+                                    <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...
+                                </span>
+                            </button>
+                        </div>
+                    </form>
+                @endif
             </div>
         </div>
     </div>
