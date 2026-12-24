@@ -60,7 +60,7 @@
     @stack('styles')
 </head>
 
-<body class="bg-slate-50 text-on-surface font-sans antialiased min-h-screen" style="padding-bottom: env(safe-area-inset-bottom);">
+<body class="bg-surface text-on-surface font-sans antialiased min-h-screen" style="padding-bottom: env(safe-area-inset-bottom);">
     {{ $slot }}
 
     @livewireScripts

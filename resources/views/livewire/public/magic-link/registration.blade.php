@@ -16,9 +16,16 @@
         && !(($registration->eventner->registration_status ?? 'open') === 'closed' && $registration->eventner->hasEventDayStarted());
     $hasUnpaidFee = ($registration->total_fee > 0) && !$registration->isPaid();
     $defaultPortalTab = $registration->status_berkas === 'Terverifikasi' ? 'dokumen' : 'data';
+    $portalQrUri = ($registration->qr_token && ($registration->is_finalized || $registration->status_berkas === 'Terverifikasi'))
+        ? qr_data_uri($registration->qr_token, 8, 'M')
+        : null;
+
+    $stepBayarDone = !$hasUnpaidFee;
+    $stepDataDone = (bool) ($registration->is_finalized || $registration->status_berkas === 'Terverifikasi');
+    $stepVerifiedDone = $registration->status_berkas === 'Terverifikasi';
 @endphp
 
-<div class="min-h-screen bg-slate-50 pb-24 md:pb-10" x-data="{ activeTab: '{{ $defaultPortalTab }}' }">
+<div class="min-h-screen bg-surface pb-24 md:pb-12" x-data="{ activeTab: '{{ $defaultPortalTab }}', showQrModal: false }">
     @push('styles')
         <link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
         <link href="https://unpkg.com/filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css" rel="stylesheet">
@@ -71,6 +78,15 @@
                     <i class="ti {{ $sc[1] }} text-xs"></i>
                     <span class="hidden sm:inline">{{ $sc[2] }}</span>
                 </span>
+                @if($portalQrUri)
+                    <button type="button"
+                            @click="showQrModal = true"
+                            class="inline-flex items-center gap-1 rounded-lg border border-primary/35 bg-primary/5 hover:bg-primary/10 text-primary px-2.5 py-1.5 text-[11px] font-bold cursor-pointer transition-colors"
+                            title="Tampilkan kartu QR Daftar Ulang">
+                        <i class="ti ti-qrcode text-sm"></i>
+                        <span class="hidden sm:inline">QR Pass</span>
+                    </button>
+                @endif
                 <div x-data="{ copied: false }" class="hidden sm:block">
                     <button type="button"
                             x-on:click="navigator.clipboard.writeText('{{ $portalUrl }}').then(() => { copied = true; setTimeout(() => copied = false, 2000); })"
@@ -108,82 +124,22 @@
         @endif
     </header>
 
-    {{-- ========== MAIN PORTAL SHELL (DESKTOP SIDEBAR + KONTEN) ========== --}}
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col md:flex-row gap-6 items-start">
-        {{-- Desktop Left Navigation Rail --}}
-        <aside class="hidden md:flex flex-col gap-1.5 w-60 shrink-0 sticky top-20 bg-white rounded-2xl border border-outline-variant/60 p-3 shadow-2xs">
-            <div class="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Menu Kontingen</div>
-            <button type="button"
-                    @click="activeTab = 'data'; window.scrollTo({ top: 0, behavior: 'smooth' })"
-                    :class="activeTab === 'data' ? 'bg-primary/10 text-primary font-bold' : 'text-on-surface-variant hover:bg-slate-50 font-semibold'"
-                    class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-left cursor-pointer transition-colors">
-                <i class="ti ti-forms text-base"></i>
-                <span>Input Data &amp; Berkas</span>
-            </button>
-            <button type="button"
-                    @click="activeTab = 'bayar'; window.scrollTo({ top: 0, behavior: 'smooth' })"
-                    :class="activeTab === 'bayar' ? 'bg-primary/10 text-primary font-bold' : 'text-on-surface-variant hover:bg-slate-50 font-semibold'"
-                    class="w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs text-left cursor-pointer transition-colors">
-                <span class="flex items-center gap-2.5"><i class="ti ti-wallet text-base"></i> Pembayaran</span>
-                @if($hasUnpaidFee)
-                    <span class="h-2 w-2 rounded-full bg-amber-500" title="Menunggu pelunasan"></span>
-                @endif
-            </button>
-            <button type="button"
-                    @click="activeTab = 'dokumen'; window.scrollTo({ top: 0, behavior: 'smooth' })"
-                    :class="activeTab === 'dokumen' ? 'bg-primary/10 text-primary font-bold' : 'text-on-surface-variant hover:bg-slate-50 font-semibold'"
-                    class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-left cursor-pointer transition-colors">
-                <i class="ti ti-qrcode text-base"></i>
-                <span>QR, Foto DP &amp; Dokumen</span>
-            </button>
-            <button type="button"
-                    @click="activeTab = 'nilai'; window.scrollTo({ top: 0, behavior: 'smooth' })"
-                    :class="activeTab === 'nilai' ? 'bg-primary/10 text-primary font-bold' : 'text-on-surface-variant hover:bg-slate-50 font-semibold'"
-                    class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-left cursor-pointer transition-colors">
-                <i class="ti ti-award text-base"></i>
-                <span>Nilai &amp; Status</span>
-            </button>
-
-            <div class="mt-2 pt-2.5 border-t border-outline-variant/50 px-2.5 text-[11px] text-on-surface-variant space-y-1">
-                <div class="truncate"><strong>Kategori:</strong> {{ $registration->competitionCategory->full_name }}</div>
-                @if($registration->npsn)
-                    <div class="font-mono"><strong>NPSN:</strong> {{ $registration->npsn }}</div>
-                @endif
-            </div>
-        </aside>
-
-        <div class="flex-1 min-w-0 w-full flex flex-col gap-5">
-
-            {{-- ========== PEMILIH PASUKAN ==========
-                 Satu magic_token dipakai bersama semua pasukan sekolah ini.
-                 Pemilihnya duduk paling atas — sebelum kartu apa pun yang isinya
-                 bergantung pada pasukan yang sedang aktif — supaya pendaftar tahu
-                 ada pasukan lain sebelum membaca rekap nilai atau unduhan. --}}
-            @php
-                $titikStatus = [
-                    'booking' => 'bg-amber-500',
-                    'confirmed' => 'bg-blue-500',
-                    'Terverifikasi' => 'bg-emerald-500',
-                    'Ditolak' => 'bg-red-500',
-                ];
-            @endphp
-
-            @if($siblingRegistrations->count() > 1)
+    {{-- ========== COMMAND STRIP KONTINGEN (PUTIH + GARIS BAWAH NEON LIME 4PX) ========== --}}
+    <section class="bg-white border-b-4 border-secondary">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-4">
+            {{-- Baris Atas: Pemilih Pasukan + InfoKategori --}}
+            <div class="flex flex-wrap items-center justify-between gap-3">
                 @php
-                    $isTwoPasukan = $siblingRegistrations->count() === 2;
+                    $titikStatus = [
+                        'booking' => 'bg-amber-500',
+                        'confirmed' => 'bg-blue-500',
+                        'Terverifikasi' => 'bg-emerald-500',
+                        'Ditolak' => 'bg-red-500',
+                    ];
                 @endphp
-                <div class="rounded-2xl bg-white border border-outline-variant/60 p-2 sm:p-2.5 shadow-2xs">
-                    <div class="flex items-center justify-between gap-2 px-1.5 pb-2">
-                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
-                            <i class="ti ti-flag-2 text-primary text-sm"></i>
-                            Pilih Pasukan
-                        </span>
-                        <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
-                            {{ $siblingRegistrations->count() }} Pasukan
-                        </span>
-                    </div>
 
-                    <div class="rounded-xl bg-slate-100/90 p-1 {{ $isTwoPasukan ? 'grid grid-cols-2 gap-1.5' : 'flex gap-1.5 overflow-x-auto' }}" role="tablist" aria-label="Pilih pasukan">
+                @if($siblingRegistrations->count() > 1)
+                    <div class="inline-flex max-w-full items-center gap-1.5 overflow-x-auto rounded-xl border border-outline-variant/60 bg-surface-container-low p-1" role="tablist" aria-label="Pilih pasukan">
                         @foreach($siblingRegistrations as $sib)
                             @php
                                 $tabAktif = $activeRegId == $sib->id;
@@ -191,51 +147,212 @@
                                     ? 'Pasukan ' . $sib->label_pasukan
                                     : $sib->competitionCategory->full_name;
                                 $statusText = $statusConfig[$sib->status_berkas][2] ?? $sib->status_berkas;
-                                $badgeMemberClass = $tabAktif
-                                    ? 'bg-primary text-white'
-                                    : 'bg-slate-200/80 text-slate-600';
                             @endphp
                             <a href="{{ $this->pasukanUrl($sib) }}"
-                                wire:key="tab-pasukan-{{ $sib->id }}"
-                                role="tab"
-                                aria-selected="{{ $tabAktif ? 'true' : 'false' }}"
-                                title="{{ $sib->display_name }} — {{ $statusText }}"
-                                class="group flex items-center gap-2.5 rounded-lg px-3 py-2.5 transition-all {{ $isTwoPasukan ? 'min-w-0' : 'shrink-0 min-w-[11rem]' }} {{ $tabAktif ? 'bg-white text-deep-slate shadow-sm ring-1 ring-slate-200/90' : 'text-on-surface-variant hover:bg-white/60 hover:text-deep-slate' }}">
-                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold transition-colors {{ $tabAktif ? 'bg-primary/10 text-primary' : 'bg-white/80 text-slate-500 group-hover:bg-white' }}">
-                                    <i class="ti ti-shield-half-filled text-sm"></i>
-                                </span>
-                                <span class="min-w-0 flex-1 text-left">
-                                    <span class="flex items-center gap-1.5 min-w-0">
-                                        <span class="h-1.5 w-1.5 rounded-full shrink-0 {{ $titikStatus[$sib->status_berkas] ?? 'bg-slate-400' }}" title="{{ $statusText }}"></span>
-                                        <span class="text-xs font-extrabold truncate {{ $tabAktif ? 'text-deep-slate' : 'text-slate-700' }}">{{ $tabLabel }}</span>
-                                    </span>
-                                    <span class="block text-[10.5px] font-medium truncate mt-0.5 {{ $tabAktif ? 'text-on-surface-variant' : 'text-slate-500' }}">
-                                        {{ $sib->competitionCategory->full_name }}
-                                    </span>
+                               wire:key="tab-pasukan-{{ $sib->id }}"
+                               role="tab"
+                               aria-selected="{{ $tabAktif ? 'true' : 'false' }}"
+                               title="{{ $sib->display_name }} — {{ $statusText }}"
+                               class="flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-decoration-none transition-all {{ $tabAktif ? 'bg-white text-deep-slate shadow-xs ring-1 ring-outline-variant/70' : 'text-on-surface-variant hover:bg-white/60 hover:text-deep-slate' }}">
+                                <span class="h-2 w-2 rounded-full shrink-0 {{ $titikStatus[$sib->status_berkas] ?? 'bg-slate-400' }}"></span>
+                                <span class="min-w-0 text-left">
+                                    <span class="block text-xs font-extrabold leading-tight truncate">{{ $tabLabel }}</span>
+                                    <span class="block text-[10.5px] text-on-surface-variant truncate">{{ $sib->competitionCategory->full_name }}</span>
                                 </span>
                                 @if($sib->participants->count() > 0)
-                                    <span class="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold {{ $badgeMemberClass }}" title="{{ $sib->participants->count() }} anggota">
+                                    <span class="rounded-md px-1.5 py-0.5 text-[10px] font-bold {{ $tabAktif ? 'bg-primary/10 text-primary' : 'bg-slate-200/70 text-slate-600' }}">
                                         {{ $sib->participants->count() }}
                                     </span>
                                 @endif
                             </a>
                         @endforeach
                     </div>
+                @else
+                    <div class="inline-flex items-center gap-2.5 rounded-xl border border-outline-variant/60 bg-surface px-3.5 py-2">
+                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                            <i class="ti ti-flag-2 text-sm"></i>
+                        </span>
+                        <div class="text-xs">
+                            <span class="font-extrabold text-deep-slate">{{ $registration->competitionCategory->full_name }}</span>
+                            @if($registration->npsn)
+                                <span class="text-on-surface-variant font-mono">&middot; NPSN {{ $registration->npsn }}</span>
+                            @endif
+                        </div>
+                    </div>
+                @endif
+
+                <div class="hidden sm:flex items-center gap-2 text-xs text-on-surface-variant">
+                    @if($registration->eventner->tanggal)
+                        <span class="inline-flex items-center gap-1 rounded-lg bg-surface px-2.5 py-1.5 font-semibold border border-outline-variant/50">
+                            <i class="ti ti-calendar-event text-primary"></i>
+                            {{ \Carbon\Carbon::parse($registration->eventner->tanggal)->translatedFormat('d M Y') }}
+                        </span>
+                    @endif
                 </div>
-            @else
-                <div class="rounded-2xl bg-white border border-outline-variant/60 px-4 py-2.5 shadow-2xs flex items-center gap-2.5">
-                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                        <i class="ti ti-flag-2 text-sm"></i>
-                    </span>
-                    <span class="text-xs font-extrabold text-deep-slate">1 Pasukan</span>
-                    <span class="text-xs text-on-surface-variant truncate">&middot; {{ $registration->competitionCategory->full_name }}</span>
+            </div>
+
+            {{-- Baris Bawah: Stepper 4 Tahap + 3 Fakta Kunci Hari-H --}}
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded-2xl border border-outline-variant/60 bg-surface p-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-secondary text-deep-slate text-xs font-extrabold">
+                            <i class="ti ti-check text-xs"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-extrabold text-deep-slate truncate">1. Booking</div>
+                            <div class="text-[10px] text-on-surface-variant truncate">Slot tercatat</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold {{ $stepBayarDone ? 'bg-secondary text-deep-slate' : 'bg-primary text-white ring-2 ring-primary/20' }}">
+                            @if($stepBayarDone)<i class="ti ti-check text-xs"></i>@else 2 @endif
+                        </span>
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-extrabold text-deep-slate truncate">2. Pembayaran</div>
+                            <div class="text-[10px] text-on-surface-variant truncate">
+                                {{ $stepBayarDone ? 'Lunas / Gratis' : ($registration->sudahDp() ? 'DP diterima' : 'Menunggu bayar') }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold {{ $stepDataDone ? 'bg-secondary text-deep-slate' : ($stepBayarDone ? 'bg-primary text-white ring-2 ring-primary/20' : 'bg-slate-200 text-slate-600') }}">
+                            @if($stepDataDone)<i class="ti ti-check text-xs"></i>@else 3 @endif
+                        </span>
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-extrabold text-deep-slate truncate">3. Data &amp; Berkas</div>
+                            <div class="text-[10px] text-on-surface-variant truncate">
+                                {{ $stepDataDone ? 'Sudah dikirim' : ($registration->status_berkas === 'Ditolak' ? 'Perlu revisi' : 'Lengkapi draf') }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold {{ $stepVerifiedDone ? 'bg-secondary text-deep-slate' : ($stepDataDone ? 'bg-primary text-white ring-2 ring-primary/20' : 'bg-slate-200 text-slate-600') }}">
+                            @if($stepVerifiedDone)<i class="ti ti-check text-xs"></i>@else 4 @endif
+                        </span>
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-extrabold text-deep-slate truncate">4. Siap Tampil</div>
+                            <div class="text-[10px] text-on-surface-variant truncate">
+                                {{ $stepVerifiedDone ? 'Terverifikasi' : ($stepDataDone ? 'Dicek panitia' : 'Menunggu kirim') }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 grid grid-cols-3 gap-2 rounded-2xl border border-outline-variant/60 bg-surface p-3 items-center">
+                    <div class="min-w-0">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">No. Undian</div>
+                        <div class="font-display text-xs sm:text-sm font-extrabold text-deep-slate truncate mt-0.5">
+                            @if($registration->urutan_tampil)
+                                #{{ str_pad((string) $registration->urutan_tampil, 2, '0', STR_PAD_LEFT) }}
+                                @if($registration->competitionGroup)
+                                    <span class="text-[10px] font-semibold text-on-surface-variant">({{ $registration->competitionGroup->name }})</span>
+                                @endif
+                            @else
+                                <span class="text-on-surface-variant font-semibold">Menunggu TM</span>
+                            @endif
+                        </div>
+                    </div>
+                    <div class="border-l border-outline-variant/50 pl-2.5 min-w-0">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Barak</div>
+                        <div class="font-display text-xs sm:text-sm font-extrabold truncate mt-0.5 {{ $registration->barrack ? 'text-primary' : 'text-on-surface-variant font-semibold' }}">
+                            {{ $registration->barrack?->name ?? 'Belum dibagi' }}
+                        </div>
+                    </div>
+                    <div class="border-l border-outline-variant/50 pl-2.5 min-w-0">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Pasukan</div>
+                        <div class="font-display text-xs sm:text-sm font-extrabold text-deep-slate truncate mt-0.5">
+                            {{ $registration->participants->count() }} Anggota
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- ========== MAIN PORTAL SHELL (DESKTOP SIDEBAR + KONTEN) ========== --}}
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col md:flex-row gap-6 items-start">
+        {{-- Desktop Left Navigation Rail --}}
+        <aside class="hidden md:flex flex-col gap-3 w-64 shrink-0 sticky top-20">
+            <div class="flex flex-col gap-1 bg-white rounded-2xl border border-outline-variant/65 p-2.5 shadow-[0_4px_16px_rgba(17,24,39,0.04)]">
+                <div class="px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant">Menu Kontingen</div>
+                <button type="button"
+                        @click="activeTab = 'data'; window.scrollTo({ top: 0, behavior: 'smooth' })"
+                        :class="activeTab === 'data' ? 'bg-primary/10 text-primary font-bold' : 'text-on-surface-variant hover:bg-surface font-semibold'"
+                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs text-left cursor-pointer transition-colors">
+                    <span class="flex items-center gap-2.5"><i class="ti ti-forms text-base"></i> Input Data &amp; Berkas</span>
+                    @if($stepVerifiedDone)
+                        <i class="ti ti-circle-check-filled text-emerald-600 text-sm"></i>
+                    @endif
+                </button>
+                <button type="button"
+                        @click="activeTab = 'bayar'; window.scrollTo({ top: 0, behavior: 'smooth' })"
+                        :class="activeTab === 'bayar' ? 'bg-primary/10 text-primary font-bold' : 'text-on-surface-variant hover:bg-surface font-semibold'"
+                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs text-left cursor-pointer transition-colors">
+                    <span class="flex items-center gap-2.5"><i class="ti ti-wallet text-base"></i> Pembayaran</span>
+                    @if($hasUnpaidFee)
+                        <span class="h-2 w-2 rounded-full bg-amber-500" title="Menunggu pelunasan"></span>
+                    @else
+                        <span class="rounded-full bg-emerald-500/10 text-emerald-700 px-2 py-0.5 text-[10px] font-bold">Lunas</span>
+                    @endif
+                </button>
+                <button type="button"
+                        @click="activeTab = 'dokumen'; window.scrollTo({ top: 0, behavior: 'smooth' })"
+                        :class="activeTab === 'dokumen' ? 'bg-primary/10 text-primary font-bold' : 'text-on-surface-variant hover:bg-surface font-semibold'"
+                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs text-left cursor-pointer transition-colors">
+                    <span class="flex items-center gap-2.5"><i class="ti ti-qrcode text-base"></i> QR &amp; Dokumen</span>
+                </button>
+                <button type="button"
+                        @click="activeTab = 'nilai'; window.scrollTo({ top: 0, behavior: 'smooth' })"
+                        :class="activeTab === 'nilai' ? 'bg-primary/10 text-primary font-bold' : 'text-on-surface-variant hover:bg-surface font-semibold'"
+                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs text-left cursor-pointer transition-colors">
+                    <span class="flex items-center gap-2.5"><i class="ti ti-award text-base"></i> Nilai &amp; Evaluasi</span>
+                    @if($this->judgeNotes->isNotEmpty())
+                        <span class="rounded-full bg-primary/10 text-primary px-2 py-0.5 text-[10px] font-bold">{{ $this->judgeNotes->count() }}</span>
+                    @endif
+                </button>
+            </div>
+
+            {{-- Kartu Ringkas Barak di Sidebar Desktop --}}
+            @if($registration->barrack)
+                @php $barakRail = $registration->barrack; @endphp
+                <div class="bg-white rounded-2xl border border-outline-variant/65 p-4 shadow-[0_4px_16px_rgba(17,24,39,0.04)]">
+                    <div class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-primary">
+                        <i class="ti ti-home-2 text-sm"></i> Barak Istirahat
+                    </div>
+                    <div class="font-display text-sm font-extrabold text-deep-slate mt-1">{{ $barakRail->name }}</div>
+                    @if($barakRail->location_label)
+                        <div class="text-xs text-on-surface-variant mt-0.5">{{ $barakRail->location_label }}</div>
+                    @endif
+                    @if(!empty($barakRail->facility_tags))
+                        <div class="flex flex-wrap gap-1 mt-2">
+                            @foreach($barakRail->facility_tags as $tag)
+                                <span class="rounded-md bg-surface-container-low px-2 py-0.5 text-[10px] font-semibold text-on-surface-variant">{{ $tag }}</span>
+                            @endforeach
+                        </div>
+                    @endif
+                    @if($barakRail->pic_name || $barakRail->whatsapp_url)
+                        <div class="mt-3 pt-2.5 border-t border-outline-variant/45 flex items-center justify-between gap-2 text-xs">
+                            <span class="text-on-surface-variant truncate">LO: <strong class="text-deep-slate">{{ $barakRail->pic_name ?: 'Panitia' }}</strong></span>
+                            @if($barakRail->whatsapp_url)
+                                <a href="{{ $barakRail->whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-600 hover:underline shrink-0 text-decoration-none">
+                                    <i class="ti ti-brand-whatsapp"></i> Chat
+                                </a>
+                            @endif
+                        </div>
+                    @endif
                 </div>
             @endif
+        </aside>
 
-            {{-- ========== INFO BARAK / RUANG ISTIRAHAT ========== --}}
+        <div class="flex-1 min-w-0 w-full flex flex-col gap-5">
+
+            {{-- ========== INFO BARAK DI MOBILE (DI DESKTOP SUDAH ADA DI SIDEBAR) ========== --}}
             @if($registration->barrack)
                 @php $barak = $registration->barrack; @endphp
-                <div class="rounded-2xl bg-white border-2 border-primary/25 p-4 shadow-2xs">
+                <div class="md:hidden rounded-2xl bg-white border border-outline-variant/65 p-4 shadow-2xs">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div class="flex items-start gap-3 min-w-0">
                             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -249,30 +366,13 @@
                                         <i class="ti ti-map-pin text-xs"></i> {{ $barak->location_label }}
                                     </div>
                                 @endif
-                                @if(!empty($barak->facility_tags))
-                                    <div class="flex flex-wrap gap-1 mt-2">
-                                        @foreach($barak->facility_tags as $tag)
-                                            <span class="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[10.5px] font-semibold text-slate-600">{{ $tag }}</span>
-                                        @endforeach
-                                    </div>
-                                @endif
                             </div>
                         </div>
-                        @if($barak->pic_name || $barak->whatsapp_url)
-                            <div class="flex items-center gap-2 shrink-0">
-                                @if($barak->pic_name)
-                                    <div class="text-right">
-                                        <div class="text-[10px] uppercase tracking-wider text-on-surface-variant font-bold">LO Barak</div>
-                                        <div class="text-xs font-bold text-deep-slate">{{ $barak->pic_name }}</div>
-                                    </div>
-                                @endif
-                                @if($barak->whatsapp_url)
-                                    <a href="{{ $barak->whatsapp_url }}" target="_blank" rel="noopener noreferrer"
-                                       class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 text-xs font-bold transition-colors">
-                                        <i class="ti ti-brand-whatsapp text-sm"></i> Hubungi LO
-                                    </a>
-                                @endif
-                            </div>
+                        @if($barak->whatsapp_url)
+                            <a href="{{ $barak->whatsapp_url }}" target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 text-xs font-bold transition-colors text-decoration-none">
+                                <i class="ti ti-brand-whatsapp text-sm"></i> Hubungi LO
+                            </a>
                         @endif
                     </div>
                 </div>
@@ -764,9 +864,9 @@
                 </div>
             @endif
 
-            {{-- Link Rincian Nilai Resmi --}}
+            {{-- Link Rincian Nilai Resmi (tanpa border tebal di atas) --}}
             @if($registration->eventner && $registration->is_finalized)
-                <div class="surface-card p-5 border-t-4 border-t-primary">
+                <div class="rounded-2xl border border-outline-variant/65 bg-white p-5 shadow-[0_6px_22px_rgba(17,24,39,0.04)]">
                     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div class="flex items-center gap-3">
                             <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
@@ -823,12 +923,15 @@
 
             {{-- ========== TAB PEMBAYARAN ========== --}}
             <div x-show="activeTab === 'bayar'" x-cloak class="flex flex-col gap-5">
-            {{-- Payment Section --}}
+            {{-- Payment Section (tanpa border tebal di atas) --}}
             @if($registration->total_fee > 0 || $registration->payment_status === 'unpaid' || $registration->payment_status === 'pending_verification' || $registration->payment_status === 'dp_paid')
-                <div class="surface-card overflow-hidden border-t-4 border-t-emerald-500">
-                    <div class="bg-surface-container px-5 py-4 border-b border-outline-variant/40">
-                        <h3 class="font-display text-sm font-bold text-deep-slate inline-flex items-center gap-2 mb-0">
-                            <i class="ti ti-wallet text-emerald-500"></i> Pembayaran Biaya Pendaftaran
+                <div class="rounded-2xl border border-outline-variant/65 bg-white overflow-hidden shadow-[0_6px_22px_rgba(17,24,39,0.04)]">
+                    <div class="px-5 py-4 border-b border-outline-variant/40 flex items-center gap-2.5">
+                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 shrink-0">
+                            <i class="ti ti-wallet text-lg"></i>
+                        </span>
+                        <h3 class="font-display text-sm sm:text-base font-extrabold text-deep-slate mb-0">
+                            Pembayaran Biaya Pendaftaran
                         </h3>
                     </div>
                     <div class="p-5">
@@ -1452,27 +1555,52 @@
                                  Label tetap dicetak lengkap — pendaftar (dan tes yang
                                  menjaga kesetaraan dengan PDF) harus tetap melihat
                                  label yang dipasang panitia. --}}
-                            <div class="surface-card overflow-hidden">
-                                <div class="bg-surface-container px-5 py-4 border-b border-outline-variant/40 flex justify-between items-center gap-3 flex-wrap">
-                                    <h3 class="font-display text-base font-bold text-deep-slate inline-flex items-center gap-2 mb-0">
-                                        <i class="ti {{ ['umum' => 'ti-clipboard-text text-primary', 'pelatih' => 'ti-user', 'danton' => 'ti-star text-amber-500'][$slug] ?? 'ti-clipboard-text text-primary' }}"></i> {{ $judulSection }}
-                                    </h3>
-                                    @unless($isLocked)
-                                        <button type="button" wire:click="bukaModalSeksi('{{ $slug }}')" class="btn-ghost py-1.5 px-3 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
-                                            <i class="ti ti-pencil"></i> Ubah
-                                        </button>
-                                    @endunless
+                            @php
+                                $wajibKosong = 0;
+                                foreach ($teksSection as $fCheck) {
+                                    if ($fCheck->is_required && $this->nilaiTampil($fCheck) === '') {
+                                        $wajibKosong++;
+                                    }
+                                }
+                                foreach ($berkasSection as $bCheck) {
+                                    if ($bCheck['field']->is_required && ! $bCheck['path']) {
+                                        $wajibKosong++;
+                                    }
+                                }
+                            @endphp
+                            <div class="rounded-2xl border border-outline-variant/65 bg-white overflow-hidden shadow-[0_6px_22px_rgba(17,24,39,0.04)]">
+                                <div class="px-5 py-4 border-b border-outline-variant/40 flex justify-between items-center gap-3 flex-wrap">
+                                    <div class="flex items-center gap-3">
+                                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl {{ $slug === 'danton' ? 'bg-amber-500/10 text-amber-600' : 'bg-primary/10 text-primary' }}">
+                                            <i class="ti {{ ['umum' => 'ti-clipboard-text', 'pelatih' => 'ti-user-check', 'danton' => 'ti-medal-2'][$slug] ?? 'ti-clipboard-text' }} text-lg"></i>
+                                        </span>
+                                        <h3 class="font-display text-sm sm:text-base font-extrabold text-deep-slate mb-0">
+                                            {{ $judulSection }}
+                                        </h3>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        @if($wajibKosong > 0)
+                                            <span class="rounded-full bg-amber-500/10 text-amber-700 border border-amber-500/25 px-2.5 py-0.5 text-[10.5px] font-bold">
+                                                {{ $wajibKosong }} Wajib Kosong
+                                            </span>
+                                        @else
+                                            <span class="rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/25 px-2.5 py-0.5 text-[10.5px] font-bold">
+                                                <i class="ti ti-check"></i> Lengkap
+                                            </span>
+                                        @endif
+                                        @unless($isLocked)
+                                            <button type="button" wire:click="bukaModalSeksi('{{ $slug }}')" class="btn-ghost py-1.5 px-3 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                                                <i class="ti ti-pencil"></i> Ubah
+                                            </button>
+                                        @endunless
+                                    </div>
                                 </div>
-                                <div class="p-5 flex flex-col gap-2.5">
+                                <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     @foreach($teksSection as $field)
                                         @php
                                             $kunci = $this->propertiField($field) ?: 'fieldValues.' . $field->field_key;
                                             $isi = $this->nilaiTampil($field);
 
-                                            // Nilai tersimpan bukan yang terbaca manusia:
-                                            // pilihan select tersimpan sebagai `value`,
-                                            // wilayah menyimpan kode BPS di depan namanya.
-                                            // Ringkasan menampilkan label/nama saja.
                                             $tampil = match ($field->type) {
                                                 'select' => collect($field->options ?? [])
                                                     ->firstWhere('value', $isi)['label'] ?? $isi,
@@ -1480,13 +1608,13 @@
                                                 default => $isi,
                                             };
                                         @endphp
-                                        <div wire:key="ringkas-{{ $field->id }}" class="flex items-start justify-between gap-3 border-b border-outline-variant/25 pb-2.5 last:border-0 last:pb-0">
+                                        <div wire:key="ringkas-{{ $field->id }}" class="flex items-start justify-between gap-2.5 rounded-xl border border-outline-variant/45 bg-surface px-3.5 py-2.5">
                                             <div class="min-w-0">
-                                                <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider block">{{ $field->label }}</span>
+                                                <span class="text-[10.5px] font-bold text-on-surface-variant uppercase tracking-wider block">{{ $field->label }}</span>
                                                 @if($tampil !== '')
-                                                    <span class="text-sm font-semibold text-deep-slate break-words">{{ $tampil }}</span>
+                                                    <span class="text-sm font-bold text-deep-slate break-words mt-0.5 block">{{ $tampil }}</span>
                                                 @else
-                                                    <span class="text-sm italic text-on-surface-variant/70">Belum diisi</span>
+                                                    <span class="text-sm italic text-on-surface-variant/70 mt-0.5 block">Belum diisi</span>
                                                 @endif
                                                 @error($kunci) <span class="text-red-500 text-xs font-semibold mt-1 block">{{ $message }}</span> @enderror
                                             </div>
@@ -1498,19 +1626,19 @@
 
                                     @foreach($berkasSection as $berkas)
                                         @php $fieldBerkas = $berkas['field']; @endphp
-                                        <div wire:key="ringkas-berkas-{{ $fieldBerkas->id }}" class="flex items-start justify-between gap-3 border-b border-outline-variant/25 pb-2.5 last:border-0 last:pb-0">
+                                        <div wire:key="ringkas-berkas-{{ $fieldBerkas->id }}" class="flex items-start justify-between gap-2.5 rounded-xl border border-outline-variant/45 bg-surface px-3.5 py-2.5">
                                             <div class="min-w-0">
-                                                <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider block">{{ $fieldBerkas->label }}</span>
+                                                <span class="text-[10.5px] font-bold text-on-surface-variant uppercase tracking-wider block">{{ $fieldBerkas->label }}</span>
                                                 @if($berkas['path'])
-                                                    <span class="text-sm font-semibold text-emerald-600 inline-flex items-center gap-1">
+                                                    <span class="text-sm font-bold text-emerald-600 inline-flex items-center gap-1 mt-0.5">
                                                         <i class="ti ti-circle-check-filled"></i> Sudah diunggah
                                                         <a href="{{ $berkas['url'] }}" target="_blank" class="text-primary underline ml-1">Lihat</a>
                                                     </span>
                                                     @if($fieldBerkas->type === 'image')
-                                                        <img src="{{ $berkas['url'] }}" class="mt-2 h-20 w-16 rounded-lg object-cover border border-outline-variant/30 shadow-sm" alt="{{ $fieldBerkas->label }}">
+                                                        <img src="{{ $berkas['url'] }}" class="mt-2 h-16 w-14 rounded-lg object-cover border border-outline-variant/30 shadow-xs" alt="{{ $fieldBerkas->label }}">
                                                     @endif
                                                 @else
-                                                    <span class="text-sm italic text-on-surface-variant/70">Belum diunggah</span>
+                                                    <span class="text-sm italic text-on-surface-variant/70 mt-0.5 block">Belum diunggah</span>
                                                 @endif
                                                 @error('fields.' . $fieldBerkas->id) <span class="text-red-500 text-xs font-semibold mt-1 block">{{ $message }}</span> @enderror
                                             </div>
@@ -1533,17 +1661,22 @@
                             $tambahAnggota = count($participants) < $minAnggota;
                         @endphp
                         @if($grupPeserta)
-                        <div class="surface-card overflow-hidden">
-                            <div class="bg-surface-container px-5 py-4 border-b border-outline-variant/40 flex justify-between items-center gap-3 flex-wrap">
-                                <h3 class="font-display text-base font-bold text-deep-slate inline-flex items-center gap-2 mb-0">
-                                    <i class="ti ti-users-group text-primary"></i> {{ $grupPeserta->label }}
-                                </h3>
+                        <div class="rounded-2xl border border-outline-variant/65 bg-white overflow-hidden shadow-[0_6px_22px_rgba(17,24,39,0.04)]">
+                            <div class="px-5 py-4 border-b border-outline-variant/40 flex justify-between items-center gap-3 flex-wrap">
+                                <div class="flex items-center gap-3">
+                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                                        <i class="ti ti-users-group text-lg"></i>
+                                    </span>
+                                    <h3 class="font-display text-sm sm:text-base font-extrabold text-deep-slate mb-0">
+                                        {{ $grupPeserta->label }}
+                                    </h3>
+                                </div>
                                 <div class="flex items-center gap-2.5">
                                     @if(!$isLocked)
-                                        <span class="rounded-full px-2.5 py-1 text-[11px] font-bold border {{ $tambahAnggota ? 'bg-amber-500/10 text-amber-700 border-amber-500/25' : 'bg-surface-container text-on-surface-variant border-outline-variant/50' }}">
+                                        <span class="rounded-full px-2.5 py-1 text-[11px] font-bold border {{ $tambahAnggota ? 'bg-amber-500/10 text-amber-700 border-amber-500/25' : 'bg-emerald-500/10 text-emerald-700 border-emerald-500/25' }}">
                                             {{ count($participants) }} / min. {{ $minAnggota }}
                                         </span>
-                                        <button type="button" wire:click="bukaModalAnggota" class="btn-ghost py-1.5 px-3.5 text-xs font-bold leading-normal inline-flex items-center gap-1 transition cursor-pointer">
+                                        <button type="button" wire:click="bukaModalAnggota" class="btn-primary py-1.5 px-3.5 text-xs font-bold leading-normal inline-flex items-center gap-1 transition cursor-pointer">
                                             <i class="ti ti-plus"></i> Tambah Anggota
                                         </button>
                                     @else
@@ -1554,7 +1687,7 @@
                                 </div>
                             </div>
 
-                            <div class="p-4 flex flex-col gap-2.5">
+                            <div class="p-4 grid grid-cols-1 lg:grid-cols-2 gap-2.5">
                                 @forelse($participants as $index => $participant)
                                     @php
                                         // Kekurangan dibaca dari sub-field yang memang
@@ -1617,7 +1750,7 @@
                                         @endif
                                     </div>
                                 @empty
-                                    <div class="rounded-xl border border-dashed border-outline-variant px-4 py-6 text-center">
+                                    <div class="lg:col-span-2 rounded-xl border border-dashed border-outline-variant px-4 py-6 text-center">
                                         <p class="text-xs font-semibold text-on-surface-variant m-0">Belum ada anggota pasukan.</p>
                                         @if(!$isLocked)
                                             <p class="text-[11px] text-on-surface-variant mt-1 mb-0">Tambahkan satu per satu — setiap anggota langsung tersimpan begitu Anda menekan Simpan Anggota.</p>
@@ -1628,27 +1761,28 @@
                         </div>
                         @endif
 
-                        {{-- Action Buttons --}}
+                        {{-- Action Bar Finalisasi (Kontras & Jelas) --}}
                         @if(!$isLocked)
-                            <div class="flex flex-wrap gap-3 justify-center mt-6">
-                                <button type="submit" class="btn-ghost py-2.5 px-5 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer">
-                                    <i class="ti ti-device-floppy"></i> Simpan Draft
-                                </button>
+                            <div class="rounded-2xl border-b-4 border-secondary bg-[#0b1120] p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div>
+                                    <h4 class="font-display text-sm sm:text-base font-extrabold !text-white m-0">Simpan atau Kirim Data Pendaftaran</h4>
+                                    <p class="text-xs text-[#cbd5e1] mt-1 mb-0">Pastikan seluruh data pelatih, danton, berkas wajib, dan anggota pasukan sudah sesuai.</p>
+                                </div>
+                                <div class="flex flex-wrap gap-2.5 shrink-0">
+                                    <button type="submit" class="btn-ghost-light py-2.5 px-4 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer">
+                                        <i class="ti ti-device-floppy"></i> Simpan Draft
+                                    </button>
 
-                                {{-- Tombol finalisasi: saat pendaftaran sudah dibuka
-                                     resmi (regStatus open) tombol selalu tampil;
-                                     saat masih masa booking, ikut gerbang
-                                     bolehFinalisasi() — TM lewat atau lunas.
-                                     DP tidak membuka tombol ini. --}}
-                                @if($registration->status_berkas === 'booking' && ($regStatus === 'open' || $registration->bolehFinalisasi()))
-                                    <button type="button" onclick="confirmAction()" class="btn-primary !bg-emerald-600 hover:!bg-emerald-700 !text-white border-none py-2.5 px-5 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer shadow-xs">
-                                        <i class="ti ti-circle-check"></i> Konfirmasi &amp; Kirim
-                                    </button>
-                                @elseif($registration->status_berkas !== 'booking')
-                                    <button type="button" onclick="confirmFinalization()" class="btn-primary py-2.5 px-5 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer shadow-xs">
-                                        <i class="ti ti-send"></i> Finalisasi Data
-                                    </button>
-                                @endif
+                                    @if($registration->status_berkas === 'booking' && ($regStatus === 'open' || $registration->bolehFinalisasi()))
+                                        <button type="button" onclick="confirmAction()" class="btn-primary py-2.5 px-5 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer">
+                                            <i class="ti ti-circle-check"></i> Konfirmasi &amp; Kirim
+                                        </button>
+                                    @elseif($registration->status_berkas !== 'booking')
+                                        <button type="button" onclick="confirmFinalization()" class="btn-primary py-2.5 px-5 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer">
+                                            <i class="ti ti-send"></i> Finalisasi Data
+                                        </button>
+                                    @endif
+                                </div>
                             </div>
                         @else
                             <div class="text-center mt-8">
@@ -2034,6 +2168,38 @@
                         </button>
                     </div>
                 </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- ========== QUICK QR PASS MODAL ========== --}}
+    @if($portalQrUri)
+        <div x-show="showQrModal"
+             x-cloak
+             @keydown.escape.window="showQrModal = false"
+             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+            <div @click.outside="showQrModal = false"
+                 class="w-full max-w-sm rounded-2xl border border-outline-variant/60 bg-white p-6 text-center shadow-2xl">
+                <span class="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary">
+                    <i class="ti ti-qrcode"></i> Kartu Akses Hari-H
+                </span>
+                <h3 class="mt-2.5 font-display text-lg font-extrabold text-deep-slate m-0">{{ $registration->display_name }}</h3>
+                <p class="mt-1 text-xs text-on-surface-variant m-0">
+                    {{ $registration->competitionCategory->full_name }}
+                    @if($registration->barrack) &middot; Barak {{ $registration->barrack->name }} @endif
+                </p>
+
+                <div class="mx-auto my-4 inline-block rounded-2xl border border-outline-variant/60 bg-white p-3 shadow-sm">
+                    <img src="{{ $portalQrUri }}" alt="QR Daftar Ulang {{ $registration->display_name }}" style="width: 180px; height: 180px; display: block;">
+                </div>
+
+                <div class="mb-4 font-mono text-sm font-extrabold tracking-widest text-deep-slate">
+                    {{ $registration->qr_token }}
+                </div>
+
+                <button type="button" @click="showQrModal = false" class="btn-primary min-h-[42px] w-full cursor-pointer">
+                    Tutup Kartu QR
+                </button>
             </div>
         </div>
     @endif

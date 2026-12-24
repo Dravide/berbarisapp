@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wireframe — Portal Kontingen (/reg/{token}) • Vibrant Momentum</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    :root {
+      --primary: #0062ff;
+      --primary-soft: rgba(0, 98, 255, 0.09);
+      --secondary: #a3e635;
+      --secondary-hover: #b6f05c;
+      --lime-ink: #2c4703;
+      --deep: #111827;
+      --surface: #f8f9fa;
+      --surface-low: #f3f4f5;
+      --white: #ffffff;
+      --on: #191c1d;
+      --muted: #424656;
+      --line: rgba(194, 198, 217, 0.6);
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #dc2626;
+      --wfh: 46px;
+      --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+      --font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: #e9ecf2;
+      color: var(--on);
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, p { margin: 0; }
+    button, input, select { font-family: inherit; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ───── Wireframe Top Switcher Bar ───── */
+    .wf-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--wfh);
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      overflow-x: auto;
+    }
+    .wf-pill {
+      background: #1e293b;
+      color: var(--secondary);
+      border: 1px solid #334155;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .wf-controls { display: flex; align-items: center; gap: 6px; }
+    .wf-sep { width: 1px; height: 18px; background: #334155; margin: 0 3px; }
+    .wf-controls button {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .wf-controls button.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* ───── Viewport Wrapper ───── */
+    .vp { width: 100%; margin: 0 auto; transition: max-width 0.25s ease; }
+    .vp.mobile-mode {
+      max-width: 412px;
+      margin: 18px auto 32px;
+      border: 8px solid #1e293b;
+      border-radius: 28px;
+      overflow: clip;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.26);
+    }
+    .portal-app {
+      container: portal / inline-size;
+      background: var(--surface);
+      min-height: calc(100vh - var(--wfh));
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wrap { max-width: 1180px; width: 100%; margin: 0 auto; padding: 0 22px; }
+    .hidden { display: none !important; }
+
+    /* ───── Buttons & Badges (Vibrant Momentum) ───── */
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border: 0; border-radius: 9px; background: var(--secondary); color: var(--deep);
+      min-height: 40px; padding: 0 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+      transition: background 0.16s;
+    }
+    .btn-primary:hover { background: var(--secondary-hover); }
+    .btn-blue {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border: 0; border-radius: 9px; background: var(--primary); color: #fff;
+      min-height: 40px; padding: 0 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn-ghost {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid rgba(0, 98, 255, 0.32); border-radius: 9px; background: #fff;
+      color: var(--primary); min-height: 36px; padding: 0 13px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { background: rgba(0, 98, 255, 0.05); border-color: var(--primary); }
+    .btn-neutral {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid var(--line); border-radius: 9px; background: #fff;
+      color: var(--deep); min-height: 36px; padding: 0 12px; font-size: 12px; font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-neutral:hover { background: var(--surface-low); }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-lime { background: rgba(163, 230, 53, 0.32); color: var(--lime-ink); }
+    .pill-emerald { background: var(--emerald-soft); color: #065f46; border: 1px solid #a7f3d0; }
+    .pill-amber { background: var(--amber-soft); color: #92400e; border: 1px solid #fde68a; }
+    .pill-blue { background: var(--primary-soft); color: var(--primary); }
+    .pill-gray { background: var(--surface-low); color: var(--muted); border: 1px solid var(--line); }
+
+    /* ───── 1. Sticky Topbar ───── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 62px;
+    }
+    .school-id { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .school-crest {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: var(--deep); color: var(--secondary);
+      display: grid; place-items: center; font-family: var(--font-display);
+      font-weight: 800; font-size: 14px; flex-shrink: 0;
+    }
+    .school-kicker {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .school-kicker span { color: var(--primary); }
+    .school-name-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .school-name {
+      font-family: var(--font-display); font-size: 15.5px; font-weight: 800;
+      color: var(--deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    /* ───── 2. Contingent Hero Strip (Clean White + 4px Neon Lime Bottom Border) ───── */
+    .hero-strip {
+      background: #ffffff;
+      border-bottom: 4px solid var(--secondary);
+      padding: 18px 0 20px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    /* Multi-Squad Segmented Switcher */
+    .squad-switcher {
+      display: inline-flex;
+      background: var(--surface-low);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+    .squad-tab {
+      display: flex; align-items: center; gap: 8px;
+      border: 0; background: transparent; border-radius: 9px;
+      padding: 7px 13px; cursor: pointer; text-align: left;
+      transition: all 0.15s;
+    }
+    .squad-tab.active {
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+    .squad-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .squad-tab b { font-size: 12.5px; color: var(--deep); display: block; line-height: 1.2; }
+    .squad-tab small { font-size: 11px; color: var(--muted); display: block; }
+    .squad-count {
+      background: var(--primary-soft); color: var(--primary);
+      font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
+    }
+
+    /* 4-Step Progress Stepper + Quick Ledger */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .stepper-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 16px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .st-item { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .st-circle {
+      width: 26px; height: 26px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 12px; font-weight: 800;
+      flex-shrink: 0; background: #e2e8f0; color: var(--muted);
+    }
+    .st-item.done .st-circle { background: var(--secondary); color: var(--deep); }
+    .st-item.current .st-circle { background: var(--primary); color: #fff; box-shadow: 0 0 0 3px rgba(0,98,255,0.16); }
+    .st-text b { display: block; font-size: 11.5px; color: var(--deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .st-text small { display: block; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .facts-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      align-items: center;
+    }
+    .fact-item + .fact-item { border-left: 1px solid var(--line); padding-left: 12px; }
+    .fact-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .fact-val { font-family: var(--font-display); font-size: 13.5px; font-weight: 800; color: var(--deep); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ───── 3. Main Shell (Sidebar + Content) ───── */
+    .shell {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: 24px;
+      padding: 22px 0 88px;
+      align-items: start;
+    }
+
+    /* Left Nav Rail (Desktop) */
+    .rail {
+      position: sticky;
+      top: 82px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .rail-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 4px 16px rgba(17, 24, 39, 0.04);
+    }
+    .rail-title {
+      font-size: 10px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--muted); padding: 6px 10px 8px;
+    }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; border: 0; background: transparent; border-radius: 11px;
+      padding: 10px 11px; font-size: 12.5px; font-weight: 600; color: var(--muted);
+      cursor: pointer; text-align: left; transition: 0.15s; margin-bottom: 2px;
+    }
+    .nav-btn:hover { background: var(--surface); color: var(--deep); }
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .nav-btn-left { display: flex; align-items: center; gap: 9px; }
+    .nav-btn-left i { font-size: 17px; }
+    .nav-badge {
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: var(--surface-low); color: var(--muted);
+    }
+    .nav-btn.active .nav-badge { background: var(--primary); color: #fff; }
+    .nav-dot-warn { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
+
+    /* Barak Mini Card in Sidebar */
+    .barak-mini {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .barak-mini-kicker {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--primary);
+    }
+    .barak-mini h4 { font-family: var(--font-display); font-size: 15px; font-weight: 800; color: var(--deep); margin-top: 5px; }
+    .barak-mini p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .tag { font-size: 10.5px; font-weight: 600; background: var(--surface-low); color: var(--muted); padding: 2px 7px; border-radius: 6px; }
+
+    /* ───── Content Cards (Clean, NO thick top border!) ───── */
+    .pane { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: 0 6px 22px rgba(17, 24, 39, 0.04);
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; padding-bottom: 14px;
+      border-bottom: 1px solid rgba(194, 198, 217, 0.4);
+      margin-bottom: 16px;
+    }
+    .card-head-left { display: flex; align-items: center; gap: 11px; }
+    .card-ic {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: var(--primary-soft); color: var(--primary);
+      display: grid; place-items: center; font-size: 19px; flex-shrink: 0;
+    }
+    .card-head h3 { font-family: var(--font-display); font-size: 15.5px; font-weight: 800; color: var(--deep); }
+    .card-head p { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+    /* Reuse Previous Event Banner */
+    .reuse-banner {
+      background: linear-gradient(135deg, rgba(0,98,255,0.06), rgba(163,230,53,0.12));
+      border: 1px solid rgba(0, 98, 255, 0.24);
+      border-radius: 16px;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* 2-Column Summary Grid inside Section Cards */
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .kv-item {
+      background: var(--surface);
+      border: 1px solid rgba(194, 198, 217, 0.45);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kv-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); display: block; }
+    .kv-val { font-size: 13.5px; font-weight: 700; color: var(--deep); margin-top: 3px; display: block; }
+    .kv-empty { font-size: 13px; font-style: italic; color: #94a3b8; margin-top: 3px; display: block; }
+
+    /* 2-Column Compact Member Cards Grid */
+    .members-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .member-card {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 13px;
+      padding: 10px 12px;
+      transition: border-color 0.15s;
+    }
+    .member-card:hover { background: #fff; border-color: rgba(0, 98, 255, 0.4); }
+    .member-num {
+      width: 24px; height: 24px; border-radius: 7px;
+      background: var(--primary-soft); color: var(--primary);
+      font-size: 11px; font-weight: 800; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .member-photo {
+      width: 34px; height: 42px; border-radius: 7px;
+      background: #dbeafe; color: var(--primary);
+      display: grid; place-items: center; font-weight: 800; font-size: 12px;
+      border: 1px solid rgba(0, 98, 255, 0.18); flex-shrink: 0;
+    }
+    .member-info { flex: 1; min-width: 0; }
+    .member-info b { display: block; font-size: 13px; color: var(--deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .member-info small { display: block; font-family: monospace; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .icon-act {
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line);
+      background: #fff; color: var(--muted); display: grid; place-items: center;
+      cursor: pointer; font-size: 14px;
+    }
+    .icon-act:hover { color: var(--primary); border-color: var(--primary); }
+
+    /* Finalize Action Bar Card */
+    .finalize-bar {
+      background: #0b1120;
+      color: #fff;
+      border-radius: 18px;
+      border-bottom: 4px solid var(--secondary);
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .finalize-bar h4 { font-family: var(--font-display); font-size: 15.5px; font-weight: 800; color: #fff; }
+    .finalize-bar p { font-size: 12.5px; color: #cbd5e1; margin-top: 3px; }
+
+    /* Payment Layout */
+    .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .price-hero {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .bank-box {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 12px; padding: 12px 14px; margin-top: 10px;
+    }
+    .dropzone {
+      border: 2px dashed var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      padding: 26px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .dropzone:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* QR Ticket Pass Card */
+    .qr-pass {
+      display: grid;
+      grid-template-columns: 148px 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    .qr-box {
+      width: 148px; height: 148px; border-radius: 16px;
+      border: 1.5px solid var(--line); background: #fff;
+      display: grid; place-items: center; padding: 12px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Downloads List */
+    .dl-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 14px 0; border-bottom: 1px solid rgba(194,198,217,0.4);
+      flex-wrap: wrap;
+    }
+    .dl-row:last-child { border-bottom: 0; padding-bottom: 0; }
+
+    /* Voice Note Audio Card */
+    .notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .note-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 15px;
+    }
+    .audio-bar {
+      display: flex; align-items: center; gap: 10px;
+      background: #fff; border: 1px solid var(--line);
+      border-radius: 11px; padding: 9px 12px; margin: 12px 0;
+    }
+    .play-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 0;
+      background: var(--primary); color: #fff; display: grid; place-items: center;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .wave-track { flex: 1; height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .wave-fill { height: 100%; width: 42%; background: var(--primary); border-radius: 99px; transition: width 0.2s; }
+
+    /* Mobile Bottom Tab Bar */
+    .mobile-nav {
+      display: none;
+      position: sticky;
+      bottom: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line);
+      grid-template-columns: repeat(4, 1fr);
+      height: 62px;
+    }
+    .m-tab {
+      border: 0; background: transparent; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 3px;
+      font-size: 10.5px; font-weight: 700; color: var(--muted); cursor: pointer;
+      position: relative;
+    }
+    .m-tab i { font-size: 19px; }
+    .m-tab.active { color: var(--primary); }
+    .m-tab.active::before {
+      content: ''; position: absolute; top: 0; width: 32px; height: 3px;
+      border-radius: 0 0 99px 99px; background: var(--primary);
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 150;
+      background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: 18px; width: 100%; max-width: 460px;
+      border: 1px solid var(--line); overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 200;
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-size: 12.5px; font-weight: 600; display: none;
+    }
+
+    /* Container Queries for Responsive & Mobile Frame */
+    @container portal (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .shell { grid-template-columns: 1fr; padding-bottom: 24px; }
+      .rail { display: none; }
+      .mobile-nav { display: grid; }
+      .kv-grid, .members-grid, .pay-grid, .notes-grid { grid-template-columns: 1fr; }
+    }
+    @container portal (max-width: 560px) {
+      .wrap { padding: 0 14px; }
+      .stepper-box { grid-template-columns: repeat(2, 1fr); }
+      .facts-box { grid-template-columns: 1fr 1fr; }
+      .fact-item:nth-child(3) { border-left: 0; padding-left: 0; grid-column: span 2; border-top: 1px solid var(--line); padding-top: 8px; }
+      .qr-pass { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+      .hide-sm { display: none; }
+      .card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Wireframe Switcher Bar -->
+  <div class="wf-bar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="wf-pill">Wireframe UI/UX</span>
+      <strong>Portal Kontingen (/reg/{token}) — Vibrant Momentum</strong>
+    </div>
+    <div class="wf-controls">
+      <button id="vp-desktop" class="active" onclick="setVp('desktop')">Desktop</button>
+      <button id="vp-mobile" onclick="setVp('mobile')">Mobile</button>
+      <span class="wf-sep"></span>
+      <button id="st-draft" class="active" onclick="setMode('draft')">State: Isi Data (Draft)</button>
+      <button id="st-verified" onclick="setMode('verified')">State: Terverifikasi &amp; Hari-H</button>
+    </div>
+  </div>
+
+  <div id="vp" class="vp">
+    <div class="portal-app">
+
+      <!-- 1. STICKY PORTAL TOPBAR -->
+      <header class="topbar">
+        <div class="wrap topbar-inner">
+          <div class="school-id">
+            <div class="school-crest">S1</div>
+            <div style="min-width:0;">
+              <div class="school-kicker"><span>Portal Kontingen</span> &middot; Heru Trophy Competition 2026</div>
+              <div class="school-name-row">
+                <h1 class="school-name" id="top-school-name">SMAN 1 Pacet — Pasukan Garuda</h1>
+                <button class="btn-neutral" style="min-height:24px;padding:0 8px;font-size:10.5px;" id="btn-rename" onclick="toast('Ubah nama pasukan')">
+                  <i class="ti ti-pencil"></i> <span class="hide-sm">Ubah Nama</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <span class="pill pill-amber" id="top-status-pill"><i class="ti ti-clock"></i> Draft Pendaftaran</span>
+            <button class="btn-ghost" style="min-height:34px;padding:0 11px;font-size:12px;" onclick="openQrModal()" title="Tampilkan QR Daftar Ulang Cepat">
+              <i class="ti ti-qrcode"></i> <span class="hide-sm">QR Pass</span>
+            </button>
+            <button class="btn-neutral hide-sm" style="min-height:34px;" onclick="toast('Link Magic Portal disalin!')">
+              <i class="ti ti-link"></i> Salin Link
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- 2. CONTINGENT COMMAND STRIP (Squad Switcher + 4-Step Progress + Key Day-Of Facts) -->
+      <section class="hero-strip">
+        <div class="wrap">
+          <div class="hero-top">
+            <div class="squad-switcher" role="tablist" aria-label="Pilih pasukan sekolah">
+              <button class="squad-tab active" onclick="switchSquad('A', this)">
+                <span class="squad-dot" style="background:#10b981;"></span>
+                <div>
+                  <b>Pasukan Garuda (A)</b>
+                  <small>LOBB &middot; U-19 SMA/SMK/MA</small>
+                </div>
+                <span class="squad-count">16</span>
+              </button>
+              <button class="squad-tab" onclick="switchSquad('B', this)">
+                <span class="squad-dot" style="background:#f59e0b;"></span>
+                <div>
+                  <b>Pasukan Rajawali (B)</b>
+                  <small>VARMUS &middot; U-19 SMA/SMK/MA</small>
+                </div>
+                <span class="squad-count">15</span>
+              </button>
+            </div>
+
+            <a href="#" class="btn-neutral" onclick="event.preventDefault();toast('Membuka halaman publik event')">
+              <i class="ti ti-external-link"></i> Info Event &amp; Rundown
+            </a>
+          </div>
+
+          <div class="hero-grid">
+            <!-- 4-Step Progress Stepper -->
+            <div class="stepper-box">
+              <div class="st-item done">
+                <span class="st-circle"><i class="ti ti-check"></i></span>
+                <div class="st-text"><b>1. Booking Slot</b><small>Terdaftar</small></div>
+              </div>
+              <div class="st-item done" id="step-2">
+                <span class="st-circle"><i class="ti ti-check"></i></span>
+                <div class="st-text"><b>2. Pembayaran</b><small id="step-2-sub">Lunas Rp 400rb</small></div>
+              </div>
+              <div class="st-item current" id="step-3">
+                <span class="st-circle" id="step-3-ic">3</span>
+                <div class="st-text"><b>3. Data &amp; Berkas</b><small id="step-3-sub">1 berkas kurang</small></div>
+              </div>
+              <div class="st-item" id="step-4">
+                <span class="st-circle" id="step-4-ic">4</span>
+                <div class="st-text"><b>4. Siap Tampil</b><small id="step-4-sub">Menunggu finalisasi</small></div>
+              </div>
+            </div>
+
+            <!-- 3 Key Facts Ledger -->
+            <div class="facts-box">
+              <div class="fact-item">
+                <div class="fact-lbl">No. Undian</div>
+                <div class="fact-val" id="fact-undian">Menunggu TM</div>
+              </div>
+              <div class="fact-item">
+                <div class="fact-lbl">Barak Istirahat</div>
+                <div class="fact-val" style="color:var(--primary);">Ruang X-2 (Gd. A)</div>
+              </div>
+              <div class="fact-item">
+                <div class="fact-lbl">Kelengkapan</div>
+                <div class="fact-val" id="fact-anggota">16 / min. 15 Org</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. MAIN PORTAL BODY (SIDEBAR + TAB PANES) -->
+      <div class="wrap" style="flex:1;">
+        <div class="shell">
+
+          <!-- Desktop Left Navigation Rail -->
+          <aside class="rail">
+            <div class="rail-card">
+              <div class="rail-title">Menu Kontingen</div>
+              <button class="nav-btn active" data-tab="data" onclick="setTab('data')">
+                <span class="nav-btn-left"><i class="ti ti-forms"></i> Input Data &amp; Berkas</span>
+                <span class="nav-badge" id="badge-data">85%</span>
+              </button>
+              <button class="nav-btn" data-tab="bayar" onclick="setTab('bayar')">
+                <span class="nav-btn-left"><i class="ti ti-wallet"></i> Pembayaran</span>
+                <span class="pill pill-emerald" style="font-size:10px;padding:1px 7px;">Lunas</span>
+              </button>
+              <button class="nav-btn" data-tab="dokumen" onclick="setTab('dokumen')">
+                <span class="nav-btn-left"><i class="ti ti-qrcode"></i> QR, Barak &amp; Dokumen</span>
+                <span class="nav-badge">4</span>
+              </button>
+              <button class="nav-btn" data-tab="nilai" onclick="setTab('nilai')">
+                <span class="nav-btn-left"><i class="ti ti-award"></i> Nilai &amp; Evaluasi Juri</span>
+                <span class="nav-badge">2</span>
+              </button>
+            </div>
+
+            <!-- Barak Quick Card in Rail -->
+            <div class="barak-mini">
+              <div class="barak-mini-kicker"><i class="ti ti-home-2"></i> Barak Istirahat</div>
+              <h4>Ruang X-2</h4>
+              <p>Gedung A &mdash; Lantai 1</p>
+              <div class="tag-row">
+                <span class="tag">Kipas Angin</span>
+                <span class="tag">Stopkontak</span>
+              </div>
+              <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:11.5px;">
+                <span>LO: <strong>Budi S.</strong></span>
+                <a href="#" onclick="event.preventDefault();toast('Membuka WhatsApp LO Barak')" style="color:var(--emerald);font-weight:700;"><i class="ti ti-brand-whatsapp"></i> Chat WA</a>
+              </div>
+            </div>
+          </aside>
+
+          <!-- ==================== TAB 1: INPUT DATA & BERKAS ==================== -->
+          <main id="pane-data" class="pane">
+
+            <!-- Reuse Previous Registration Banner (Draft only) -->
+            <div class="reuse-banner" id="draft-reuse">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <span class="card-ic" style="background:var(--primary);color:#fff;"><i class="ti ti-history"></i></span>
+                <div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <strong style="font-family:var(--font-display);font-size:14.5px;color:var(--deep);">Pernah ikut event di Berbaris sebelumnya?</strong>
+                    <span class="pill pill-blue">2 Riwayat Ditemukan</span>
+                  </div>
+                  <p style="font-size:12px;color:var(--muted);margin-top:2px;">Tarik otomatis Logo, Pelatih, Danton, dan Daftar Anggota (+ Foto) tanpa upload ulang.</p>
+                </div>
+              </div>
+              <button class="btn-blue" onclick="toast('Membuka modal Tarik Data Event Sebelumnya')"><i class="ti ti-download"></i> Tarik Data</button>
+            </div>
+
+            <!-- Verified Banner (Verified state only) -->
+            <div class="card hidden" id="verified-banner" style="background:var(--emerald-soft);border-color:#a7f3d0;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span class="card-ic" style="background:#10b981;color:#fff;"><i class="ti ti-shield-check"></i></span>
+                  <div>
+                    <h3 style="font-family:var(--font-display);font-size:15px;font-weight:800;color:#065f46;">Data Resmi Terverifikasi &amp; Dikunci Panitia</h3>
+                    <p style="font-size:12px;color:#047857;margin-top:2px;">Seluruh berkas persyaratan telah disahkan. Formulir PDF &amp; QR Daftar Ulang siap digunakan.</p>
+                  </div>
+                </div>
+                <button class="btn-primary" onclick="setTab('dokumen')"><i class="ti ti-qrcode"></i> Lihat QR &amp; Formulir PDF</button>
+              </div>
+            </div>
+
+            <!-- Card 1: Identitas Sekolah & Berkas -->
+            <section class="card">
+              <div class="card-head">
+                <div class="card-head-left">
+                  <span class="card-ic"><i class="ti ti-school"></i></span>
+                  <div>
+                    <h3>Identitas Kontingen &amp; Berkas</h3>
+                    <p>Data asal sekolah, surat tugas, dan logo resmi kontingen.</p>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="pill pill-amber" id="sec1-status">1 Wajib Kosong</span>
+                  <button class="btn-ghost edit-only" onclick="toast('Membuka modal Ubah Identitas & Berkas')"><i class="ti ti-pencil"></i> Ubah</button>
+                </div>
+              </div>
+
+              <div class="kv-grid">
+                <div class="kv-item">
+                  <div><span class="kv-lbl">Nama Sekolah</span><span class="kv-val">SMAN 1 Pacet</span></div>
+                  <span class="pill pill-gray">NPSN 20203701</span>
+                </div>
+                <div class="kv-item">
+                  <div><span class="kv-lbl">Kabupaten / Kota</span><span class="kv-val">KAB. CIANJUR, JAWA BARAT</span></div>
+                </div>
+                <div class="kv-item">
+                  <div>
+                    <span class="kv-lbl">Logo Sekolah</span>
+                    <span class="kv-val" style="color:var(--emerald);"><i class="ti ti-circle-check-filled"></i> Sudah diunggah</span>
+                  </div>
+                  <a href="#" onclick="event.preventDefault()" style="font-size:12px;font-weight:700;color:var(--primary);">Lihat</a>
+                </div>
+                <div class="kv-item" id="surat-tugas-box">
+                  <div>
+                    <span class="kv-lbl">Surat Tugas Kepala Sekolah</span>
+                    <span class="kv-empty" id="surat-tugas-val">Belum diunggah</span>
+                  </div>
+                  <span class="pill pill-amber" id="surat-tugas-pill">Wajib</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- Card 2: Pelatih & Danton (2 Clean Columns Side-by-Side!) -->
+            <div class="kv-grid">
+              <section class="card" style="padding:18px 20px;">
+                <div class="card-head" style="margin-bottom:12px;padding-bottom:10px;">
+                  <div class="card-head-left">
+                    <span class="card-ic"><i class="ti ti-user-check"></i></span>
+                    <div><h3>Data Pelatih</h3></div>
+                  </div>
+                  <button class="btn-ghost edit-only" style="min-height:32px;padding:0 10px;" onclick="toast('Modal Ubah Pelatih')"><i class="ti ti-pencil"></i> Ubah</button>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <div class="member-photo" style="width:46px;height:56px;border-radius:10px;">AR</div>
+                  <div>
+                    <strong style="font-size:14px;color:var(--deep);display:block;">Kang Arif Rahman</strong>
+                    <span style="font-size:12px;color:var(--muted);display:block;margin-top:2px;"><i class="ti ti-brand-whatsapp" style="color:var(--emerald);"></i> 0812-3456-7890</span>
+                    <span class="pill pill-emerald" style="margin-top:6px;font-size:10px;padding:1px 8px;">Lengkap</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="card" style="padding:18px 20px;">
+                <div class="card-head" style="margin-bottom:12px;padding-bottom:10px;">
+                  <div class="card-head-left">
+                    <span class="card-ic" style="background:rgba(245,158,11,0.12);color:#d97706;"><i class="ti ti-medal-2"></i></span>
+                    <div><h3>Komandan Pasukan (Danton)</h3></div>
+                  </div>
+                  <button class="btn-ghost edit-only" style="min-height:32px;padding:0 10px;" onclick="toast('Modal Ubah Danton')"><i class="ti ti-pencil"></i> Ubah</button>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <div class="member-photo" style="width:46px;height:56px;border-radius:10px;background:#fef3c7;color:#b45309;">MF</div>
+                  <div>
+                    <strong style="font-size:14px;color:var(--deep);display:block;">MuhammadFajri</strong>
+                    <span style="font-size:12px;color:var(--muted);font-family:monospace;display:block;margin-top:2px;">NISN 0084129910</span>
+                    <span class="pill pill-emerald" style="margin-top:6px;font-size:10px;padding:1px 8px;">Foto &amp; NISN Lengkap</span>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <!-- Card 3: Anggota Pasukan (2-Column Compact Grid!) -->
+            <section class="card">
+              <div class="card-head">
+                <div class="card-head-left">
+                  <span class="card-ic"><i class="ti ti-users-group"></i></span>
+                  <div>
+                    <h3>Daftar Anggota Pasukan</h3>
+                    <p>Minimal 15 anggota. Setiap anggota otomatis tersimpan untuk pencarian E-Sertifikat via NISN.</p>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="pill pill-emerald">16 / min. 15 Anggota</span>
+                  <button class="btn-primary edit-only" style="min-height:34px;padding:0 12px;font-size:12px;" onclick="toast('Membuka modal Tambah Anggota')">
+                    <i class="ti ti-plus"></i> Tambah Anggota
+                  </button>
+                </div>
+              </div>
+
+              <div class="members-grid" id="members-grid"></div>
+            </section>
+
+            <!-- Highlighted Finalize Action Bar (Draft only) -->
+            <div class="finalize-bar edit-only" id="finalize-bar">
+              <div>
+                <h4>Siap mengirim data ke meja verifikasi panitia?</h4>
+                <p>Pastikan Surat Tugas dan seluruh nama anggota sudah sesuai untuk pencetakan sertifikat.</p>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn-neutral" onclick="toast('Draf berhasil disimpan')"><i class="ti ti-device-floppy"></i> Simpan Draft</button>
+                <button class="btn-primary" onclick="setMode('verified');toast('Data dikirim & disimulasikan Terverifikasi!')">
+                  <i class="ti ti-send"></i> Finalisasi &amp; Kirim Data
+                </button>
+              </div>
+            </div>
+          </main>
+
+          <!-- ==================== TAB 2: PEMBAYARAN ==================== -->
+          <main id="pane-bayar" class="pane hidden">
+            <section class="card">
+              <div class="card-head">
+                <div class="card-head-left">
+                  <span class="card-ic" style="background:var(--emerald-soft);color:var(--emerald);"><i class="ti ti-wallet"></i></span>
+                  <div>
+                    <h3>Pembayaran Biaya Pendaftaran</h3>
+                    <p>Tagihan kategori LOBB &mdash; U-19 SMA/SMK/MA (Sekali bayar per pasukan).</p>
+                  </div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn-neutral" style="min-height:30px;font-size:11px;" onclick="togglePayDemo(false)">Simulasi: Belum Lunas (DP)</button>
+                  <button class="btn-neutral" style="min-height:30px;font-size:11px;" onclick="togglePayDemo(true)">Simulasi: Lunas</button>
+                </div>
+              </div>
+
+              <!-- Paid State -->
+              <div id="pay-lunas">
+                <div style="background:var(--emerald-soft);border:1px solid #a7f3d0;border-radius:14px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <i class="ti ti-circle-check-filled" style="font-size:26px;color:var(--emerald);"></i>
+                    <div>
+                      <strong style="font-size:14px;color:#065f46;display:block;">Pembayaran Lunas &amp; Terverifikasi (Rp 400.000)</strong>
+                      <span style="font-size:12px;color:#047857;">Diverifikasi panitia pada 18 Des 2026, 14:20 WIB.</span>
+                    </div>
+                  </div>
+                  <button class="btn-ghost" onclick="setTab('dokumen')"><i class="ti ti-receipt"></i> Unduh Kuitansi PDF</button>
+                </div>
+              </div>
+
+              <!-- Unpaid / DP State -->
+              <div id="pay-unpaid" class="pay-grid hidden">
+                <div>
+                  <div class="price-hero">
+                    <span style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);">Sisa Tagihan Pendaftaran</span>
+                    <div style="font-family:var(--font-display);font-size:28px;font-weight:800;color:var(--deep);margin-top:4px;">Rp 200.000</div>
+                    <div style="margin-top:10px;height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden;">
+                      <div style="width:50%;height:100%;background:var(--emerald);"></div>
+                    </div>
+                    <span style="font-size:11.5px;color:var(--muted);display:block;margin-top:6px;">DP diterima Rp 200.000 (50%) &middot; Tenggat pelunasan 10 Mar 2027</span>
+                  </div>
+
+                  <div style="margin-top:14px;">
+                    <strong style="font-size:12.5px;color:var(--deep);">Rekening Resmi Panitia</strong>
+                    <div class="bank-box">
+                      <div>
+                        <span style="font-size:11.5px;font-weight:700;color:var(--muted);">BANK BCA</span>
+                        <div style="font-family:monospace;font-size:15px;font-weight:800;color:var(--deep);">1830 4492 11</div>
+                        <span style="font-size:11px;color:var(--muted);">a.n. Panitia Heru Trophy</span>
+                      </div>
+                      <button class="btn-neutral" onclick="toast('Nomor rekening disalin!')"><i class="ti ti-copy"></i> Salin</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label style="font-size:12.5px;font-weight:700;color:var(--deep);display:block;margin-bottom:6px;">Nominal Ditransfer *</label>
+                  <input type="text" value="Rp 200.000" style="width:100%;border:1.5px solid #d5dae5;border-radius:9px;padding:10px 12px;font-weight:700;margin-bottom:14px;" />
+                  <label style="font-size:12.5px;font-weight:700;color:var(--deep);display:block;margin-bottom:6px;">Bukti Transfer (JPG/PNG) *</label>
+                  <div class="dropzone" onclick="toast('Pilih gambar bukti transfer')">
+                    <i class="ti ti-cloud-upload" style="font-size:26px;display:block;margin-bottom:4px;"></i>
+                    Tarik gambar ke sini atau <strong style="color:var(--primary);">Pilih File</strong>
+                  </div>
+                  <button class="btn-primary" style="width:100%;margin-top:14px;" onclick="togglePayDemo(true);toast('Bukti pelunasan terkirim!')">
+                    <i class="ti ti-upload"></i> Kirim Bukti Pelunasan
+                  </button>
+                </div>
+              </div>
+            </section>
+          </main>
+
+          <!-- ==================== TAB 3: QR, BARAK & DOKUMEN ==================== -->
+          <main id="pane-dokumen" class="pane hidden">
+            <!-- QR Daftar Ulang Ticket -->
+            <section class="card">
+              <div class="qr-pass">
+                <div class="qr-box">
+                  <svg viewBox="0 0 100 100" width="118" height="118">
+                    <rect width="100" height="100" fill="#fff"/>
+                    <rect x="8" y="8" width="26" height="26" rx="4" fill="#0f172a"/><rect x="13" y="13" width="16" height="16" rx="2" fill="#fff"/><rect x="17" y="17" width="8" height="8" fill="#0f172a"/>
+                    <rect x="66" y="8" width="26" height="26" rx="4" fill="#0f172a"/><rect x="71" y="13" width="16" height="16" rx="2" fill="#fff"/><rect x="75" y="17" width="8" height="8" fill="#0f172a"/>
+                    <rect x="8" y="66" width="26" height="26" rx="4" fill="#0f172a"/><rect x="13" y="71" width="16" height="16" rx="2" fill="#fff"/><rect x="17" y="75" width="8" height="8" fill="#0f172a"/>
+                    <rect x="42" y="12" width="8" height="18" fill="#0f172a"/><rect x="42" y="42" width="16" height="16" rx="3" fill="#0062ff"/>
+                    <rect x="66" y="46" width="22" height="8" fill="#0f172a"/><rect x="44" y="68" width="10" height="22" fill="#0f172a"/><rect x="64" y="64" width="26" height="26" rx="4" fill="#0f172a"/>
+                  </svg>
+                </div>
+                <div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                    <span class="pill pill-blue"><i class="ti ti-qrcode"></i> QR Daftar Ulang</span>
+                    <span class="pill pill-emerald"><i class="ti ti-circle-check-filled"></i> Sudah Check-in (06:42 WIB)</span>
+                  </div>
+                  <h3 style="font-family:var(--font-display);font-size:18px;font-weight:800;color:var(--deep);">SMAN 1 Pacet &mdash; Pasukan Garuda</h3>
+                  <p style="font-size:12.5px;color:var(--muted);margin:4px 0 12px;">Tunjukkan QR ini di meja registrasi ulang dan Pos DP 1 / DP 2 saat hari pelaksanaan.</p>
+                  <div style="display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:6px 12px;font-size:12px;">
+                    <span style="color:var(--muted);">Kode Token:</span>
+                    <strong style="font-family:monospace;letter-spacing:0.1em;color:var(--deep);">HT26-8F4K</strong>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Barak + Pos DP 1 & 2 Grid -->
+            <div class="kv-grid">
+              <section class="card" style="padding:18px 20px;">
+                <div class="barak-mini-kicker"><i class="ti ti-home-2"></i> Lokasi Barak Anda</div>
+                <h3 style="font-family:var(--font-display);font-size:19px;font-weight:800;color:var(--deep);margin-top:4px;">Ruang X-2</h3>
+                <p style="font-size:12.5px;color:var(--muted);margin-top:2px;">Gedung A &mdash; Lantai 1 (Dekat Mushola Timur)</p>
+                <div class="tag-row" style="margin-top:10px;">
+                  <span class="tag">Kipas Angin</span><span class="tag">Stopkontak</span><span class="tag">Kapasitas 3 Pasukan</span>
+                </div>
+                <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;">
+                  <div style="font-size:12px;">LO Barak: <strong>Budi Santoso</strong></div>
+                  <button class="btn-primary" style="min-height:34px;padding:0 12px;font-size:12px;" onclick="toast('Chat WhatsApp LO Budi Santoso')"><i class="ti ti-brand-whatsapp"></i> Hubungi LO</button>
+                </div>
+              </section>
+
+              <section class="card" style="padding:18px 20px;">
+                <div class="barak-mini-kicker" style="color:#d97706;"><i class="ti ti-camera-check"></i> Dokumentasi &amp; Absensi Pos DP</div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center;">
+                  <div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;">
+                    <span style="font-size:10px;font-weight:700;color:var(--muted);display:block;">DANTON</span>
+                    <strong style="font-size:13px;color:var(--emerald);">Hadir</strong>
+                  </div>
+                  <div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;">
+                    <span style="font-size:10px;font-weight:700;color:var(--muted);display:block;">ANGGOTA</span>
+                    <strong style="font-size:13px;color:var(--emerald);">16 Hadir</strong>
+                  </div>
+                  <div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;">
+                    <span style="font-size:10px;font-weight:700;color:var(--muted);display:block;">FOTO DP 1</span>
+                    <a href="#" onclick="event.preventDefault();toast('Mengunduh Foto Resmi Pos DP 1')" style="font-size:12px;font-weight:800;color:var(--primary);">Unduh JPG</a>
+                  </div>
+                </div>
+                <p style="font-size:11.5px;color:var(--muted);margin-top:12px;">Diverifikasi petugas DP 2 pada 08:15 WIB sebelum masuk arena.</p>
+              </section>
+            </div>
+
+            <!-- Official Downloads -->
+            <section class="card">
+              <div class="card-head" style="margin-bottom:4px;">
+                <div class="card-head-left">
+                  <span class="card-ic"><i class="ti ti-folder-open"></i></span>
+                  <div>
+                    <h3>Dokumen &amp; Sertifikat Resmi</h3>
+                    <p>Dibuat otomatis dalam format PDF resmi berstempel penyelenggara.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="dl-row">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span class="card-ic"><i class="ti ti-file-check"></i></span>
+                  <div>
+                    <strong style="font-size:13.5px;color:var(--deep);">Formulir Pendaftaran Resmi</strong>
+                    <span style="display:block;font-size:12px;color:var(--muted);">Bukti sah daftar anggota &amp; foto pasukan terverifikasi.</span>
+                  </div>
+                </div>
+                <button class="btn-primary" onclick="toast('Mengunduh Formulir PDF')"><i class="ti ti-file-download"></i> Unduh PDF</button>
+              </div>
+
+              <div class="dl-row">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span class="card-ic"><i class="ti ti-receipt"></i></span>
+                  <div>
+                    <strong style="font-size:13.5px;color:var(--deep);">Invoice / Kuitansi Pembayaran</strong>
+                    <span style="display:block;font-size:12px;color:var(--muted);">Kuitansi lunas seluruh pasukan sekolah ini.</span>
+                  </div>
+                </div>
+                <button class="btn-ghost" onclick="toast('Mengunduh Invoice PDF')"><i class="ti ti-file-download"></i> Unduh Invoice</button>
+              </div>
+
+              <div class="dl-row">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span class="card-ic" style="background:#fef3c7;color:#d97706;"><i class="ti ti-trophy"></i></span>
+                  <div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <strong style="font-size:13.5px;color:var(--deep);">E-Sertifikat Kontingen &amp; Juara</strong>
+                      <span class="pill pill-amber">Juara Utama 2</span>
+                    </div>
+                    <span style="display:block;font-size:12px;color:var(--muted);">Piagam penghargaan resmi + e-sertifikat seluruh anggota.</span>
+                  </div>
+                </div>
+                <button class="btn-blue" onclick="toast('Mengunduh Bundel Sertifikat PDF')"><i class="ti ti-certificate"></i> Unduh Sertifikat</button>
+              </div>
+            </section>
+          </main>
+
+          <!-- ==================== TAB 4: NILAI & EVALUASI JURI ==================== -->
+          <main id="pane-nilai" class="pane hidden">
+            <!-- Official Score Recap CTA (NO thick top border!) -->
+            <section class="card" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:13px;">
+                <span class="card-ic" style="width:44px;height:44px;"><i class="ti ti-chart-bar"></i></span>
+                <div>
+                  <span class="pill pill-lime" style="margin-bottom:4px;">Hasil Resmi Dipublikasikan</span>
+                  <h3 style="font-family:var(--font-display);font-size:16.5px;font-weight:800;color:var(--deep);">Rekapitulasi Skor &amp; Kriteria Penilaian</h3>
+                  <p style="font-size:12.5px;color:var(--muted);margin-top:2px;">Lihat perbandingan nilai antar juri, potongan poin, dan peringkat akhir kategori U-19 SMA.</p>
+                </div>
+              </div>
+              <button class="btn-blue" onclick="toast('Membuka halaman Rincian Nilai Resmi')"><i class="ti ti-external-link"></i> Buka Rincian Nilai</button>
+            </section>
+
+            <!-- Judge Voice Notes & Written Evaluation -->
+            <section class="card">
+              <div class="card-head">
+                <div class="card-head-left">
+                  <span class="card-ic"><i class="ti ti-microphone"></i></span>
+                  <div>
+                    <h3>Evaluasi &amp; Catatan Suara Dewan Juri</h3>
+                    <p>Rekaman komentar langsung dari meja juri saat pasukan Anda tampil.</p>
+                  </div>
+                </div>
+                <span class="pill pill-blue">2 Catatan Juri</span>
+              </div>
+
+              <div class="notes-grid">
+                <div class="note-card">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div class="school-crest" style="width:36px;height:36px;border-radius:50%;background:#0062ff;color:#fff;font-size:12px;">AH</div>
+                    <div>
+                      <strong style="font-size:13px;color:var(--deep);display:block;">Kapt. Arif Hidayat</strong>
+                      <span style="font-size:11px;color:var(--muted);">Juri PBB Murni &middot; Babak Utama</span>
+                    </div>
+                  </div>
+                  <div class="audio-bar">
+                    <button class="play-btn" onclick="toggleAudioDemo(this)"><i class="ti ti-player-play"></i></button>
+                    <div style="flex:1;">
+                      <div class="wave-track"><div class="wave-fill"></div></div>
+                      <div style="display:flex;justify-content:space-between;font-family:monospace;font-size:10px;color:var(--muted);margin-top:4px;">
+                        <span>00:38</span><span>01:24</span>
+                      </div>
+                    </div>
+                    <span class="pill pill-blue" style="font-size:10px;">Audio</span>
+                  </div>
+                  <p style="font-size:12px;font-style:italic;color:var(--deep);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.5;">
+                    &ldquo;Power hentakan kaki dan penjajaran haluan sudah sangat rapi, pertahankan tempo langkah tegap saat belok kanan.&rdquo;
+                  </p>
+                </div>
+
+                <div class="note-card">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div class="school-crest" style="width:36px;height:36px;border-radius:50%;background:#0f766e;color:#fff;font-size:12px;">DL</div>
+                    <div>
+                      <strong style="font-size:13px;color:var(--deep);display:block;">Dewi Lestari, M.Sn.</strong>
+                      <span style="font-size:11px;color:var(--muted);">Juri Variasi &amp; Formasi</span>
+                    </div>
+                  </div>
+                  <div class="audio-bar">
+                    <button class="play-btn" onclick="toggleAudioDemo(this)"><i class="ti ti-player-play"></i></button>
+                    <div style="flex:1;">
+                      <div class="wave-track"><div class="wave-fill" style="width:15%;"></div></div>
+                      <div style="display:flex;justify-content:space-between;font-family:monospace;font-size:10px;color:var(--muted);margin-top:4px;">
+                        <span>00:12</span><span>01:05</span>
+                      </div>
+                    </div>
+                    <span class="pill pill-blue" style="font-size:10px;">Audio</span>
+                  </div>
+                  <p style="font-size:12px;font-style:italic;color:var(--deep);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.5;">
+                    &ldquo;Transisi buka formasi sangat bersih dan artikulasi vokal danton jelas terdengar sampai tribun utama.&rdquo;
+                  </p>
+                </div>
+              </div>
+            </section>
+          </main>
+
+        </div>
+      </div>
+
+      <!-- 4. MOBILE BOTTOM NAVIGATION BAR -->
+      <nav class="mobile-nav" aria-label="Menu bawah portal kontingen">
+        <button class="m-tab active" data-tab="data" onclick="setTab('data')">
+          <i class="ti ti-forms"></i><span>Data</span>
+        </button>
+        <button class="m-tab" data-tab="bayar" onclick="setTab('bayar')">
+          <i class="ti ti-wallet"></i><span>Bayar</span>
+        </button>
+        <button class="m-tab" data-tab="dokumen" onclick="setTab('dokumen')">
+          <i class="ti ti-qrcode"></i><span>QR &amp; File</span>
+        </button>
+        <button class="m-tab" data-tab="nilai" onclick="setTab('nilai')">
+          <i class="ti ti-award"></i><span>Nilai</span>
+        </button>
+      </nav>
+
+    </div>
+  </div>
+
+  <!-- Quick QR Pass Modal -->
+  <div class="modal-bg" id="qr-modal" onclick="closeQrModal()">
+    <div class="modal-box" onclick="event.stopPropagation()" style="text-align:center;padding:26px;">
+      <span class="pill pill-blue"><i class="ti ti-qrcode"></i> Kartu Akses Hari-H</span>
+      <h3 style="font-family:var(--font-display);font-size:19px;font-weight:800;color:var(--deep);margin-top:8px;">SMAN 1 Pacet &mdash; Garuda</h3>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:2px;">LOBB &middot; U-19 SMA/SMK/MA &middot; Barak: Ruang X-2</p>
+      <div class="qr-box" style="margin:18px auto;">
+        <i class="ti ti-qrcode" style="font-size:96px;color:var(--deep);"></i>
+      </div>
+      <div style="font-family:monospace;font-size:15px;font-weight:800;letter-spacing:0.12em;color:var(--deep);margin-bottom:16px;">HT26-8F4K</div>
+      <button class="btn-primary" style="width:100%;" onclick="closeQrModal()">Tutup Kartu QR</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const sampleMembers = [
+      ['Aditya Pratama', '0081920112', 'AP'],
+      ['Bagas Saputra', '0081920145', 'BS'],
+      ['Citra Kirana', '0081920188', 'CK'],
+      ['Dimas Anggara', '0081920204', 'DA'],
+      ['Eka Putri Lestari', '0081920239', 'EP'],
+      ['Farhan Maulana', '0081920271', 'FM'],
+    ];
+
+    let currentMode = 'draft';
+
+    function renderMembers() {
+      const editBtns = currentMode === 'draft';
+      document.getElementById('members-grid').innerHTML = sampleMembers.map(([name, nisn, ini], idx) => `
+        <div class="member-card">
+          <span class="member-num">${idx + 1}</span>
+          <div class="member-photo">${ini}</div>
+          <div class="member-info">
+            <b>${name}</b>
+            <small>NISN ${nisn}</small>
+          </div>
+          <span class="pill pill-emerald" style="font-size:10px;padding:2px 7px;"><i class="ti ti-check"></i> Lengkap</span>
+          ${editBtns ? `<button class="icon-act" title="Ubah" onclick="toast('Edit ${name}')"><i class="ti ti-pencil"></i></button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function setVp(mode) {
+      document.getElementById('vp').classList.toggle('mobile-mode', mode === 'mobile');
+      document.getElementById('vp-desktop').classList.toggle('active', mode === 'desktop');
+      document.getElementById('vp-mobile').classList.toggle('active', mode === 'mobile');
+    }
+
+    function setTab(tab) {
+      ['data', 'bayar', 'dokumen', 'nilai'].forEach(t => {
+        document.getElementById('pane-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const isVer = mode === 'verified';
+      document.getElementById('st-draft').classList.toggle('active', !isVer);
+      document.getElementById('st-verified').classList.toggle('active', isVer);
+
+      document.getElementById('top-status-pill').className = isVer ? 'pill pill-emerald' : 'pill pill-amber';
+      document.getElementById('top-status-pill').innerHTML = isVer
+        ? '<i class="ti ti-circle-check-filled"></i> Terverifikasi'
+        : '<i class="ti ti-clock"></i> Draft Pendaftaran';
+
+      document.getElementById('draft-reuse').classList.toggle('hidden', isVer);
+      document.getElementById('verified-banner').classList.toggle('hidden', !isVer);
+      document.querySelectorAll('.edit-only').forEach(el => el.classList.toggle('hidden', isVer));
+      document.getElementById('btn-rename').classList.toggle('hidden', isVer);
+
+      document.getElementById('step-3').className = isVer ? 'st-item done' : 'st-item current';
+      document.getElementById('step-3-ic').innerHTML = isVer ? '<i class="ti ti-check"></i>' : '3';
+      document.getElementById('step-3-sub').textContent = isVer ? 'Lengkap' : '1 berkas kurang';
+
+      document.getElementById('step-4').className = isVer ? 'st-item done' : 'st-item';
+      document.getElementById('step-4-ic').innerHTML = isVer ? '<i class="ti ti-check"></i>' : '4';
+      document.getElementById('step-4-sub').textContent = isVer ? 'Undian #07' : 'Menunggu finalisasi';
+      document.getElementById('fact-undian').textContent = isVer ? '#07 (Grup A)' : 'Menunggu TM';
+      document.getElementById('badge-data').textContent = isVer ? '100%' : '85%';
+
+      document.getElementById('sec1-status').className = isVer ? 'pill pill-emerald' : 'pill pill-amber';
+      document.getElementById('sec1-status').textContent = isVer ? '4/4 Lengkap' : '1 Wajib Kosong';
+      document.getElementById('surat-tugas-val').className = isVer ? 'kv-val' : 'kv-empty';
+      document.getElementById('surat-tugas-val').style.color = isVer ? 'var(--emerald)' : '';
+      document.getElementById('surat-tugas-val').textContent = isVer ? 'surat-tugas-sman1pacet.pdf' : 'Belum diunggah';
+      document.getElementById('surat-tugas-pill').className = isVer ? 'pill pill-emerald' : 'pill pill-amber';
+      document.getElementById('surat-tugas-pill').textContent = isVer ? 'Sah' : 'Wajib';
+
+      renderMembers();
+    }
+
+    function switchSquad(code, btn) {
+      document.querySelectorAll('.squad-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('top-school-name').textContent = code === 'A'
+        ? 'SMAN 1 Pacet — Pasukan Garuda'
+        : 'SMAN 1 Pacet — Pasukan Rajawali';
+      toast('Beralih ke Pasukan ' + code);
+    }
+
+    function togglePayDemo(paid) {
+      document.getElementById('pay-lunas').classList.toggle('hidden', !paid);
+      document.getElementById('pay-unpaid').classList.toggle('hidden', paid);
+    }
+
+    function toggleAudioDemo(btn) {
+      const icon = btn.querySelector('i');
+      const playing = icon.className.includes('pause');
+      icon.className = playing ? 'ti ti-player-play' : 'ti ti-player-pause';
+      toast(playing ? 'Audio dijeda' : 'Memutar rekaman evaluasi juri...');
+    }
+
+    function openQrModal() { document.getElementById('qr-modal').classList.add('open'); }
+    function closeQrModal() { document.getElementById('qr-modal').classList.remove('open'); }
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.style.display = 'none', 2200);
+    }
+
+    renderMembers();
+  </script>
+</body>
+</html>
