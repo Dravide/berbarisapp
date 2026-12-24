@@ -10,7 +10,7 @@
 @if($items->isNotEmpty())
 <section id="team" class="section-pad bg-surface">
     <div class="container-landing">
-        <div class="mx-auto max-w-2xl text-center">
+        <div class="max-w-2xl">
             <h2 class="text-3xl font-extrabold tracking-tight md:text-4xl">{{ $title }}</h2>
             <p class="mt-3 text-on-surface-variant">{{ $subtitle }}</p>
         </div>
