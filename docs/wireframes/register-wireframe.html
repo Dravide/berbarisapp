@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wireframe — Halaman Daftar Eventner (/register/eventner)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    :root {
+      --primary: #0062ff;
+      --secondary: #a3e635;
+      --secondary-hover: #b6f05c;
+      --deep-slate: #111827;
+      --surface: #f8f9fa;
+      --surface-low: #f3f4f5;
+      --white: #ffffff;
+      --on-surface: #191c1d;
+      --muted: #424656;
+      --outline: #c2c6d9;
+      --error: #ba1a1a;
+      --error-bg: #fef2f2;
+      --lime-dark: #4d7c0f;
+      --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+      --font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--surface);
+      color: var(--on-surface);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Wireframe Control Bar */
+    .wf-bar {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 9px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+    }
+    .wf-pill {
+      background: #1e293b;
+      color: #a3e635;
+      border: 1px solid #334155;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .wf-controls { display: flex; gap: 6px; flex-wrap: wrap; }
+    .wf-controls button {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .wf-controls button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .viewport-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      transition: max-width 0.25s ease;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .viewport-wrap.mobile-mode {
+      max-width: 410px;
+      margin: 20px auto 32px;
+      border: 8px solid #1e293b;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+      background: var(--surface);
+      flex: 0 1 auto;
+    }
+
+    /* Top Navbar */
+    .topnav {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(194, 198, 217, 0.55);
+      padding: 14px 24px;
+    }
+    .topnav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--deep-slate);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      box-shadow: 0 4px 10px rgba(0, 98, 255, 0.22);
+    }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .nav-link {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 10px;
+      border-radius: 8px;
+    }
+    .nav-link:hover { color: var(--primary); background: rgba(0, 98, 255, 0.05); }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 8px;
+      background: var(--secondary);
+      color: var(--deep-slate);
+      padding: 12px 20px;
+      min-height: 46px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.18s ease;
+    }
+    .btn-primary:hover { background: var(--secondary-hover); }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid rgba(0, 98, 255, 0.35);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--primary);
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { background: rgba(0, 98, 255, 0.05); border-color: var(--primary); }
+
+    /* Main Content */
+    .page-main {
+      flex: 1;
+      padding: 34px 24px 56px;
+      border-bottom: 4px solid var(--secondary);
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 36px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .container { grid-template-columns: 1fr; gap: 24px; }
+    }
+    .viewport-wrap.mobile-mode .container { grid-template-columns: 1fr; gap: 20px; }
+    .viewport-wrap.mobile-mode .sticky-aside { position: static; }
+    .viewport-wrap.mobile-mode .nav-link-text { display: none; }
+    .viewport-wrap.mobile-mode .page-main { padding: 20px 14px 32px; }
+    .viewport-wrap.mobile-mode .grid-2 { grid-template-columns: 1fr; }
+
+    /* Left Sticky Info & Summary */
+    .sticky-aside { position: sticky; top: 76px; }
+    .overline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    .overline-line { width: 22px; height: 2px; background: var(--primary); display: inline-block; }
+
+    .aside-title {
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: var(--deep-slate);
+      margin: 12px 0 12px;
+    }
+    .aside-sub {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin: 0 0 20px;
+    }
+
+    /* Order Summary Card (clean border, no thick top border) */
+    .summary-card {
+      background: var(--white);
+      border: 1px solid rgba(194, 198, 217, 0.7);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 6px 20px rgba(17, 24, 39, 0.04);
+      margin-bottom: 20px;
+    }
+    .summary-head {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--deep-slate);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .summary-total {
+      border-top: 1px solid rgba(194, 198, 217, 0.55);
+      margin-top: 10px;
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .summary-price {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .benefit-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .benefit-list li {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      color: var(--on-surface);
+    }
+    .benefit-list i { color: var(--primary); font-size: 17px; }
+
+    /* Right Form Card (CLEAN — NO TOP BORDER!) */
+    .form-card {
+      background: var(--white);
+      border: 1px solid rgba(194, 198, 217, 0.7);
+      border-radius: 18px;
+      padding: 30px 32px;
+      box-shadow: 0 10px 32px rgba(17, 24, 39, 0.06);
+    }
+    .viewport-wrap.mobile-mode .form-card { padding: 22px 18px; }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0 0 4px;
+      color: var(--deep-slate);
+    }
+    .card-sub { font-size: 13.5px; color: var(--muted); margin: 0 0 24px; }
+
+    .section-block { margin-bottom: 26px; }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(194, 198, 217, 0.5);
+    }
+    .section-heading.first { padding-top: 0; border-top: none; }
+    .step-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--deep-slate);
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: rgba(0, 98, 255, 0.1);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    /* Plan Cards */
+    .plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 720px) { .plan-grid { grid-template-columns: 1fr; } }
+    .viewport-wrap.mobile-mode .plan-grid { grid-template-columns: 1fr; }
+
+    .plan-card {
+      position: relative;
+      border: 1.5px solid rgba(194, 198, 217, 0.75);
+      border-radius: 14px;
+      padding: 15px;
+      cursor: pointer;
+      background: #fff;
+      transition: border-color 0.16s, box-shadow 0.16s;
+    }
+    .plan-card:hover { border-color: rgba(0, 98, 255, 0.45); }
+    .plan-card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 8px 22px rgba(0, 98, 255, 0.13);
+      background: rgba(0, 98, 255, 0.02);
+    }
+    .plan-check {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 2px solid var(--outline);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      color: #fff;
+    }
+    .plan-card.selected .plan-check {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .plan-name {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--deep-slate);
+      margin-bottom: 4px;
+    }
+    .plan-price {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--deep-slate);
+    }
+    .plan-card.selected .plan-price { color: var(--primary); }
+    .plan-desc { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .rec-chip {
+      display: inline-block;
+      margin-top: 6px;
+      background: rgba(163, 230, 53, 0.35);
+      color: #365314;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Form Controls */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-group { margin-bottom: 14px; }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--deep-slate);
+      margin-bottom: 5px;
+    }
+    .input-wrap { position: relative; }
+    .field-input {
+      width: 100%;
+      border: 1.5px solid #d5dae5;
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: var(--deep-slate);
+      background: #fff;
+    }
+    .field-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 98, 255, 0.14);
+    }
+    .pw-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 17px;
+    }
+    .promo-row { display: flex; gap: 8px; }
+    .promo-btn {
+      border: 1.5px solid #d5dae5;
+      background: #fff;
+      color: var(--deep-slate);
+      border-radius: 8px;
+      padding: 0 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .promo-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .terms-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 18px 0 20px;
+      cursor: pointer;
+    }
+
+    /* QRIS Payment Step */
+    .qris-box {
+      max-width: 440px;
+      margin: 0 auto;
+      background: var(--white);
+      border: 1px solid rgba(194, 198, 217, 0.7);
+      border-radius: 18px;
+      padding: 30px 26px;
+      text-align: center;
+      box-shadow: 0 10px 32px rgba(17, 24, 39, 0.06);
+    }
+    .qr-placeholder {
+      width: 210px;
+      height: 210px;
+      margin: 18px auto;
+      border: 2px dashed var(--outline);
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .page-footer {
+      text-align: center;
+      padding: 14px 20px;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--white);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Wireframe Controls -->
+  <div class="wf-bar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="wf-pill">Wireframe UI/UX</span>
+      <strong>/register/eventner — Selaras Landing Page (Tanpa Border Atas Kartu)</strong>
+    </div>
+    <div class="wf-controls">
+      <button class="active" id="btn-desktop" onclick="setViewport('desktop')">Desktop</button>
+      <button id="btn-mobile" onclick="setViewport('mobile')">Mobile</button>
+      <button class="active" id="btn-step-form" onclick="setStep('form')">1. Form Daftar</button>
+      <button id="btn-step-qris" onclick="setStep('qris')">2. Pembayaran QRIS</button>
+    </div>
+  </div>
+
+  <div id="viewport" class="viewport-wrap">
+    <header class="topnav">
+      <div class="topnav-inner">
+        <a href="#" class="brand">
+          <span class="brand-mark"><i class="ti ti-flag-3-filled"></i></span>
+          <span>Berbaris App</span>
+        </a>
+        <div class="nav-actions">
+          <a href="#" class="nav-link">
+            <i class="ti ti-arrow-left"></i>
+            <span class="nav-link-text">Kembali ke Beranda</span>
+          </a>
+          <a href="login-wireframe.html" class="btn-ghost">Masuk</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-main">
+      <!-- STEP 1: FORM -->
+      <div id="step-form" class="container">
+        <!-- Left Sticky Context + Live Summary -->
+        <aside class="sticky-aside">
+          <span class="overline">
+            <span class="overline-line"></span>
+            Daftar Akun Eventner
+          </span>
+          <h1 class="aside-title">Mulai kelola event Anda hari ini.</h1>
+          <p class="aside-sub">
+            Satu akun untuk mengatur pendaftaran sekolah, daftar ulang QR, barak peserta, penilaian tablet juri, hingga rekap juara.
+          </p>
+
+          <!-- Animated Isometric SVG: Setup & Peluncuran Event Baru (/register/eventner) -->
+          <div style="margin: 0 0 18px; max-width: 340px;">
+            <svg viewBox="0 0 460 270" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto;overflow:visible;" role="img" aria-label="Ilustrasi isometrik peluncuran event baru: checklist setup, bendera start, dan piala juara">
+              <defs>
+                <filter id="regGlow" x="-20%" y="-20%" width="140%" height="160%">
+                  <feGaussianBlur stdDeviation="12"/>
+                </filter>
+                <filter id="regShadow" x="-12%" y="-12%" width="124%" height="135%">
+                  <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.11"/>
+                </filter>
+                <filter id="regPropShadow" x="-20%" y="-20%" width="140%" height="150%">
+                  <feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.13"/>
+                </filter>
+                <linearGradient id="regBlueTop" x1="40" y1="150" x2="420" y2="235" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#7dd3fc"/>
+                  <stop offset="55%" stop-color="#38bdf8"/>
+                  <stop offset="100%" stop-color="#0062ff"/>
+                </linearGradient>
+                <linearGradient id="regBlueSide" x1="40" y1="180" x2="420" y2="255" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0284c7"/>
+                  <stop offset="100%" stop-color="#0048be"/>
+                </linearGradient>
+                <linearGradient id="regStageTop" x1="90" y1="90" x2="380" y2="210" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fffbeb"/>
+                  <stop offset="55%" stop-color="#fef3c7"/>
+                  <stop offset="100%" stop-color="#fde68a"/>
+                </linearGradient>
+                <linearGradient id="regStageSide" x1="90" y1="150" x2="380" y2="225" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fbbf24"/>
+                  <stop offset="100%" stop-color="#d97706"/>
+                </linearGradient>
+                <linearGradient id="regGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fef08a"/>
+                  <stop offset="50%" stop-color="#facc15"/>
+                  <stop offset="100%" stop-color="#d97706"/>
+                </linearGradient>
+              </defs>
+
+              <ellipse cx="230" cy="236" rx="156" ry="34" fill="#38bdf8" opacity="0.28" filter="url(#regGlow)">
+                <animate attributeName="rx" values="156;142;156" dur="4.2s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="0.3;0.16;0.3" dur="4.2s" repeatCount="indefinite"/>
+              </ellipse>
+
+              <g>
+                <animateTransform attributeName="transform" type="translate" values="0 0; 0 -8; 0 0" keySplines="0.45 0.05 0.55 0.95; 0.45 0.05 0.55 0.95" calcMode="spline" dur="4.2s" repeatCount="indefinite"/>
+
+                <!-- Layer 1: Blue Base -->
+                <path d="M58 176 C48 171 48 162 58 157 L206 83 C220 76 240 76 254 83 L402 157 C412 162 412 171 402 176 L254 250 C240 257 220 257 206 250 Z" fill="url(#regBlueSide)" transform="translate(0 10)"/>
+                <path d="M58 176 C48 171 48 162 58 157 L206 83 C220 76 240 76 254 83 L402 157 C412 162 412 171 402 176 L254 250 C240 257 220 257 206 250 Z" fill="url(#regBlueTop)"/>
+
+                <!-- Layer 2: Warm Amber Launch Stage -->
+                <g filter="url(#regShadow)">
+                  <path d="M84 146 C74 141 74 132 84 127 L208 65 C222 58 240 58 254 65 L378 127 C388 132 388 141 378 146 L254 208 C240 215 222 215 208 208 Z" fill="url(#regStageSide)" transform="translate(0 13)"/>
+                  <path d="M84 146 C74 141 74 132 84 127 L208 65 C222 58 240 58 254 65 L378 127 C388 132 388 141 378 146 L254 208 C240 215 222 215 208 208 Z" fill="url(#regStageTop)"/>
+                </g>
+
+                <!-- Setup Checklist Board (Center-Left) -->
+                <g transform="translate(116 32)" filter="url(#regPropShadow)">
+                  <rect x="0" y="10" width="122" height="104" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+                  <rect x="0" y="10" width="122" height="20" rx="10" fill="#0f172a"/>
+                  <circle cx="14" cy="20" r="3" fill="#a3e635"/>
+                  <rect x="24" y="17.5" width="54" height="5" rx="2.5" fill="rgba(255,255,255,0.85)"/>
+
+                  <!-- Step 1: Checked -->
+                  <circle cx="20" cy="48" r="8" fill="#a3e635"/>
+                  <path d="M16.5 48 L19 50.5 L24 45.5" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="36" y="44" width="68" height="7" rx="3.5" fill="#1e293b"/>
+
+                  <!-- Step 2: Pulsing Active -->
+                  <circle cx="20" cy="72" r="8" fill="#0062ff">
+                    <animate attributeName="opacity" values="1;0.5;1" dur="1.8s" repeatCount="indefinite"/>
+                  </circle>
+                  <path d="M16.5 72 L19 74.5 L24 69.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="36" y="68" width="56" height="7" rx="3.5" fill="#3b82f6"/>
+
+                  <!-- Step 3: Ready -->
+                  <circle cx="20" cy="96" r="8" fill="#a3e635">
+                    <animate attributeName="opacity" values="0.35;1;0.35" dur="2.6s" repeatCount="indefinite"/>
+                  </circle>
+                  <path d="M16.5 96 L19 98.5 L24 93.5" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="36" y="92" width="62" height="7" rx="3.5" fill="#94a3b8"/>
+                </g>
+
+                <!-- Event Start Flag (Right) -->
+                <g transform="translate(274 26)" filter="url(#regPropShadow)">
+                  <ellipse cx="14" cy="118" rx="18" ry="8" fill="#92400e" opacity="0.18"/>
+                  <rect x="11" y="16" width="6" height="102" rx="3" fill="#334155"/>
+                  <circle cx="14" cy="14" r="5" fill="#a3e635" stroke="#0f172a" stroke-width="1.5"/>
+                  <path d="M17 20 L84 36 L17 58 Z" fill="#0062ff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round">
+                    <animate attributeName="d" values="M17 20 L84 36 L17 58 Z; M17 20 L76 31 L17 58 Z; M17 20 L84 36 L17 58 Z" dur="2.0s" repeatCount="indefinite"/>
+                  </path>
+                  <path d="M26 34 L52 40" stroke="#a3e635" stroke-width="3.5" stroke-linecap="round"/>
+                </g>
+
+                <!-- Floating Mini Gold Trophy (Front Right) -->
+                <g transform="translate(222 126)">
+                  <ellipse cx="22" cy="52" rx="20" ry="8" fill="#92400e" opacity="0.16"/>
+                  <g filter="url(#regPropShadow)">
+                    <animateTransform attributeName="transform" type="translate" values="0 0; 0 -7; 0 0" keySplines="0.45 0.05 0.55 0.95; 0.45 0.05 0.55 0.95" calcMode="spline" dur="2.8s" repeatCount="indefinite"/>
+                    <path d="M8 8 L36 8 L31 28 Q22 36 13 28 Z" fill="url(#regGold)"/>
+                    <rect x="19" y="29" width="6" height="11" rx="2" fill="#d97706"/>
+                    <ellipse cx="22" cy="42" rx="11" ry="4" fill="#b45309"/>
+                  </g>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-head">
+              <span>Ringkasan Pilihan</span>
+              <span style="font-size:11px;color:var(--muted);font-weight:600;">Sekali bayar / event</span>
+            </div>
+            <div class="summary-row">
+              <span>Paket dipilih</span>
+              <strong id="sum-plan-name" style="color:var(--deep-slate);">Paket Pro</strong>
+            </div>
+            <div class="summary-row" id="sum-discount-row" style="display:none;color:var(--lime-dark);">
+              <span>Diskon <code id="sum-promo-code"></code></span>
+              <strong id="sum-discount-val">- Rp 0</strong>
+            </div>
+            <div class="summary-total">
+              <span style="font-size:13px;font-weight:600;color:var(--muted);">Total Bayar</span>
+              <span class="summary-price" id="sum-total">Rp 350.000</span>
+            </div>
+          </div>
+
+          <ul class="benefit-list">
+            <li><i class="ti ti-circle-check"></i> Aktif langsung setelah pendaftaran / bayar QRIS</li>
+            <li><i class="ti ti-circle-check"></i> Gratis portal Magic Link untuk tiap sekolah</li>
+            <li><i class="ti ti-circle-check"></i> Dukungan tim teknis saat persiapan &amp; hari-H</li>
+          </ul>
+        </aside>
+
+        <!-- Right Clean Form Card (NO top border!) -->
+        <section class="form-card">
+          <h2 class="card-title">Buat akun penyelenggara baru</h2>
+          <p class="card-sub">Pilih paket, isi data akun panitia, lalu masukkan nama event Anda.</p>
+
+          <form onsubmit="event.preventDefault(); setStep('qris');">
+            <!-- 1. Pilih Paket -->
+            <div class="section-block">
+              <div class="section-heading first">
+                <span class="step-label"><span class="step-num">1</span> Pilih Paket</span>
+                <span style="font-size:12px;color:var(--muted);">Bisa upgrade kapan saja</span>
+              </div>
+              <div class="plan-grid">
+                <div class="plan-card" data-plan="gratis" data-price="0" data-name="Gratis / Trial" onclick="selectPlan(this)">
+                  <span class="plan-check"><i class="ti ti-check"></i></span>
+                  <div class="plan-name">Gratis / Trial</div>
+                  <div class="plan-price">Rp 0</div>
+                  <div class="plan-desc">Trial 3 hari untuk coba fitur inti.</div>
+                </div>
+                <div class="plan-card" data-plan="standar" data-price="200000" data-name="Paket Standar" onclick="selectPlan(this)">
+                  <span class="plan-check"><i class="ti ti-check"></i></span>
+                  <div class="plan-name">Paket Standar</div>
+                  <div class="plan-price">Rp 200.000</div>
+                  <div class="plan-desc">Pendaftaran, QR, &amp; penilaian juri.</div>
+                </div>
+                <div class="plan-card selected" data-plan="pro" data-price="350000" data-name="Paket Pro" onclick="selectPlan(this)">
+                  <span class="plan-check"><i class="ti ti-check"></i></span>
+                  <div class="plan-name">Paket Pro</div>
+                  <div class="plan-price">Rp 350.000</div>
+                  <div class="plan-desc">Semua fitur + scoreboard &amp; e-tiket.</div>
+                  <span class="rec-chip">Rekomendasi</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kode Promo -->
+            <div class="section-block">
+              <label for="f-promo" class="form-label">Kode Promo (Opsional)</label>
+              <div class="promo-row">
+                <input id="f-promo" type="text" class="field-input" placeholder="Coba ketik: BERBARIS20" style="text-transform:uppercase;font-family:monospace;" />
+                <button type="button" class="promo-btn" onclick="applyPromo()">Terapkan</button>
+              </div>
+              <div id="promo-msg" style="font-size:12px;margin-top:6px;"></div>
+            </div>
+
+            <!-- 2. Data Akun -->
+            <div class="section-block">
+              <div class="section-heading">
+                <span class="step-label"><span class="step-num">2</span> Data Akun Panitia</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nama Lengkap / Penanggung Jawab <span style="color:var(--error);">*</span></label>
+                <input type="text" class="field-input" placeholder="Nama lengkap panitia" required />
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Username <span style="color:var(--error);">*</span></label>
+                  <input type="text" class="field-input" placeholder="mis. lobbsekar2026" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">No. WhatsApp <span style="color:var(--error);">*</span></label>
+                  <input type="text" class="field-input" placeholder="0812xxxxxxxx" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email <span style="color:var(--error);">*</span></label>
+                <input type="email" class="field-input" placeholder="panitia@event.id" required />
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Password <span style="color:var(--error);">*</span></label>
+                  <div class="input-wrap">
+                    <input id="pw1" type="password" class="field-input" placeholder="Minimal 8 karakter" required />
+                    <button type="button" class="pw-toggle" onclick="togglePw('pw1', this)"><i class="ti ti-eye"></i></button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Konfirmasi Password <span style="color:var(--error);">*</span></label>
+                  <div class="input-wrap">
+                    <input id="pw2" type="password" class="field-input" placeholder="Ulangi password" required />
+                    <button type="button" class="pw-toggle" onclick="togglePw('pw2', this)"><i class="ti ti-eye"></i></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Data Event -->
+            <div class="section-block">
+              <div class="section-heading">
+                <span class="step-label"><span class="step-num">3</span> Informasi Event</span>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Nama Event / Lomba <span style="color:var(--error);">*</span></label>
+                  <input type="text" class="field-input" placeholder="mis. LKBB Garuda Cup 2026" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Kota / Lokasi Pelaksanaan <span style="color:var(--error);">*</span></label>
+                  <input type="text" class="field-input" placeholder="mis. Kab. Cianjur, Jawa Barat" required />
+                </div>
+              </div>
+            </div>
+
+            <label class="terms-row">
+              <input type="checkbox" checked required />
+              <span>Saya menyetujui <a href="#" style="color:var(--primary);font-weight:600;text-decoration:none;">Syarat &amp; Ketentuan</a> serta Kebijakan Privasi Berbaris App.</span>
+            </label>
+
+            <button type="submit" class="btn-primary" style="width:100%;">
+              <span>Daftar &amp; Lanjutkan</span>
+              <i class="ti ti-arrow-right"></i>
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <!-- STEP 2: QRIS PAYMENT -->
+      <div id="step-qris" class="hidden">
+        <div class="qris-box">
+          <div style="width:48px;height:48px;border-radius:12px;background:rgba(0,98,255,0.1);color:var(--primary);display:grid;place-items:center;margin:0 auto 12px;font-size:24px;">
+            <i class="ti ti-qrcode"></i>
+          </div>
+          <h2 class="card-title" style="font-size:21px;">Bayar Pendaftaran via QRIS</h2>
+          <p class="card-sub" style="margin-bottom:16px;">Scan QRIS untuk mengaktifkan akun eventner Anda secara otomatis.</p>
+
+          <div style="background:var(--surface);border-radius:12px;padding:12px 16px;text-align:left;font-size:13.5px;">
+            <div class="summary-row" style="margin-bottom:6px;">
+              <span>Paket</span>
+              <strong id="qris-plan" style="color:var(--deep-slate);">Paket Pro</strong>
+            </div>
+            <div class="summary-row" style="margin-bottom:0;">
+              <span>Total Bayar</span>
+              <strong id="qris-total" style="color:var(--primary);font-size:17px;font-family:var(--font-display);">Rp 350.000</strong>
+            </div>
+          </div>
+
+          <div class="qr-placeholder">
+            <div>
+              <i class="ti ti-qrcode" style="font-size:56px;display:block;margin-bottom:6px;"></i>
+              QRIS Pembayaran
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary" style="width:100%;" onclick="setStep('form')">
+            <i class="ti ti-refresh"></i> Cek Status Pembayaran
+          </button>
+          <p style="font-size:12px;color:var(--muted);margin:14px 0 0;">
+            Status pembayaran dicek otomatis setiap beberapa detik.
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="page-footer">
+      &copy; 2026 Berbaris App &middot; Platform Manajemen Event &amp; Kompetisi Baris-Berbaris
+    </footer>
+  </div>
+
+  <script>
+    let selectedPrice = 350000;
+    let selectedName = 'Paket Pro';
+    let discount = 0;
+    let promoCode = '';
+
+    function fmt(n) {
+      return 'Rp ' + Number(n).toLocaleString('id-ID');
+    }
+
+    function updateSummary() {
+      const total = Math.max(0, selectedPrice - discount);
+      document.getElementById('sum-plan-name').textContent = selectedName;
+      document.getElementById('sum-total').textContent = fmt(total);
+      document.getElementById('qris-plan').textContent = selectedName;
+      document.getElementById('qris-total').textContent = fmt(total);
+
+      const discRow = document.getElementById('sum-discount-row');
+      if (discount > 0 && selectedPrice > 0) {
+        discRow.style.display = 'flex';
+        document.getElementById('sum-promo-code').textContent = promoCode;
+        document.getElementById('sum-discount-val').textContent = '- ' + fmt(discount);
+      } else {
+        discRow.style.display = 'none';
+      }
+    }
+
+    function selectPlan(el) {
+      document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedPrice = Number(el.dataset.price);
+      selectedName = el.dataset.name;
+      if (promoCode === 'BERBARIS20') {
+        discount = Math.round(selectedPrice * 0.2);
+      }
+      updateSummary();
+    }
+
+    function applyPromo() {
+      const val = document.getElementById('f-promo').value.trim().toUpperCase();
+      const msg = document.getElementById('promo-msg');
+      if (val === 'BERBARIS20' && selectedPrice > 0) {
+        promoCode = val;
+        discount = Math.round(selectedPrice * 0.2);
+        msg.style.color = '#4d7c0f';
+        msg.textContent = 'Kode BERBARIS20 diterapkan — diskon 20% (' + fmt(discount) + ').';
+      } else if (val === '') {
+        promoCode = '';
+        discount = 0;
+        msg.textContent = '';
+      } else {
+        promoCode = '';
+        discount = 0;
+        msg.style.color = '#ba1a1a';
+        msg.textContent = 'Kode promo tidak valid (coba BERBARIS20 untuk simulasi).';
+      }
+      updateSummary();
+    }
+
+    function togglePw(id, btn) {
+      const el = document.getElementById(id);
+      const show = el.type === 'password';
+      el.type = show ? 'text' : 'password';
+      btn.innerHTML = show ? '<i class="ti ti-eye-off"></i>' : '<i class="ti ti-eye"></i>';
+    }
+
+    function setViewport(mode) {
+      document.getElementById('viewport').classList.toggle('mobile-mode', mode === 'mobile');
+      document.getElementById('btn-desktop').classList.toggle('active', mode === 'desktop');
+      document.getElementById('btn-mobile').classList.toggle('active', mode === 'mobile');
+    }
+
+    function setStep(step) {
+      document.getElementById('step-form').classList.toggle('hidden', step !== 'form');
+      document.getElementById('step-qris').classList.toggle('hidden', step !== 'qris');
+      document.getElementById('btn-step-form').classList.toggle('active', step === 'form');
+      document.getElementById('btn-step-qris').classList.toggle('active', step === 'qris');
+    }
+
+    updateSummary();
+  </script>
+</body>
+</html>
