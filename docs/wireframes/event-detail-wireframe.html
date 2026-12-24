@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wireframe — Halaman Detail Event (herutrophy.berbaris.local)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    :root {
+      --primary: #0062ff;
+      --secondary: #a3e635;
+      --secondary-hover: #b6f05c;
+      --deep: #111827;
+      --arena: #0b1120;
+      --surface: #f8f9fa;
+      --surface-low: #f3f4f5;
+      --white: #ffffff;
+      --on: #191c1d;
+      --muted: #424656;
+      --outline: #c2c6d9;
+      --line: rgba(194, 198, 217, 0.6);
+      --error: #ba1a1a;
+      --lime-ink: #2c4703;
+      --wfh: 46px;
+      --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+      --font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 130px; }
+    body { margin: 0; font-family: var(--font-sans); background: #e9ecf2; color: var(--on); -webkit-font-smoothing: antialiased; }
+    a { text-decoration: none; color: inherit; }
+    h1, h2, h3, h4, p { margin: 0; }
+    button { font-family: inherit; }
+
+    /* ───────── Bar kontrol wireframe ───────── */
+    .wf-bar { position: sticky; top: 0; z-index: 90; height: var(--wfh); background: #0f172a; color: #e2e8f0; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; overflow-x: auto; }
+    .wf-bar strong { white-space: nowrap; }
+    .wf-pill { background: #1e293b; color: var(--secondary); border: 1px solid #334155; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+    .wf-controls { display: flex; gap: 6px; align-items: center; }
+    .wf-sep { width: 1px; height: 20px; background: #334155; margin: 0 4px; }
+    .wf-controls button { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .wf-controls button.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .anno-legend { display: none; background: #fffbe6; border-bottom: 1px solid #f5e08a; padding: 14px 20px; }
+    body.show-anno .anno-legend { display: block; }
+    .anno-legend ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 22px; max-width: 1280px; margin: 0 auto; font-size: 12.5px; line-height: 1.45; color: #5b4a00; }
+    .anno-legend li { display: flex; gap: 9px; align-items: flex-start; }
+    .anno-legend b { color: #3b3000; }
+    .anno { display: none; position: absolute; z-index: 30; width: 22px; height: 22px; border-radius: 50%; background: #e11d48; color: #fff; font-size: 11.5px; font-weight: 800; place-items: center; box-shadow: 0 0 0 3px rgba(255,255,255,.9), 0 2px 8px rgba(0,0,0,.25); pointer-events: none; }
+    body.show-anno .anno { display: grid; }
+    .anno-n { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; background: #e11d48; color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+
+    /* ───────── Bingkai viewport ───────── */
+    .vp { width: 100%; margin: 0 auto; transition: max-width .25s ease; }
+    .vp.mobile-mode { max-width: 410px; margin: 20px auto 32px; border: 8px solid #1e293b; border-radius: 28px; overflow: clip; box-shadow: 0 24px 60px rgba(15,23,42,.25); }
+    .page { container: page / inline-size; background: var(--surface); min-height: 100vh; position: relative; }
+
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+    .hidden { display: none !important; }
+
+    /* ───────── Tombol & chip ───────── */
+    .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 8px; background: var(--secondary); color: var(--deep); min-height: 44px; padding: 0 20px; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .18s; }
+    .btn-primary:hover { background: var(--secondary-hover); }
+    .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 8px; background: var(--primary); color: #fff; min-height: 44px; padding: 0 20px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid rgba(0,98,255,.35); border-radius: 8px; background: transparent; color: var(--primary); min-height: 44px; padding: 0 16px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .btn-ghost:hover { background: rgba(0,98,255,.05); border-color: var(--primary); }
+    .btn-sm { min-height: 36px; padding: 0 12px; font-size: 12.5px; }
+    .btn-block { width: 100%; }
+    .overline { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--primary); }
+    .overline::before { content: ''; width: 24px; height: 2px; background: var(--primary); }
+    .chip { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 3px 11px; font-size: 12px; font-weight: 700; }
+    .chip-lime { background: rgba(163,230,53,.32); color: var(--lime-ink); }
+    .chip-gray { background: #e7e8e9; color: var(--muted); }
+    .chip-blue { background: rgba(0,98,255,.1); color: var(--primary); }
+    .chip-live { background: #fee2e2; color: #b91c1c; }
+    .chip-live i { animation: blink 1.3s infinite; }
+    @keyframes blink { 50% { opacity: .25; } }
+
+    body[data-reg="open"] .only-closed { display: none !important; }
+    body[data-reg="closed"] .only-open { display: none !important; }
+
+    /* ───────── Header event (menyatu dengan bar lompat cepat) ───────── */
+    .site-head { position: sticky; top: var(--wfh); z-index: 60; background: rgba(255,255,255,.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .head-row { display: flex; align-items: center; gap: 14px; height: 62px; position: relative; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto; }
+    .brand-logo { flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--deep); color: var(--secondary); font-family: var(--font-display); font-weight: 800; font-size: 13px; display: grid; place-items: center; }
+    .brand-name { font-family: var(--font-display); font-weight: 800; font-size: 15px; letter-spacing: -.01em; color: var(--deep); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+    .head-nav { display: flex; align-items: center; gap: 2px; margin-left: 10px; flex: 1; justify-content: center; }
+    .head-nav a { padding: 8px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 600; color: var(--muted); transition: .15s; white-space: nowrap; }
+    .head-nav a:hover { color: var(--primary); background: var(--surface-low); }
+    .head-nav a.active { color: var(--primary); background: rgba(0,98,255,.09); }
+    .head-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    .icon-btn { width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--muted); display: grid; place-items: center; font-size: 18px; cursor: pointer; }
+    .icon-btn:hover { color: var(--primary); border-color: var(--primary); }
+    .head-chips { display: none; gap: 6px; overflow-x: auto; padding: 0 0 10px; scrollbar-width: none; }
+    .head-chips::-webkit-scrollbar { display: none; }
+    .head-chips a { flex: none; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: var(--surface-low); color: var(--muted); }
+    .head-chips a.active { background: var(--primary); color: #fff; }
+
+    /* ───────── Hero ───────── */
+    .hero { background: #fff; border-bottom: 4px solid var(--secondary); position: relative; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 44px; align-items: center; padding: 44px 0 48px; }
+    .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 16px; }
+    .crumbs a:hover { color: var(--primary); }
+    .crumbs .sep { font-size: 11px; opacity: .55; }
+    .organizer { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 13px; color: var(--muted); }
+    .org-logo { width: 38px; height: 38px; border-radius: 11px; background: var(--deep); color: var(--secondary); display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 13px; }
+    .organizer strong { color: var(--deep); display: inline-flex; align-items: center; gap: 4px; }
+    .verified { color: var(--primary); font-size: 16px; }
+    .hero-title { font-family: var(--font-display); font-weight: 800; letter-spacing: -.025em; line-height: 1.05; color: var(--deep); font-size: clamp(32px, 4.4vw, 52px); overflow-wrap: anywhere; }
+    .hero-lead { margin-top: 14px; font-size: 16px; line-height: 1.6; color: var(--muted); max-width: 560px; }
+    .ledger { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 26px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .ledger > div { padding: 16px 18px; }
+    .ledger > div + div { border-left: 1px solid var(--line); }
+    .ledger > div:first-child { padding-left: 0; }
+    .ledger dt { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+    .ledger dd { margin: 6px 0 0; font-family: var(--font-display); font-weight: 800; font-size: 15px; color: var(--deep); line-height: 1.3; }
+    .ledger small { display: block; margin-top: 3px; font-size: 12px; font-weight: 500; color: var(--muted); font-family: var(--font-sans); }
+    .quota-bar { margin-top: 8px; height: 6px; border-radius: 99px; background: #e7e8e9; overflow: hidden; }
+    .quota-bar i { display: block; height: 100%; border-radius: 99px; background: var(--primary); }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+
+    /* Poster */
+    .poster-wrap { position: relative; justify-self: center; width: 100%; max-width: 372px; }
+    .poster-card { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 12px; box-shadow: 0 18px 44px rgba(17,24,39,.12); }
+    .poster { position: relative; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; cursor: zoom-in; background: linear-gradient(160deg, #0b1120 0%, #112a66 52%, #0062ff 100%); color: #fff; display: flex; flex-direction: column; justify-content: space-between; padding: 22px; }
+    .poster::after { content: ''; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(163,230,53,.55), transparent 65%); }
+    .poster small { font-family: ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: .14em; color: var(--secondary); text-transform: uppercase; position: relative; z-index: 1; }
+    .poster b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 34px; line-height: 1.02; letter-spacing: -.02em; position: relative; z-index: 1; }
+    .poster em { font-style: normal; font-size: 12.5px; opacity: .85; position: relative; z-index: 1; }
+    .poster-foot { display: flex; align-items: center; justify-content: space-between; padding: 10px 4px 2px; font-size: 12px; color: var(--muted); font-weight: 500; }
+    .poster-foot button { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--deep); padding: 0 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .art-wrap { width: 100%; max-width: 440px; justify-self: center; }
+
+    /* ───────── Konten utama ───────── */
+    .content-grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 40px; align-items: start; padding: 40px 0 28px; }
+    .stack { display: flex; flex-direction: column; gap: 44px; min-width: 0; }
+    .sec { position: relative; min-width: 0; }
+    .sec-line { border-top: 1px solid var(--line); }
+    .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 14px; margin-bottom: 16px; }
+    .sec-head h2 { font-family: var(--font-display); font-weight: 800; letter-spacing: -.02em; font-size: clamp(21px, 2.3vw, 27px); color: var(--deep); margin-top: 6px; }
+    .sec-head .link { font-size: 13px; font-weight: 600; color: var(--primary); display: inline-flex; align-items: center; gap: 4px; }
+    .sec-head .link:hover { text-decoration: underline; }
+    .prose { max-width: 66ch; font-size: 15px; line-height: 1.7; color: var(--muted); }
+    .prose.clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .more-btn { margin-top: 8px; border: 0; background: none; color: var(--primary); font-weight: 600; font-size: 13.5px; cursor: pointer; padding: 6px 0; }
+    .docs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+    .doc { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; transition: .15s; }
+    .doc:hover { border-color: var(--primary); }
+    .doc-ic { flex: none; width: 40px; height: 40px; border-radius: 11px; background: rgba(0,98,255,.1); color: var(--primary); display: grid; place-items: center; font-size: 20px; }
+    .doc b { display: block; font-size: 13.5px; color: var(--deep); }
+    .doc small { font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: var(--muted); }
+
+    /* Strip vote (gelap tipis — satu-satunya aksen arena) */
+    .vote-strip { background: var(--arena); color: #fff; border-radius: 16px; border-bottom: 3px solid var(--secondary); padding: 14px 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; position: relative; }
+    .vote-strip .lbl { font-family: ui-monospace, Menlo, monospace; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--secondary); font-weight: 700; white-space: nowrap; }
+    .vote-crown { width: 40px; height: 40px; border-radius: 50%; background: rgba(163,230,53,.18); color: var(--secondary); display: grid; place-items: center; font-size: 20px; flex: none; }
+    .vote-body { flex: 1; min-width: 180px; }
+    .vote-body small { display: block; font-size: 11.5px; color: #c6cbd6; }
+    .vote-body b { font-family: var(--font-display); font-size: 14px; }
+    .vote-body b span { color: var(--secondary); font-family: ui-monospace, Menlo, monospace; }
+    .vote-dots { display: flex; gap: 5px; }
+    .vote-dots i { width: 6px; height: 6px; border-radius: 99px; background: rgba(255,255,255,.28); }
+    .vote-dots i.on { width: 16px; background: var(--secondary); }
+
+    /* Timeline jadwal */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; position: relative; }
+    .step { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; position: relative; }
+    .step.now { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,98,255,.09); }
+    .step-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .step-tag { font-family: ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 700; color: var(--primary); background: rgba(0,98,255,.1); border-radius: 6px; padding: 2px 8px; }
+    .step time { display: block; font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 700; color: var(--deep); }
+    .step h3 { font-family: var(--font-display); font-size: 15px; font-weight: 800; margin-top: 4px; color: var(--deep); }
+    .step p { font-size: 12.5px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+
+    /* Kategori */
+    .cat-group { border: 1px solid var(--line); border-radius: 16px; background: #fff; overflow: hidden; }
+    .cat-group + .cat-group { margin-top: 12px; }
+    .cat-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 0; background: #fff; padding: 14px 18px; font-family: var(--font-display); font-weight: 800; font-size: 15px; color: var(--deep); cursor: pointer; text-align: left; }
+    .cat-toggle small { font-family: var(--font-sans); font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 8px; }
+    .cat-toggle i { transition: transform .2s; color: var(--muted); }
+    .cat-group.closed .cat-toggle i { transform: rotate(-90deg); }
+    .cat-group.closed .cat-body { display: none; }
+    .cat-body { border-top: 1px solid var(--line); padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; background: var(--surface); }
+    .tier { background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; transition: .15s; }
+    .tier.sel { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,98,255,.1); }
+    .tier h3 { font-family: var(--font-display); font-size: 14.5px; font-weight: 800; color: var(--deep); }
+    .tier .meta { display: flex; justify-content: space-between; align-items: baseline; }
+    .tier .price { font-family: var(--font-display); font-size: 18px; font-weight: 800; color: var(--deep); }
+    .tier .q { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .tier .q.full { color: var(--error); font-weight: 700; }
+    .tier .quota-bar { margin-top: 0; }
+    .tier .quota-bar i.warn { background: #f59e0b; }
+    .tier .quota-bar i.full { background: var(--error); }
+    .tier button { margin-top: 2px; }
+
+    /* Dewan Juri — terang, kompak, tidak dominan */
+    .juri-filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .juri-filter button { border: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 12.5px; font-weight: 600; padding: 6px 13px; border-radius: 999px; cursor: pointer; }
+    .juri-filter button.active { background: var(--deep); border-color: var(--deep); color: #fff; }
+    .juri-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .juri { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; min-width: 0; transition: .15s; }
+    .juri:hover { border-color: rgba(0,98,255,.45); }
+    .avatar { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 15px; color: #fff; box-shadow: 0 0 0 3px rgba(0,98,255,.08); }
+    .juri b { display: block; font-size: 13.5px; color: var(--deep); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .juri span { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+    .juri em { display: inline-block; font-style: normal; font-size: 10px; font-weight: 700; color: var(--primary); background: rgba(0,98,255,.1); border-radius: 99px; padding: 1px 8px; margin-bottom: 3px; }
+    .juri > div { min-width: 0; }
+
+    /* Lokasi */
+    .map { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
+    .map-canvas { height: 220px; background:
+        linear-gradient(90deg, transparent 49.2%, #d7dde8 49.2%, #d7dde8 50.8%, transparent 50.8%),
+        linear-gradient(0deg, transparent 38%, #d7dde8 38%, #d7dde8 40%, transparent 40%),
+        linear-gradient(35deg, transparent 60%, #e2e8f0 60%, #e2e8f0 62%, transparent 62%), #eef2f6; display: grid; place-items: center; position: relative; }
+    .map-pin { color: #e11d48; font-size: 42px; filter: drop-shadow(0 6px 6px rgba(0,0,0,.25)); animation: bob 2.4s ease-in-out infinite; }
+    @keyframes bob { 50% { transform: translateY(-6px); } }
+    .map-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 16px; border-top: 1px solid var(--line); font-size: 13.5px; font-weight: 600; color: var(--deep); }
+    .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+    .gallery i { display: block; aspect-ratio: 4 / 3; border-radius: 12px; border: 1px solid var(--line); }
+    .tenants { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .tenants span { display: inline-flex; align-items: center; gap: 7px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; color: var(--deep); }
+
+    /* FAQ */
+    .faq { display: flex; flex-direction: column; gap: 10px; }
+    .faq details { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 0 16px; transition: .15s; }
+    .faq details:hover { border-color: rgba(0,98,255,.4); }
+    .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 15px 0; font-weight: 700; font-size: 14px; color: var(--deep); }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary i { transition: transform .2s; color: var(--muted); }
+    .faq details[open] summary i { transform: rotate(180deg); color: var(--primary); }
+    .faq p { padding: 0 0 15px; font-size: 13.5px; line-height: 1.65; color: var(--muted); }
+
+    /* Hub sticky kanan */
+    .hub { position: sticky; top: calc(var(--wfh) + 78px); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: 0 10px 28px rgba(17,24,39,.06); position: relative; }
+    .card.flat { box-shadow: none; padding: 16px; border-radius: 16px; }
+    .tabs { display: flex; gap: 4px; background: var(--surface-low); border: 1px solid var(--line); border-radius: 12px; padding: 4px; margin-bottom: 16px; }
+    .tabs button { flex: 1; min-height: 36px; border: 0; background: none; border-radius: 9px; font-size: 12.5px; font-weight: 700; color: var(--muted); cursor: pointer; }
+    .tabs button.active { background: #fff; color: var(--deep); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .hub-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .hub-title h3 { font-family: var(--font-display); font-size: 16px; font-weight: 800; color: var(--deep); }
+    .countdown { background: var(--surface-low); border: 1px solid rgba(220,38,38,.18); border-radius: 12px; padding: 10px; margin-bottom: 14px; }
+    .countdown small { display: block; text-align: center; font-family: ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
+    .cd-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .cd-grid div { background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 6px 0; text-align: center; }
+    .cd-grid b { display: block; font-family: ui-monospace, Menlo, monospace; font-size: 17px; font-weight: 800; color: #dc2626; line-height: 1.2; }
+    .cd-grid span { font-size: 9.5px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .tier-pick { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .tier-pick button { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 12px; cursor: pointer; transition: .15s; }
+    .tier-pick button.sel { border-color: var(--primary); background: rgba(0,98,255,.04); }
+    .tier-pick button:disabled { opacity: .55; cursor: not-allowed; background: var(--surface-low); }
+    .tier-pick b { display: block; font-size: 12.5px; color: var(--deep); }
+    .tier-pick small { font-size: 11px; color: var(--muted); }
+    .tier-pick .pr { font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 700; color: var(--deep); white-space: nowrap; }
+    .hub-total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); padding-top: 12px; margin-bottom: 14px; font-size: 12px; color: var(--muted); }
+    .hub-total strong { font-family: var(--font-display); font-size: 20px; font-weight: 800; color: var(--deep); }
+    .hub-actions { display: flex; flex-direction: column; gap: 8px; }
+    .hub-actions .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .closed-note { background: var(--surface-low); border: 1px solid var(--line); border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 14px; }
+    .closed-note b { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 14px; color: var(--deep); }
+    .closed-note small { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); }
+    .mini-run { display: flex; flex-direction: column; gap: 9px; }
+    .mini-run div { display: flex; align-items: center; gap: 10px; padding-bottom: 9px; border-bottom: 1px solid var(--line); font-size: 12.5px; font-weight: 600; color: var(--deep); }
+    .mini-run div:last-child { border: 0; padding: 0; }
+    .mini-run code { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; font-weight: 700; background: var(--surface-low); border-radius: 6px; padding: 2px 8px; }
+    .contact { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .contact b { display: block; font-size: 13.5px; color: var(--deep); }
+    .contact small { font-size: 11.5px; color: var(--muted); }
+    .social { display: flex; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .social .btn-ghost { flex: 1; min-height: 34px; padding: 0 8px; font-size: 12px; }
+
+    /* Sponsor */
+    .sponsors { border-top: 1px solid var(--line); padding: 44px 0 52px; text-align: center; }
+    .sponsors h2 { font-family: var(--font-display); font-size: 19px; font-weight: 800; color: var(--deep); }
+    .sponsors p { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+    .tier-label { margin: 26px 0 12px; font-size: 11px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
+    .logos { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+    .logos i { display: grid; place-items: center; background: #fff; border: 1px dashed var(--outline); border-radius: 12px; font-style: normal; font-weight: 800; color: #9aa1b4; font-size: 12px; letter-spacing: .06em; }
+    .logos.lg i { width: 160px; height: 70px; }
+    .logos.md i { width: 120px; height: 54px; }
+    .logos.sm i { width: 96px; height: 44px; }
+
+    /* Footer event */
+    .foot { background: var(--deep); color: rgba(255,255,255,.8); border-top: 2px solid var(--primary); padding: 38px 0 30px; }
+    .foot-row { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .foot-id { display: flex; align-items: center; gap: 12px; }
+    .foot-id b { display: block; font-family: var(--font-display); color: #fff; font-size: 15px; }
+    .foot-id small { color: rgba(255,255,255,.55); font-size: 12px; }
+    .foot-links { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; font-weight: 600; }
+    .foot-links a:hover { color: var(--secondary); }
+    .foot-bottom { margin-top: 24px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.1); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 12px; color: rgba(255,255,255,.4); }
+    .foot-bottom a { color: var(--secondary); font-weight: 600; }
+
+    /* CTA bawah (mobile) */
+    .sticky-cta { display: none; position: sticky; bottom: 0; z-index: 70; background: rgba(255,255,255,.96); backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding: 10px 16px; align-items: center; gap: 12px; }
+    .sticky-cta .t { flex: 1; min-width: 0; }
+    .sticky-cta small { display: block; font-size: 11px; color: var(--muted); }
+    .sticky-cta b { font-family: var(--font-display); font-size: 15px; color: var(--deep); }
+
+    /* Modal poster */
+    .modal { position: fixed; inset: 0; z-index: 200; background: rgba(2,6,23,.88); backdrop-filter: blur(6px); display: none; place-items: center; padding: 24px; }
+    .modal.open { display: grid; }
+    .modal .poster { width: min(440px, 88vw); cursor: default; }
+    .modal-x { position: absolute; top: 16px; right: 18px; width: 42px; height: 42px; border-radius: 10px; border: 0; background: rgba(255,255,255,.12); color: #fff; font-size: 22px; cursor: pointer; }
+
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; font-size: 13px; padding: 10px 16px; border-radius: 10px; z-index: 300; display: none; box-shadow: 0 10px 25px rgba(0,0,0,.25); }
+
+    /* ───────── Responsif (container query: berlaku juga di bingkai mobile) ───────── */
+    @container page (max-width: 1020px) {
+      .head-nav { display: none; }
+      .head-chips { display: flex; }
+      .hero-grid { grid-template-columns: 1fr; gap: 28px; padding: 28px 0 34px; }
+      .content-grid { grid-template-columns: 1fr; gap: 30px; }
+      .hub { position: relative; top: auto; order: -1; }
+      .juri-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @container page (max-width: 640px) {
+      .wrap { padding: 0 16px; }
+      .brand-name { max-width: 150px; font-size: 14px; }
+      .head-actions .btn-primary { min-height: 38px; padding: 0 14px; font-size: 13px; }
+      .head-actions .icon-btn { display: none; }
+      .ledger { grid-template-columns: 1fr; }
+      .ledger > div, .ledger > div:first-child { padding: 14px 0; }
+      .ledger > div + div { border-left: 0; border-top: 1px solid var(--line); }
+      .docs, .steps { grid-template-columns: 1fr; }
+      .juri-grid { grid-template-columns: 1fr; }
+      .gallery { grid-template-columns: repeat(3, 1fr); }
+      .sticky-cta { display: flex; }
+      .hero-cta .btn-primary, .hero-cta .btn-secondary { flex: 1 1 100%; }
+      .hub { order: 0; }
+      .content-grid { padding-top: 28px; }
+    }
+  </style>
+</head>
+<body data-reg="open">
+
+  <!-- ═════════ Kontrol wireframe ═════════ -->
+  <div class="wf-bar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="wf-pill">Wireframe</span>
+      <strong>Detail Event — herutrophy.berbaris.local</strong>
+    </div>
+    <div class="wf-controls">
+      <button id="b-desktop" class="active" onclick="setVp('desktop')">Desktop</button>
+      <button id="b-mobile" onclick="setVp('mobile')">Mobile</button>
+      <span class="wf-sep"></span>
+      <button id="b-open" class="active" onclick="setReg('open')">Pendaftaran Dibuka</button>
+      <button id="b-closed" onclick="setReg('closed')">Ditutup</button>
+      <span class="wf-sep"></span>
+      <button id="b-poster" class="active" onclick="setArt('poster')">Dengan Poster</button>
+      <button id="b-svg" onclick="setArt('svg')">Tanpa Poster (SVG)</button>
+      <span class="wf-sep"></span>
+      <button id="b-anno" onclick="toggleAnno()">Anotasi</button>
+    </div>
+  </div>
+
+  <div class="anno-legend">
+    <ol>
+      <li><span class="anno-n">1</span><span><b>Header menyatu dengan bar lompat cepat.</b> Identitas event + anchor + CTA dalam satu baris sticky (dulu dua lapis). Scroll-spy menandai bagian aktif; di mobile jadi chip geser.</span></li>
+      <li><span class="anno-n">2</span><span><b>Hero terang bergaris lime 4px</b> — bahasa visual sama dengan hero beranda <code>berbaris.local</code>. Satu H1, ledger 3 fakta, dua CTA.</span></li>
+      <li><span class="anno-n">3</span><span><b>Poster dalam bingkai terang</b> (bukan blok gelap) + zoom. Tanpa poster: ilustrasi SVG isometrik bergerak, bukan kotak kosong.</span></li>
+      <li><span class="anno-n">4</span><span><b>Kuota terbaca sekilas</b> lewat progress bar di ledger, bukan hanya angka.</span></li>
+      <li><span class="anno-n">5</span><span><b>Strip vote tipis</b> — satu-satunya aksen gelap, menggantikan blok arena besar yang menelan Dewan Juri.</span></li>
+      <li><span class="anno-n">6</span><span><b>Kategori = kartu yang bisa dipilih.</b> Klik "Pilih tingkat" langsung mengisi kotak pendaftaran di kanan; kuota tampil sebagai bar (hijau/kuning/merah).</span></li>
+      <li><span class="anno-n">7</span><span><b>Dewan Juri terang &amp; kompak.</b> Avatar 48px, filter per jenis lomba, 3 kolom. Foto tidak lagi menjadi pusat perhatian.</span></li>
+      <li><span class="anno-n">8</span><span><b>Hub pendaftaran sticky</b> (Pasukan / Tiket / Vote) dengan hitung mundur. Di mobile naik ke atas konten + CTA melekat di bawah layar.</span></li>
+    </ol>
+  </div>
+
+  <div id="vp" class="vp">
+  <div class="page">
+
+    <!-- ═════════ 1. HEADER EVENT ═════════ -->
+    <header class="site-head">
+      <div class="wrap">
+        <span class="anno" style="left:-4px;top:-6px">1</span>
+        <div class="head-row">
+          <a href="#top" class="brand">
+            <span class="brand-logo">HT</span>
+            <span class="brand-name">Heru Trophy Competition</span>
+          </a>
+          <nav class="head-nav" id="navD">
+            <a href="#tentang" data-s="tentang">Tentang</a>
+            <a href="#jadwal" data-s="jadwal">Jadwal</a>
+            <a href="#kategori" data-s="kategori">Kategori &amp; Biaya</a>
+            <a href="#juri" data-s="juri">Dewan Juri</a>
+            <a href="#lokasi" data-s="lokasi">Lokasi</a>
+            <a href="#faq" data-s="faq">FAQ</a>
+          </nav>
+          <div class="head-actions">
+            <button class="icon-btn" title="Salin tautan" onclick="toast('Tautan event disalin')"><i class="ti ti-share-3"></i></button>
+            <a href="#hub" class="btn-primary only-open"><i class="ti ti-clipboard-list"></i> Daftar</a>
+            <a href="#hub" class="btn-secondary only-closed"><i class="ti ti-podium"></i> Hasil</a>
+          </div>
+        </div>
+        <div class="head-chips" id="navM">
+          <a href="#tentang" data-s="tentang">Tentang</a>
+          <a href="#jadwal" data-s="jadwal">Jadwal</a>
+          <a href="#kategori" data-s="kategori">Kategori &amp; Biaya</a>
+          <a href="#juri" data-s="juri">Dewan Juri</a>
+          <a href="#lokasi" data-s="lokasi">Lokasi</a>
+          <a href="#faq" data-s="faq">FAQ</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═════════ 2. HERO ═════════ -->
+    <section class="hero" id="top">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div style="min-width:0;position:relative">
+            <span class="anno" style="left:-6px;top:-8px">2</span>
+            <div class="crumbs">
+              <a href="#">Event</a><i class="ti ti-chevron-right sep"></i>
+              <span>Tingkat Nasional</span><i class="ti ti-chevron-right sep"></i>
+              <span>GOR Pemuda, Cianjur</span>
+              <span class="chip chip-lime only-open" style="margin-left:4px">Pendaftaran Dibuka</span>
+              <span class="chip chip-gray only-closed" style="margin-left:4px">Pendaftaran Ditutup</span>
+              <a href="#" class="chip chip-live"><i class="ti ti-circle-filled" style="font-size:8px"></i> Live Streaming</a>
+            </div>
+
+            <div class="organizer">
+              <span class="org-logo">HP</span>
+              <span>Diselenggarakan oleh <strong>Heru Production <i class="ti ti-rosette-discount-check-filled verified"></i></strong></span>
+            </div>
+
+            <h1 class="hero-title">Heru Trophy Competition 2026</h1>
+            <p class="hero-lead">Lomba baris-berbaris tingkat nasional untuk pelajar SD hingga SMA/SMK — pendaftaran, penilaian juri digital, dan papan skor langsung dalam satu halaman.</p>
+
+            <dl class="ledger">
+              <div>
+                <dt>Pelaksanaan</dt>
+                <dd>21 – 22 Maret 2027</dd>
+                <small>2 hari · mulai 07.00 WIB</small>
+              </div>
+              <div>
+                <dt>Lokasi Venue</dt>
+                <dd>GOR Pemuda Cianjur</dd>
+                <small>Jawa Barat</small>
+              </div>
+              <div style="position:relative">
+                <span class="anno" style="right:6px;top:8px">4</span>
+                <dt>Kuota Terdaftar</dt>
+                <dd>37 / 60 Pasukan</dd>
+                <div class="quota-bar"><i style="width:62%"></i></div>
+                <small class="only-open">23 slot masih tersedia</small>
+              </div>
+            </dl>
+
+            <div class="hero-cta">
+              <a href="#hub" class="btn-primary only-open"><i class="ti ti-clipboard-list"></i> Daftar Sekarang</a>
+              <a href="#hub" class="btn-secondary only-closed"><i class="ti ti-podium"></i> Lihat Hasil &amp; Peringkat</a>
+              <a href="#" class="btn-ghost"><i class="ti ti-file-download"></i> Unduh Juknis</a>
+              <a href="#" class="btn-ghost"><i class="ti ti-list-details"></i> Rundown</a>
+            </div>
+          </div>
+
+          <!-- Visual: poster / ilustrasi SVG -->
+          <div style="position:relative;min-width:0">
+            <span class="anno" style="right:-6px;top:-8px;z-index:31">3</span>
+
+            <div id="art-poster" class="poster-wrap">
+              <div class="poster-card">
+                <div class="poster" onclick="openZoom()">
+                  <small>Kejuaraan Nasional</small>
+                  <div>
+                    <b>HERU<br>TROPHY<br>COMPETITION</b>
+                    <em style="display:block;margin-top:10px">LOBB · VARMUS · 21–22 Maret 2027</em>
+                  </div>
+                  <em>GOR Pemuda Cianjur</em>
+                </div>
+                <div class="poster-foot">
+                  <span>Poster Acara</span>
+                  <button onclick="openZoom()"><i class="ti ti-zoom-in"></i> Perbesar</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="art-svg" class="art-wrap hidden">
+              <svg viewBox="0 0 460 300" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto;overflow:visible" role="img" aria-label="Ilustrasi isometrik panggung lomba dengan podium, piala, dan panji">
+                <defs>
+                  <filter id="g1" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
+                  <filter id="s1" x="-12%" y="-12%" width="124%" height="135%"><feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#0f172a" flood-opacity=".12"/></filter>
+                  <filter id="p1" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#0f172a" flood-opacity=".14"/></filter>
+                  <linearGradient id="bt" x1="40" y1="160" x2="420" y2="250" gradientUnits="userSpaceOnUse"><stop stop-color="#7dd3fc"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#0062ff"/></linearGradient>
+                  <linearGradient id="bs" x1="40" y1="190" x2="420" y2="270" gradientUnits="userSpaceOnUse"><stop stop-color="#0284c7"/><stop offset="1" stop-color="#0048be"/></linearGradient>
+                  <linearGradient id="st" x1="90" y1="100" x2="380" y2="220" gradientUnits="userSpaceOnUse"><stop stop-color="#fffbeb"/><stop offset=".55" stop-color="#fef3c7"/><stop offset="1" stop-color="#fde68a"/></linearGradient>
+                  <linearGradient id="ss" x1="90" y1="160" x2="380" y2="235" gradientUnits="userSpaceOnUse"><stop stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+                  <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fef08a"/><stop offset=".5" stop-color="#facc15"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+                </defs>
+                <ellipse cx="230" cy="256" rx="160" ry="34" fill="#38bdf8" opacity=".28" filter="url(#g1)"><animate attributeName="rx" values="160;144;160" dur="4.2s" repeatCount="indefinite"/></ellipse>
+                <g>
+                  <animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="4.2s" repeatCount="indefinite" calcMode="spline" keySplines=".45 .05 .55 .95;.45 .05 .55 .95"/>
+                  <path d="M58 188 C48 183 48 174 58 169 L206 95 C220 88 240 88 254 95 L402 169 C412 174 412 183 402 188 L254 262 C240 269 220 269 206 262 Z" fill="url(#bs)" transform="translate(0 10)"/>
+                  <path d="M58 188 C48 183 48 174 58 169 L206 95 C220 88 240 88 254 95 L402 169 C412 174 412 183 402 188 L254 262 C240 269 220 269 206 262 Z" fill="url(#bt)"/>
+                  <g filter="url(#s1)">
+                    <path d="M84 158 C74 153 74 144 84 139 L208 77 C222 70 240 70 254 77 L378 139 C388 144 388 153 378 158 L254 220 C240 227 222 227 208 220 Z" fill="url(#ss)" transform="translate(0 13)"/>
+                    <path d="M84 158 C74 153 74 144 84 139 L208 77 C222 70 240 70 254 77 L378 139 C388 144 388 153 378 158 L254 220 C240 227 222 227 208 220 Z" fill="url(#st)"/>
+                  </g>
+                  <!-- Podium -->
+                  <g transform="translate(130 84)" filter="url(#p1)">
+                    <polygon points="0,52 24,40 48,52 24,64" fill="#fff"/><polygon points="0,52 24,64 24,92 0,80" fill="#e2e8f0"/><polygon points="24,64 48,52 48,80 24,92" fill="#cbd5e1"/>
+                    <polygon points="52,28 76,16 100,28 76,40" fill="#a3e635"/><polygon points="52,28 76,40 76,92 52,80" fill="#0062ff"/><polygon points="76,40 100,28 100,80 76,92" fill="#0048be"/>
+                    <polygon points="104,52 128,40 152,52 128,64" fill="#fff"/><polygon points="104,52 128,64 128,92 104,80" fill="#e2e8f0"/><polygon points="128,64 152,52 152,80 128,92" fill="#cbd5e1"/>
+                    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="2.8s" repeatCount="indefinite"/>
+                      <path d="M64 -8 L88 -8 L83 14 Q76 22 69 14 Z" fill="url(#gd)"/><rect x="73" y="16" width="6" height="9" rx="2" fill="#d97706"/><ellipse cx="76" cy="27" rx="11" ry="4" fill="#b45309"/></g>
+                  </g>
+                  <!-- Panji -->
+                  <g transform="translate(300 34)" filter="url(#p1)">
+                    <ellipse cx="14" cy="118" rx="18" ry="8" fill="#92400e" opacity=".18"/>
+                    <rect x="11" y="16" width="6" height="102" rx="3" fill="#334155"/><circle cx="14" cy="14" r="5" fill="#a3e635" stroke="#0f172a" stroke-width="1.5"/>
+                    <path d="M17 20 L84 36 L17 58 Z" fill="#0062ff" stroke="#fff" stroke-width="2" stroke-linejoin="round"><animate attributeName="d" values="M17 20 L84 36 L17 58 Z;M17 20 L76 31 L17 58 Z;M17 20 L84 36 L17 58 Z" dur="2s" repeatCount="indefinite"/></path>
+                    <path d="M26 34 L52 40" stroke="#a3e635" stroke-width="3.5" stroke-linecap="round"/>
+                  </g>
+                  <!-- Papan skor mini -->
+                  <g transform="translate(70 100)" filter="url(#p1)">
+                    <rect x="0" y="0" width="64" height="42" rx="8" fill="#0f172a"/><rect x="0" y="0" width="64" height="8" rx="4" fill="#a3e635"/>
+                    <rect x="8" y="14" width="30" height="5" rx="2.5" fill="#38bdf8"><animate attributeName="width" values="14;36;30" dur="3s" repeatCount="indefinite"/></rect>
+                    <rect x="8" y="23" width="40" height="5" rx="2.5" fill="#a3e635"><animate attributeName="width" values="40;20;40" dur="3.4s" repeatCount="indefinite"/></rect>
+                    <rect x="8" y="32" width="22" height="5" rx="2.5" fill="#94a3b8"/>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ 3. KONTEN UTAMA ═════════ -->
+    <div class="wrap">
+      <div class="content-grid">
+
+        <!-- Kolom kiri -->
+        <div class="stack">
+
+          <!-- Strip vote -->
+          <div class="vote-strip" id="voteStrip">
+            <span class="anno" style="left:-8px;top:-8px">5</span>
+            <span class="lbl">Memimpin Vote</span>
+            <span class="vote-crown"><i class="ti ti-crown"></i></span>
+            <div class="vote-body">
+              <small id="vsCat">LOBB · U-16 SMP/MTs</small>
+              <b><span id="vsName">SMPN 1 Cipanas</span> · <span id="vsVotes">1.284 suara</span></b>
+            </div>
+            <div class="vote-dots"><i class="on"></i><i></i><i></i></div>
+            <a href="#hub" class="btn-primary btn-sm" onclick="selectTab('vote')"><i class="ti ti-thumb-up"></i> Vote</a>
+          </div>
+
+          <!-- Tentang -->
+          <section class="sec" id="tentang" data-spy>
+            <span class="overline">Tentang</span>
+            <div class="sec-head" style="margin-top:2px;margin-bottom:12px"><h2>Tentang perlombaan</h2></div>
+            <p id="desc" class="prose clamp">Heru Trophy Competition adalah kejuaraan baris-berbaris tingkat nasional yang mempertemukan pasukan pelajar dari berbagai daerah. Tahun ini penilaian dilakukan sepenuhnya secara digital: juri memberi nilai lewat tablet, rekap otomatis, dan papan skor langsung ditayangkan di layar arena maupun halaman publik. Setiap kontingen mendapat satu tautan portal pribadi untuk melengkapi data pasukan, mengunduh formulir, dan melihat penempatan barak. Peserta wajib mengikuti Technical Meeting sebelum hari pelaksanaan untuk pengundian nomor tampil dan penjelasan juknis penilaian.</p>
+            <button class="more-btn" id="moreBtn" onclick="toggleDesc()">Baca selengkapnya <i class="ti ti-chevron-down"></i></button>
+            <div class="docs">
+              <a href="#" class="doc"><span class="doc-ic"><i class="ti ti-file-type-pdf"></i></span><span style="flex:1;min-width:0"><b>Juknis &amp; Peraturan Lomba <span class="chip chip-blue" style="font-size:9.5px;padding:1px 7px;margin-left:4px">UTAMA</span></b><small>PDF · 1,2 MB</small></span><i class="ti ti-external-link" style="color:var(--primary)"></i></a>
+              <a href="#" class="doc"><span class="doc-ic"><i class="ti ti-file-spreadsheet"></i></span><span style="flex:1;min-width:0"><b>Format Penilaian</b><small>XLSX · 86 KB</small></span><i class="ti ti-download" style="color:var(--primary)"></i></a>
+            </div>
+          </section>
+
+          <!-- Jadwal -->
+          <section class="sec sec-line" id="jadwal" data-spy style="padding-top:36px">
+            <div class="sec-head">
+              <div><span class="overline">Jadwal</span><h2>Alur &amp; jadwal penting</h2></div>
+              <a href="#" class="link">Lihat rundown lengkap <i class="ti ti-arrow-right"></i></a>
+            </div>
+            <div class="steps">
+              <article class="step" id="stepReg">
+                <div class="step-top"><span class="step-tag">TAHAP 01</span><span class="chip chip-lime only-open" style="font-size:11px;padding:2px 9px">Aktif</span><span class="chip chip-gray only-closed" style="font-size:11px;padding:2px 9px">Selesai</span></div>
+                <time>28 Februari 2027</time><h3>Batas Pendaftaran</h3><p>Penutupan formulir pasukan, berkas, dan pembayaran.</p>
+              </article>
+              <article class="step">
+                <div class="step-top"><span class="step-tag">TAHAP 02</span><span class="chip chip-gray" style="font-size:11px;padding:2px 9px">Wajib</span></div>
+                <time>14 Maret 2027, 19.00 WIB</time><h3>Technical Meeting</h3><p>Pembahasan juknis penilaian &amp; undian nomor tampil.</p>
+              </article>
+              <article class="step">
+                <div class="step-top"><span class="step-tag">TAHAP 03</span><span class="chip chip-blue" style="font-size:11px;padding:2px 9px">Hari H</span></div>
+                <time>21 – 22 Maret 2027</time><h3>Hari Pelaksanaan</h3><p>Daftar ulang QR, penampilan pasukan, dan pengumuman juara.</p>
+              </article>
+            </div>
+          </section>
+
+          <!-- Kategori -->
+          <section class="sec sec-line" id="kategori" data-spy style="padding-top:36px">
+            <span class="anno" style="left:-8px;top:24px">6</span>
+            <div class="sec-head">
+              <div><span class="overline">Kategori</span><h2>Kategori lomba &amp; biaya</h2></div>
+              <span class="chip chip-blue">5 kategori · total kuota 100</span>
+            </div>
+
+            <div class="cat-group">
+              <button class="cat-toggle" onclick="this.parentElement.classList.toggle('closed')"><span>LOBB<small>3 tingkat</small></span><i class="ti ti-chevron-down"></i></button>
+              <div class="cat-body">
+                <div class="tier sel" data-tier="0">
+                  <div><h3>U-16 · SMP / MTs</h3></div>
+                  <div class="meta"><span class="price">Rp 350.000</span><span class="q">Sisa 6 dari 20</span></div>
+                  <div class="quota-bar"><i class="warn" style="width:70%"></i></div>
+                  <button class="btn-ghost btn-sm btn-block only-open" onclick="pickTier(0)">Pilih tingkat ini</button>
+                </div>
+                <div class="tier" data-tier="1">
+                  <div><h3>U-19 · SMA / SMK / MA</h3></div>
+                  <div class="meta"><span class="price">Rp 400.000</span><span class="q">Sisa 2 dari 20</span></div>
+                  <div class="quota-bar"><i class="full" style="width:90%"></i></div>
+                  <button class="btn-ghost btn-sm btn-block only-open" onclick="pickTier(1)">Pilih tingkat ini</button>
+                </div>
+                <div class="tier" data-tier="2">
+                  <div><h3>U-13 · SD / MI</h3></div>
+                  <div class="meta"><span class="price">Rp 300.000</span><span class="q full">Kuota penuh</span></div>
+                  <div class="quota-bar"><i class="full" style="width:100%"></i></div>
+                  <button class="btn-ghost btn-sm btn-block" disabled style="opacity:.5;cursor:not-allowed">Kuota penuh</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="cat-group">
+              <button class="cat-toggle" onclick="this.parentElement.classList.toggle('closed')"><span>VARMUS<small>2 tingkat</small></span><i class="ti ti-chevron-down"></i></button>
+              <div class="cat-body">
+                <div class="tier" data-tier="3">
+                  <div><h3>U-16 · SMP / MTs</h3></div>
+                  <div class="meta"><span class="price">Rp 300.000</span><span class="q">Sisa 14 dari 20</span></div>
+                  <div class="quota-bar"><i style="width:30%"></i></div>
+                  <button class="btn-ghost btn-sm btn-block only-open" onclick="pickTier(3)">Pilih tingkat ini</button>
+                </div>
+                <div class="tier" data-tier="4">
+                  <div><h3>U-19 · SMA / SMK / MA</h3></div>
+                  <div class="meta"><span class="price">Rp 350.000</span><span class="q">Kuota tanpa batas</span></div>
+                  <div class="quota-bar"><i style="width:12%"></i></div>
+                  <button class="btn-ghost btn-sm btn-block only-open" onclick="pickTier(4)">Pilih tingkat ini</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Dewan Juri -->
+          <section class="sec sec-line" id="juri" data-spy style="padding-top:36px">
+            <span class="anno" style="left:-8px;top:24px">7</span>
+            <div class="sec-head">
+              <div><span class="overline">Penilai</span><h2>Dewan Juri</h2><p style="font-size:13px;color:var(--muted);margin-top:4px">Penilai independen sesuai pembagian grup dan mata lomba.</p></div>
+              <span class="chip chip-lime" id="juriCount">6 Juri</span>
+            </div>
+            <div class="juri-filter" id="juriFilter">
+              <button class="active" data-f="all">Semua</button>
+              <button data-f="LOBB">LOBB</button>
+              <button data-f="VARMUS">VARMUS</button>
+            </div>
+            <div class="juri-grid" id="juriGrid"></div>
+          </section>
+
+          <!-- Lokasi -->
+          <section class="sec sec-line" id="lokasi" data-spy style="padding-top:36px">
+            <div class="sec-head">
+              <div><span class="overline">Venue</span><h2>Lokasi &amp; panduan lapangan</h2></div>
+              <a href="#" class="link">Buka denah venue <i class="ti ti-map-2"></i></a>
+            </div>
+            <div class="map">
+              <div class="map-canvas"><i class="ti ti-map-pin-filled map-pin"></i></div>
+              <div class="map-foot"><span><i class="ti ti-map-pin" style="color:var(--primary)"></i> GOR Pemuda Cianjur, Jl. Siliwangi No. 12</span><a href="#" class="btn-ghost btn-sm"><i class="ti ti-direction-sign"></i> Petunjuk Arah</a></div>
+            </div>
+            <div class="gallery">
+              <i style="background:linear-gradient(135deg,#dbeafe,#93c5fd)"></i>
+              <i style="background:linear-gradient(135deg,#ecfccb,#bef264)"></i>
+              <i style="background:linear-gradient(135deg,#fef3c7,#fcd34d)"></i>
+            </div>
+            <div class="tenants"><span><i class="ti ti-tools-kitchen-2" style="color:var(--primary)"></i> Kuliner</span><span><i class="ti ti-cup" style="color:var(--primary)"></i> Minuman</span><span><i class="ti ti-gift" style="color:var(--primary)"></i> Souvenir</span></div>
+          </section>
+
+          <!-- FAQ -->
+          <section class="sec sec-line" id="faq" data-spy style="padding-top:36px">
+            <div class="sec-head"><div><span class="overline">FAQ</span><h2>Tanya jawab</h2></div></div>
+            <div class="faq">
+              <details open><summary>Berapa jumlah anggota satu pasukan? <i class="ti ti-chevron-down"></i></summary><p>Satu pasukan terdiri dari 1 danton dan 15–30 anggota. Data anggota dilengkapi lewat portal kontingen setelah booking.</p></details>
+              <details><summary>Apakah satu sekolah boleh mendaftarkan lebih dari satu pasukan? <i class="ti ti-chevron-down"></i></summary><p>Boleh, sesuai batas pasukan per sekolah di tiap tingkat. Semua pasukan memakai satu tautan portal yang sama.</p></details>
+              <details><summary>Bagaimana cara membayar biaya pendaftaran? <i class="ti ti-chevron-down"></i></summary><p>Pembayaran melalui QRIS atau transfer ke rekening panitia yang tertera di halaman pendaftaran. Status otomatis berubah setelah diverifikasi.</p></details>
+            </div>
+          </section>
+        </div>
+
+        <!-- Kolom kanan: hub -->
+        <aside class="hub" id="hub">
+          <span class="anno" style="left:-10px;top:-8px">8</span>
+          <div class="card">
+            <div class="tabs" id="hubTabs">
+              <button class="active" data-t="reg" onclick="selectTab('reg')">Pasukan</button>
+              <button data-t="ticket" onclick="selectTab('ticket')">Tiket</button>
+              <button data-t="vote" onclick="selectTab('vote')">Vote</button>
+            </div>
+
+            <div data-p="reg">
+              <div class="hub-title">
+                <h3>Pendaftaran Lomba</h3>
+                <span class="chip chip-lime only-open" style="font-size:11px">Dibuka</span>
+                <span class="chip chip-gray only-closed" style="font-size:11px">Ditutup</span>
+              </div>
+
+              <div class="countdown only-open">
+                <small>Pendaftaran ditutup dalam</small>
+                <div class="cd-grid">
+                  <div><b id="cdD">00</b><span>Hari</span></div><div><b id="cdH">00</b><span>Jam</span></div><div><b id="cdM">00</b><span>Mnt</span></div><div><b id="cdS">00</b><span>Det</span></div>
+                </div>
+              </div>
+              <div class="closed-note only-closed">
+                <b><i class="ti ti-lock"></i> Pendaftaran Telah Ditutup</b>
+                <small>Batas pendaftaran 28 Februari 2027</small>
+              </div>
+
+              <div class="only-open">
+                <div class="tier-pick" id="tierPick"></div>
+                <div class="hub-total"><span id="hubTierName">U-16 · SMP / MTs</span><strong id="hubTierPrice">Rp 350.000</strong></div>
+              </div>
+
+              <div class="hub-actions">
+                <a href="#" class="btn-primary btn-block only-open"><i class="ti ti-clipboard-list"></i> Daftar Sekarang</a>
+                <a href="#" class="btn-secondary btn-block only-closed"><i class="ti ti-podium"></i> Lihat Hasil &amp; Peringkat</a>
+                <div class="two">
+                  <a href="#" class="btn-ghost btn-sm"><i class="ti ti-users"></i> 37 Peserta</a>
+                  <a href="#" class="btn-ghost btn-sm"><i class="ti ti-trophy"></i> Hasil</a>
+                </div>
+              </div>
+            </div>
+
+            <div data-p="ticket" class="hidden">
+              <div class="hub-title"><h3>E-Tiket Penonton</h3></div>
+              <p style="font-size:12.5px;line-height:1.6;color:var(--muted)">Masuk venue lebih cepat dengan e-tiket QR yang aktif otomatis setelah pembayaran QRIS.</p>
+              <div class="hub-total" style="margin-top:14px"><span>Mulai dari</span><strong>Rp 25.000</strong></div>
+              <a href="#" class="btn-secondary btn-block"><i class="ti ti-ticket"></i> Beli E-Tiket</a>
+            </div>
+
+            <div data-p="vote" class="hidden">
+              <div class="hub-title"><h3>Voting Pasukan Favorit</h3></div>
+              <p style="font-size:12.5px;line-height:1.6;color:var(--muted)">Dukung pasukan pilihan Anda untuk meraih kategori Juara Favorit Penonton.</p>
+              <a href="#" class="btn-primary btn-block" style="margin-top:14px"><i class="ti ti-thumb-up"></i> Buka Halaman Vote</a>
+            </div>
+          </div>
+
+          <div class="card flat">
+            <div class="hub-title" style="margin-bottom:10px"><h3 style="font-size:14px">Rundown Hari Lomba</h3><a href="#" style="font-size:12px;font-weight:600;color:var(--primary)">Semua</a></div>
+            <div class="mini-run">
+              <div><code>07:00</code> Pembukaan &amp; Daftar Ulang</div>
+              <div><code>08:30</code> Penampilan Penyisihan</div>
+              <div><code>12:00</code> Istirahat &amp; Sholat</div>
+            </div>
+          </div>
+
+          <div class="card flat">
+            <div class="contact">
+              <div><b>Heru Production</b><small>Kontak resmi kepanitiaan</small></div>
+              <a href="#" class="btn-ghost btn-sm"><i class="ti ti-brand-whatsapp" style="color:#059669;font-size:16px"></i> WhatsApp</a>
+            </div>
+            <div class="social">
+              <a href="#" class="btn-ghost"><i class="ti ti-brand-instagram"></i> Instagram</a>
+              <a href="#" class="btn-ghost"><i class="ti ti-brand-tiktok"></i> TikTok</a>
+              <button class="btn-ghost" onclick="toast('Tautan event disalin')"><i class="ti ti-link"></i> Salin</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Sponsor -->
+      <section class="sponsors">
+        <h2>Sponsor &amp; Media Partner</h2>
+        <p>Terima kasih kepada para mitra yang telah mendukung acara ini.</p>
+        <div class="tier-label">Sponsor Utama</div>
+        <div class="logos lg"><i>LOGO</i><i>LOGO</i></div>
+        <div class="tier-label">Sponsor Gold</div>
+        <div class="logos md"><i>LOGO</i><i>LOGO</i><i>LOGO</i></div>
+        <div class="tier-label">Media Partner</div>
+        <div class="logos sm"><i>LOGO</i><i>LOGO</i><i>LOGO</i><i>LOGO</i></div>
+      </section>
+    </div>
+
+    <!-- Footer event -->
+    <footer class="foot">
+      <div class="wrap">
+        <div class="foot-row">
+          <div class="foot-id">
+            <span class="brand-logo">HT</span>
+            <div><b>Heru Trophy Competition 2026</b><small>Diselenggarakan oleh Heru Production · 21 – 22 Maret 2027</small></div>
+          </div>
+          <div class="foot-links"><a href="#">Peserta</a><a href="#">Hasil</a><a href="#">Rundown</a><a href="#">Vote</a><a href="#">Tiket</a></div>
+        </div>
+        <div class="foot-bottom"><span>© 2026 Heru Production. Hak cipta dilindungi.</span><span>Powered by <a href="#">Berbaris App</a></span></div>
+      </div>
+    </footer>
+
+    <!-- CTA melekat (mobile) -->
+    <div class="sticky-cta">
+      <span class="anno" style="left:8px;top:-12px">8</span>
+      <div class="t">
+        <small class="only-open">Mulai dari</small><small class="only-closed">Pendaftaran selesai</small>
+        <b class="only-open" id="stickyPrice">Rp 300.000</b><b class="only-closed">Lihat hasil lomba</b>
+      </div>
+      <a href="#hub" class="btn-primary only-open"><i class="ti ti-clipboard-list"></i> Daftar</a>
+      <a href="#hub" class="btn-secondary only-closed"><i class="ti ti-podium"></i> Hasil</a>
+    </div>
+  </div>
+  </div>
+
+  <!-- Modal poster -->
+  <div class="modal" id="zoom" onclick="closeZoom()">
+    <button class="modal-x" onclick="closeZoom()" aria-label="Tutup"><i class="ti ti-x"></i></button>
+    <div class="poster" onclick="event.stopPropagation()">
+      <small>Kejuaraan Nasional</small>
+      <div><b>HERU<br>TROPHY<br>COMPETITION</b><em style="display:block;margin-top:10px">LOBB · VARMUS · 21–22 Maret 2027</em></div>
+      <em>GOR Pemuda Cianjur</em>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const tiers = [
+      { n: 'LOBB · U-16 SMP/MTs',  p: 350000, q: 'Sisa 6 dari 20' },
+      { n: 'LOBB · U-19 SMA/SMK/MA', p: 400000, q: 'Sisa 2 dari 20' },
+      { n: 'LOBB · U-13 SD/MI',    p: 300000, q: 'Kuota penuh', full: true },
+      { n: 'VARMUS · U-16 SMP/MTs', p: 300000, q: 'Sisa 14 dari 20' },
+      { n: 'VARMUS · U-19 SMA/SMK/MA', p: 350000, q: 'Kuota tanpa batas' },
+    ];
+    let selTier = 0;
+    const rp = n => 'Rp ' + n.toLocaleString('id-ID');
+
+    /* Viewport / state */
+    function setVp(m) {
+      document.getElementById('vp').classList.toggle('mobile-mode', m === 'mobile');
+      b('b-desktop', m === 'desktop'); b('b-mobile', m === 'mobile');
+    }
+    function setReg(s) { document.body.dataset.reg = s; b('b-open', s === 'open'); b('b-closed', s === 'closed'); }
+    function setArt(a) {
+      document.getElementById('art-poster').classList.toggle('hidden', a !== 'poster');
+      document.getElementById('art-svg').classList.toggle('hidden', a !== 'svg');
+      b('b-poster', a === 'poster'); b('b-svg', a === 'svg');
+    }
+    function toggleAnno() { document.body.classList.toggle('show-anno'); document.getElementById('b-anno').classList.toggle('active'); }
+    function b(id, on) { document.getElementById(id).classList.toggle('active', on); }
+    function toast(t) { const e = document.getElementById('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(window._t); window._t = setTimeout(() => e.style.display = 'none', 2200); }
+    function openZoom() { document.getElementById('zoom').classList.add('open'); }
+    function closeZoom() { document.getElementById('zoom').classList.remove('open'); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
+
+    /* Deskripsi */
+    function toggleDesc() {
+      const d = document.getElementById('desc'); d.classList.toggle('clamp');
+      document.getElementById('moreBtn').innerHTML = d.classList.contains('clamp') ? 'Baca selengkapnya <i class="ti ti-chevron-down"></i>' : 'Tampilkan lebih ringkas <i class="ti ti-chevron-up"></i>';
+    }
+
+    /* Hub: tab, tingkat */
+    function selectTab(t) {
+      document.querySelectorAll('#hubTabs button').forEach(x => x.classList.toggle('active', x.dataset.t === t));
+      document.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('hidden', x.dataset.p !== t));
+    }
+    function renderTiers() {
+      document.getElementById('tierPick').innerHTML = tiers.slice(0, 4).map((t, i) =>
+        `<button ${t.full ? 'disabled' : ''} class="${i === selTier ? 'sel' : ''}" onclick="pickTier(${i}, true)"><span><b>${t.n}</b><small>${t.q}</small></span><span class="pr">${rp(t.p)}</span></button>`).join('');
+      const t = tiers[selTier];
+      document.getElementById('hubTierName').textContent = t.n;
+      document.getElementById('hubTierPrice').textContent = rp(t.p);
+      document.querySelectorAll('.tier').forEach(el => el.classList.toggle('sel', +el.dataset.tier === selTier));
+    }
+    function pickTier(i, silent) {
+      if (tiers[i].full) return;
+      selTier = i; renderTiers(); selectTab('reg');
+      if (!silent) { toast('Tingkat dipilih: ' + tiers[i].n); document.getElementById('hub').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    }
+
+    /* Hitung mundur (12 hari dari sekarang, simulasi) */
+    const deadline = Date.now() + 12 * 864e5 + 5 * 36e5;
+    function tick() {
+      const d = Math.max(0, deadline - Date.now());
+      const pad = n => String(n).padStart(2, '0');
+      document.getElementById('cdD').textContent = pad(Math.floor(d / 864e5));
+      document.getElementById('cdH').textContent = pad(Math.floor(d % 864e5 / 36e5));
+      document.getElementById('cdM').textContent = pad(Math.floor(d % 36e5 / 6e4));
+      document.getElementById('cdS').textContent = pad(Math.floor(d % 6e4 / 1e3));
+    }
+    tick(); setInterval(tick, 1000);
+
+    /* Dewan Juri */
+    const juri = [
+      { n: 'Drs. Sutrisno, M.Pd.', t: 'Baris-berbaris · U-16 & U-19', g: 'LOBB', c: '#0062ff' },
+      { n: 'Kapt. Arif Hidayat', t: 'Kedisiplinan & formasi', g: 'LOBB', c: '#0f766e' },
+      { n: 'Siti Nurhaliza, S.Pd.', t: 'Kekompakan & kostum', g: 'LOBB', c: '#be185d' },
+      { n: 'Bripka Doni Prasetyo', t: 'Varmus · variasi & formasi', g: 'VARMUS', c: '#b45309' },
+      { n: 'Dewi Lestari, M.Sn.', t: 'Varmus · estetika gerak', g: 'VARMUS', c: '#6d28d9' },
+      { n: 'Agus Salim, S.Or.', t: 'Penilai umum · LOBB & VARMUS', g: 'LOBB', c: '#475569' },
+    ];
+    const ini = n => n.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+    function renderJuri(f) {
+      const list = juri.filter(j => f === 'all' || j.g === f);
+      document.getElementById('juriGrid').innerHTML = list.map(j =>
+        `<div class="juri"><span class="avatar" style="background:${j.c}">${ini(j.n)}</span><div><em>${j.g}</em><b title="${j.n}">${j.n}</b><span>${j.t}</span></div></div>`).join('');
+      document.getElementById('juriCount').textContent = list.length + ' Juri';
+    }
+    document.getElementById('juriFilter').addEventListener('click', e => {
+      const btn = e.target.closest('button'); if (!btn) return;
+      document.querySelectorAll('#juriFilter button').forEach(x => x.classList.toggle('active', x === btn));
+      renderJuri(btn.dataset.f);
+    });
+
+    /* Strip vote berputar */
+    const votes = [
+      { c: 'LOBB · U-16 SMP/MTs', n: 'SMPN 1 Cipanas', v: '1.284 suara' },
+      { c: 'LOBB · U-19 SMA/SMK/MA', n: 'SMAN 1 Pacet', v: '962 suara' },
+      { c: 'VARMUS · U-16 SMP/MTs', n: 'MTsN 6 Cianjur', v: '740 suara' },
+    ];
+    let vi = 0;
+    setInterval(() => {
+      vi = (vi + 1) % votes.length; const v = votes[vi];
+      document.getElementById('vsCat').textContent = v.c;
+      document.getElementById('vsName').textContent = v.n;
+      document.getElementById('vsVotes').textContent = v.v;
+      document.querySelectorAll('.vote-dots i').forEach((d, i) => d.classList.toggle('on', i === vi));
+    }, 3500);
+
+    /* Scroll-spy */
+    const links = document.querySelectorAll('[data-s]');
+    const spy = new IntersectionObserver(es => {
+      es.forEach(en => { if (en.isIntersecting) links.forEach(a => a.classList.toggle('active', a.dataset.s === en.target.id)); });
+    }, { rootMargin: '-35% 0px -60% 0px' });
+    document.querySelectorAll('[data-spy]').forEach(s => spy.observe(s));
+
+    renderTiers(); renderJuri('all');
+    document.getElementById('stickyPrice').textContent = rp(Math.min(...tiers.filter(t => !t.full).map(t => t.p)));
+  </script>
+</body>
+</html>

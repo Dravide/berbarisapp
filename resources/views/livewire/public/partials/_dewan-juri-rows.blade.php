@@ -16,9 +16,10 @@
      memotong tanpa menyisakan jalur ke teks aslinya sama dengan
      menghilangkan informasi. --}}
 
-<div class="flex flex-col divide-y divide-outline-variant/30 overflow-hidden rounded-xl border border-outline-variant/40">
+<div class="flex flex-col divide-y divide-outline-variant/30 overflow-hidden rounded-xl border border-outline-variant/55 bg-white">
     @foreach($dewan as $row)
-        <div class="flex items-center gap-3 px-4 py-3">
+        <div x-show="typeof juriFilter === 'undefined' || juriFilter === 'all' || juriFilter === {{ Js::from($row['induk'] ?? '') }}"
+             class="flex items-center gap-3 px-4 py-3">
             @if($row['judge']->photo)
                 <img src="{{ asset('storage/' . $row['judge']->photo) }}"
                      alt="{{ $row['judge']->name }}"

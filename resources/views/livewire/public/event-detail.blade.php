@@ -141,8 +141,14 @@
                                     {{ $totalReg }} Pasukan
                                 @endif
                             </dd>
+                            @if($totalKuota)
+                                @php $heroPct = min(100, (int) round(($totalReg / max(1, $totalKuota)) * 100)); @endphp
+                                <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-container-high">
+                                    <div class="h-full rounded-full {{ $heroPct >= 100 ? 'bg-red-500' : ($heroPct >= 80 ? 'bg-amber-500' : 'bg-primary') }}" style="width: {{ $heroPct }}%"></div>
+                                </div>
+                            @endif
                             @if($sisaTotalKuota !== null && !$pendaftaranTutup)
-                                <span class="mt-0.5 block text-xs text-on-surface-variant">{{ $sisaTotalKuota }} slot masih tersedia</span>
+                                <span class="mt-1 block text-xs text-on-surface-variant">{{ $sisaTotalKuota }} slot masih tersedia</span>
                             @endif
                         </div>
                     </dl>
@@ -177,13 +183,13 @@
                     </div>
                 </div>
 
-                {{-- Kolom Kanan (5/12): Bingkai Poster Potret 4:5 (tidak memotong poster lomba) --}}
+                {{-- Kolom Kanan (5/12): Bingkai Poster Terang 4:5 atau Ilustrasi SVG Bergerak --}}
                 <div class="lg:col-span-5">
                     @if($eventner->poster)
-                        <div class="mx-auto w-full max-w-[360px] overflow-hidden rounded-[20px] border border-deep-slate bg-[#0b1120] p-3 text-white shadow-[0_18px_40px_rgba(17,24,39,0.18)]">
+                        <div class="mx-auto w-full max-w-[360px] overflow-hidden rounded-[22px] border border-outline-variant/65 bg-white p-3 shadow-[0_18px_44px_rgba(17,24,39,0.10)]">
                             <button type="button"
                                     @click="$dispatch('open-poster-zoom', { src: '{{ asset('storage/' . $eventner->poster) }}', title: 'Poster {{ addslashes($eventner->nama_event) }}' })"
-                                    class="group relative block aspect-[4/5] w-full overflow-hidden rounded-xl bg-slate-900 text-left focus:outline-none cursor-zoom-in"
+                                    class="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-surface-container-low text-left focus:outline-none cursor-zoom-in"
                                     title="Klik untuk memperbesar poster">
                                 <img src="{{ asset('storage/' . $eventner->poster) }}"
                                      alt="Poster {{ $eventner->nama_event }}"
@@ -191,19 +197,19 @@
                                      class="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]">
                                 <span class="sr-only">Poster Acara</span>
                             </button>
-                            <div class="mt-2.5 flex items-center justify-between gap-2 px-1 text-xs text-[#c6cbd6]">
+                            <div class="mt-2.5 flex items-center justify-between gap-2 px-1 text-xs text-on-surface-variant">
                                 <span class="font-medium">Poster Acara</span>
                                 <button type="button"
                                         @click="$dispatch('open-poster-zoom', { src: '{{ asset('storage/' . $eventner->poster) }}', title: 'Poster {{ addslashes($eventner->nama_event) }}' })"
-                                        class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 text-xs font-semibold text-white transition hover:bg-white/20 cursor-zoom-in">
+                                        class="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-outline-variant/70 bg-surface px-3 text-xs font-semibold text-deep-slate transition hover:border-primary hover:text-primary cursor-zoom-in">
                                     <i class="ti ti-zoom-in text-sm" aria-hidden="true"></i>
                                     <span>Perbesar Poster</span>
                                 </button>
                             </div>
                         </div>
                     @elseif($eventner->header_banner)
-                        <div class="overflow-hidden rounded-[20px] border border-outline-variant/60 bg-surface-container-low shadow-[0_12px_30px_rgba(17,24,39,0.10)]">
-                            <div class="aspect-[16/10] w-full overflow-hidden">
+                        <div class="overflow-hidden rounded-[22px] border border-outline-variant/65 bg-white p-2.5 shadow-[0_14px_34px_rgba(17,24,39,0.09)]">
+                            <div class="aspect-[16/10] w-full overflow-hidden rounded-2xl">
                                 <img src="{{ asset('storage/' . $eventner->header_banner) }}"
                                      alt="Banner {{ $eventner->nama_event }}"
                                      fetchpriority="high"
@@ -211,14 +217,52 @@
                             </div>
                         </div>
                     @else
-                        <div class="mx-auto flex aspect-[4/3] w-full max-w-[380px] flex-col items-center justify-center rounded-[20px] border border-deep-slate bg-[#0b1120] p-6 text-center text-white">
-                            <span class="grid h-14 w-14 place-items-center rounded-2xl bg-white/10 text-secondary">
-                                <i class="ti ti-trophy text-3xl" aria-hidden="true"></i>
-                            </span>
-                            <p class="mt-3 font-display text-lg font-extrabold text-white">{{ $eventner->nama_event }}</p>
-                            @if($eventner->tingkat_perlombaan)
-                                <span class="mt-1 font-mono text-xs text-secondary">{{ $eventner->tingkat_perlombaan }}</span>
-                            @endif
+                        {{-- Fallback tanpa poster: ilustrasi isometrik bergerak senada beranda --}}
+                        <div class="mx-auto w-full max-w-[430px]">
+                            <svg viewBox="0 0 460 300" fill="none" xmlns="http://www.w3.org/2000/svg" class="block h-auto w-full overflow-visible" role="img" aria-label="Ilustrasi isometrik panggung lomba {{ $eventner->nama_event }}">
+                                <defs>
+                                    <filter id="evHeroGlow" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
+                                    <filter id="evHeroShadow" x="-12%" y="-12%" width="124%" height="135%"><feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.12"/></filter>
+                                    <filter id="evPropShadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.14"/></filter>
+                                    <linearGradient id="evBlueTop" x1="40" y1="160" x2="420" y2="250" gradientUnits="userSpaceOnUse"><stop stop-color="#7dd3fc"/><stop offset="0.55" stop-color="#38bdf8"/><stop offset="1" stop-color="#0062ff"/></linearGradient>
+                                    <linearGradient id="evBlueSide" x1="40" y1="190" x2="420" y2="270" gradientUnits="userSpaceOnUse"><stop stop-color="#0284c7"/><stop offset="1" stop-color="#0048be"/></linearGradient>
+                                    <linearGradient id="evStageTop" x1="90" y1="100" x2="380" y2="220" gradientUnits="userSpaceOnUse"><stop stop-color="#fffbeb"/><stop offset="0.55" stop-color="#fef3c7"/><stop offset="1" stop-color="#fde68a"/></linearGradient>
+                                    <linearGradient id="evStageSide" x1="90" y1="160" x2="380" y2="235" gradientUnits="userSpaceOnUse"><stop stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+                                    <linearGradient id="evGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fef08a"/><stop offset="0.5" stop-color="#facc15"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+                                </defs>
+                                <ellipse cx="230" cy="256" rx="160" ry="34" fill="#38bdf8" opacity="0.28" filter="url(#evHeroGlow)">
+                                    <animate attributeName="rx" values="160;144;160" dur="4.2s" repeatCount="indefinite"/>
+                                </ellipse>
+                                <g>
+                                    <animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="4.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0.05 0.55 0.95;0.45 0.05 0.55 0.95"/>
+                                    <path d="M58 188 C48 183 48 174 58 169 L206 95 C220 88 240 88 254 95 L402 169 C412 174 412 183 402 188 L254 262 C240 269 220 269 206 262 Z" fill="url(#evBlueSide)" transform="translate(0 10)"/>
+                                    <path d="M58 188 C48 183 48 174 58 169 L206 95 C220 88 240 88 254 95 L402 169 C412 174 412 183 402 188 L254 262 C240 269 220 269 206 262 Z" fill="url(#evBlueTop)"/>
+                                    <g filter="url(#evHeroShadow)">
+                                        <path d="M84 158 C74 153 74 144 84 139 L208 77 C222 70 240 70 254 77 L378 139 C388 144 388 153 378 158 L254 220 C240 227 222 227 208 220 Z" fill="url(#evStageSide)" transform="translate(0 13)"/>
+                                        <path d="M84 158 C74 153 74 144 84 139 L208 77 C222 70 240 70 254 77 L378 139 C388 144 388 153 378 158 L254 220 C240 227 222 227 208 220 Z" fill="url(#evStageTop)"/>
+                                    </g>
+                                    <g transform="translate(130 84)" filter="url(#evPropShadow)">
+                                        <polygon points="0,52 24,40 48,52 24,64" fill="#fff"/><polygon points="0,52 24,64 24,92 0,80" fill="#e2e8f0"/><polygon points="24,64 48,52 48,80 24,92" fill="#cbd5e1"/>
+                                        <polygon points="52,28 76,16 100,28 76,40" fill="#a3e635"/><polygon points="52,28 76,40 76,92 52,80" fill="#0062ff"/><polygon points="76,40 100,28 100,80 76,92" fill="#0048be"/>
+                                        <polygon points="104,52 128,40 152,52 128,64" fill="#fff"/><polygon points="104,52 128,64 128,92 104,80" fill="#e2e8f0"/><polygon points="128,64 152,52 152,80 128,92" fill="#cbd5e1"/>
+                                        <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="2.8s" repeatCount="indefinite"/>
+                                            <path d="M64 -8 L88 -8 L83 14 Q76 22 69 14 Z" fill="url(#evGold)"/><rect x="73" y="16" width="6" height="9" rx="2" fill="#d97706"/><ellipse cx="76" cy="27" rx="11" ry="4" fill="#b45309"/>
+                                        </g>
+                                    </g>
+                                    <g transform="translate(300 34)" filter="url(#evPropShadow)">
+                                        <ellipse cx="14" cy="118" rx="18" ry="8" fill="#92400e" opacity="0.18"/>
+                                        <rect x="11" y="16" width="6" height="102" rx="3" fill="#334155"/><circle cx="14" cy="14" r="5" fill="#a3e635" stroke="#0f172a" stroke-width="1.5"/>
+                                        <path d="M17 20 L84 36 L17 58 Z" fill="#0062ff" stroke="#fff" stroke-width="2" stroke-linejoin="round"><animate attributeName="d" values="M17 20 L84 36 L17 58 Z;M17 20 L76 31 L17 58 Z;M17 20 L84 36 L17 58 Z" dur="2s" repeatCount="indefinite"/></path>
+                                        <path d="M26 34 L52 40" stroke="#a3e635" stroke-width="3.5" stroke-linecap="round"/>
+                                    </g>
+                                    <g transform="translate(70 100)" filter="url(#evPropShadow)">
+                                        <rect x="0" y="0" width="64" height="42" rx="8" fill="#0f172a"/><rect x="0" y="0" width="64" height="8" rx="4" fill="#a3e635"/>
+                                        <rect x="8" y="14" width="30" height="5" rx="2.5" fill="#38bdf8"><animate attributeName="width" values="14;36;30" dur="3s" repeatCount="indefinite"/></rect>
+                                        <rect x="8" y="23" width="40" height="5" rx="2.5" fill="#a3e635"><animate attributeName="width" values="40;20;40" dur="3.4s" repeatCount="indefinite"/></rect>
+                                        <rect x="8" y="32" width="22" height="5" rx="2.5" fill="#94a3b8"/>
+                                    </g>
+                                </g>
+                            </svg>
                         </div>
                     @endif
                 </div>
@@ -255,9 +299,49 @@
             {{-- ===== KOLOM KIRI (8/12) ===== --}}
             <div class="flex min-w-0 flex-col gap-10 lg:col-span-8">
 
+                {{-- Strip Voter Tertinggi (satu-satunya aksen gelap tipis, hanya saat voting aktif) --}}
+                @if($leaderboardData->isNotEmpty())
+                    <div class="rounded-2xl border-b-4 border-secondary bg-[#0b1120] p-4 text-white shadow-[0_12px_28px_rgba(17,24,39,0.14)]" x-data="{ li: 0 }" x-init="setInterval(() => { li = (li + 1) % {{ $leaderboardData->count() }} }, 5000)">
+                        <div class="mb-2.5 flex items-center justify-between gap-2">
+                            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-secondary">Memimpin Vote</span>
+                            <span class="text-[11px] font-semibold text-[#c6cbd6]">{{ $leaderboardData->count() }} kategori</span>
+                        </div>
+                        <div class="grid">
+                            @foreach($leaderboardData as $idx => $item)
+                                @php $cat = $item['category']; $topReg = $item['top']->first(); @endphp
+                                <div x-show="li === {{ $idx }}"
+                                     x-transition:enter="transition-opacity duration-400"
+                                     x-transition:enter-start="opacity-0"
+                                     x-transition:enter-end="opacity-100"
+                                     style="grid-area: 1 / 1">
+                                    @if($topReg)
+                                        <div class="flex flex-wrap items-center justify-between gap-3">
+                                            <div class="flex min-w-0 items-center gap-3">
+                                                @if($topReg['logo_sekolah'])
+                                                    <img src="{{ asset('storage/' . $topReg['logo_sekolah']) }}" alt="{{ $topReg['display_name'] }}" class="h-10 w-10 shrink-0 rounded-full border border-white/20 object-cover">
+                                                @else
+                                                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary/20 text-secondary"><i class="ti ti-crown text-lg"></i></span>
+                                                @endif
+                                                <div class="min-w-0">
+                                                    <span class="block text-[11px] text-[#c6cbd6]">{{ $cat->full_name ?? $cat->name }}</span>
+                                                    <p class="truncate font-display text-sm font-bold text-white">{{ $topReg['display_name'] }} &middot; <span class="font-mono text-secondary">{{ number_format($topReg['total_votes'] ?? 0, 0, ',', '.') }} suara</span></p>
+                                                </div>
+                                            </div>
+                                            <a href="{{ event_url($eventner, 'vote', ['selectedCategoryId' => $cat->id]) }}" class="btn-primary py-2 px-3.5 text-xs text-decoration-none">
+                                                <i class="ti ti-thumb-up"></i> Vote
+                                            </a>
+                                        </div>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
                 {{-- Komposisi 1: Editorial Terbuka (Tentang Perlombaan + Dokumen Resmi) --}}
                 <section id="tentang-acara" x-data="{ expanded: false }">
-                    <h2 class="font-display text-xl font-extrabold tracking-tight text-deep-slate sm:text-2xl">Tentang perlombaan</h2>
+                    <span class="overline"><span class="h-px w-6 bg-primary"></span> Tentang</span>
+                    <h2 class="mt-2 font-display text-xl font-extrabold tracking-tight text-deep-slate sm:text-2xl">Tentang perlombaan</h2>
                     @if($descText !== '')
                         <div class="mt-3 max-w-[66ch] font-sans text-sm leading-relaxed text-on-surface-variant whitespace-pre-line sm:text-[15px]"
                              :class="!expanded && {{ $descLong ? 'true' : 'false' }} ? 'line-clamp-5' : ''">{{ $descText }}</div>
@@ -414,70 +498,48 @@
                     </section>
                 @endif
 
-                {{-- Komposisi 4: SATU-SATUNYA Blok Arena Gelap (#0b1120) -> Voter Tertinggi & Dewan Juri --}}
-                @if($showArenaBlock)
-                    <section id="dewan-juri" class="rounded-[22px] border-b-4 border-secondary bg-[#0b1120] p-5 text-white shadow-[0_16px_36px_rgba(17,24,39,0.18)] sm:p-7">
-                        {{-- Strip Voter Tertinggi per Kategori --}}
-                        @if($leaderboardData->isNotEmpty())
-                            <div class="mb-6 rounded-2xl border border-white/15 bg-white/[0.06] p-4" x-data="{ li: 0 }" x-init="setInterval(() => { li = (li + 1) % {{ $leaderboardData->count() }} }, 5000)">
-                                <div class="mb-3 flex items-center justify-between gap-2">
-                                    <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-secondary">Voter Tertinggi per Kategori</span>
-                                    <span class="text-[11px] font-semibold text-[#c6cbd6]">{{ $leaderboardData->count() }} kategori</span>
-                                </div>
-                                <div class="grid">
-                                    @foreach($leaderboardData as $idx => $item)
-                                        @php $cat = $item['category']; $topReg = $item['top']->first(); @endphp
-                                        <div x-show="li === {{ $idx }}"
-                                             x-transition:enter="transition-opacity duration-400"
-                                             x-transition:enter-start="opacity-0"
-                                             x-transition:enter-end="opacity-100"
-                                             style="grid-area: 1 / 1">
-                                            @if($topReg)
-                                                <div class="flex flex-wrap items-center justify-between gap-3">
-                                                    <div class="flex min-w-0 items-center gap-3">
-                                                        @if($topReg['logo_sekolah'])
-                                                            <img src="{{ asset('storage/' . $topReg['logo_sekolah']) }}" alt="{{ $topReg['display_name'] }}" class="h-11 w-11 shrink-0 rounded-full border border-white/20 object-cover">
-                                                        @else
-                                                            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-secondary/20 text-secondary"><i class="ti ti-crown text-xl"></i></span>
-                                                        @endif
-                                                        <div class="min-w-0">
-                                                            <span class="block text-[11px] text-[#c6cbd6]">{{ $cat->full_name ?? $cat->name }}</span>
-                                                            <p class="truncate font-display text-sm font-bold text-white">{{ $topReg['display_name'] }} &middot; <span class="font-mono text-secondary">{{ number_format($topReg['total_votes'] ?? 0, 0, ',', '.') }} suara</span></p>
-                                                        </div>
-                                                    </div>
-                                                    <a href="{{ event_url($eventner, 'vote', ['selectedCategoryId' => $cat->id]) }}" class="btn-primary py-2 px-3.5 text-xs text-decoration-none">
-                                                        <i class="ti ti-thumb-up"></i> Vote
-                                                    </a>
-                                                </div>
-                                            @endif
-                                        </div>
-                                    @endforeach
-                                </div>
+                {{-- Komposisi 4: Dewan Juri — terang, kompak, filterable per mata lomba --}}
+                @if($dewan->isNotEmpty())
+                    @php
+                        $juriGroups = $dewan->pluck('induk')->filter(fn ($v) => filled($v))->unique()->values();
+                    @endphp
+                    <section id="dewan-juri" class="border-t border-outline-variant/50 pt-8" x-data="{ juriFilter: 'all' }">
+                        <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
+                            <div>
+                                <span class="overline"><span class="h-px w-6 bg-primary"></span> Penilai</span>
+                                <h2 class="mt-2 font-display text-xl font-extrabold tracking-tight text-deep-slate sm:text-2xl">Dewan Juri</h2>
+                                <p class="mt-1 text-xs text-on-surface-variant">Penilai independen sesuai pembagian grup dan mata lomba.</p>
+                            </div>
+                            <span class="rounded-full bg-secondary/35 px-3 py-1 text-xs font-bold text-[#2c4703]">
+                                {{ $dewan->count() }} Juri
+                            </span>
+                        </div>
+
+                        @if($juriGroups->count() > 1)
+                            <div class="mb-4 flex flex-wrap gap-1.5">
+                                <button type="button"
+                                        @click="juriFilter = 'all'"
+                                        :class="juriFilter === 'all' ? 'bg-deep-slate text-white border-deep-slate' : 'bg-white text-on-surface-variant border-outline-variant/70 hover:border-primary/50'"
+                                        class="rounded-full border px-3 py-1 text-xs font-semibold transition cursor-pointer">
+                                    Semua
+                                </button>
+                                @foreach($juriGroups as $grp)
+                                    <button type="button"
+                                            @click="juriFilter = {{ Js::from($grp) }}"
+                                            :class="juriFilter === {{ Js::from($grp) }} ? 'bg-deep-slate text-white border-deep-slate' : 'bg-white text-on-surface-variant border-outline-variant/70 hover:border-primary/50'"
+                                            class="rounded-full border px-3 py-1 text-xs font-semibold transition cursor-pointer">
+                                        {{ $grp }}
+                                    </button>
+                                @endforeach
                             </div>
                         @endif
 
-                        {{-- Dewan Juri --}}
-                        @if($dewan->isNotEmpty())
-                            <div class="mb-4 flex items-center justify-between gap-2">
-                                <div>
-                                    <h2 class="font-display text-xl font-extrabold !text-white sm:text-2xl">Dewan Juri</h2>
-                                    <p class="mt-0.5 text-xs text-[#c6cbd6]">Penilai independen sesuai pembagian grup dan mata lomba.</p>
-                                </div>
-                                <span class="rounded-full bg-secondary px-3 py-0.5 text-xs font-bold text-deep-slate">
-                                    {{ $dewan->count() }} Juri
-                                </span>
-                            </div>
-
-                            {{-- Sub-permukaan terang agar kontras partial _dewan-juri-rows & _dewan-juri-portraits tetap AA 100% --}}
-                            <div class="rounded-2xl bg-white p-4 text-on-surface">
-                                <div class="lg:hidden">
-                                    @include('livewire.public.partials._dewan-juri-rows', ['dewan' => $dewan])
-                                </div>
-                                <div class="hidden lg:block">
-                                    @include('livewire.public.partials._dewan-juri-portraits', ['dewan' => $dewan])
-                                </div>
-                            </div>
-                        @endif
+                        <div class="lg:hidden">
+                            @include('livewire.public.partials._dewan-juri-rows', ['dewan' => $dewan])
+                        </div>
+                        <div class="hidden lg:block">
+                            @include('livewire.public.partials._dewan-juri-portraits', ['dewan' => $dewan])
+                        </div>
                     </section>
                 @endif
 
