@@ -15,10 +15,10 @@
             <p class="mt-3 text-on-surface-variant">{{ $subtitle }}</p>
         </div>
 
-        <div class="mt-10 flex flex-wrap justify-center gap-6 sm:gap-8">
+        <div class="mt-10 flex flex-wrap justify-start gap-6 sm:gap-8">
             @foreach($items as $i => $item)
-            <div class="group w-36 text-center sm:w-44" wire:key="team-{{ $i }}">
-                <div class="mx-auto h-28 w-28 overflow-hidden rounded-2xl border border-outline-variant/60 bg-surface-container-high shadow-xs transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-primary/40 group-hover:shadow-md sm:h-32 sm:w-32">
+            <div class="group w-36 sm:w-40" wire:key="team-{{ $i }}">
+                <div class="h-28 w-28 overflow-hidden rounded-2xl border border-outline-variant/60 bg-surface-container-high shadow-xs transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-primary/40 group-hover:shadow-md sm:h-32 sm:w-32">
                     @if(!empty($item['photo']))
                         <img src="{{ Storage::url($item['photo']) }}" alt="{{ $item['name'] ?? '' }}"
                             class="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105" loading="lazy">
