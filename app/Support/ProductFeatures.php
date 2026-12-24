@@ -174,6 +174,22 @@ class ProductFeatures
                         'gates' => [],
                     ],
                     [
+                        'title' => 'Barak & Ruang Istirahat Peserta',
+                        'description' => 'Atur ruang kelas atau tenda istirahat kontingen dengan kapasitas fleksibel per ruang, bagi otomatis, cetak papan nama pintu A4, dan info barak otomatis di portal sekolah.',
+                        'miniature' => 'barak',
+                        'icon' => 'ti-home-2',
+                        'route' => 'eventner.barracks.index',
+                        'gates' => [],
+                    ],
+                    [
+                        'title' => 'Absensi Pos DP 1 & 2',
+                        'description' => 'Pantau kesiapan pasukan sebelum masuk arena: foto dokumentasi di DP 1 dan verifikasi danton di DP 2 langsung dari ponsel panitia.',
+                        'miniature' => 'daftar-ulang',
+                        'icon' => 'ti-camera',
+                        'route' => 'eventner.dp-absensi.index',
+                        'gates' => [],
+                    ],
+                    [
                         'title' => 'Drawing / Undian Urutan Tampil',
                         'description' => 'Undian digital untuk menentukan urutan tampil. Hasilnya bisa dicetak dan ditayangkan langsung ke layar.',
                         'miniature' => 'icon8.png',
@@ -390,7 +406,7 @@ class ProductFeatures
                         'miniature' => 'notifikasi',
                         'icon' => 'ti-bell',
                         'route' => 'eventner.notification.index',
-                        'gates' => [],
+                        'gates' => ['fcm_broadcast'],
                     ],
                     [
                         'title' => 'Activity Log',

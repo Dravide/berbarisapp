@@ -61,6 +61,8 @@ class Pricing
         return [
             'Dashboard event & profil',
             'Kategori lomba & pendaftaran peserta',
+            'Barak peserta, bagi otomatis & cetak papan pintu',
+            'Absensi Pos DP 1 & 2 (foto & verifikasi danton)',
             'Manajemen juri & input nilai',
             'Rekap nilai & scoreboard publik',
             'QR check-in peserta',

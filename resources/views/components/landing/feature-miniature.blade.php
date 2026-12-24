@@ -559,6 +559,28 @@
             </div>
         @break
 
+        @case('barak'){{-- Kartu pembagian barak peserta: 2 ruang dengan indikator kapasitas pasukan. --}}
+            <div class="feat-mrow">
+                <span class="feat-bar feat-bar-title w-2/5"></span>
+                <span class="feat-pill feat-pill-lime feat-end">Barak</span>
+            </div>
+            <div class="feat-card">
+                <div class="feat-mrow">
+                    <span class="feat-bar feat-bar-sm w-2/5"></span>
+                    <span class="feat-pill feat-pill-accent feat-end">3/3 Penuh</span>
+                </div>
+                <div class="feat-mrow"><span class="feat-av"></span><span class="feat-bar feat-bar-sm w-3/5"></span></div>
+                <div class="feat-mrow"><span class="feat-av"></span><span class="feat-bar feat-bar-sm w-1/2"></span></div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-mrow">
+                    <span class="feat-bar feat-bar-sm w-2/5"></span>
+                    <span class="feat-pill feat-pill-lime feat-end">1/3 Tersedia</span>
+                </div>
+                <div class="feat-mrow"><span class="feat-av"></span><span class="feat-bar feat-bar-sm w-3/5"></span></div>
+            </div>
+        @break
+
         @case('daftar-ulang'){{-- Meja daftar ulang: kartu dipindai, peserta ditandai hadir. Satu-satunya miniatur yang memakai .feat-tick. --}}
             <div class="feat-mrow">
                 <span class="feat-bar feat-bar-title w-2/5"></span>
