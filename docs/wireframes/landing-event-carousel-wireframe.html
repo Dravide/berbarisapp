@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wireframe — Carousel Event Berjalan (Berbaris App)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        primary: '#0062ff',
+                        secondary: '#a3e635',
+                        'deep-slate': '#111827',
+                        surface: '#f8f9fa',
+                        'surface-low': '#f3f4f5',
+                        'surface-high': '#e7e8e9',
+                        'on-surface': '#191c1d',
+                        'on-surface-variant': '#424656',
+                        'outline-variant': '#c2c6d9',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: #f8f9fa;
+            color: #191c1d;
+            font-family: 'Inter', sans-serif;
+        }
+        /* Sembunyikan scrollbar native pada track carousel agar bersih */
+        .carousel-track {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+        }
+        .carousel-track::-webkit-scrollbar {
+            display: none;
+        }
+        .carousel-slide {
+            scroll-snap-align: start;
+        }
+        .carousel-track.is-dragging {
+            scroll-snap-type: none;
+            scroll-behavior: auto;
+            cursor: grabbing;
+            user-select: none;
+        }
+        /* Poster gradient placeholder agar wireframe kaya visual tanpa dependensi gambar lokal */
+        .poster-hero {
+            background:
+                radial-gradient(circle at 20% 20%, rgba(163, 230, 53, 0.35), transparent 45%),
+                radial-gradient(circle at 85% 75%, rgba(0, 240, 255, 0.28), transparent 48%),
+                linear-gradient(135deg, #0b1120 0%, #0f295c 55%, #0062ff 100%);
+        }
+        .poster-1 {
+            background:
+                radial-gradient(circle at 80% 20%, rgba(163, 230, 53, 0.38), transparent 45%),
+                linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+        }
+        .poster-2 {
+            background:
+                radial-gradient(circle at 25% 80%, rgba(0, 240, 255, 0.35), transparent 48%),
+                linear-gradient(135deg, #111827 0%, #0e7490 100%);
+        }
+        .poster-3 {
+            background:
+                radial-gradient(circle at 85% 25%, rgba(250, 204, 21, 0.3), transparent 45%),
+                linear-gradient(135deg, #1e1b4b 0%, #3730a3 100%);
+        }
+        .poster-4 {
+            background:
+                radial-gradient(circle at 20% 20%, rgba(163, 230, 53, 0.25), transparent 45%),
+                linear-gradient(135deg, #1f2937 0%, #334155 100%);
+        }
+        .poster-5 {
+            background:
+                radial-gradient(circle at 75% 70%, rgba(148, 163, 184, 0.3), transparent 45%),
+                linear-gradient(135deg, #18181b 0%, #3f3f46 100%);
+        }
+        .poster-6 {
+            background:
+                radial-gradient(circle at 30% 30%, rgba(56, 189, 248, 0.35), transparent 50%),
+                linear-gradient(135deg, #0c4a6e 0%, #0369a1 100%);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Bar Info Wireframe (hanya untuk pratinjau konsep) -->
+    <div class="sticky top-0 z-40 border-b border-outline-variant/60 bg-white/90 backdrop-blur-md">
+        <div class="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
+            <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+                    <i class="ti ti-layout-carousel text-sm"></i>
+                    WIREFRAME KONSEP
+                </span>
+                <p class="text-xs font-medium text-on-surface-variant sm:text-sm">
+                    Section <strong class="text-deep-slate">Event yang berjalan di Berbaris App</strong> — Featured tetap, list bawah jadi Carousel interaktif
+                </p>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-on-surface-variant">
+                <span class="hidden items-center gap-1 rounded-lg bg-surface-low px-2.5 py-1.5 font-medium sm:inline-flex">
+                    <i class="ti ti-hand-finger text-primary"></i> Drag / Swipe / Klik Panah
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SECTION: EVENT YANG BERJALAN DI BERBARIS APP                        -->
+    <!-- =================================================================== -->
+    <section id="eventners" class="py-14 md:py-24">
+        <div class="mx-auto w-full max-w-[1280px] px-4 md:px-6">
+
+            <!-- Header Section + Filter -->
+            <div class="flex flex-wrap items-end justify-between gap-5">
+                <div class="max-w-2xl">
+                    <span class="inline-flex items-center gap-2 font-display text-xs font-bold uppercase tracking-[0.15em] text-primary">
+                        <span class="h-1.5 w-1.5 rounded-full bg-secondary"></span>
+                        Kalender Kompetisi
+                    </span>
+                    <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-deep-slate md:text-4xl">
+                        Event yang berjalan di Berbaris App
+                    </h2>
+                    <p class="mt-3 text-on-surface-variant">
+                        Yang akan datang tampil lebih dulu. Event yang sudah selesai tetap tersedia lengkap dengan hasilnya.
+                    </p>
+                </div>
+
+                <!-- Filter Chips (terhubung ke Featured + Carousel) -->
+                <div class="flex flex-wrap gap-2" role="group" aria-label="Saring event" id="ev-filters">
+                    <button type="button" data-filter="all" aria-pressed="true"
+                            class="ev-fbtn min-h-[44px] rounded-full border border-deep-slate bg-deep-slate px-4 text-sm font-semibold text-white transition">
+                        Semua <span class="ml-1 opacity-75" id="cnt-all">(7)</span>
+                    </button>
+                    <button type="button" data-filter="upcoming" aria-pressed="false"
+                            class="ev-fbtn min-h-[44px] rounded-full border border-outline-variant bg-white px-4 text-sm font-semibold text-on-surface-variant transition hover:border-primary">
+                        Akan datang <span class="ml-1 opacity-70" id="cnt-upcoming">(4)</span>
+                    </button>
+                    <button type="button" data-filter="past" aria-pressed="false"
+                            class="ev-fbtn min-h-[44px] rounded-full border border-outline-variant bg-white px-4 text-sm font-semibold text-on-surface-variant transition hover:border-primary">
+                        Terlaksana <span class="ml-1 opacity-70" id="cnt-past">(3)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- =========================================================== -->
+            <!-- 1. FEATURED EVENT (TETAP SEPERTI SEKARANG — RINGKAS DEMO)   -->
+            <!-- =========================================================== -->
+            <div id="featured-card" data-ev-kind="upcoming"
+                 class="group mt-10 grid overflow-hidden rounded-2xl border border-outline-variant/60 bg-white shadow-[0_1px_3px_rgba(17,24,39,0.07)] transition-all duration-200 hover:border-primary/40 hover:shadow-[0_4px_16px_rgba(17,24,39,0.10)] md:grid-cols-12">
+                <!-- Poster -->
+                <a href="#featured" class="poster-hero relative flex min-h-[260px] flex-col justify-between overflow-hidden p-6 text-white md:col-span-5">
+                    <div class="flex items-center justify-between">
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-deep-slate">
+                            <i class="ti ti-star-filled text-xs"></i> Event Unggulan
+                        </span>
+                        <span class="rounded-full bg-white/15 px-3 py-1 font-mono text-xs font-semibold backdrop-blur">
+                            32 HARI LAGI
+                        </span>
+                    </div>
+                    <div class="my-8">
+                        <p class="font-mono text-xs uppercase tracking-[0.2em] text-secondary">LKBB OPEN 2026</p>
+                        <p class="mt-1 font-display text-3xl font-extrabold leading-tight">HERU TROPHY<br>CHAPTER V</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-white/80">
+                        <i class="ti ti-map-pin text-secondary"></i> GOR Pajajaran, Kota Bandung
+                    </div>
+                </a>
+
+                <!-- Detail Featured -->
+                <div class="flex flex-col justify-between gap-5 p-6 md:col-span-7 md:p-8">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="rounded-full bg-deep-slate px-3 py-1 text-xs font-semibold text-white">Se-Jawa Barat Open</span>
+                            <span class="rounded-full bg-secondary/25 px-3 py-1 text-xs font-semibold text-[#365314]">Pendaftaran Dibuka</span>
+                            <span class="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">E-Tiket</span>
+                            <span class="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">Voting Aktif</span>
+                        </div>
+
+                        <h3 class="mt-3 font-display text-2xl font-extrabold leading-tight text-deep-slate transition-colors group-hover:text-primary md:text-3xl">
+                            LKBB Heru Trophy Chapter V 2026
+                        </h3>
+                        <p class="mt-1 flex items-center gap-1.5 text-sm font-medium text-on-surface-variant">
+                            <span>Paskibra Satuan Heru Trophy</span>
+                            <i class="ti ti-rosette-discount-check-filled text-base text-primary"></i>
+                        </p>
+                        <p class="mt-3 text-sm leading-relaxed text-on-surface-variant">
+                            Kompetisi baris-berbaris tingkat SD, SMP, dan SMA/SMK sederajat dengan sistem penjurian digital real-time, rekap nilai transparan, serta e-sertifikat otomatis.
+                        </p>
+
+                        <dl class="mt-5 grid grid-cols-1 gap-3 rounded-2xl border border-outline-variant/60 bg-surface-low/70 p-4 sm:grid-cols-2">
+                            <div class="flex items-start gap-2.5">
+                                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white text-primary shadow-sm">
+                                    <i class="ti ti-calendar-event text-base"></i>
+                                </span>
+                                <div>
+                                    <dt class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Pelaksanaan</dt>
+                                    <dd class="text-sm font-semibold text-deep-slate">24–25 Jan 2026</dd>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white text-primary shadow-sm">
+                                    <i class="ti ti-map-pin text-base"></i>
+                                </span>
+                                <div>
+                                    <dt class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Lokasi</dt>
+                                    <dd class="text-sm font-semibold text-deep-slate">GOR Pajajaran, Bandung</dd>
+                                </div>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5 border-t border-outline-variant/50 pt-4">
+                        <a href="#detail" class="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1a72ff]">Lihat Event</a>
+                        <a href="#daftar" class="inline-flex items-center gap-2 rounded-md bg-secondary px-5 py-3 text-sm font-semibold text-deep-slate transition hover:bg-[#b6f05c]">Daftar Lomba</a>
+                        <a href="#tiket" class="inline-flex items-center gap-2 rounded-md border border-primary/30 px-5 py-3 text-sm font-semibold text-primary transition hover:bg-primary/5"><i class="ti ti-ticket"></i> Beli Tiket</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =========================================================== -->
+            <!-- 2. BARU: CAROUSEL EVENT LAINNYA                             -->
+            <!-- =========================================================== -->
+            <div class="mt-12" id="carousel-section">
+
+                <!-- Toolbar Carousel: Judul + Counter + Tombol Prev/Next -->
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <h3 class="font-display text-lg font-extrabold text-deep-slate md:text-xl">
+                            Event Lainnya
+                        </h3>
+                        <span id="carousel-badge-count"
+                              class="inline-flex items-center rounded-full bg-surface-high/80 px-3 py-1 font-mono text-xs font-bold text-on-surface-variant">
+                            6 Event
+                        </span>
+                    </div>
+
+                    <!-- Kontrol Navigasi Carousel -->
+                    <div class="flex items-center gap-3">
+                        <span id="carousel-position" class="hidden font-mono text-xs font-semibold text-on-surface-variant sm:inline">
+                            01 / 06
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="btn-prev" aria-label="Geser ke kiri"
+                                    class="grid h-11 w-11 place-items-center rounded-xl border border-outline-variant bg-white text-deep-slate shadow-xs transition hover:border-primary hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-outline-variant disabled:hover:bg-white disabled:hover:text-deep-slate">
+                                <i class="ti ti-arrow-left text-lg"></i>
+                            </button>
+                            <button type="button" id="btn-next" aria-label="Geser ke kanan"
+                                    class="grid h-11 w-11 place-items-center rounded-xl border border-outline-variant bg-white text-deep-slate shadow-xs transition hover:border-primary hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-outline-variant disabled:hover:bg-white disabled:hover:text-deep-slate">
+                                <i class="ti ti-arrow-right text-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wrapper Track dengan subtle edge fade di sisi kanan/kiri pada desktop -->
+                <div class="relative mt-5">
+                    <!-- Edge fade kiri -->
+                    <div id="fade-left"
+                         class="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-12 bg-gradient-to-r from-surface to-transparent opacity-0 transition-opacity duration-200 md:block"></div>
+                    <!-- Edge fade kanan -->
+                    <div id="fade-right"
+                         class="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-14 bg-gradient-to-l from-surface to-transparent transition-opacity duration-200 md:block"></div>
+
+                    <!-- Track Horizontal Carousel -->
+                    <div id="carousel-track"
+                         class="carousel-track -mx-4 flex cursor-grab gap-5 overflow-x-auto px-4 pb-4 pt-1 md:mx-0 md:px-0">
+
+                        <!-- SLIDE 1 (Akan datang — Pendaftaran Dibuka) -->
+                        <article data-ev-kind="upcoming"
+                                 class="carousel-slide group flex w-[84vw] max-w-[340px] shrink-0 flex-col overflow-hidden rounded-2xl border border-outline-variant/60 bg-white shadow-[0_1px_3px_rgba(17,24,39,0.07)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/45 hover:shadow-[0_12px_28px_rgba(17,24,39,0.10)] sm:w-[320px] lg:w-[350px]">
+                            <!-- Poster Area -->
+                            <a href="#ev-1" class="relative block aspect-[16/10] overflow-hidden">
+                                <div class="poster-1 flex h-full w-full flex-col justify-end p-4 text-white transition-transform duration-500 group-hover:scale-105">
+                                    <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-secondary/90">SMAN 1 CIANJUR</span>
+                                    <span class="font-display text-xl font-extrabold leading-tight">LKBB GARUDA<br>NUSANTARA III</span>
+                                </div>
+                                <!-- Scrim tipis bawah -->
+                                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-deep-slate/65 to-transparent"></div>
+
+                                <!-- Floating Date Stamp (kiri atas) -->
+                                <div class="absolute left-3 top-3 flex flex-col items-center rounded-xl bg-white/95 px-2.5 py-1.5 text-center shadow-sm backdrop-blur">
+                                    <span class="font-display text-base font-extrabold leading-none text-deep-slate">14</span>
+                                    <span class="mt-0.5 font-mono text-[10px] font-bold uppercase text-primary">FEB</span>
+                                </div>
+
+                                <!-- Status Pill (kanan atas) -->
+                                <span class="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-bold text-deep-slate shadow-sm">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-deep-slate"></span>
+                                    Dibuka
+                                </span>
+
+                                <!-- Tingkat Pill (kiri bawah di atas poster) -->
+                                <span class="absolute bottom-3 left-3 rounded-full bg-deep-slate/80 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur">
+                                    Se-Jawa Barat
+                                </span>
+                            </a>
+
+                            <!-- Card Body -->
+                            <div class="flex flex-1 flex-col p-5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="flex min-w-0 items-center gap-1 text-xs font-medium text-on-surface-variant">
+                                        <span class="truncate">Paskibra SMAN 1 Cianjur</span>
+                                        <i class="ti ti-rosette-discount-check-filled shrink-0 text-sm text-primary"></i>
+                                    </p>
+                                    <span class="shrink-0 rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">E-Tiket</span>
+                                </div>
+
+                                <h4 class="mt-2 line-clamp-2 font-display text-lg font-extrabold leading-snug text-deep-slate transition-colors group-hover:text-primary">
+                                    LKBB Garuda Nusantara Chapter III 2026
+                                </h4>
+
+                                <!-- Meta Box (selaras dengan Featured) -->
+                                <div class="mt-4 space-y-2 rounded-xl bg-surface-low/80 p-3 text-xs text-on-surface-variant">
+                                    <div class="flex items-center gap-2">
+                                        <i class="ti ti-calendar-event shrink-0 text-sm text-primary"></i>
+                                        <span class="font-medium text-deep-slate">14 Feb 2026</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <i class="ti ti-map-pin shrink-0 text-sm text-primary"></i>
+                                        <span class="truncate">GOR Panembong, Cianjur</span>
+                                    </div>
+                                </div>
+
+                                <!-- Footer Action -->
+                                <div class="mt-auto flex items-center justify-between gap-3 border-t border-outline-variant/45 pt-4 mt-4">
+                                    <div>
+                                        <p class="text-[11px] text-on-surface-variant">Pendaftar</p>
+                                        <p class="font-mono text-xs font-bold text-deep-slate">42 <span class="font-sans font-normal text-on-surface-variant">pasukan</span></p>
+                                    </div>
+                                    <a href="#ev-1"
+                                       class="inline-flex items-center gap-1.5 rounded-lg bg-primary/10 px-3.5 py-2 text-xs font-bold text-primary transition-all duration-200 group-hover:bg-primary group-hover:text-white">
+                                        Lihat Event
+                                        <i class="ti ti-arrow-right text-sm transition-transform group-hover:translate-x-0.5"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- SLIDE 2 (Akan datang — Pendaftaran Dibuka + Voting) -->
+                        <article data-ev-kind="upcoming"
+                                 class="carousel-slide group flex w-[84vw] max-w-[340px] shrink-0 flex-col overflow-hidden rounded-2xl border border-outline-variant/60 bg-white shadow-[0_1px_3px_rgba(17,24,39,0.07)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/45 hover:shadow-[0_12px_28px_rgba(17,24,39,0.10)] sm:w-[320px] lg:w-[350px]">
+                            <a href="#ev-2" class="relative block aspect-[16/10] overflow-hidden">
+                                <div class="poster-2 flex h-full w-full flex-col justify-end p-4 text-white transition-transform duration-500 group-hover:scale-105">
+                                    <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-300">PPI KOTA BEKASI</span>
+                                    <span class="font-display text-xl font-extrabold leading-tight">PATRIOT CUP<br>2026 OPEN</span>
+                                </div>
+                                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-deep-slate/65 to-transparent"></div>
+
+                                <div class="absolute left-3 top-3 flex flex-col items-center rounded-xl bg-white/95 px-2.5 py-1.5 text-center shadow-sm backdrop-blur">
+                                    <span class="font-display text-base font-extrabold leading-none text-deep-slate">07</span>
+                                    <span class="mt-0.5 font-mono text-[10px] font-bold uppercase text-primary">MAR</span>
+                                </div>
+
+                                <span class="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-bold text-deep-slate shadow-sm">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-deep-slate"></span>
+                                    Dibuka
+                                </span>
+
+                                <span class="absolute bottom-3 left-3 rounded-full bg-deep-slate/80 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur">
+                                    Jabodetabek Open
+                                </span>
+                            </a>
+
+                            <div class="flex flex-1 flex-col p-5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="flex min-w-0 items-center gap-1 text-xs font-medium text-on-surface-variant">
+                                        <span class="truncate">PPI Kota Bekasi</span>
+                                        <i class="ti ti-rosette-discount-check-filled shrink-0 text-sm text-primary"></i>
+                                    </p>
+                                    <span class="shrink-0 rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">Voting</span>
+                                </div>
+
+                                <h4 class="mt-2 line-clamp-2 font-display text-lg font-extrabold leading-snug text-deep-slate transition-colors group-hover:text-primary">
+                                    LKBB Patriot Cup 2026 Tingkat SMP &amp; SMA
+                                </h4>
+
+                                <div class="mt-4 space-y-2 rounded-xl bg-surface-low/80 p-3 text-xs text-on-surface-variant">
+                                    <div class="flex items-center gap-2">
+                                        <i class="ti ti-calendar-event shrink-0 text-sm text-primary"></i>
+                                        <span class="font-medium text-deep-slate">07–08 Mar 2026</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <i class="ti ti-map-pin shrink-0 text-sm text-primary"></i>
+                                        <span class="truncate">Stadion Patriot Candrabhaga</span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-auto flex items-center justify-between gap-3 border-t border-outline-variant/45 pt-4 mt-4">
+                                    <div>
+                                        <p class="text-[11px] text-on-surface-variant">Pendaftar</p>
+                                        <p class="font-mono text-xs font-bold text-deep-slate">58 <span class="font-sans font-normal text-on-surface-variant">pasukan</span></p>
+                                    </div>
+                                    <a href="#ev-2"
+                                       class="inline-flex items-center gap-1.5 rounded-lg bg-primary/10 px-3.5 py-2 text-xs font-bold text-primary transition-all duration-200 group-hover:bg-primary group-hover:text-white">
+                                        Lihat Event
+                                        <i class="ti ti-arrow-right text-sm transition-transform group-hover:translate-x-0.5"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- SLIDE 3 (Akan datang — Kuota Hampir Penuh) -->
+                        <article data-ev-kind="upcoming"
+                                 class="carousel-slide group flex w-[84vw] max-w-[340px] shrink-0 flex-col overflow-hidden rounded-2xl border border-outline-variant/60 bg-white shadow-[0_1px_3px_rgba(17,24,39,0.07)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/45 hover:shadow-[0_12px_28px_rgba(17,24,39,0.10)] sm:w-[320px] lg:w-[350px]">
+                            <a href="#ev-3" class="relative block aspect-[16/10] overflow-hidden">
+                                <div class="poster-3 flex h-full w-full flex-col justify-end p-4 text-white transition-transform duration-500 group-hover:scale-105">
+                                    <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-amber-300">SMKN 2 CIMAHI</span>
+                                    <span class="font-display text-xl font-extrabold leading-tight">SATRIA LAGA<br>SERIES IV</span>
+                                </div>
+                                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-deep-slate/65 to-transparent"></div>
+
+                                <div class="absolute left-3 top-3 flex flex-col items-center rounded-xl bg-white/95 px-2.5 py-1.5 text-center shadow-sm backdrop-blur">
+                                    <span class="font-display text-base font-extrabold leading-none text-deep-slate">28</span>
+                                    <span class="mt-0.5 font-mono text-[10px] font-bold uppercase text-primary">MAR</span>
+                                </div>
+
+                                <span class="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-bold text-deep-slate shadow-sm">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-deep-slate"></span>
+                                    Dibuka
+                                </span>
+
+                                <span class="absolute bottom-3 left-3 rounded-full bg-deep-slate/80 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur">
+                                    Nasional Open
+                                </span>
+                            </a>
+
+                            <div class="flex flex-1 flex-col p-5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="flex min-w-0 items-center gap-1 text-xs font-medium text-on-surface-variant">
+                                        <span class="truncate">Paskibra SMKN 2 Cimahi</span>
+                                        <i class="ti ti-rosette-discount-check-filled shrink-0 text-sm text-primary"></i>
+                                    </p>
+                                </div>
+
+                                <h4 class="mt-2 line-clamp-2 font-display text-lg font-extrabold leading-snug text-deep-slate transition-colors group-hover:text-primary">
+                                    LKBB Satria Laga Series IV Se-Pulau Jawa
+                                </h4>
+
+                                <div class="mt-4 space-y-2 rounded-xl bg-surface-low/80 p-3 text-xs text-on-surface-variant">
+                                    <div class="flex items-center gap-2">
+                                        <i class="ti ti-calendar-event shrink-0 text-sm text-primary"></i>
+                                        <span class="font-medium text-deep-slate">28 Mar 2026</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <i class="ti ti-map-pin shrink-0 text-sm text-primary"></i>
+                                        <span class="truncate">Lapangan Brigif 15 Kujang, Cimahi</span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-auto flex items-center justify-between gap-3 border-t border-outline-variant/45 pt-4 mt-4">
+                                    <div>
+                                        <p class="text-[11px] text-on-surface-variant">Pendaftar</p>
+                                        <p class="font-mono text-xs font-bold text-deep-slate">31 <span class="font-sans font-normal text-on-surface-variant">pasukan</span></p>
+                                    </div>
+                                    <a href="#ev-3"
+                                       class="inline-flex items-center gap-1.5 rounded-lg bg-primary/10 px-3.5 py-2 text-xs font-bold text-primary transition-all duration-200 group-hover:bg-primary group-hover:text-white">
+                                        Lihat Event
+                                        <i class="ti ti-arrow-right text-sm transition-transform group-hover:translate-x-0.5"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- SLIDE 4 (Terlaksana — Tetap Rapi, Tidak Kusam) -->
+                        <article data-ev-kind="past"
+                                 class="carousel-slide group flex w-[84vw] max-w-[340px] shrink-0 flex-col overflow-hidden rounded-2xl border border-outline-variant/60 bg-white shadow-[0_1px_3px_rgba(17,24,39,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-deep-slate/35 hover:shadow-[0_12px_28px_rgba(17,24,39,0.09)] sm:w-[320px] lg:w-[350px]">
+                            <a href="#ev-4" class="relative block aspect-[16/10] overflow-hidden">
+                                <div class="poster-4 flex h-full w-full flex-col justify-end p-4 text-white grayscale-[55%] transition-all duration-500 group-hover:scale-105 group-hover:grayscale-0">
+                                    <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-300">REKAP RESMI TERSEDIA</span>
+                                    <span class="font-display text-xl font-extrabold leading-tight">LOBB SEKAR<br>2026</span>
+                                </div>
+                                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-deep-slate/70 to-transparent"></div>
+
+                                <div class="absolute left-3 top-3 flex flex-col items-center rounded-xl bg-white/90 px-2.5 py-1.5 text-center shadow-sm backdrop-blur">
+                                    <span class="font-display text-base font-extrabold leading-none text-on-surface-variant">10</span>
+                                    <span class="mt-0.5 font-mono text-[10px] font-bold uppercase text-on-surface-variant">JAN</span>
+                                </div>
+
+                                <span class="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-deep-slate shadow-sm backdrop-blur">
+                                    <i class="ti ti-check text-xs text-primary"></i>
+                                    Terlaksana
+                                </span>
+
+                                <span class="absolute bottom-3 left-3 rounded-full bg-deep-slate/80 px-2.5 py-0.5 text-[11px] font-semibold text-white/90 backdrop-blur">
+                                    Se-Priangan Timur
+                                </span>
+                            </a>
+
+                            <div class="flex flex-1 flex-col p-5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="flex min-w-0 items-center gap-1 text-xs font-medium text-on-surface-variant">
+                                        <span class="truncate">SMKN 1 Kadipaten</span>
+                                        <i class="ti ti-rosette-discount-check-filled shrink-0 text-sm text-primary"></i>
+                                    </p>
+                                </div>
+
+                                <h4 class="mt-2 line-clamp-2 font-display text-lg font-extrabold leading-snug text-on-surface-variant transition-colors group-hover:text-deep-slate">
+                                    LOBB Sekar 2026 — Lomba Baris Berbaris
+                                </h4>
+
+                                <div class="mt-4 space-y-2 rounded-xl bg-surface-low/80 p-3 text-xs text-on-surface-variant">
+                                    <div class="flex items-center gap-2">
+                                        <i class="ti ti-calendar-check shrink-0 text-sm text-on-surface-variant"></i>
+                                        <span>10 Jan 2026</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <i class="ti ti-map-pin shrink-0 text-sm text-on-surface-variant"></i>
+                                        <span class="truncate">Kab. Majalengka, Jawa Barat</span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-auto flex items-center justify-between gap-3 border-t border-outline-variant/45 pt-4 mt-4">
+                                    <div>
+                                        <p class="text-[11px] text-on-surface-variant">Total Peserta</p>
+                                        <p class="font-mono text-xs font-bold text-deep-slate">64 <span class="font-sans font-normal text-on-surface-variant">pasukan</span></p>
+                                    </div>
+                                    <a href="#ev-4"
+                                       class="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant bg-white px-3.5 py-2 text-xs font-bold text-deep-slate transition-all duration-200 group-hover:border-deep-slate group-hover:bg-deep-slate group-hover:text-white">
+                                        Lihat Hasil
+                                        <i class="ti ti-trophy text-sm"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- SLIDE 5 (Terlaksana) -->
+                        <article data-ev-kind="past"
+                                 class="carousel-slide group flex w-[84vw] max-w-[340px] shrink-0 flex-col overflow-hidden rounded-2xl border border-outline-variant/60 bg-white shadow-[0_1px_3px_rgba(17,24,39,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-deep-slate/35 hover:shadow-[0_12px_28px_rgba(17,24,39,0.09)] sm:w-[320px] lg:w-[350px]">
+                            <a href="#ev-5" class="relative block aspect-[16/10] overflow-hidden">
+                                <div class="poster-5 flex h-full w-full flex-col justify-end p-4 text-white grayscale-[55%] transition-all duration-500 group-hover:scale-105 group-hover:grayscale-0">
+                                    <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-300">REKAP RESMI TERSEDIA</span>
+                                    <span class="font-display text-xl font-extrabold leading-tight">LKBB BINTANG<br>PRATAMA II</span>
+                                </div>
+                                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-deep-slate/70 to-transparent"></div>
+
+                                <div class="absolute left-3 top-3 flex flex-col items-center rounded-xl bg-white/90 px-2.5 py-1.5 text-center shadow-sm backdrop-blur">
+                                    <span class="font-display text-base font-extrabold leading-none text-on-surface-variant">14</span>
+                                    <span class="mt-0.5 font-mono text-[10px] font-bold uppercase text-on-surface-variant">DES</span>
+                                </div>
+
+                                <span class="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-deep-slate shadow-sm backdrop-blur">
+                                    <i class="ti ti-check text-xs text-primary"></i>
+                                    Terlaksana
+                                </span>
+
+                                <span class="absolute bottom-3 left-3 rounded-full bg-deep-slate/80 px-2.5 py-0.5 text-[11px] font-semibold text-white/90 backdrop-blur">
+                                    Se-Bandung Raya
+                                </span>
+                            </a>
+
+                            <div class="flex flex-1 flex-col p-5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="flex min-w-0 items-center gap-1 text-xs font-medium text-on-surface-variant">
+                                        <span class="truncate">SMPN 5 Bandung</span>
+                                        <i class="ti ti-rosette-discount-check-filled shrink-0 text-sm text-primary"></i>
+                                    </p>
+                                </div>
+
+                                <h4 class="mt-2 line-clamp-2 font-display text-lg font-extrabold leading-snug text-on-surface-variant transition-colors group-hover:text-deep-slate">
+                                    LKBB Bintang Pratama Season II 2025
+                                </h4>
+
+                                <div class="mt-4 space-y-2 rounded-xl bg-surface-low/80 p-3 text-xs text-on-surface-variant">
+                                    <div class="flex items-center gap-2">
+                                        <i class="ti ti-calendar-check shrink-0 text-sm text-on-surface-variant"></i>
+                                        <span>14 Des 2025</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <i class="ti ti-map-pin shrink-0 text-sm text-on-surface-variant"></i>
+                                        <span class="truncate">Kota Bandung, Jawa Barat</span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-auto flex items-center justify-between gap-3 border-t border-outline-variant/45 pt-4 mt-4">
+                                    <div>
+                                        <p class="text-[11px] text-on-surface-variant">Total Peserta</p>
+                                        <p class="font-mono text-xs font-bold text-deep-slate">49 <span class="font-sans font-normal text-on-surface-variant">pasukan</span></p>
+                                    </div>
+                                    <a href="#ev-5"
+                                       class="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant bg-white px-3.5 py-2 text-xs font-bold text-deep-slate transition-all duration-200 group-hover:border-deep-slate group-hover:bg-deep-slate group-hover:text-white">
+                                        Lihat Hasil
+                                        <i class="ti ti-trophy text-sm"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- SLIDE 6 (Terlaksana) -->
+                        <article data-ev-kind="past"
+                                 class="carousel-slide group flex w-[84vw] max-w-[340px] shrink-0 flex-col overflow-hidden rounded-2xl border border-outline-variant/60 bg-white shadow-[0_1px_3px_rgba(17,24,39,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-deep-slate/35 hover:shadow-[0_12px_28px_rgba(17,24,39,0.09)] sm:w-[320px] lg:w-[350px]">
+                            <a href="#ev-6" class="relative block aspect-[16/10] overflow-hidden">
+                                <div class="poster-6 flex h-full w-full flex-col justify-end p-4 text-white grayscale-[55%] transition-all duration-500 group-hover:scale-105 group-hover:grayscale-0">
+                                    <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-sky-200">REKAP RESMI TERSEDIA</span>
+                                    <span class="font-display text-xl font-extrabold leading-tight">LKBB SAMUDRA<br>CUP 2025</span>
+                                </div>
+                                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-deep-slate/70 to-transparent"></div>
+
+                                <div class="absolute left-3 top-3 flex flex-col items-center rounded-xl bg-white/90 px-2.5 py-1.5 text-center shadow-sm backdrop-blur">
+                                    <span class="font-display text-base font-extrabold leading-none text-on-surface-variant">22</span>
+                                    <span class="mt-0.5 font-mono text-[10px] font-bold uppercase text-on-surface-variant">NOV</span>
+                                </div>
+
+                                <span class="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-deep-slate shadow-sm backdrop-blur">
+                                    <i class="ti ti-check text-xs text-primary"></i>
+                                    Terlaksana
+                                </span>
+
+                                <span class="absolute bottom-3 left-3 rounded-full bg-deep-slate/80 px-2.5 py-0.5 text-[11px] font-semibold text-white/90 backdrop-blur">
+                                    Se-Pantura
+                                </span>
+                            </a>
+
+                            <div class="flex flex-1 flex-col p-5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="flex min-w-0 items-center gap-1 text-xs font-medium text-on-surface-variant">
+                                        <span class="truncate">SMAN 2 Cirebon</span>
+                                        <i class="ti ti-rosette-discount-check-filled shrink-0 text-sm text-primary"></i>
+                                    </p>
+                                </div>
+
+                                <h4 class="mt-2 line-clamp-2 font-display text-lg font-extrabold leading-snug text-on-surface-variant transition-colors group-hover:text-deep-slate">
+                                    LKBB Samudra Cup 2025 Open Cirebon
+                                </h4>
+
+                                <div class="mt-4 space-y-2 rounded-xl bg-surface-low/80 p-3 text-xs text-on-surface-variant">
+                                    <div class="flex items-center gap-2">
+                                        <i class="ti ti-calendar-check shrink-0 text-sm text-on-surface-variant"></i>
+                                        <span>22 Nov 2025</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <i class="ti ti-map-pin shrink-0 text-sm text-on-surface-variant"></i>
+                                        <span class="truncate">GOR Bima, Kota Cirebon</span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-auto flex items-center justify-between gap-3 border-t border-outline-variant/45 pt-4 mt-4">
+                                    <div>
+                                        <p class="text-[11px] text-on-surface-variant">Total Peserta</p>
+                                        <p class="font-mono text-xs font-bold text-deep-slate">53 <span class="font-sans font-normal text-on-surface-variant">pasukan</span></p>
+                                    </div>
+                                    <a href="#ev-6"
+                                       class="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant bg-white px-3.5 py-2 text-xs font-bold text-deep-slate transition-all duration-200 group-hover:border-deep-slate group-hover:bg-deep-slate group-hover:text-white">
+                                        Lihat Hasil
+                                        <i class="ti ti-trophy text-sm"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- SLIDE CTA AKHIR: Kartu "Lihat Semua Penyelenggara" menyatu di ujung track -->
+                        <a href="#semua-event" id="carousel-end-card"
+                           class="carousel-slide group flex w-[240px] shrink-0 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-outline-variant bg-white/70 p-6 text-center transition-all duration-200 hover:border-primary hover:bg-primary/5">
+                            <span class="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary transition-transform duration-200 group-hover:scale-110 group-hover:bg-primary group-hover:text-white">
+                                <i class="ti ti-arrow-up-right text-2xl"></i>
+                            </span>
+                            <p class="mt-4 font-display text-base font-extrabold text-deep-slate">Jelajahi Semua Event</p>
+                            <p class="mt-1 text-xs text-on-surface-variant">Lihat arsip lengkap &amp; jadwal lomba terbaru</p>
+                        </a>
+
+                    </div>
+                </div>
+
+                <!-- Bar Bawah: Progress Bar Geser + Tombol Lihat Semua -->
+                <div class="mt-5 flex flex-col items-center justify-between gap-4 sm:flex-row">
+                    <!-- Progress Rail -->
+                    <div class="flex w-full items-center gap-3 sm:max-w-xs">
+                        <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-outline-variant/40">
+                            <div id="carousel-progress"
+                                 class="h-full rounded-full bg-primary transition-all duration-200"
+                                 style="width: 35%"></div>
+                        </div>
+                        <span class="font-mono text-[11px] font-semibold text-on-surface-variant" id="carousel-hint">Geser →</span>
+                    </div>
+
+                    <a href="#semua-penyelenggara"
+                       class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-dashed border-outline-variant bg-white px-5 py-2.5 text-sm font-semibold text-primary transition hover:border-primary hover:bg-primary/5">
+                        Lihat Semua Penyelenggara
+                        <i class="ti ti-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <script>
+        (function () {
+            const track = document.getElementById('carousel-track');
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            const progressBar = document.getElementById('carousel-progress');
+            const posLabel = document.getElementById('carousel-position');
+            const badgeCount = document.getElementById('carousel-badge-count');
+            const fadeLeft = document.getElementById('fade-left');
+            const fadeRight = document.getElementById('fade-right');
+            const featuredCard = document.getElementById('featured-card');
+            const filterBtns = Array.from(document.querySelectorAll('#ev-filters [data-filter]'));
+            const slides = Array.from(track.querySelectorAll('article.carousel-slide'));
+
+            function visibleSlides() {
+                return slides.filter(s => !s.hidden);
+            }
+
+            function getStepWidth() {
+                const first = visibleSlides()[0];
+                return first ? first.getBoundingClientRect().width + 20 : 360;
+            }
+
+            function updateUI() {
+                const vis = visibleSlides();
+                const total = vis.length;
+                badgeCount.textContent = total + ' Event';
+
+                const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+                const sl = track.scrollLeft;
+
+                btnPrev.disabled = sl <= 4;
+                btnNext.disabled = maxScroll <= 4 || sl >= maxScroll - 4;
+
+                if (fadeLeft) fadeLeft.style.opacity = sl > 10 ? '1' : '0';
+                if (fadeRight) fadeRight.style.opacity = sl < maxScroll - 10 ? '1' : '0';
+
+                // Hitung progress bar & indeks aktif
+                const ratio = maxScroll > 0 ? sl / maxScroll : 1;
+                const minBar = total > 0 ? Math.max(18, Math.round(100 / Math.max(total, 1))) : 100;
+                const widthPct = maxScroll > 0 ? minBar + ratio * (100 - minBar) : 100;
+                progressBar.style.width = Math.min(100, Math.round(widthPct)) + '%';
+
+                const step = getStepWidth();
+                const currentIdx = Math.min(total, Math.max(1, Math.round(sl / step) + 1));
+                posLabel.textContent = String(currentIdx).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+            }
+
+            btnPrev.addEventListener('click', () => {
+                track.scrollBy({ left: -getStepWidth(), behavior: 'smooth' });
+            });
+
+            btnNext.addEventListener('click', () => {
+                track.scrollBy({ left: getStepWidth(), behavior: 'smooth' });
+            });
+
+            track.addEventListener('scroll', updateUI, { passive: true });
+            window.addEventListener('resize', updateUI);
+
+            // Drag to scroll di desktop
+            let isDown = false, startX = 0, scrollStart = 0;
+            track.addEventListener('mousedown', (e) => {
+                if (e.target.closest('a, button')) return;
+                isDown = true;
+                track.classList.add('is-dragging');
+                startX = e.pageX - track.offsetLeft;
+                scrollStart = track.scrollLeft;
+            });
+            window.addEventListener('mouseup', () => {
+                if (!isDown) return;
+                isDown = false;
+                track.classList.remove('is-dragging');
+            });
+            track.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - track.offsetLeft;
+                track.scrollLeft = scrollStart - (x - startX) * 1.25;
+            });
+
+            // Filter Semua / Akan datang / Terlaksana
+            filterBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const f = btn.getAttribute('data-filter');
+                    filterBtns.forEach((b) => {
+                        const active = b === btn;
+                        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                        b.classList.toggle('bg-deep-slate', active);
+                        b.classList.toggle('border-deep-slate', active);
+                        b.classList.toggle('text-white', active);
+                        b.classList.toggle('bg-white', !active);
+                        b.classList.toggle('border-outline-variant', !active);
+                        b.classList.toggle('text-on-surface-variant', !active);
+                    });
+
+                    // Featured ikut filter
+                    if (featuredCard) {
+                        const kind = featuredCard.getAttribute('data-ev-kind');
+                        featuredCard.hidden = (f !== 'all' && kind !== f);
+                    }
+
+                    slides.forEach((slide) => {
+                        const kind = slide.getAttribute('data-ev-kind');
+                        slide.hidden = (f !== 'all' && kind !== f);
+                    });
+
+                    track.scrollTo({ left: 0, behavior: 'smooth' });
+                    setTimeout(updateUI, 80);
+                });
+            });
+
+            updateUI();
+        })();
+    </script>
+</body>
+</html>
