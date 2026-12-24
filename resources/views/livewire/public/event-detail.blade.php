@@ -1,6 +1,10 @@
 @php
-    $parents = $eventner->competitionCategories->whereNull('parent_id')->sortBy('sort_order');
-    $children = $eventner->competitionCategories->whereNotNull('parent_id');
+    $parents = $eventner->competitionCategories->whereNull('parent_id')->sortBy('sort_order')->values();
+    $parentsById = $parents->keyBy('id');
+    $children = $eventner->competitionCategories->whereNotNull('parent_id')->sortBy([
+        fn ($a, $b) => ($parentsById->get($a->parent_id)?->sort_order ?? 999) <=> ($parentsById->get($b->parent_id)?->sort_order ?? 999),
+        fn ($a, $b) => ($a->sort_order ?? $a->id) <=> ($b->sort_order ?? $b->id),
+    ])->values();
     $daftarTingkat = $children->merge($parents->where(fn ($p) => $p->children->isEmpty()))->values();
     $totalKuota = $daftarTingkat->sum('kuota');
     $totalReg = $daftarTingkat->sum(fn ($c) => $c->registrations->count());
@@ -24,21 +28,28 @@
     $rundowns = \App\Models\EventRundown::with('sourceCategory.parent')->where('eventner_id', $eventner->id)->orderBy('sort_order')->take(4)->get();
     $dewan = $this->dewanJuri;
 
-    $tierOptions = $daftarTingkat->take(6)->map(function ($cat) {
+    $tierOptions = $daftarTingkat->map(function ($cat) use ($parentsById) {
         $biaya = method_exists($cat, 'biayaPada') ? $cat->biayaPada() : ($cat->registration_fee ?? 0);
         $terisi = $cat->registrations->where('status_berkas', '!=', 'dibatalkan')->count();
         $kuota = $cat->kuota;
         $sisa = $kuota ? max(0, $kuota - $terisi) : null;
+        $parentName = $cat->parent_id ? ($parentsById->get($cat->parent_id)?->name ?? $cat->parent?->name) : null;
 
         return [
             'id' => $cat->id,
             'name' => $cat->name,
+            'parent_name' => $parentName,
+            'display_label' => $parentName ? ($parentName . ' — ' . $cat->name) : $cat->name,
             'price_label' => ($biaya && $biaya > 0) ? 'Rp ' . number_format($biaya, 0, ',', '.') : 'Gratis',
             'quota_label' => $kuota
                 ? ($sisa > 0 ? "Sisa {$sisa} dari {$kuota} slot" : 'Kuota penuh')
                 : 'Kuota tanpa batas',
         ];
     })->values();
+
+    $tierGroups = $tierOptions
+        ->map(fn ($tier, $idx) => array_merge($tier, ['idx' => $idx]))
+        ->groupBy(fn ($tier) => $tier['parent_name'] ?? '');
 
     $descText = trim((string) ($eventner->deskripsi ?? ''));
     $descLong = mb_strlen($descText) > 340;
@@ -718,25 +729,40 @@
                             @endif
                         @endif
 
-                        {{-- Pemilih tingkat lomba interaktif --}}
+                        {{-- Pemilih tingkat lomba interaktif (dikelompokkan per kategori lomba induk) --}}
                         @if($tierOptions->isNotEmpty() && !$pendaftaranTutup)
-                            <div class="mb-3.5 space-y-2">
-                                @foreach($tierOptions as $idx => $tier)
-                                    <button type="button" @click="selectedIdx = {{ $idx }}"
-                                            :aria-pressed="selectedIdx === {{ $idx }}"
-                                            :class="selectedIdx === {{ $idx }} ? 'border-primary bg-primary/[0.04]' : 'border-outline-variant/60 bg-white hover:border-outline'"
-                                            class="flex w-full items-center justify-between gap-2.5 rounded-xl border-[1.5px] px-3 py-2.5 text-left transition">
-                                        <div class="min-w-0">
-                                            <span class="block truncate text-xs font-bold text-deep-slate sm:text-sm">{{ $tier['name'] }}</span>
-                                            <span class="block text-[11px] text-on-surface-variant">{{ $tier['quota_label'] }}</span>
-                                        </div>
-                                        <span class="shrink-0 font-mono text-xs font-bold text-deep-slate">{{ $tier['price_label'] }}</span>
-                                    </button>
+                            <div class="mb-3.5 max-h-[380px] space-y-3.5 overflow-y-auto pr-0.5">
+                                @foreach($tierGroups as $parentLabel => $groupItems)
+                                    <div class="space-y-1.5">
+                                        @if($parentLabel !== '')
+                                            <div class="flex items-center gap-2 px-0.5">
+                                                <span class="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+                                                    <i class="ti ti-trophy text-[11px]" aria-hidden="true"></i>
+                                                    {{ $parentLabel }}
+                                                </span>
+                                                <div class="h-px flex-1 bg-outline-variant/40"></div>
+                                            </div>
+                                        @endif
+
+                                        @foreach($groupItems as $tier)
+                                            @php $idx = $tier['idx']; @endphp
+                                            <button type="button" @click="selectedIdx = {{ $idx }}"
+                                                    :aria-pressed="selectedIdx === {{ $idx }}"
+                                                    :class="selectedIdx === {{ $idx }} ? 'border-primary bg-primary/[0.04]' : 'border-outline-variant/60 bg-white hover:border-outline'"
+                                                    class="flex w-full items-center justify-between gap-2.5 rounded-xl border-[1.5px] px-3 py-2.5 text-left transition">
+                                                <div class="min-w-0">
+                                                    <span class="block truncate text-xs font-bold text-deep-slate sm:text-sm">{{ $tier['name'] }}</span>
+                                                    <span class="block text-[11px] text-on-surface-variant">{{ $tier['quota_label'] }}</span>
+                                                </div>
+                                                <span class="shrink-0 font-mono text-xs font-bold text-deep-slate">{{ $tier['price_label'] }}</span>
+                                            </button>
+                                        @endforeach
+                                    </div>
                                 @endforeach
                             </div>
 
-                            <div class="mb-3.5 flex items-baseline justify-between border-t border-outline-variant/50 pt-3 text-xs text-on-surface-variant">
-                                <span class="truncate pr-2" x-text="tiers[selectedIdx]?.name"></span>
+                            <div class="mb-3.5 flex items-baseline justify-between gap-2 border-t border-outline-variant/50 pt-3 text-xs text-on-surface-variant">
+                                <span class="truncate pr-2" x-text="tiers[selectedIdx]?.display_label"></span>
                                 <strong class="shrink-0 font-display text-lg font-extrabold text-deep-slate" x-text="tiers[selectedIdx]?.price_label"></strong>
                             </div>
                         @endif

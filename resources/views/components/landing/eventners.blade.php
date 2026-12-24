@@ -47,6 +47,7 @@
             @if($featured)
             @php
                 $allCats = $featured->competitionCategories ?? collect();
+                $allCatsById = $allCats->keyBy('id');
                 $leafCats = $allCats->whereNotNull('parent_id')->values();
                 $featuredCats = $leafCats->isNotEmpty() ? $leafCats : $allCats->values();
                 $regOpen = ($featured->registration_status ?? 'open') !== 'closed'
@@ -182,8 +183,12 @@
                             </div>
                             <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                 @foreach($featuredCats->take(6) as $cat)
+                                @php $catParentName = $cat->parent_id ? ($allCatsById->get($cat->parent_id)?->name ?? null) : null; @endphp
                                 <div class="flex items-center justify-between gap-2 rounded-xl border border-outline-variant/60 bg-white px-3.5 py-2.5 text-xs">
                                     <div class="min-w-0">
+                                        @if($catParentName)
+                                            <p class="truncate text-[10px] font-bold uppercase tracking-wider text-primary">{{ $catParentName }}</p>
+                                        @endif
                                         <p class="truncate font-semibold text-deep-slate">{{ $cat->name }}</p>
                                         @if($cat->kuota)
                                             <p class="text-[11px] text-on-surface-variant">Kuota {{ $cat->registrations_count ?? 0 }}/{{ $cat->kuota }} tim</p>
