@@ -22,7 +22,7 @@
             @if($row['judge']->photo)
                 <img src="{{ asset('storage/' . $row['judge']->photo) }}"
                      alt="{{ $row['judge']->name }}"
-                     class="h-10 w-10 shrink-0 rounded-full border border-outline-variant/30 object-cover">
+                     class="h-10 w-10 shrink-0 rounded-full border border-outline-variant/30 object-cover object-top">
             @else
                 <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-outline-variant/40 bg-surface-container-low text-xs font-bold {{ $row['aksen'] }}">
                     {{ $row['inisial'] }}
