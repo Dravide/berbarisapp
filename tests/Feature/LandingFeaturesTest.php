@@ -250,15 +250,15 @@ class LandingFeaturesTest extends TestCase
      */
     public function test_sembilan_miniatur_masih_memakai_art_masing_masing()
     {
-        // Satu kelas yang khas per cabang icon3…icon11.
+        // Satu penanda yang khas per cabang icon3…icon11.
         $seni = [
-            0 => 'feat-pill-lime feat-end">Terverifikasi',   // icon3 — meja verifikasi
-            1 => 'feat-numbox',                               // icon4 — lembar nilai
+            0 => 'fm1ScanLine',                               // icon3 — SVG alur verifikasi & QR
+            1 => 'fm2CardSh',                                 // icon4 — SVG tablet juri & rekap
             2 => 'feat-ballot',                               // icon5 — papan perolehan
             3 => 'feat-qr',                                   // icon6 — tiket
-            4 => 'feat-rk',                                   // icon7 — papan peringkat
+            4 => 'fm3CardSh',                                 // icon7 — SVG live scoreboard
             5 => 'feat-cellnum',                              // icon8 — nomor undian
-            6 => 'feat-sign',                                 // icon9 — sertifikat
+            6 => 'fm4CardSh',                                 // icon9 — SVG sertifikat digital
             7 => 'feat-stage',                                // icon10 — overlay siaran
             8 => 'feat-logobox',                              // icon11 — dinding sponsor
         ];
