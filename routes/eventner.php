@@ -26,6 +26,9 @@ Route::get('competition-categories', App\Livewire\Eventner\CompetitionCategory\I
 // pengganti modal tiga-seksi yang menumpuk.
 Route::get('competition-categories/{category}', App\Livewire\Eventner\CompetitionCategory\Show::class)->name('eventner.competition-categories.show');
 Route::get('participants', App\Livewire\Eventner\Participant\Index::class)->name('eventner.participants.index');
+Route::get('barak', App\Livewire\Eventner\Barrack\Index::class)->name('eventner.barracks.index');
+Route::get('barak/papan-pintu', [App\Http\Controllers\Eventner\BarrackController::class, 'doorSigns'])->name('eventner.barracks.door-signs');
+Route::get('barak/rekap', [App\Http\Controllers\Eventner\BarrackController::class, 'recap'])->name('eventner.barracks.recap');
 // Meja daftar ulang — hadir, grup, seri, nomor undian dalam satu layar.
 Route::get('daftar-ulang', App\Livewire\Eventner\DaftarUlang\Index::class)->name('eventner.daftar-ulang.index');
 // Scan QR kartu peserta di meja yang sama — pengganti mencari manual di tabel.

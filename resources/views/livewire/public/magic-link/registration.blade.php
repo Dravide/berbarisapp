@@ -232,6 +232,52 @@
                 </div>
             @endif
 
+            {{-- ========== INFO BARAK / RUANG ISTIRAHAT ========== --}}
+            @if($registration->barrack)
+                @php $barak = $registration->barrack; @endphp
+                <div class="rounded-2xl bg-white border-2 border-primary/25 p-4 shadow-2xs">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="flex items-start gap-3 min-w-0">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                                <i class="ti ti-home-2 text-xl"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-primary">Barak / Ruang Istirahat Anda</div>
+                                <div class="text-base font-extrabold text-deep-slate leading-tight mt-0.5">{{ $barak->name }}</div>
+                                @if($barak->location_label)
+                                    <div class="text-xs text-on-surface-variant mt-0.5">
+                                        <i class="ti ti-map-pin text-xs"></i> {{ $barak->location_label }}
+                                    </div>
+                                @endif
+                                @if(!empty($barak->facility_tags))
+                                    <div class="flex flex-wrap gap-1 mt-2">
+                                        @foreach($barak->facility_tags as $tag)
+                                            <span class="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[10.5px] font-semibold text-slate-600">{{ $tag }}</span>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                        @if($barak->pic_name || $barak->whatsapp_url)
+                            <div class="flex items-center gap-2 shrink-0">
+                                @if($barak->pic_name)
+                                    <div class="text-right">
+                                        <div class="text-[10px] uppercase tracking-wider text-on-surface-variant font-bold">LO Barak</div>
+                                        <div class="text-xs font-bold text-deep-slate">{{ $barak->pic_name }}</div>
+                                    </div>
+                                @endif
+                                @if($barak->whatsapp_url)
+                                    <a href="{{ $barak->whatsapp_url }}" target="_blank" rel="noopener noreferrer"
+                                       class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 text-xs font-bold transition-colors">
+                                        <i class="ti ti-brand-whatsapp text-sm"></i> Hubungi LO
+                                    </a>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            @endif
+
             {{-- ========== TAB DOKUMEN: QR DAFTAR ULANG & FOTO POS DP ========== --}}
             <div x-show="activeTab === 'dokumen'" x-cloak class="flex flex-col gap-5">
             {{-- ========== KARTU QR DAFTAR ULANG ========== --}}

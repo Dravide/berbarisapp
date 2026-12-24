@@ -86,6 +86,7 @@ class Eventner extends Model
         'handover_app_fee_value',
         'handover_first_party_name',
         'handover_notes',
+        'barrack_default_capacity',
     ];
 
     protected $casts = [
@@ -101,6 +102,7 @@ class Eventner extends Model
         'format_share_revoked_at' => 'datetime',
         'is_verified' => 'boolean',
         'verified_at' => 'datetime',
+        'barrack_default_capacity' => 'integer',
     ];
 
     protected static function boot()
@@ -242,6 +244,11 @@ class Eventner extends Model
     public function competitionCategories()
     {
         return $this->hasMany(CompetitionCategory::class);
+    }
+
+    public function barracks()
+    {
+        return $this->hasMany(EventnerBarrack::class)->orderBy('sort_order')->orderBy('id');
     }
 
     public function competitionLayouts()

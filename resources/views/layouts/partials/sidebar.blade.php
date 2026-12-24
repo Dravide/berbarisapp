@@ -268,6 +268,15 @@
             </a>
           </li>
           <li class="sidebar-item">
+            <a class="sidebar-link {{ request()->routeIs('eventner.barracks.*') ? 'active' : '' }}"
+              href="{{ route('eventner.barracks.index') }}" aria-expanded="false">
+              <span>
+                <i class="ti ti-home-2"></i>
+              </span>
+              <span class="hide-menu">Barak Peserta</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
             <a class="sidebar-link {{ request()->routeIs('eventner.daftar-ulang.*') ? 'active' : '' }}"
               href="{{ route('eventner.daftar-ulang.index') }}" aria-expanded="false">
               <span>

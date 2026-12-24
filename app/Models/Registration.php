@@ -20,6 +20,7 @@ class Registration extends Model
         'competition_category_id',
         'competition_group_id',
         'competition_series_id',
+        'barrack_id',
         'label_pasukan',
         'nama_sekolah',
         'npsn',
@@ -227,6 +228,12 @@ class Registration extends Model
     public function competitionSeries()
     {
         return $this->belongsTo(CompetitionSeries::class, 'competition_series_id');
+    }
+
+    /** Barak / ruang istirahat tempat pasukan ini ditempatkan. */
+    public function barrack()
+    {
+        return $this->belongsTo(EventnerBarrack::class, 'barrack_id');
     }
 
     /** Baris kelolosan peserta ini ke sebuah babak. */

@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wireframe — Halaman Barak Peserta (/eventner/barak)</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #dfe5ef;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #5d87ff;
+      --primary-soft: #ecf2ff;
+      --success: #13deb9;
+      --success-dark: #0f766e;
+      --success-soft: #e6fffa;
+      --warning: #ffae1f;
+      --warning-dark: #9a5b00;
+      --warning-soft: #fef5e5;
+      --danger: #fa896b;
+      --danger-dark: #b42318;
+      --danger-soft: #fdede8;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Top wireframe banner */
+    .wf-bar {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .wf-bar strong { color: #fff; }
+    .wf-badge {
+      background: #334155;
+      color: #93c5fd;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    .wf-switcher {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .wf-switcher button {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .wf-switcher button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Layout shell */
+    .shell {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      min-height: calc(100vh - 46px);
+    }
+    @media (max-width: 960px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 17px;
+      color: var(--primary);
+      padding: 4px 10px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .nav-group {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 10px 10px 6px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: var(--text);
+      margin-bottom: 2px;
+      cursor: pointer;
+    }
+    .nav-item:hover { background: var(--surface-2); }
+    .nav-item.active {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+    .nav-pill {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.2);
+    }
+
+    .main {
+      padding: 22px 26px 48px;
+      max-width: 1320px;
+      width: 100%;
+    }
+
+    /* Page header */
+    .page-header {
+      background: var(--primary-soft);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .page-header h1 { margin: 0 0 4px; font-size: 20px; }
+    .breadcrumb { font-size: 12.5px; color: var(--muted); }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .stats-grid { grid-template-columns: 1fr; } }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .stat-val { font-size: 20px; font-weight: 700; line-height: 1.2; }
+    .stat-lbl { font-size: 12.5px; color: var(--muted); }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .card-top h2 { margin: 0 0 3px; font-size: 17px; }
+    .card-top p { margin: 0; font-size: 13px; color: var(--muted); }
+
+    /* Buttons */
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: var(--surface-2); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { filter: brightness(0.95); background: var(--primary); }
+    .btn-outline-primary { border-color: var(--primary); color: var(--primary); background: #fff; }
+    .btn-outline-primary:hover { background: var(--primary-soft); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Filter bar */
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .filter-left, .filter-right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    select, input[type="text"], input[type="number"], textarea {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Barak cards grid */
+    .barak-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 820px) { .barak-grid { grid-template-columns: 1fr; } }
+
+    .barak-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .barak-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .barak-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .barak-meta { font-size: 12.5px; color: var(--muted); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-full { background: var(--danger-soft); color: var(--danger-dark); }
+    .badge-avail { background: var(--success-soft); color: var(--success-dark); }
+    .badge-empty { background: #f1f5f9; color: #475569; }
+    .badge-warn { background: var(--warning-soft); color: var(--warning-dark); }
+    .badge-cat { background: var(--primary-soft); color: var(--primary); font-size: 11px; }
+
+    .progress-wrap { display: flex; flex-direction: column; gap: 4px; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+    .progress {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--primary); }
+    .progress-fill.full { background: var(--danger); }
+
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag {
+      font-size: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .occupants {
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 62px;
+    }
+    .occ-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .occ-remove {
+      border: none;
+      background: transparent;
+      color: var(--danger-dark);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 0 4px;
+    }
+    .barak-foot {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-2); font-size: 12.5px; color: var(--muted); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; }
+    .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 13px; }
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--surface-2);
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12.5px; font-weight: 600; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .preview-box {
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+
+    /* Portal Preview */
+    .portal-phone {
+      max-width: 520px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .portal-hero {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      padding: 20px;
+    }
+    .portal-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .portal-barak-card {
+      border: 2px solid var(--primary);
+      background: var(--primary-soft);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    /* A4 Door Sign Preview */
+    .a4-sheet {
+      max-width: 860px;
+      aspect-ratio: 297 / 210;
+      margin: 0 auto;
+      background: #fff;
+      border: 2px solid #0f172a;
+      border-radius: 8px;
+      padding: 36px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+    }
+    .a4-top { text-align: center; border-bottom: 3px solid #0f172a; padding-bottom: 16px; }
+    .a4-event { font-size: 15px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+    .a4-room { font-size: 62px; font-weight: 900; line-height: 1.05; margin: 8px 0 4px; letter-spacing: 1px; }
+    .a4-loc { font-size: 18px; font-weight: 600; color: #334155; }
+    .a4-list { display: flex; flex-direction: column; gap: 12px; margin: 20px 0; }
+    .a4-item {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .a4-foot {
+      border-top: 1.5px dashed #94a3b8;
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: #475569;
+    }
+
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 200;
+    }
+  </style>
+</head>
+<body>
+  <!-- Wireframe Mode Switcher -->
+  <div class="wf-bar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="wf-badge">Wireframe Interaktif</span>
+      <strong>BerbarisApp — Modul Barak Peserta</strong>
+    </div>
+    <div class="wf-switcher">
+      <button class="active" onclick="switchScreen('admin', this)">1. Halaman Eventner (/eventner/barak)</button>
+      <button onclick="switchScreen('portal', this)">2. Tampilan di Portal Sekolah</button>
+      <button onclick="switchScreen('print', this)">3. Preview Cetak Papan Pintu (A4)</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 1: EVENTNER ADMIN -->
+  <div id="screen-admin" class="shell">
+    <aside class="sidebar">
+      <div class="brand">BerbarisApp</div>
+      <div class="nav-group">Manajemen Event</div>
+      <div class="nav-item">Dashboard</div>
+      <div class="nav-item">Kategori Lomba</div>
+      <div class="nav-item">Peserta <span style="font-size:11px;color:var(--muted);">37</span></div>
+      <div class="nav-item active">Barak Peserta <span class="nav-pill">Baru</span></div>
+      <div class="nav-item">Daftar Ulang</div>
+      <div class="nav-item">Undian Tampil</div>
+      <div class="nav-group">Penilaian</div>
+      <div class="nav-item">Format Nilai</div>
+      <div class="nav-item">Input Nilai</div>
+      <div class="nav-item">Rekap Nilai</div>
+    </aside>
+
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h1>Barak &amp; Ruang Istirahat Peserta</h1>
+          <div class="breadcrumb">Home / Eventner / Barak Peserta</div>
+        </div>
+        <div style="font-size:13px;color:#334155;font-weight:600;">Event: LOBB SEKAR 2026</div>
+      </div>
+
+      <!-- Summary Cards -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--primary-soft);color:var(--primary);">B</div>
+          <div>
+            <div class="stat-val" id="stat-total-barak">4</div>
+            <div class="stat-lbl">Total Barak</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--success-soft);color:var(--success-dark);">K</div>
+          <div>
+            <div class="stat-val" id="stat-capacity">5 / 12</div>
+            <div class="stat-lbl">Kapasitas Terpakai (Pasukan)</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#e0f2fe;color:#0369a1;">S</div>
+          <div>
+            <div class="stat-val" id="stat-assigned">5</div>
+            <div class="stat-lbl">Pasukan Sudah Dapat Barak</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--warning-soft);color:var(--warning-dark);">!</div>
+          <div>
+            <div class="stat-val" id="stat-unassigned">4</div>
+            <div class="stat-lbl">Belum Dapat Barak</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Card -->
+      <section class="card">
+        <div class="card-top">
+          <div>
+            <h2>Kelola Barak Peserta</h2>
+            <p>Atur ruang kelas / tenda istirahat kontingen, kapasitas pasukan, LO penanggung jawab, dan cetak papan pintu.</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn" onclick="openModal('modal-settings')">Pengaturan Default (<span id="default-cap-badge">3</span> Pasukan)</button>
+            <button class="btn btn-outline-primary" onclick="openModal('modal-auto')">Bagi Otomatis</button>
+            <button class="btn" onclick="switchScreen('print', document.querySelectorAll('.wf-switcher button')[2])">Cetak Papan PDF</button>
+            <button class="btn" onclick="openModal('modal-bulk')">+ Buat Massal</button>
+            <button class="btn btn-primary" onclick="openAddBarakModal()">+ Tambah Barak</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" id="tab-all" onclick="switchInnerTab('all')">Semua Barak (<span id="tab-all-count">4</span>)</button>
+          <button class="tab-btn" id="tab-unassigned" onclick="switchInnerTab('unassigned')">Belum Dapat Barak (<span id="tab-unassigned-count">4</span>)</button>
+        </div>
+
+        <!-- TAB ALL BARAK -->
+        <div id="pane-all">
+          <div class="filters">
+            <div class="filter-left">
+              <select id="filter-building" onchange="render()">
+                <option value="">Semua Gedung / Area</option>
+                <option value="Gedung A">Gedung A</option>
+                <option value="Gedung Utama">Gedung Utama</option>
+              </select>
+              <select id="filter-status" onchange="render()">
+                <option value="">Semua Status</option>
+                <option value="avail">Tersedia / Kosong</option>
+                <option value="full">Penuh</option>
+              </select>
+              <input type="text" id="filter-search" placeholder="Cari nama barak atau sekolah..." oninput="render()" style="width:240px;" />
+            </div>
+            <div class="filter-right">
+              <button class="btn btn-sm" id="view-grid-btn" onclick="setView('grid')" style="border-color:var(--primary);color:var(--primary);">Grid</button>
+              <button class="btn btn-sm" id="view-table-btn" onclick="setView('table')">Tabel</button>
+            </div>
+          </div>
+
+          <div id="barak-grid" class="barak-grid"></div>
+          <div id="barak-table" class="table-wrap hidden"></div>
+        </div>
+
+        <!-- TAB UNASSIGNED -->
+        <div id="pane-unassigned" class="hidden">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Sekolah / Pasukan</th>
+                  <th>Kategori</th>
+                  <th>Anggota</th>
+                  <th style="width:280px;">Tempatkan ke Barak</th>
+                </tr>
+              </thead>
+              <tbody id="unassigned-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- SCREEN 2: PORTAL SEKOLAH -->
+  <div id="screen-portal" class="main hidden" style="margin:0 auto;">
+    <div style="text-align:center;margin-bottom:18px;">
+      <h2 style="margin:0 0 4px;">Preview di Portal Magic Link Sekolah (<code>/reg/{token}</code>)</h2>
+      <p style="margin:0;color:var(--muted);font-size:13.5px;">Kartu ini otomatis muncul di halaman portal sekolah begitu panitia menempatkan pasukan ke barak.</p>
+    </div>
+    <div class="portal-phone">
+      <div class="portal-hero">
+        <div style="font-size:12px;opacity:.85;">LOBB SEKAR 2026 • Portal Kontingen</div>
+        <h3 style="margin:4px 0 2px;font-size:19px;">SMPN 1 Cipanas — Pasukan A</h3>
+        <div style="font-size:12.5px;opacity:.9;">Kategori: LOBB - U-15/SMP/MTS • Status: Terverifikasi</div>
+      </div>
+      <div class="portal-body">
+        <div class="portal-barak-card">
+          <div style="font-size:11.5px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.5px;">Barak / Ruang Istirahat Anda</div>
+          <div style="font-size:20px;font-weight:800;margin:4px 0 2px;">Ruang X-1</div>
+          <div style="font-size:13px;color:#334155;margin-bottom:8px;">Gedung A — Lantai 1 • Berbagi dengan: SMPN 1 Cipanas (B)</div>
+          <div class="tags" style="margin-bottom:10px;">
+            <span class="tag">Kipas Angin</span>
+            <span class="tag">Stopkontak</span>
+            <span class="tag">Dekat Toilet Timur</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #cbd5e1;padding-top:10px;font-size:13px;">
+            <div><strong>LO Barak:</strong> Budi Santoso</div>
+            <button class="btn btn-sm btn-primary" onclick="showToast('Membuka WhatsApp LO Budi Santoso (0812-3456-7890)')">Hubungi LO (WA)</button>
+          </div>
+        </div>
+        <div style="border:1px solid var(--border);border-radius:10px;padding:12px;font-size:13px;color:var(--muted);">
+          <strong style="color:var(--text);">Nomor Undian Tampil:</strong> #07 (Lapangan Utama)<br />
+          <strong style="color:var(--text);">Daftar Ulang:</strong> Sudah Check-in (06:45 WIB)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: A4 PRINT PREVIEW -->
+  <div id="screen-print" class="main hidden" style="margin:0 auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;max-width:860px;margin:0 auto 14px;flex-wrap:wrap;gap:10px;">
+      <div>
+        <h2 style="margin:0 0 2px;font-size:18px;">Preview Cetak Papan Nama Pintu Barak (PDF A4 Landscape)</h2>
+        <p style="margin:0;font-size:13px;color:var(--muted);">1 halaman per barak — siap cetak &amp; tempel di pintu ruang kelas.</p>
+      </div>
+      <button class="btn btn-primary" onclick="window.print()">Print Preview</button>
+    </div>
+    <div class="a4-sheet">
+      <div class="a4-top">
+        <div class="a4-event">LOBB SEKAR 2026 • RUANG ISTIRAHAT PESERTA</div>
+        <div class="a4-room">RUANG X-1</div>
+        <div class="a4-loc">Gedung A — Lantai 1</div>
+      </div>
+      <div class="a4-list">
+        <div class="a4-item">
+          <span>1. SMPN 1 Cipanas — Pasukan A</span>
+          <span class="badge badge-cat" style="font-size:14px;padding:5px 12px;">U-15/SMP/MTS • Undian #07</span>
+        </div>
+        <div class="a4-item">
+          <span>2. SMPN 1 Cipanas — Pasukan B</span>
+          <span class="badge badge-cat" style="font-size:14px;padding:5px 12px;">U-15/SMP/MTS • Undian #14</span>
+        </div>
+      </div>
+      <div class="a4-foot">
+        <div><strong>Fasilitas:</strong> Kipas Angin, Stopkontak, Dekat Toilet Timur</div>
+        <div><strong>LO Barak:</strong> Budi Santoso (0812-3456-7890)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH / EDIT BARAK -->
+  <div id="modal-add" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-add-title">Tambah Barak Baru</h3>
+        <button class="btn btn-sm" onclick="closeModal('modal-add')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-barak-id" value="" />
+        <div class="field">
+          <label>Nama Barak *</label>
+          <input type="text" id="add-name" placeholder="Contoh: Ruang X-4 atau Tenda B" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Gedung / Area</label>
+            <input type="text" id="add-building" value="Gedung A" />
+          </div>
+          <div class="field">
+            <label>Lantai</label>
+            <input type="text" id="add-floor" value="Lantai 2" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Kapasitas Maks (Pasukan) *</label>
+            <input type="number" id="add-cap" value="3" min="1" max="50" />
+            <small style="color:var(--muted);font-size:11.5px;">Fleksibel per ruang (mis. 1, 2, 3, atau lebih sesuai ukuran barak).</small>
+          </div>
+          <div class="field">
+            <label>Khusus Kategori (Opsional)</label>
+            <select id="add-cat">
+              <option value="">Semua Kategori</option>
+              <option value="SMP">U-15 / SMP / MTS</option>
+              <option value="SMA">U-19 / SMA / SMK / MA</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Nama LO / PJ Barak</label>
+            <input type="text" id="add-pic" placeholder="Nama panitia PJ" />
+          </div>
+          <div class="field">
+            <label>No. WA LO</label>
+            <input type="text" id="add-phone" placeholder="08xxxxxxxxxx" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Fasilitas / Catatan</label>
+          <input type="text" id="add-notes" placeholder="Kipas angin, stopkontak, dekat mushola" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('modal-add')">Batal</button>
+        <button class="btn btn-primary" onclick="saveBarak()">Simpan Barak</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PENGATURAN DEFAULT BARAK -->
+  <div id="modal-settings" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Pengaturan Default Barak</h3>
+        <button class="btn btn-sm" onclick="closeModal('modal-settings')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Kapasitas Bawaan per Barak (Pasukan) *</label>
+          <input type="number" id="setting-default-cap" value="3" min="1" max="50" />
+          <small style="color:var(--muted);font-size:12px;">Otomatis terisi saat Tambah Barak / Buat Massal. Tiap barak tetap bisa diubah kapasitasnya secara terpisah.</small>
+        </div>
+        <div class="field">
+          <label style="font-weight:400;">
+            <input type="checkbox" id="setting-apply-all" /> Terapkan kapasitas ini ke semua barak yang sudah ada sekarang
+          </label>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('modal-settings')">Batal</button>
+        <button class="btn btn-primary" onclick="saveSettings()">Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BUAT MASSAL -->
+  <div id="modal-bulk" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Buat Barak Massal</h3>
+        <button class="btn btn-sm" onclick="closeModal('modal-bulk')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Awalan Nama Ruang *</label>
+          <input type="text" id="bulk-prefix" value="Ruang Kelas" oninput="updateBulkPreview()" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Mulai dari Nomor *</label>
+            <input type="number" id="bulk-start" value="1" min="1" oninput="updateBulkPreview()" />
+          </div>
+          <div class="field">
+            <label>Jumlah Ruang *</label>
+            <input type="number" id="bulk-count" value="5" min="1" max="30" oninput="updateBulkPreview()" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Gedung / Area</label>
+            <input type="text" id="bulk-building" value="Gedung A" />
+          </div>
+          <div class="field">
+            <label>Kapasitas / Barak (Pasukan)</label>
+            <input type="number" id="bulk-cap" value="2" min="1" />
+          </div>
+        </div>
+        <div class="preview-box" id="bulk-preview"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('modal-bulk')">Batal</button>
+        <button class="btn btn-primary" onclick="createBulkBaraks()">Buat Barak</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BAGI OTOMATIS -->
+  <div id="modal-auto" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Bagi Barak Otomatis</h3>
+        <button class="btn btn-sm" onclick="closeModal('modal-auto')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Target Peserta</label>
+          <label style="font-weight:400;"><input type="radio" name="autoMode" value="unassigned" checked /> Hanya yang belum punya barak</label>
+          <label style="font-weight:400;"><input type="radio" name="autoMode" value="reset" /> Reset &amp; bagi ulang semua peserta</label>
+        </div>
+        <div class="field">
+          <label>Aturan Pembagian</label>
+          <label style="font-weight:400;"><input type="checkbox" id="rule-same-school" checked /> Satukan pasukan dari sekolah yang sama (NPSN)</label>
+          <label style="font-weight:400;"><input type="checkbox" id="rule-same-cat" checked /> Pisahkan barak per kategori (SMP / SMA)</label>
+          <label style="font-weight:400;"><input type="checkbox" /> Urutkan berdasarkan nomor undian tampil</label>
+        </div>
+        <div class="preview-box">
+          Sistem akan mengisi barak yang tersedia sesuai kapasitas. Jika slot tidak cukup, peserta sisanya tetap di daftar "Belum Dapat Barak".
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('modal-auto')">Batal</button>
+        <button class="btn btn-primary" onclick="runAutoAssign()">Jalankan Pembagian</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let currentView = 'grid';
+    let nextBarakId = 5;
+    let defaultCap = 3;
+
+    const baraks = [
+      { id: 1, name: 'Ruang X-1', building: 'Gedung A', floor: 'Lantai 1', cap: 3, pic: 'Budi Santoso', phone: '0812-3456-7890', tags: ['Kipas Angin', 'Stopkontak', 'Dekat Toilet'] },
+      { id: 2, name: 'Ruang X-2', building: 'Gedung A', floor: 'Lantai 1', cap: 2, pic: 'Budi Santoso', phone: '0812-3456-7890', tags: ['Kipas Angin', 'Stopkontak'] },
+      { id: 3, name: 'Ruang X-3', building: 'Gedung A', floor: 'Lantai 2', cap: 3, pic: 'Sari Wulandari', phone: '0813-9876-5432', tags: ['AC', 'Dekat Mushola'] },
+      { id: 4, name: 'Aula Barat', building: 'Gedung Utama', floor: 'Lantai 1', cap: 6, pic: 'Andi Pratama', phone: '0857-1122-3344', tags: ['AC', 'Luas', 'Stopkontak Banyak'] },
+    ];
+
+    const teams = [
+      { id: 101, school: 'SMPN 1 Cipanas (A)', npsn: '20252034', cat: 'SMP', members: 17, barakId: 1 },
+      { id: 102, school: 'SMPN 1 Cipanas (B)', npsn: '20252034', cat: 'SMP', members: 17, barakId: 1 },
+      { id: 103, school: 'SMAN 1 Pacet', npsn: '20203701', cat: 'SMA', members: 18, barakId: 2 },
+      { id: 104, school: 'MAN 1 Cianjur (A)', npsn: '20277001', cat: 'SMA', members: 18, barakId: 4 },
+      { id: 105, school: 'MAN 1 Cianjur (B)', npsn: '20277001', cat: 'SMA', members: 18, barakId: 4 },
+      { id: 106, school: 'SMPN 1 Cianjur (A)', npsn: '20203900', cat: 'SMP', members: 17, barakId: null },
+      { id: 107, school: 'SMPN 1 Cianjur (B)', npsn: '20203900', cat: 'SMP', members: 17, barakId: null },
+      { id: 108, school: 'SMK Al Irsyad Cipanas', npsn: '20252100', cat: 'SMA', members: 16, barakId: null },
+      { id: 109, school: 'SMAN 1 Ciranjang', npsn: '20203705', cat: 'SMA', members: 18, barakId: null },
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    function switchScreen(name, btn) {
+      document.querySelectorAll('.wf-switcher button').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      ['admin', 'portal', 'print'].forEach(s => {
+        document.getElementById('screen-' + s).classList.toggle('hidden', s !== name);
+      });
+    }
+
+    function switchInnerTab(tab) {
+      document.getElementById('tab-all').classList.toggle('active', tab === 'all');
+      document.getElementById('tab-unassigned').classList.toggle('active', tab === 'unassigned');
+      document.getElementById('pane-all').classList.toggle('hidden', tab !== 'all');
+      document.getElementById('pane-unassigned').classList.toggle('hidden', tab !== 'unassigned');
+    }
+
+    function setView(v) {
+      currentView = v;
+      document.getElementById('barak-grid').classList.toggle('hidden', v !== 'grid');
+      document.getElementById('barak-table').classList.toggle('hidden', v !== 'table');
+      document.getElementById('view-grid-btn').style.borderColor = v === 'grid' ? 'var(--primary)' : 'var(--border)';
+      document.getElementById('view-grid-btn').style.color = v === 'grid' ? 'var(--primary)' : 'var(--text)';
+      document.getElementById('view-table-btn').style.borderColor = v === 'table' ? 'var(--primary)' : 'var(--border)';
+      document.getElementById('view-table-btn').style.color = v === 'table' ? 'var(--primary)' : 'var(--text)';
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+      if (id === 'modal-bulk') {
+        document.getElementById('bulk-cap').value = defaultCap;
+        updateBulkPreview();
+      }
+      if (id === 'modal-settings') {
+        document.getElementById('setting-default-cap').value = defaultCap;
+        document.getElementById('setting-apply-all').checked = false;
+      }
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openAddBarakModal() {
+      document.getElementById('modal-add-title').textContent = 'Tambah Barak Baru';
+      document.getElementById('edit-barak-id').value = '';
+      document.getElementById('add-name').value = '';
+      document.getElementById('add-building').value = 'Gedung A';
+      document.getElementById('add-floor').value = 'Lantai 1';
+      document.getElementById('add-cap').value = defaultCap;
+      document.getElementById('add-pic').value = '';
+      document.getElementById('add-phone').value = '';
+      document.getElementById('add-notes').value = '';
+      openModal('modal-add');
+    }
+
+    function openEditBarakModal(id) {
+      const b = baraks.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('modal-add-title').textContent = `Edit Barak — ${b.name}`;
+      document.getElementById('edit-barak-id').value = String(b.id);
+      document.getElementById('add-name').value = b.name;
+      document.getElementById('add-building').value = b.building;
+      document.getElementById('add-floor').value = b.floor;
+      document.getElementById('add-cap').value = b.cap;
+      document.getElementById('add-pic').value = b.pic;
+      document.getElementById('add-phone').value = b.phone;
+      document.getElementById('add-notes').value = b.tags.join(', ');
+      openModal('modal-add');
+    }
+
+    function saveSettings() {
+      const next = Math.max(1, Number(document.getElementById('setting-default-cap').value) || 3);
+      defaultCap = next;
+      document.getElementById('default-cap-badge').textContent = defaultCap;
+      if (document.getElementById('setting-apply-all').checked) {
+        baraks.forEach(b => {
+          const used = teams.filter(t => t.barakId === b.id).length;
+          b.cap = Math.max(used, defaultCap);
+        });
+      }
+      closeModal('modal-settings');
+      render();
+      showToast(`Kapasitas bawaan barak diatur ke ${defaultCap} pasukan.`);
+    }
+
+    function assignTeam(teamId, barakId) {
+      const team = teams.find(t => t.id === teamId);
+      if (!team) return;
+      if (barakId === '') {
+        team.barakId = null;
+        render();
+        showToast(`${team.school} dilepas dari barak.`);
+        return;
+      }
+      const b = baraks.find(x => x.id === Number(barakId));
+      const count = teams.filter(t => t.barakId === b.id).length;
+      if (count >= b.cap) {
+        showToast(`${b.name} sudah penuh (${count}/${b.cap} pasukan).`);
+        render();
+        return;
+      }
+      team.barakId = b.id;
+      render();
+      showToast(`${team.school} ditempatkan ke ${b.name}.`);
+    }
+
+    function saveBarak() {
+      const name = document.getElementById('add-name').value.trim();
+      if (!name) return showToast('Nama barak wajib diisi.');
+      const editId = document.getElementById('edit-barak-id').value;
+      const cap = Math.max(1, Number(document.getElementById('add-cap').value) || defaultCap);
+      const payload = {
+        name,
+        building: document.getElementById('add-building').value.trim() || 'Gedung A',
+        floor: document.getElementById('add-floor').value.trim() || 'Lantai 1',
+        cap,
+        pic: document.getElementById('add-pic').value.trim() || 'Panitia LO',
+        phone: document.getElementById('add-phone').value.trim() || '-',
+        tags: (document.getElementById('add-notes').value.trim() || 'Standar').split(',').map(s => s.trim()).filter(Boolean)
+      };
+
+      if (editId) {
+        const b = baraks.find(x => x.id === Number(editId));
+        if (b) {
+          const used = teams.filter(t => t.barakId === b.id).length;
+          if (cap < used) return showToast(`Kapasitas tidak boleh kurang dari penghuni saat ini (${used} pasukan).`);
+          Object.assign(b, payload);
+        }
+        closeModal('modal-add');
+        render();
+        showToast(`Barak "${name}" diperbarui (kapasitas ${cap} pasukan).`);
+        return;
+      }
+
+      baraks.push({ id: nextBarakId++, ...payload });
+      closeModal('modal-add');
+      render();
+      showToast(`Barak "${name}" ditambahkan (kapasitas ${cap} pasukan).`);
+    }
+
+    function updateBulkPreview() {
+      const prefix = document.getElementById('bulk-prefix').value.trim() || 'Ruang';
+      const start = Math.max(1, Number(document.getElementById('bulk-start').value) || 1);
+      const count = Math.min(30, Math.max(1, Number(document.getElementById('bulk-count').value) || 1));
+      const samples = [];
+      for (let i = 0; i < Math.min(count, 4); i++) samples.push(`${prefix} ${start + i}`);
+      const tail = count > 4 ? ` ... ${prefix} ${start + count - 1}` : '';
+      document.getElementById('bulk-preview').textContent = `Pratinjau (${count} barak): ${samples.join(', ')}${tail}`;
+    }
+
+    function createBulkBaraks() {
+      const prefix = document.getElementById('bulk-prefix').value.trim() || 'Ruang';
+      const start = Math.max(1, Number(document.getElementById('bulk-start').value) || 1);
+      const count = Math.min(30, Math.max(1, Number(document.getElementById('bulk-count').value) || 1));
+      const building = document.getElementById('bulk-building').value.trim() || 'Gedung A';
+      const cap = Math.max(1, Number(document.getElementById('bulk-cap').value) || 2);
+      for (let i = 0; i < count; i++) {
+        baraks.push({
+          id: nextBarakId++,
+          name: `${prefix} ${start + i}`,
+          building,
+          floor: 'Lantai 1',
+          cap,
+          pic: 'Belum ditugaskan',
+          phone: '-',
+          tags: ['Kipas Angin']
+        });
+      }
+      closeModal('modal-bulk');
+      render();
+      showToast(`${count} barak baru berhasil dibuat.`);
+    }
+
+    function runAutoAssign() {
+      const mode = document.querySelector('input[name="autoMode"]:checked').value;
+      if (mode === 'reset') teams.forEach(t => t.barakId = null);
+      let placed = 0;
+      const pending = teams.filter(t => t.barakId === null);
+      for (const team of pending) {
+        const target = baraks.find(b => teams.filter(t => t.barakId === b.id).length < b.cap);
+        if (!target) break;
+        team.barakId = target.id;
+        placed++;
+      }
+      closeModal('modal-auto');
+      render();
+      showToast(`Pembagian otomatis selesai: ${placed} pasukan ditempatkan.`);
+    }
+
+    function render() {
+      const bFilter = document.getElementById('filter-building').value;
+      const sFilter = document.getElementById('filter-status').value;
+      const q = document.getElementById('filter-search').value.trim().toLowerCase();
+
+      const totalCap = baraks.reduce((s, b) => s + b.cap, 0);
+      const assignedCount = teams.filter(t => t.barakId !== null).length;
+      const unassignedTeams = teams.filter(t => t.barakId === null);
+
+      document.getElementById('stat-total-barak').textContent = baraks.length;
+      document.getElementById('stat-capacity').textContent = `${assignedCount} / ${totalCap}`;
+      document.getElementById('stat-assigned').textContent = assignedCount;
+      document.getElementById('stat-unassigned').textContent = unassignedTeams.length;
+      document.getElementById('tab-all-count').textContent = baraks.length;
+      document.getElementById('tab-unassigned-count').textContent = unassignedTeams.length;
+
+      const filtered = baraks.filter(b => {
+        const occ = teams.filter(t => t.barakId === b.id);
+        const isFull = occ.length >= b.cap;
+        if (bFilter && b.building !== bFilter) return false;
+        if (sFilter === 'full' && !isFull) return false;
+        if (sFilter === 'avail' && isFull) return false;
+        if (q) {
+          const matchBarak = b.name.toLowerCase().includes(q) || b.building.toLowerCase().includes(q);
+          const matchTeam = occ.some(t => t.school.toLowerCase().includes(q));
+          if (!matchBarak && !matchTeam) return false;
+        }
+        return true;
+      });
+
+      // Render Grid
+      document.getElementById('barak-grid').innerHTML = filtered.map(b => {
+        const occ = teams.filter(t => t.barakId === b.id);
+        const pct = Math.min(100, Math.round((occ.length / b.cap) * 100));
+        const members = occ.reduce((s, t) => s + t.members, 0);
+        const statusBadge = occ.length >= b.cap
+          ? `<span class="badge badge-full">Penuh ${occ.length}/${b.cap}</span>`
+          : occ.length === 0
+            ? `<span class="badge badge-empty">Kosong 0/${b.cap}</span>`
+            : `<span class="badge badge-avail">Tersedia ${occ.length}/${b.cap}</span>`;
+
+        const occHtml = occ.length
+          ? occ.map(t => `
+              <div class="occ-row">
+                <div>
+                  <strong>${t.school}</strong>
+                  <span class="badge badge-cat" style="margin-left:6px;">${t.cat}</span>
+                </div>
+                <button class="occ-remove" title="Lepas dari barak" onclick="assignTeam(${t.id}, '')">×</button>
+              </div>
+            `).join('')
+          : `<div style="font-size:12.5px;color:var(--muted);padding:10px 0;">Belum ada peserta ditempatkan.</div>`;
+
+        const quickAddOptions = unassignedTeams.length && occ.length < b.cap
+          ? `<select onchange="if(this.value) assignTeam(Number(this.value), ${b.id})" style="font-size:12px;padding:4px 8px;">
+               <option value="">+ Masukkan Peserta...</option>
+               ${unassignedTeams.map(t => `<option value="${t.id}">${t.school} (${t.cat})</option>`).join('')}
+             </select>`
+          : `<span style="font-size:12px;color:var(--muted);">${occ.length >= b.cap ? 'Slot penuh' : 'Semua peserta sudah dapat barak'}</span>`;
+
+        return `
+          <div class="barak-card">
+            <div class="barak-head">
+              <div>
+                <h3 class="barak-title">${b.name}</h3>
+                <div class="barak-meta">${b.building} • ${b.floor} • LO: ${b.pic}</div>
+              </div>
+              ${statusBadge}
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-label">
+                <span>${occ.length} / ${b.cap} Pasukan</span>
+                <span>${members} orang</span>
+              </div>
+              <div class="progress">
+                <div class="progress-fill ${occ.length >= b.cap ? 'full' : ''}" style="width:${pct}%"></div>
+              </div>
+            </div>
+            <div class="tags">${b.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+            <div class="occupants">${occHtml}</div>
+            <div class="barak-foot">
+              ${quickAddOptions}
+              <div class="btn-row">
+                <button class="btn btn-sm" onclick="switchScreen('print', document.querySelectorAll('.wf-switcher button')[2])">Papan PDF</button>
+                <button class="btn btn-sm" onclick="openEditBarakModal(${b.id})">Edit</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Table
+      document.getElementById('barak-table').innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Barak</th>
+              <th>Lokasi</th>
+              <th>LO / PJ</th>
+              <th>Kapasitas</th>
+              <th>Penghuni</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.map(b => {
+              const occ = teams.filter(t => t.barakId === b.id);
+              return `
+                <tr>
+                  <td><strong>${b.name}</strong></td>
+                  <td>${b.building} — ${b.floor}</td>
+                  <td>${b.pic}</td>
+                  <td>${occ.length} / ${b.cap} Pasukan</td>
+                  <td>${occ.length ? occ.map(t => t.school).join(', ') : '<span style="color:var(--muted);">-</span>'}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+
+      // Render Unassigned Tab
+      const availBaraks = baraks.filter(b => teams.filter(t => t.barakId === b.id).length < b.cap);
+      document.getElementById('unassigned-tbody').innerHTML = unassignedTeams.length
+        ? unassignedTeams.map((t, idx) => `
+            <tr>
+              <td>${idx + 1}</td>
+              <td><strong>${t.school}</strong><div style="font-size:12px;color:var(--muted);">NPSN: ${t.npsn}</div></td>
+              <td><span class="badge badge-cat">${t.cat}</span></td>
+              <td>${t.members} org</td>
+              <td>
+                <select onchange="assignTeam(${t.id}, this.value)" style="width:100%;">
+                  <option value="">-- Pilih Barak --</option>
+                  ${availBaraks.map(b => {
+                    const used = teams.filter(x => x.barakId === b.id).length;
+                    return `<option value="${b.id}">${b.name} (${b.building} — ${used}/${b.cap})</option>`;
+                  }).join('')}
+                </select>
+              </td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="5" style="text-align:center;color:var(--success-dark);padding:24px;font-weight:600;">Semua pasukan sudah mendapatkan barak!</td></tr>`;
+    }
+
+    render();
+  </script>
+</body>
+</html>
