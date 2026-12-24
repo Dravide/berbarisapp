@@ -363,8 +363,96 @@
     @if($waFloatUrl)
     <a href="{{ $waFloatUrl }}" target="_blank" rel="noopener"
        aria-label="Hubungi kami via WhatsApp"
-       class="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_4px_16px_rgba(17,24,39,0.25)] transition-transform duration-200 hover:scale-105">
-        <i class="ti ti-brand-whatsapp text-3xl"></i>
+       class="group fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 focus:outline-none">
+        <span class="pointer-events-none hidden translate-x-2 items-center gap-1.5 rounded-full border border-outline-variant/60 bg-deep-slate px-3.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-md transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 sm:inline-flex">
+            <span class="h-2 w-2 rounded-full bg-secondary"></span>
+            Halo! Chat Admin
+        </span>
+        <span class="relative flex h-[68px] w-[68px] items-center justify-center transition-transform duration-200 group-hover:scale-105">
+            <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"
+                 class="brand-whatsapp h-[68px] w-[68px] overflow-visible drop-shadow-[0_10px_22px_rgba(17,24,39,0.24)]"
+                 aria-hidden="true">
+                <defs>
+                    <linearGradient id="waAvatarBg" x1="14" y1="10" x2="66" y2="70" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#0062ff"/>
+                        <stop offset="100%" stop-color="#0b1120"/>
+                    </linearGradient>
+                    <clipPath id="waAvatarClip">
+                        <circle cx="38" cy="40" r="28"/>
+                    </clipPath>
+                </defs>
+
+                {{-- Gelombang sonar halus --}}
+                <circle class="wa-float-ring" cx="38" cy="40" r="28" stroke="#25D366" stroke-width="2.5"/>
+
+                {{-- Karakter Avatar CS melayang lembut --}}
+                <g class="wa-float-bob">
+                    {{-- Bingkai lingkaran avatar --}}
+                    <circle cx="38" cy="40" r="28" fill="url(#waAvatarBg)"/>
+
+                    {{-- Isi karakter di dalam lingkaran --}}
+                    <g clip-path="url(#waAvatarClip)">
+                        {{-- Bahu / seragam panitia --}}
+                        <path d="M16 69C16 57.5 24.5 52 38 52C51.5 52 60 57.5 60 69V74H16V69Z" fill="#1e293b"/>
+                        {{-- Kerah & aksen Electric Blue + pin Neon Lime --}}
+                        <path d="M31 52L38 61L45 52" fill="#ffffff"/>
+                        <path d="M36.5 55.5L38 62.5L39.5 55.5" fill="#0062ff"/>
+                        <circle cx="48" cy="60.5" r="2.2" fill="#a3e635"/>
+
+                        {{-- Leher --}}
+                        <rect x="34" y="45" width="8" height="9" rx="4" fill="#f7c8a4"/>
+
+                        {{-- Bando headset --}}
+                        <path d="M23 36C23 26.8 29.7 20 38 20C46.3 20 53 26.8 53 36" stroke="#a3e635" stroke-width="3.2" stroke-linecap="round"/>
+
+                        {{-- Wajah --}}
+                        <circle cx="38" cy="36" r="12.5" fill="#ffd7b8"/>
+
+                        {{-- Rambut rapi --}}
+                        <path d="M25.5 34.5C25.5 26.8 30.8 22 38.4 22C45.6 22 50.5 26.5 50.5 34C48.2 31.2 44.5 29.8 39.2 29.8C33.8 29.8 29.2 31.6 25.5 34.5Z" fill="#111827"/>
+
+                        {{-- Earcup headset kiri & kanan --}}
+                        <rect x="21.5" y="33" width="4.5" height="9" rx="2.2" fill="#111827" stroke="#a3e635" stroke-width="1.2"/>
+                        <rect x="50" y="33" width="4.5" height="9" rx="2.2" fill="#111827" stroke="#a3e635" stroke-width="1.2"/>
+
+                        {{-- Mata berkedip lembut --}}
+                        <g class="wa-avatar-eyes">
+                            <circle cx="33.5" cy="36.2" r="1.7" fill="#111827"/>
+                            <circle cx="42.5" cy="36.2" r="1.7" fill="#111827"/>
+                            <circle cx="34.1" cy="35.6" r="0.55" fill="#ffffff"/>
+                            <circle cx="43.1" cy="35.6" r="0.55" fill="#ffffff"/>
+                        </g>
+
+                        {{-- Pipi merona tipis --}}
+                        <ellipse cx="30.2" cy="39.2" rx="2" ry="1.1" fill="#fb7185" fill-opacity="0.45"/>
+                        <ellipse cx="45.8" cy="39.2" rx="2" ry="1.1" fill="#fb7185" fill-opacity="0.45"/>
+
+                        {{-- Senyum ramah --}}
+                        <path d="M34.5 41.2C35.8 43 40.2 43 41.5 41.2" stroke="#111827" stroke-width="1.8" stroke-linecap="round"/>
+
+                        {{-- Mikrofon headset --}}
+                        <path d="M51.5 40.5C50 43.8 46.5 44.8 42.5 44.5" stroke="#111827" stroke-width="1.6" stroke-linecap="round"/>
+                        <circle cx="42" cy="44.4" r="1.6" fill="#0062ff"/>
+                    </g>
+
+                    {{-- Ring putih luar avatar --}}
+                    <circle cx="38" cy="40" r="28" stroke="white" stroke-width="2.5"/>
+
+                    {{-- Tangan kecil melambai di kiri bawah --}}
+                    <g class="wa-avatar-wave">
+                        <circle cx="15" cy="54" r="7" fill="#ffd7b8" stroke="#111827" stroke-width="1.8"/>
+                        <path d="M12.5 51.5V48.5M15 51V47.5M17.5 52V49" stroke="#111827" stroke-width="1.5" stroke-linecap="round"/>
+                    </g>
+
+                    {{-- Badge kecil WhatsApp di kanan bawah --}}
+                    <circle cx="60" cy="59" r="12.5" fill="#25D366" stroke="white" stroke-width="2.5"/>
+                    <path d="M60 52.3C56.3 52.3 53.3 55.2 53.3 58.9C53.3 60.2 53.7 61.4 54.4 62.4L53.6 65.4L56.7 64.6C57.7 65.1 58.8 65.5 60 65.5C63.7 65.5 66.7 62.6 66.7 58.9C66.7 55.2 63.7 52.3 60 52.3Z"
+                          stroke="white" stroke-width="1.6" stroke-linejoin="round"/>
+                    <path d="M57.9 56.3C57.6 56.3 57.2 56.5 56.9 56.8C56.6 57.1 56.3 57.6 56.3 58.5C56.3 59.4 57 60.3 57.1 60.5C57.2 60.6 58.4 62.5 60.3 63.2C61.9 63.8 62.3 63.6 62.7 63.5C63.1 63.5 63.8 63 64 62.5C64.2 62 64.2 61.6 64.1 61.5C64 61.4 63.8 61.3 63.5 61.2C63.2 61 62.3 60.6 62.1 60.5C61.9 60.4 61.7 60.4 61.6 60.6C61.4 60.9 61 61.4 60.9 61.6C60.7 61.7 60.6 61.7 60.3 61.6C60.1 61.5 59.3 61.2 58.4 60.4C57.8 59.8 57.3 59.1 57.2 58.8C57.1 58.6 57.2 58.5 57.3 58.3C57.4 58.2 57.6 58 57.7 57.9C57.8 57.8 57.9 57.6 58 57.5C58 57.3 58 57.2 57.9 57.1C57.9 56.9 57.6 56.3 57.9 56.3Z"
+                          fill="white"/>
+                </g>
+            </svg>
+        </span>
     </a>
     @endif
 
