@@ -8,28 +8,43 @@
          rujukan untuk tes & penelusuran: hampir semua route itu butuh login
          atau konteks event (slug), jadi menautkannya ke pengunjung anonim
          berarti mendarat di halaman login atau 500. --}}
-    <div class="section-pad bg-surface">
+    <section class="border-b-4 border-secondary bg-surface py-10 md:py-14">
         <div class="container-landing">
-            <div class="mx-auto max-w-2xl text-center">
-                <span class="overline justify-center">Fitur</span>
-                <h1 class="mt-4 font-display text-3xl font-bold leading-tight text-deep-slate md:text-4xl">Semua yang Bisa Anda Lakukan</h1>
-                <p class="mt-4 text-on-surface-variant">{{ $total }} fitur dalam {{ count($groups) }} kelompok kerja — dari formulir pendaftaran pertama sampai laporan keuangan setelah acara selesai.</p>
-            </div>
+            <nav class="mb-4 flex items-center gap-2 text-xs font-medium text-on-surface-variant" aria-label="Breadcrumb">
+                <a href="{{ url('/') }}" class="transition hover:text-primary">Beranda</a>
+                <i class="ti ti-chevron-right text-[11px] opacity-60"></i>
+                <span class="font-semibold text-deep-slate">Semua Fitur</span>
+            </nav>
 
-            <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-                <a href="{{ route('register.eventner') }}" class="btn-primary">Daftar Eventner</a>
-                <a href="{{ route('pricing') }}" class="btn-ghost">Lihat Harga</a>
+            <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+                <div class="max-w-2xl">
+                    <span class="overline">
+                        <span class="h-px w-6 bg-primary"></span>
+                        Fitur
+                    </span>
+                    <h1 class="mt-3 font-display text-3xl font-extrabold leading-tight tracking-tight text-deep-slate md:text-4xl">
+                        Semua yang Bisa Anda Lakukan
+                    </h1>
+                    <p class="mt-3 text-base leading-relaxed text-on-surface-variant">
+                        {{ $total }} fitur dalam {{ count($groups) }} kelompok kerja — dari formulir pendaftaran pertama sampai laporan keuangan setelah acara selesai.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <a href="{{ route('register.eventner') }}" class="btn-primary min-h-[44px]">Daftarkan Event</a>
+                    <a href="{{ route('pricing') }}" class="btn-ghost min-h-[44px]">Lihat Harga</a>
+                </div>
             </div>
 
             {{-- Chip kategori. Setiap anchor punya section-nya sendiri di
                  bawah — nol tautan mati di halaman ini. --}}
-            <nav class="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="Kelompok fitur">
+            <nav class="mt-8 flex flex-wrap items-center gap-2" aria-label="Kelompok fitur">
                 @foreach($groups as $group)
                 <a href="#g-{{ $group['key'] }}" class="chip transition hover:bg-primary/20">{{ $group['title'] }}</a>
                 @endforeach
             </nav>
         </div>
-    </div>
+    </section>
 
     @foreach($groups as $group)
     <section id="g-{{ $group['key'] }}" class="section-pad {{ $loop->even ? 'bg-surface-container-low' : 'bg-surface-container-lowest' }}">

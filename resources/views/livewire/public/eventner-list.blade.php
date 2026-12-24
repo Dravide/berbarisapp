@@ -3,19 +3,39 @@
         @include('components.seo.json-ld-itemlist', ['eventners' => $eventners])
     @endif
 
-    {{-- Header --}}
-    <div class="section-pad bg-surface">
+    {{-- Page Header: seragam dengan /fitur & bahasa visual hero / --}}
+    <section class="border-b-4 border-secondary bg-surface py-10 md:py-14">
         <div class="container-landing">
-            <div class="text-center">
-                <span class="overline justify-center">Penyelenggara</span>
-                <h1 class="mt-4 text-3xl font-bold leading-tight md:text-4xl font-display text-deep-slate">Penyelenggara Event yang Telah Bergabung</h1>
-                <p class="mt-4 max-w-2xl mx-auto text-on-surface-variant">Mereka telah mempercayakan pengelolaan event dan kompetisi mereka melalui platform kami.</p>
+            <nav class="mb-4 flex items-center gap-2 text-xs font-medium text-on-surface-variant" aria-label="Breadcrumb">
+                <a href="{{ url('/') }}" class="transition hover:text-primary">Beranda</a>
+                <i class="ti ti-chevron-right text-[11px] opacity-60"></i>
+                <span class="font-semibold text-deep-slate">Penyelenggara Event</span>
+            </nav>
+
+            <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+                <div class="max-w-2xl">
+                    <span class="overline">
+                        <span class="h-px w-6 bg-primary"></span>
+                        Penyelenggara
+                    </span>
+                    <h1 class="mt-3 font-display text-3xl font-extrabold leading-tight tracking-tight text-deep-slate md:text-4xl">
+                        Penyelenggara Event yang Telah Bergabung
+                    </h1>
+                    <p class="mt-3 text-base leading-relaxed text-on-surface-variant">
+                        Mereka telah mempercayakan pengelolaan event dan kompetisi mereka melalui platform kami.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <a href="{{ route('register.eventner') }}" class="btn-primary min-h-[44px]">Daftarkan Event</a>
+                    <a href="{{ route('public.features') }}" class="btn-ghost min-h-[44px]">Lihat Fitur</a>
+                </div>
             </div>
         </div>
-    </div>
+    </section>
 
     {{-- Grid penyelenggara --}}
-    <div class="pb-20">
+    <div class="py-12 md:py-16">
         <div class="container-landing">
             {{-- Filter Tabs --}}
             <div class="mb-8 flex items-center justify-center gap-2">

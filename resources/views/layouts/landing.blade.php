@@ -114,7 +114,9 @@
 
                 {{-- Desktop nav — dynamic based on active sections --}}
                 @php
-                    $sectionsActive = $sectionsActive ?? [];
+                    $diLamanDepan = $diLamanDepan ?? false;
+                    $sectionsOrder = $sectionsOrder ?? (json_decode(\App\Models\Setting::get('landing_sections_order', '[]'), true) ?: null);
+                    $sectionsActive = $sectionsActive ?? (json_decode(\App\Models\Setting::get('landing_sections_active', \App\Support\LandingSections::aktifBawaan()), true) ?: []);
                     $sectionsRender = $sectionsRender ?? [];
                     // Hanya section yang benar-benar dirender. Dulu di sini ada
                     // 'gallery': tautan yang tidak menuju apa pun karena
@@ -140,30 +142,15 @@
                     // Kolom ketiga = section yang menaungi anchor itu. 'contact'
                     // sekarang kartu di dalam #faq, jadi dia ikut hidup-matinya
                     // FAQ, bukan punya kunci sendiri.
-                    $navItems = \App\Support\LandingSections::navItems($sectionsOrder ?? null);
+                    $navItems = \App\Support\LandingSections::navItems($sectionsOrder);
                     $navTampil = fn (string $gate) => ($sectionsActive[$gate] ?? true) && ($sectionsRender[$gate] ?? true);
 
-                    // Halaman ini benar-benar punya section ber-anchor. Hanya
-                    // LandingPage yang mengirim `sectionsActive`/`sectionsRender`
-                    // (dan `diLamanDepan`); /pricing, /fitur, /help, /privacy,
-                    // /terms, dan /eventner memakai layout yang sama tapi tidak
-                    // punya #hero/#features/… sama sekali. Sebelum ini default
-                    // `[]` membuat semua gerbang lolos `?? true` di atas dan
-                    // sembilan anchor mati dirender di halaman-halaman itu —
-                    // termasuk enam di footer.
-                    //
-                    // Default `false` (bukan `true`) justru yang aman: halaman
-                    // yang lupa meneruskan flag ini mendapat tautan berprefiks
-                    // absolute yang tetap bekerja — mendarat di beranda pada
-                    // section yang dituju — bukan anchor mati yang diam-diam
-                    // tidak melakukan apa pun. LandingPage meneruskan `true`
-                    // eksplisit, jadi laman depan tidak berubah satu byte pun.
-                    //
-                    // Sengaja TIDAK disimpulkan dari `empty($sectionsRender)`:
-                    // sentinel "kosong" itu rapuh — landing yang seluruh
-                    // section-nya mati akan ikut dianggap bukan laman depan.
-                    $diLamanDepan = $diLamanDepan ?? false;
                     $prefiksNav = $diLamanDepan ? '' : url('/');
+                    $navAktif = fn (string $id) => (!$diLamanDepan) && (
+                        ($id === 'features' && request()->routeIs('public.features'))
+                        || ($id === 'eventners' && request()->routeIs('public.eventners'))
+                        || ($id === 'pricing' && request()->routeIs('pricing'))
+                    );
 
                     // Halaman jasa Event Organizer hidup di host sendiri
                     // (eo.berbaris.app), jadi tautannya absolut dan TIDAK ikut
@@ -195,56 +182,69 @@
                         $tautanEo ? ['label' => 'Jasa Event Organizer', 'icon' => 'ti-briefcase', 'url' => $tautanEo] : null,
                     ]));
                 @endphp
-                <nav class="hidden items-center gap-1 lg:flex" id="landing-desktop-nav">
-                    @foreach($navItems as [$id, $label, $gate])
-                        @if($id === 'hero' || $navTampil($gate))
-                            <a href="{{ $prefiksNav }}#{{ $id }}" data-nav="{{ $id }}"
-                               class="rounded-md px-3 py-2 text-sm font-medium transition-colors duration-200 text-on-surface-variant hover:bg-surface-container-low hover:text-primary">
-                                {{ $label }}
-                            </a>
-                        @endif
-                    @endforeach
-                </nav>
-
-                {{-- Desktop CTAs --}}
-                <div class="hidden items-center gap-2.5 lg:flex">
-                    @if(count($menuLayanan) > 0)
-                    <div class="relative" id="landing-menu-layanan">
-                        <button type="button" id="landing-menu-layanan-toggle"
-                                class="inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-on-surface-variant transition hover:bg-surface-container-low hover:text-primary"
-                                aria-haspopup="true" aria-expanded="false" aria-controls="landing-menu-layanan-panel">
-                            Layanan
-                            <i class="ti ti-chevron-down text-base transition-transform duration-200" data-chevron></i>
-                        </button>
-                        <div id="landing-menu-layanan-panel"
-                             class="absolute right-0 z-50 mt-2 hidden w-60 overflow-hidden rounded-xl border border-outline-variant/60 bg-white py-1.5 shadow-[0_12px_32px_rgba(17,24,39,0.14)]">
-                            @foreach($menuLayanan as $entri)
-                                <a href="{{ $entri['url'] }}"
-                                   class="flex items-center gap-3 px-4 py-2.5 text-sm text-on-surface-variant transition hover:bg-surface-container-low hover:text-primary">
-                                    <i class="ti {{ $entri['icon'] }} text-lg"></i>
-                                    {{ $entri['label'] }}
+                @if($diLamanDepan)
+                    <nav class="hidden items-center gap-1 lg:flex" id="landing-desktop-nav">
+                        @foreach($navItems as [$id, $label, $gate])
+                            @if($id === 'hero' || $navTampil($gate))
+                                <a href="#{{ $id }}" data-nav="{{ $id }}"
+                                   class="rounded-md px-3 py-2 text-sm font-medium transition-colors duration-200 text-on-surface-variant hover:bg-surface-container-low hover:text-primary">
+                                    {{ $label }}
                                 </a>
-                            @endforeach
-                        </div>
-                    </div>
-                    @endif
-                    <a href="{{ route('login') }}" class="btn-ghost">Login</a>
-                    <a href="{{ route('register.eventner') }}" class="btn-primary">Daftarkan Event</a>
-                </div>
+                            @endif
+                        @endforeach
+                    </nav>
 
-                {{-- Mobile hamburger --}}
-                <button type="button" id="landing-menu-toggle" class="inline-flex h-10 w-10 items-center justify-center rounded-md text-deep-slate transition hover:bg-surface-container lg:hidden" aria-label="Buka menu">
-                    <i class="ti ti-menu-2 text-2xl"></i>
-                </button>
+                    {{-- Desktop CTAs --}}
+                    <div class="hidden items-center gap-2.5 lg:flex">
+                        @if(count($menuLayanan) > 0)
+                        <div class="relative" id="landing-menu-layanan">
+                            <button type="button" id="landing-menu-layanan-toggle"
+                                    class="inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-on-surface-variant transition hover:bg-surface-container-low hover:text-primary"
+                                    aria-haspopup="true" aria-expanded="false" aria-controls="landing-menu-layanan-panel">
+                                Layanan
+                                <i class="ti ti-chevron-down text-base transition-transform duration-200" data-chevron></i>
+                            </button>
+                            <div id="landing-menu-layanan-panel"
+                                 class="absolute right-0 z-50 mt-2 hidden w-60 overflow-hidden rounded-xl border border-outline-variant/60 bg-white py-1.5 shadow-[0_12px_32px_rgba(17,24,39,0.14)]">
+                                @foreach($menuLayanan as $entri)
+                                    <a href="{{ $entri['url'] }}"
+                                       class="flex items-center gap-3 px-4 py-2.5 text-sm text-on-surface-variant transition hover:bg-surface-container-low hover:text-primary">
+                                        <i class="ti {{ $entri['icon'] }} text-lg"></i>
+                                        {{ $entri['label'] }}
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                        @endif
+                        <a href="{{ route('login') }}" class="btn-ghost">Login</a>
+                        <a href="{{ route('register.eventner') }}" class="btn-primary">Daftarkan Event</a>
+                    </div>
+
+                    {{-- Mobile hamburger --}}
+                    <button type="button" id="landing-menu-toggle" class="inline-flex h-10 w-10 items-center justify-center rounded-md text-deep-slate transition hover:bg-surface-container lg:hidden" aria-label="Buka menu">
+                        <i class="ti ti-menu-2 text-2xl"></i>
+                    </button>
+                @else
+                    {{-- Header minimal selaras /login & /register/eventner --}}
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <a href="{{ url('/') }}" class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-primary/5 hover:text-primary">
+                            <i class="ti ti-arrow-left text-base"></i>
+                            <span class="hidden sm:inline">Kembali ke Beranda</span>
+                        </a>
+                        <a href="{{ route('login') }}" class="btn-ghost py-2 text-xs sm:text-sm">Masuk</a>
+                        <a href="{{ route('register.eventner') }}" class="btn-primary hidden py-2 text-xs sm:inline-flex sm:text-sm">Daftarkan Event</a>
+                    </div>
+                @endif
             </div>
         </div>
 
+        @if($diLamanDepan)
         {{-- Mobile menu --}}
         <div id="landing-mobile-menu" class="hidden border-t border-outline-variant/50 bg-white/95 backdrop-blur-xl lg:hidden">
             <nav class="container-landing flex flex-col gap-1 py-4">
                 @foreach($navItems as [$id, $label, $gate])
                     @if($id === 'hero' || $navTampil($gate))
-                        <a href="{{ $prefiksNav }}#{{ $id }}" class="rounded-md px-3 py-2.5 text-sm font-medium text-on-surface-variant transition hover:bg-surface-container hover:text-primary">{{ $label }}</a>
+                        <a href="#{{ $id }}" class="rounded-md px-3 py-2.5 text-sm font-medium text-on-surface-variant transition hover:bg-surface-container hover:text-primary">{{ $label }}</a>
                     @endif
                 @endforeach
                 <div class="mt-2 flex flex-col gap-2 border-t border-outline-variant/40 pt-3">
@@ -261,6 +261,7 @@
                 </div>
             </nav>
         </div>
+        @endif
     </header>
 
     {{-- Main --}}
