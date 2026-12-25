@@ -14,21 +14,21 @@
         <div class="card-body px-4 py-3">
             <div class="row align-items-center">
                 <div class="col-9">
-                    <h4 class="fw-semibold mb-8">Absensi &amp; Foto Pos DP 1 / DP 2</h4>
+                    <h4 class="fw-semibold mb-8">Pos DP 1, DP 2 &amp; Layar MC</h4>
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb mb-1">
                             <li class="breadcrumb-item">
                                 <a class="text-muted text-decoration-none" href="{{ route('dashboard') }}">Home</a>
                             </li>
-                            <li class="breadcrumb-item active" aria-current="page">Absensi Pos DP</li>
+                            <li class="breadcrumb-item active" aria-current="page">Pos DP &amp; Layar MC</li>
                         </ol>
                     </nav>
                     <p class="mb-0 text-muted fs-2">
-                        Pantau {{ strtolower($dp1Label) }} di DP 1 dan {{ strtolower($dp2Label) }} di DP 2 secara real-time.
+                        Pantau {{ strtolower($dp1Label) }} di DP 1, {{ strtolower($dp2Label) }} di DP 2, serta antrean Layar MC (Danton &amp; Pelatih) secara real-time.
                     </p>
                 </div>
                 <div class="col-3 text-end">
-                    <button type="button" wire:click="resetDpToken" wire:confirm="Reset Magic Link DP 1 & DP 2?" class="btn btn-outline-danger btn-sm">
+                    <button type="button" wire:click="resetDpToken" wire:confirm="Reset Magic Link DP 1, DP 2, dan Layar MC?" class="btn btn-outline-danger btn-sm">
                         <i class="ti ti-refresh me-1"></i> Reset Token DP
                     </button>
                 </div>
@@ -64,19 +64,19 @@
         </div>
     </div>
 
-    {{-- Magic Links DP 1 & DP 2 --}}
+    {{-- Magic Links DP 1, DP 2 & Layar MC --}}
     <div class="row g-3 mb-4">
-        <div class="col-md-6">
+        <div class="col-md-4">
             <div class="card w-100 h-100 mb-0">
-                <div class="card-body p-4">
+                <div class="card-body p-4 d-flex flex-column">
                     <h5 class="card-title fw-semibold text-primary mb-1">
-                        <i class="ti {{ $dp1Icon }} me-1"></i> Magic Link Petugas DP 1 ({{ $dp1Label }})
+                        <i class="ti {{ $dp1Icon }} me-1"></i> Petugas DP 1 ({{ $dp1Label }})
                     </h5>
                     <p class="text-muted small mb-2">{{ $dp1Desc }}</p>
-                    <code class="d-block text-truncate small mb-3">{{ $dp1Url }}</code>
+                    <code class="d-block text-truncate small mb-3 mt-auto">{{ $dp1Url }}</code>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-sm btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ $dp1Url }}'); this.innerHTML='<i class=\'ti ti-check me-1\'></i>Tersalin!'">
-                            <i class="ti ti-copy me-1"></i> Salin Link DP 1
+                            <i class="ti ti-copy me-1"></i> Salin DP 1
                         </button>
                         <a href="{{ $dp1Url }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary">
                             <i class="ti ti-external-link me-1"></i> Buka
@@ -85,19 +85,40 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-4">
             <div class="card w-100 h-100 mb-0">
-                <div class="card-body p-4">
+                <div class="card-body p-4 d-flex flex-column">
                     <h5 class="card-title fw-semibold text-success mb-1">
-                        <i class="ti {{ $dp2Icon }} me-1"></i> Magic Link Petugas DP 2 ({{ $dp2Label }})
+                        <i class="ti {{ $dp2Icon }} me-1"></i> Petugas DP 2 ({{ $dp2Label }})
                     </h5>
                     <p class="text-muted small mb-2">{{ $dp2Desc }}</p>
-                    <code class="d-block text-truncate small mb-3">{{ $dp2Url }}</code>
+                    <code class="d-block text-truncate small mb-3 mt-auto">{{ $dp2Url }}</code>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-sm btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ $dp2Url }}'); this.innerHTML='<i class=\'ti ti-check me-1\'></i>Tersalin!'">
-                            <i class="ti ti-copy me-1"></i> Salin Link DP 2
+                            <i class="ti ti-copy me-1"></i> Salin DP 2
                         </button>
                         <a href="{{ $dp2Url }}" target="_blank" rel="noopener" class="btn btn-sm btn-success">
+                            <i class="ti ti-external-link me-1"></i> Buka
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card w-100 h-100 mb-0">
+                <div class="card-body p-4 d-flex flex-column">
+                    <h5 class="card-title fw-semibold text-info mb-1">
+                        <i class="ti ti-microphone-2 me-1"></i> Layar MC (Antrean Tampil)
+                    </h5>
+                    <p class="text-muted small mb-2">
+                        Data peserta masuk DP 1 &amp; DP 2 lengkap dengan nama Danton &amp; Pelatih untuk pemanggilan MC.
+                    </p>
+                    <code class="d-block text-truncate small mb-3 mt-auto">{{ $mcUrl }}</code>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ $mcUrl }}'); this.innerHTML='<i class=\'ti ti-check me-1\'></i>Tersalin!'">
+                            <i class="ti ti-copy me-1"></i> Salin Link MC
+                        </button>
+                        <a href="{{ $mcUrl }}" target="_blank" rel="noopener" class="btn btn-sm btn-info text-white">
                             <i class="ti ti-external-link me-1"></i> Buka
                         </a>
                     </div>
@@ -153,6 +174,13 @@
                                 <td>
                                     <div class="fw-semibold">{{ $reg->display_name }}</div>
                                     <div class="text-muted small">{{ $reg->competitionCategory?->full_name }}</div>
+                                    @if($reg->danton_nama || $reg->nama_pelatih)
+                                        <div class="text-muted small">
+                                            @if($reg->danton_nama)<span>Danton: <strong>{{ $reg->danton_nama }}</strong></span>@endif
+                                            @if($reg->danton_nama && $reg->nama_pelatih) &middot; @endif
+                                            @if($reg->nama_pelatih)<span>Pelatih: <strong>{{ $reg->nama_pelatih }}</strong></span>@endif
+                                        </div>
+                                    @endif
                                 </td>
 
                                 {{-- Kolom DP 1 --}}

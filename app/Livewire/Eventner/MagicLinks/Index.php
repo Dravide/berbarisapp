@@ -64,6 +64,7 @@ class Index extends Component
             'daftarUlangUrl' => $this->eventner->daftarUlangScanUrl(),
             'dp1Url' => $this->eventner->dpPosUrl('dp1'),
             'dp2Url' => $this->eventner->dpPosUrl('dp2'),
+            'mcUrl' => $this->eventner->dpMcUrl(),
             'checkinUrl' => $this->eventner->checkin_token
                 ? event_url($this->eventner, 'checkin.scan', ['token' => $this->eventner->checkin_token])
                 : null,

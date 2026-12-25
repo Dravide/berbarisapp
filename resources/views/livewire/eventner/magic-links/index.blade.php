@@ -88,6 +88,22 @@
                         </div>
                     </div>
 
+                    {{-- Layar MC (DP 1 & DP 2) --}}
+                    <div class="p-3 rounded-3 border bg-body-tertiary">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-semibold text-body"><i class="ti ti-microphone-2 text-info me-1"></i> Layar MC (Antrean DP 1 &amp; DP 2)</span>
+                        </div>
+                        <code class="d-block text-truncate small mb-2">{{ $mcUrl }}</code>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ $mcUrl }}'); this.innerHTML='<i class=\'ti ti-check me-1\'></i>Tersalin!'">
+                                <i class="ti ti-copy me-1"></i> Salin
+                            </button>
+                            <a href="{{ $mcUrl }}" target="_blank" class="btn btn-sm btn-info text-white">
+                                <i class="ti ti-external-link me-1"></i> Buka
+                            </a>
+                        </div>
+                    </div>
+
                     {{-- Check-in Tiket --}}
                     <div class="p-3 rounded-3 border bg-body-tertiary">
                         <div class="d-flex justify-content-between align-items-center mb-1">

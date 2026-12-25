@@ -675,6 +675,23 @@ class Eventner extends Model
     }
 
     /**
+     * Magic link khusus MC (Pembawa Acara) untuk memantau peserta yang sudah
+     * masuk DP 1 & DP 2 beserta data Danton & Pelatih secara real-time.
+     */
+    public function dpMcUrl(): string
+    {
+        $token = $this->getOrCreateDpToken();
+
+        if ($this->subdomain) {
+            $root = parse_url(config('app.url'), PHP_URL_HOST);
+            $scheme = parse_url(config('app.url'), PHP_URL_SCHEME) ?: 'http';
+            return "{$scheme}://{$this->subdomain}.{$root}/dp-mc/{$token}";
+        }
+
+        return route('dp.mc', ['token' => $token]);
+    }
+
+    /**
      * Peran pos DP untuk event ini ('absen' atau 'foto').
      * Default: DP 1 = Absen Siswa, DP 2 = Foto Pasukan.
      */

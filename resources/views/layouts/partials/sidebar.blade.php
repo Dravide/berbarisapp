@@ -291,7 +291,7 @@
               <span>
                 <i class="ti ti-camera"></i>
               </span>
-              <span class="hide-menu">Absensi DP 1 &amp; 2</span>
+              <span class="hide-menu">Pos DP &amp; Layar MC</span>
             </a>
           </li>
           <li class="sidebar-item">

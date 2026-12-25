@@ -50,7 +50,7 @@ class Index extends Component
     {
         $this->eventner->update(['dp_token' => Str::random(32)]);
         $this->eventner->refresh();
-        session()->flash('success', 'Magic Link DP 1 & DP 2 berhasil direset.');
+        session()->flash('success', 'Magic Link DP 1, DP 2, dan Layar MC berhasil direset.');
     }
 
     public function openPhoto(string $url, string $title): void
@@ -92,8 +92,9 @@ class Index extends Component
             'registrations' => $registrations,
             'dp1Url' => $this->eventner->dpPosUrl('dp1'),
             'dp2Url' => $this->eventner->dpPosUrl('dp2'),
+            'mcUrl' => $this->eventner->dpMcUrl(),
             'dp1Role' => $this->eventner->dpPosRole('dp1'),
             'dp2Role' => $this->eventner->dpPosRole('dp2'),
-        ])->title('Absensi DP 1 & DP 2 - ' . $this->eventner->nama_event);
+        ])->title('Pos DP & Layar MC - ' . $this->eventner->nama_event);
     }
 }

@@ -40,3 +40,4 @@ Route::get('/dokumen/{document}', [App\Http\Controllers\Public\PublicJuknisContr
 Route::get('/scan/{token}', App\Livewire\Public\Checkin\Scan::class)->name('subdomain.checkin.scan');
 Route::get('/daftar-ulang/scan/{token}', App\Livewire\Public\DaftarUlang\Scan::class)->name('subdomain.daftar-ulang.scan');
 Route::get('/dp-pos/{pos}/{token}', App\Livewire\Public\Dp\Pos::class)->name('subdomain.dp.pos');
+Route::get('/dp-mc/{token}', App\Livewire\Public\Dp\McBoard::class)->name('subdomain.dp.mc');
