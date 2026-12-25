@@ -31,6 +31,13 @@ class AppServiceProvider extends ServiceProvider
         // Default binding: current_eventner = null (overridden by ResolveEventnerSubdomain middleware)
         $this->app->instance('current_eventner', null);
 
+        // Pastikan nama pengirim email tidak pernah jatuh ke default "Laravel"
+        // walau .env produksi masih menyimpan APP_NAME=Laravel.
+        $mailFromName = trim((string) config('mail.from.name', ''));
+        if ($mailFromName === '' || in_array(strtolower($mailFromName), ['laravel', 'example'], true)) {
+            config(['mail.from.name' => 'Berbaris App']);
+        }
+
         // FCM observers — auto-trigger push notification saat data berubah
         Registration::observe(RegistrationObserver::class);
         Ticket::observe(TicketObserver::class);

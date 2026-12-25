@@ -5,20 +5,24 @@ namespace App\Services;
 use App\Models\Ticket;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 class MailyService
 {
     private string $from;
+    private string $endpoint;
+    private ?string $apiKey;
 
     public function __construct()
     {
-        $configuredFrom = config('mail.from.address');
+        $configuredFrom = config('maily.from') ?: config('mail.from.address');
         $this->from = ($configuredFrom && $configuredFrom !== 'hello@example.com')
-            ? $configuredFrom
-            : (string) config('maily.from', 'noreply@berbaris.app');
+            ? (string) $configuredFrom
+            : 'noreply@berbaris.app';
+        $this->endpoint = (string) config('maily.endpoint', 'https://maily.id/api/v1/emails/send');
+        $this->apiKey = config('maily.api_key') ? (string) config('maily.api_key') : null;
     }
 
     public function sendBookingConfirmation(
@@ -356,31 +360,72 @@ class MailyService
         return $this->send($toEmail, "Masa Trial {$eventName} Akan Berakhir", $html);
     }
 
+    /**
+     * Maily.id API belum mendukung lampiran biner (attachment), jadi tiket
+     * dikirim dengan tautan unduh PDF langsung di dalam isi email HTML & teks.
+     */
     private function sendWithAttachment(string $toEmail, string $subject, string $html, ?string $pdfBinary, string $filename): bool
     {
+        return $this->send($toEmail, $subject, $html);
+    }
+
+    /**
+     * Helper — kirim email transaksional melalui HTTP API Maily.id (Amazon SES).
+     */
+    private function send(string $toEmail, string $subject, string $html): bool
+    {
+        // Jangan kirim email sungguhan saat testing / dinonaktifkan.
         if (! config('maily.enabled')) {
-            Log::info("Mail: suppressed (disabled) — {$toEmail} — {$subject}");
+            Log::info("Maily: suppressed (disabled) — {$toEmail} — {$subject}");
+            return false;
+        }
+
+        if (! $this->apiKey) {
+            Log::warning("Maily: API key belum dikonfigurasi (MAILY_API_KEY kosong) — {$toEmail} — {$subject}");
             return false;
         }
 
         try {
-            $fromAddress = $this->from;
-            $fromName = config('mail.from.name', config('app.name', 'Berbaris App'));
+            $fromName = $this->resolveFromName();
+            $fromHeader = "{$fromName} <{$this->from}>";
+            $replyTo = $this->resolveReplyTo();
 
-            Mail::html($html, function ($message) use ($toEmail, $subject, $fromAddress, $fromName, $pdfBinary, $filename) {
-                $message->from($fromAddress, $fromName)
-                    ->to($toEmail)
-                    ->subject($subject);
+            $payload = [
+                'from' => $fromHeader,
+                'to' => trim($toEmail),
+                'subject' => $subject,
+                'html' => $this->wrapHtmlDocument($html, $subject),
+                'text' => $this->htmlToPlainText($html),
+            ];
 
-                if ($pdfBinary !== null && $pdfBinary !== '') {
-                    $message->attachData($pdfBinary, $filename, ['mime' => 'application/pdf']);
-                }
-            });
+            if ($replyTo) {
+                $payload['reply_to'] = $replyTo;
+            }
 
-            Log::info("Sumopod SMTP: Email sent to {$toEmail} — {$subject}");
-            return true;
+            $response = Http::timeout(15)
+                ->withHeaders([
+                    'X-API-Key' => $this->apiKey,
+                    'Accept' => 'application/json',
+                ])
+                ->post($this->endpoint, $payload);
+
+            if ($response->successful()) {
+                Log::info("Maily API: Email queued to {$toEmail} — {$subject}", [
+                    'id' => $response->json('id'),
+                    'status' => $response->json('status'),
+                ]);
+                return true;
+            }
+
+            Log::error("Maily API: Failed sending email to {$toEmail}", [
+                'status' => $response->status(),
+                'code' => $response->json('code'),
+                'error' => $response->json('error'),
+                'details' => $response->json('details'),
+            ]);
+            return false;
         } catch (\Throwable $e) {
-            Log::error("Sumopod SMTP: Exception sending email to {$toEmail}", [
+            Log::error("Maily API: Exception sending email to {$toEmail}", [
                 'subject' => $subject,
                 'message' => $e->getMessage(),
             ]);
@@ -389,34 +434,82 @@ class MailyService
     }
 
     /**
-     * Helper — kirim email HTML melalui Laravel Mail (Sumopod SMTP / mailer aktif).
+     * Pastikan nama pengirim selalu nama brand (bukan "Laravel" / "Example").
      */
-    private function send(string $toEmail, string $subject, string $html): bool
+    private function resolveFromName(): string
     {
-        // Jangan kirim email sungguhan saat testing / dinonaktifkan.
-        if (! config('maily.enabled')) {
-            Log::info("Mail: suppressed (disabled) — {$toEmail} — {$subject}");
-            return false;
+        $configured = trim((string) config('mail.from.name', ''));
+        if ($configured !== '' && ! in_array(strtolower($configured), ['laravel', 'example'], true)) {
+            return $configured;
+        }
+
+        if (function_exists('app_name')) {
+            $brand = trim((string) app_name());
+            if ($brand !== '' && ! in_array(strtolower($brand), ['laravel', 'example'], true)) {
+                return $brand;
+            }
+        }
+
+        return 'Berbaris App';
+    }
+
+    /**
+     * Alamat Reply-To polos (tanpa display name, sesuai spesifikasi Maily API).
+     */
+    private function resolveReplyTo(): ?string
+    {
+        $configured = trim((string) config('mail.reply_to.address', ''));
+        if ($configured !== '' && filter_var($configured, FILTER_VALIDATE_EMAIL)) {
+            return $configured;
         }
 
         try {
-            $fromAddress = $this->from;
-            $fromName = config('mail.from.name', config('app.name', 'Berbaris App'));
-
-            Mail::html($html, function ($message) use ($toEmail, $subject, $fromAddress, $fromName) {
-                $message->from($fromAddress, $fromName)
-                    ->to($toEmail)
-                    ->subject($subject);
-            });
-
-            Log::info("Sumopod SMTP: Email sent to {$toEmail} — {$subject}");
-            return true;
-        } catch (\Throwable $e) {
-            Log::error("Sumopod SMTP: Exception sending email to {$toEmail}", [
-                'subject' => $subject,
-                'message' => $e->getMessage(),
-            ]);
-            return false;
+            if (function_exists('get_setting')) {
+                $contact = json_decode((string) get_setting('landing_contact', ''), true);
+                $email = trim((string) ($contact['email'] ?? ''));
+                if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    return $email;
+                }
+            }
+        } catch (\Throwable) {
+            // Abaikan bila tabel settings belum tersedia di konteks CLI/testing
         }
+
+        return null;
+    }
+
+    /**
+     * Bungkus fragmen HTML ke dokumen HTML5 lengkap agar lolos filter spam.
+     */
+    private function wrapHtmlDocument(string $html, string $subject): string
+    {
+        if (stripos($html, '<html') !== false) {
+            return $html;
+        }
+
+        $safeTitle = htmlspecialchars($subject, ENT_QUOTES, 'UTF-8');
+
+        return "<!DOCTYPE html><html lang=\"id\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\"><title>{$safeTitle}</title></head><body style=\"margin:0;padding:16px;background-color:#f3f4f6;\">{$html}</body></html>";
+    }
+
+    /**
+     * Turunkan versi teks polos (text/plain) agar email dikirim sebagai multipart/alternative.
+     */
+    private function htmlToPlainText(string $html): string
+    {
+        // Pertahankan URL tautan dalam format "Teks (https://...)"
+        $text = preg_replace_callback(
+            '/<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)<\/a>/is',
+            fn (array $m) => trim(strip_tags($m[2])) . ' (' . $m[1] . ')',
+            $html
+        ) ?? $html;
+
+        $text = preg_replace('/<(br|\/p|\/div|\/tr|\/li|\/h[1-6])\b[^>]*>/i', "\n", $text) ?? $text;
+        $text = strip_tags($text);
+        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = preg_replace("/[ \t]+/", ' ', $text) ?? $text;
+        $text = preg_replace("/\n{3,}/", "\n\n", $text) ?? $text;
+
+        return trim($text);
     }
 }
