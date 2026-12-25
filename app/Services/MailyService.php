@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Ticket;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -131,28 +130,6 @@ class MailyService
             }
         }
 
-        $pdfBinary = null;
-        if ($ticket->qr_code_path && Storage::disk('public')->exists($ticket->qr_code_path)) {
-            try {
-                $pdfBinary = Pdf::loadView('livewire.public.partials.pdf.ticket', [
-                    'eventner' => $eventner,
-                    'ticket' => $ticket,
-                    'qrPath' => public_path('storage/' . $ticket->qr_code_path),
-                ])
-                    ->setPaper('A5', 'portrait')
-                    ->setOption('margin-top', '10mm')
-                    ->setOption('margin-bottom', '10mm')
-                    ->setOption('margin-left', '10mm')
-                    ->setOption('margin-right', '10mm')
-                    ->output();
-            } catch (\Throwable $e) {
-                Log::warning('MailyService: PDF generation failed for email attachment', [
-                    'order' => $ticket->order_code,
-                    'error' => $e->getMessage(),
-                ]);
-            }
-        }
-
         $total = number_format($ticket->total_amount, 0, ',', '.');
         $paidAt = optional($ticket->paid_at)->translatedFormat('d F Y, H:i') ?? '-';
         $pricePer = number_format($ticket->price_per_ticket, 0, ',', '.');
@@ -188,7 +165,7 @@ class MailyService
                         Halo, <strong>{$buyerName}</strong>
                     </p>
                     <p style='color:#475569;font-size:14px;line-height:1.6;margin:0 0 22px;'>
-                        Terima kasih! Pembayaran tiket Anda telah kami terima. Berkas <strong>E-Ticket PDF</strong> sudah kami lampirkan pada email ini.
+                        Terima kasih! Pembayaran tiket Anda telah kami terima. <strong>E-Ticket PDF</strong> Anda sudah siap diunduh melalui tombol di bawah ini.
                     </p>
 
                     <div style='background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:18px;margin-bottom:22px;'>
@@ -224,18 +201,18 @@ class MailyService
                     <div style='background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:16px 18px;margin-bottom:24px;'>
                         <p style='font-weight:700;color:#1d4ed8;margin:0 0 8px;font-size:13.5px;'>Cara Menggunakan E-Ticket:</p>
                         <ol style='color:#1e293b;font-size:13px;line-height:1.7;margin:0;padding-left:18px;'>
-                            <li>Unduh dan simpan lampiran <strong>tiket-{$orderCode}.pdf</strong> di email ini.</li>
+                            <li>Klik tombol <strong>Unduh E-Ticket PDF</strong> di bawah untuk menyimpan file tiket ke perangkat Anda.</li>
                             <li>{$gateStep}</li>
-                            <li>Tunjukkan QR Code yang ada di dalam file PDF kepada panitia di gerbang.</li>
+                            <li>Tunjukkan QR Code yang ada di dalam E-Ticket kepada panitia di gerbang.</li>
                         </ol>
                     </div>
 
                     <div style='text-align:center;margin-bottom:24px;'>
-                        <a href='{$url}' style='display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;padding:13px 32px;border-radius:10px;font-weight:700;font-size:14px;'>
-                            Lihat Tiket Online
+                        <a href='{$pdfUrl}' style='display:inline-block;background:#0062FF;color:#ffffff;text-decoration:none;padding:13px 32px;border-radius:10px;font-weight:700;font-size:14px;'>
+                            Unduh E-Ticket PDF
                         </a>
                         <p style='color:#64748b;font-size:12.5px;margin:14px 0 0;'>
-                            Atau <a href='{$pdfUrl}' style='color:#2563eb;font-weight:600;text-decoration:none;'>unduh ulang PDF tiket di sini</a>.
+                            Atau <a href='{$url}' style='color:#0062FF;font-weight:600;text-decoration:none;'>lihat E-Ticket secara online di sini</a>.
                         </p>
                     </div>
 
@@ -248,12 +225,10 @@ class MailyService
             </div>
         </div>";
 
-        $sent = $this->sendWithAttachment(
+        $sent = $this->send(
             $ticket->buyer_email,
             "E-Ticket {$eventName} - {$ticket->order_code}",
-            $html,
-            $pdfBinary,
-            'tiket-' . $ticket->order_code . '.pdf'
+            $html
         );
 
         if ($sent) {
@@ -358,15 +333,6 @@ class MailyService
         </div>";
 
         return $this->send($toEmail, "Masa Trial {$eventName} Akan Berakhir", $html);
-    }
-
-    /**
-     * Maily.id API belum mendukung lampiran biner (attachment), jadi tiket
-     * dikirim dengan tautan unduh PDF langsung di dalam isi email HTML & teks.
-     */
-    private function sendWithAttachment(string $toEmail, string $subject, string $html, ?string $pdfBinary, string $filename): bool
-    {
-        return $this->send($toEmail, $subject, $html);
     }
 
     /**
