@@ -1,0 +1,135 @@
+.contingent-portal {
+    --portal-line: color-mix(in srgb, var(--color-outline-variant) 55%, white);
+    --portal-ink: #004cca;
+    --portal-inset: clamp(1rem, 3vw, 1.75rem);
+    overflow-wrap: anywhere;
+
+    :is(button, summary, a[href], select, label[for]) { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .65; }
+    :where(button, summary, a, select, input, textarea):focus-visible {
+        outline: 2px solid var(--portal-ink);
+        outline-offset: 2px;
+    }
+    :where(button, a[href], input, select, textarea) { scroll-margin-bottom: 6rem; }
+    :is(button, .btn-ghost, .btn-primary, .btn-secondary):not(.filepond--file-action-button) {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+    }
+    :is(button, summary):active:not(:disabled) { filter: brightness(.92); }
+    .btn-ghost { color: var(--portal-ink); background: white; border-color: var(--color-outline-variant); }
+    .btn-ghost:hover { background: #edf3ff; border-color: var(--portal-ink); }
+    .btn-secondary { background: #0058e6; color: white; }
+    .btn-secondary:hover { background: var(--portal-ink); }
+    .surface-card { box-shadow: none; border-color: var(--portal-line); border-radius: .875rem; }
+    .portal-title { font-size: clamp(1.25rem, 2.5vw, 1.375rem); font-weight: 800; line-height: 1.3; letter-spacing: -.025em; }
+    .portal-tools :is(a, button), .contingent-header button {
+        min-height: 2.75rem;
+        justify-content: center;
+        border-radius: .5rem;
+        font-size: .8125rem;
+        font-weight: 600;
+        padding-inline: .75rem;
+    }
+    .portal-tools :is(a, button):hover { background: #edf3ff; color: var(--portal-ink); }
+    .portal-tools .ti { font-size: 1rem; }
+    .contingent-facts > div > div { white-space: normal; overflow: visible; }
+    .contingent-facts > div > :first-child {
+        font: 500 .8125rem/1.5 var(--font-sans);
+        text-transform: none;
+        letter-spacing: normal;
+    }
+    .contingent-facts > div > :last-child { font-weight: 700; color: var(--color-deep-slate); }
+    .contingent-menu {
+        position: fixed;
+        z-index: 40;
+        inset: auto 0 0;
+        display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        padding: .25rem .25rem calc(.25rem + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--portal-line);
+        background: white;
+    }
+    .contingent-menu button {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .25rem;
+        padding: .5rem 0;
+        border-radius: .5rem;
+        font-size: clamp(.625rem, 2.9vw, .75rem);
+        font-weight: 600;
+        color: var(--color-on-surface-variant);
+    }
+    .contingent-menu button:hover { background: var(--color-surface-container); }
+    .contingent-menu [aria-current] { color: var(--portal-ink); background: #e6efff; font-weight: 700; }
+    .portal-form > details { border-top: 1px solid var(--portal-line); }
+    .portal-form > details > summary {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        padding: 1.125rem var(--portal-inset);
+        color: var(--color-deep-slate);
+        list-style: none;
+        font-weight: 650;
+    }
+    .portal-form summary::-webkit-details-marker { display: none; }
+    .portal-form summary:hover { background: var(--color-surface); }
+    .portal-form summary > span:last-child { margin-left: auto; font-size: .8125rem; text-align: right; font-weight: 500; }
+    .portal-form summary::after { content: '+'; color: var(--color-on-surface-variant); font: 500 1.375rem/1 var(--font-sans); }
+    .portal-form details[open] > summary::after { content: '−'; }
+    .portal-form :is(.portal-fields, .portal-edit) { padding: 0 var(--portal-inset) 1.25rem; }
+    .portal-form .portal-edit { display: flex; justify-content: flex-end; }
+    .portal-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: .625rem;
+        padding: 1.25rem var(--portal-inset);
+        border-top: 1px solid var(--portal-line);
+        border-radius: 0 0 .875rem .875rem;
+        background: #fafbfc;
+    }
+    .portal-actions button, .portal-edit button { padding: .625rem 1rem; }
+    .portal-record :is(td, th), .portal-roster :is(td, th) { padding: .75rem .5rem; }
+    .portal-record th { font-weight: 500; background: transparent; text-align: left; }
+    .portal-record td { font-weight: 600; }
+    .portal-record .btn-ghost { font-size: .8125rem; }
+    .portal-roster img { max-width: none; }
+    .portal-review { margin: auto; width: min(32rem, 92%); max-height: 90dvh; border-radius: 1rem; color: var(--color-deep-slate); }
+    .portal-review::backdrop { background: rgb(17 24 39 / .55); }
+    .filepond--root { font-family: var(--font-sans); margin-bottom: 0; }
+    .filepond--panel-root { border-radius: .75rem; background-color: white; border: 1px solid var(--color-outline-variant); }
+    .filepond--drop-label { color: var(--color-on-surface-variant); }
+
+    @media (width < 40rem) {
+        .portal-tools { gap: .375rem; }
+        .portal-tools :is(button, a) { padding-inline: .5rem; font-size: .75rem; }
+        .portal-form summary { font-size: .875rem; }
+        .portal-record :is(td, th) { display: block; width: 100%; padding: .25rem 0; }
+        .portal-record th { padding-top: .75rem; }
+        .portal-record td { padding-bottom: .75rem; }
+        .portal-roster thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+        .portal-roster tr { display: grid; grid-template-columns: 1.5rem 2.5rem minmax(0, 1fr); align-items: center; gap: .125rem .5rem; padding: .75rem 0; }
+        .portal-roster td { padding: 0; }
+        .portal-roster td:nth-child(-n+2) { grid-row: span 2; }
+        .portal-roster td:last-child { grid-column: 3; font-size: .8125rem; }
+        .portal-roster td:last-child::before { content: attr(data-label) ': '; }
+        .portal-actions button { flex: 1 1 auto; padding-inline: .625rem; font-size: .8125rem; }
+        .field-input { font-size: 1rem; }
+    }
+    @media (width >= 48rem) {
+        .contingent-menu {
+            position: static;
+            order: -1;
+            grid-template-columns: 1fr;
+            gap: .25rem;
+            background: transparent;
+            border: 0;
+            padding: 0;
+        }
+        .contingent-menu button { flex-direction: row; gap: .75rem; padding: .75rem; font-size: .875rem; text-align: left; }
+        .contingent-facts { grid-template-columns: 1fr; gap: .875rem; border-top: 1px solid var(--portal-line); padding: 1.25rem .75rem 0; }
+        .contingent-facts > div { border: 0; padding: 0; }
+    }
+}

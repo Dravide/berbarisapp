@@ -80,6 +80,9 @@ class PortalFormulirTerbukaTest extends TestCase
         Livewire::test(MagicLink::class, ['token' => $reg->magic_token])
             ->assertSee('Simpan Draft')
             ->assertSee('Pembayaran pendaftaran sudah lunas')
+            ->assertSee('Tinjau data')
+            ->assertSeeHtml('wire:click="confirm"')
+            ->assertDontSeeHtml('wire:click="submit(true)"')
             ->assertDontSee('Konfirmasi pendaftaran baru dibuka setelah Technical Meeting');
     }
 
@@ -162,6 +165,45 @@ class PortalFormulirTerbukaTest extends TestCase
             ->call('confirm');
 
         $this->assertSame('booking', $reg->fresh()->status_berkas);
+    }
+
+    public function test_dp_sebelum_tm_hanya_menampilkan_aksi_draf(): void
+    {
+        $reg = $this->peserta(['total_fee' => 350000, 'amount_paid' => 150000, 'payment_status' => 'dp_paid']);
+
+        Livewire::test(MagicLink::class, ['token' => $reg->magic_token])
+            ->assertSee('Simpan Draft')
+            ->assertSee('DP sudah diterima')
+            ->assertDontSee('Tinjau data')
+            ->assertDontSeeHtml('wire:click="confirm"');
+    }
+
+    public function test_formulir_terkonfirmasi_menawarkan_finalisasi_sampai_dikunci(): void
+    {
+        $reg = $this->peserta(['status_berkas' => 'confirmed', 'is_finalized' => false]);
+
+        Livewire::test(MagicLink::class, ['token' => $reg->magic_token])
+            ->assertSee('Tinjau data')
+            ->assertSeeHtml('wire:click="submit(true)"')
+            ->assertDontSeeHtml('wire:click="confirm"');
+
+        $reg->update(['is_finalized' => true]);
+        Livewire::test(MagicLink::class, ['token' => $reg->magic_token])
+            ->assertDontSee('Tinjau data')
+            ->assertDontSee('Simpan Draft');
+    }
+
+    public function test_peserta_terverifikasi_masuk_ke_dokumen_dengan_data_hanya_baca(): void
+    {
+        $reg = $this->peserta(['status_berkas' => 'Terverifikasi', 'payment_status' => 'paid', 'total_fee' => 350000]);
+
+        Livewire::test(MagicLink::class, ['token' => $reg->magic_token])
+            ->assertSeeHtml("activeTab: 'dokumen'")
+            ->assertSee('Unduh Formulir')
+            ->assertSee('Biaya pendaftaran sudah lunas')
+            ->assertSee('Rp 350.000')
+            ->assertDontSee('Tinjau data')
+            ->assertDontSee('Simpan Draft');
     }
 
     /** Status berkas selain booking tidak pernah ditahan gerbang TM. */

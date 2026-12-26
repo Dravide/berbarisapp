@@ -17,15 +17,15 @@
     $nilai = $nilai ?? '';
 @endphp
 <div wire:key="text-{{ $field->id }}" class="{{ $field->type === 'textarea' ? 'md:col-span-2' : '' }}">
-    <label class="text-sm font-bold text-deep-slate block mb-1.5">
+    <label @if($field->type !== 'wilayah') for="portal-field-{{ $field->id }}" @endif class="text-sm font-bold text-deep-slate block mb-1.5">
         {{ $field->label }}
         @if($field->is_required) <span class="text-red-500">*</span> @endif
     </label>
 
     @if($field->type === 'textarea')
-        <textarea wire:model="{{ $kunci }}" rows="3" maxlength="{{ $field->maxLength() }}" class="field-input w-full" placeholder="{{ $field->help_text ?: $field->label }}">{{ $nilai }}</textarea>
+        <textarea id="portal-field-{{ $field->id }}" wire:model="{{ $kunci }}" rows="3" maxlength="{{ $field->maxLength() }}" class="field-input w-full" placeholder="{{ $field->help_text ?: $field->label }}">{{ $nilai }}</textarea>
     @elseif($field->type === 'select')
-        <select wire:model="{{ $kunci }}" class="field-input w-full">
+        <select id="portal-field-{{ $field->id }}" wire:model="{{ $kunci }}" class="field-input w-full">
             <option value="">— Pilih {{ $field->label }} —</option>
             @foreach(($field->options ?? []) as $opsi)
                 <option value="{{ $opsi['value'] }}">{{ $opsi['label'] }}</option>
@@ -37,7 +37,7 @@
             'kelas' => 'field-input w-full',
         ])
     @else
-        <input type="{{ $field->type === 'number' ? 'number' : ($field->type === 'date' ? 'date' : 'text') }}"
+        <input id="portal-field-{{ $field->id }}" type="{{ $field->type === 'number' ? 'number' : ($field->type === 'date' ? 'date' : 'text') }}"
             @if(! in_array($field->type, ['number', 'date'], true)) maxlength="{{ $field->maxLength() }}" @endif
             wire:model="{{ $kunci }}" class="field-input w-full" placeholder="{{ $field->help_text ?: $field->label }}">
     @endif
