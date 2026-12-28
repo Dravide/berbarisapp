@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $title ?? get_setting('site_title', 'Berbaris App') }} - Platform Manajemen Event & Kompetisi</title>
-    <meta name="description" content="{{ get_setting('meta_description', 'Platform manajemen event dan kompetisi terpadu. Solusi lengkap untuk penyelenggara event, lomba, dan kompetisi di Indonesia.') }}">
+    <meta name="description" content="{{ get_setting('meta_description', 'Platform manajemen lomba dan kompetisi: pendaftaran online, penilaian juri di tablet, papan skor langsung, tiket QR, dan sertifikat digital.') }}">
     <meta name="keywords" content="{{ get_setting('meta_keywords', 'event, kompetisi, lomba, baris, pendaftaran, manajemen event, platform kompetisi, penyelenggara event') }}">
     <link rel="canonical" href="{{ url()->current() }}">
 
@@ -285,7 +285,7 @@
                         @endif
                     </a>
                     <p class="text-sm leading-relaxed">
-                        {{ get_setting('site_title', 'Berbaris App') }} — Platform manajemen event dan kompetisi terpadu untuk penyelenggara dan peserta.
+                        {{ get_setting('site_title', 'Berbaris App') }}: platform manajemen event dan kompetisi untuk penyelenggara dan peserta.
                     </p>
                 </div>
 

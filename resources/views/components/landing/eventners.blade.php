@@ -293,7 +293,7 @@
                             <span class="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary transition-transform duration-200 group-hover:scale-110 group-hover:bg-primary group-hover:text-white">
                                 <i class="ti ti-arrow-up-right text-2xl" aria-hidden="true"></i>
                             </span>
-                            <p class="mt-4 font-display text-base font-extrabold text-deep-slate">Jelajahi Semua Event</p>
+                            <p class="mt-4 font-display text-base font-extrabold text-deep-slate">Lihat Semua Event</p>
                             <p class="mt-1 text-xs text-on-surface-variant">Lihat arsip lengkap &amp; jadwal lomba terbaru</p>
                         </a>
                     </div>

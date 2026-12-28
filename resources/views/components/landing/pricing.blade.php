@@ -151,7 +151,7 @@
                                 @elseif(!auth()->check())
                                     <a href="{{ route('register.eventner') }}?plan={{ urlencode($plan['slug']) }}"
                                         class="{{ $rekomendasi ? 'btn-primary' : 'btn-ghost' }} w-full justify-center">
-                                        {{ $plan['is_free'] ? 'Daftar Gratis' : 'Mulai Sekarang' }}
+                                        {{ $plan['is_free'] ? 'Daftar Gratis' : 'Pilih Paket Ini' }}
                                     </a>
                                 @elseif($eventner)
                                     @if($isOwned && $hasPaid)

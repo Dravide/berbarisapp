@@ -143,27 +143,27 @@ class LandingPage extends Component
 
         // Load Hero
         $hero = json_decode(Setting::get('landing_hero', '{}'), true) ?? [];
-        $this->hero_heading = $hero['heading'] ?? 'Kelola Event & Kompetisi dengan Mudah';
-        $this->hero_subheading = $hero['subheading'] ?? 'Platform manajemen event terpadu yang membantu penyelenggara mengelola pendaftaran, penilaian, voting, dan tiket secara digital.';
-        $this->hero_cta_text = $hero['cta_text'] ?? 'Mulai Sekarang';
-        $this->hero_cta_url = $hero['cta_url'] ?? route('login');
+        $this->hero_heading = $hero['heading'] ?? 'Satu sistem untuk seluruh hari lomba.';
+        $this->hero_subheading = $hero['subheading'] ?? 'Pendaftaran sekolah, daftar ulang dengan QR, penilaian juri di tablet, papan skor langsung, sampai sertifikat. Semuanya tersambung dalam satu event.';
+        $this->hero_cta_text = $hero['cta_text'] ?? 'Daftarkan Event Anda';
+        $this->hero_cta_url = $hero['cta_url'] ?? route('register.eventner');
         $this->hero_video_url = $hero['video_url'] ?? '';
         $this->hero_bg_current = $hero['background_image'] ?? '';
 
         // Load Features
         $features = json_decode(Setting::get('landing_features', '{}'), true) ?? [];
-        $this->features_title = $features['title'] ?? 'Fitur Lengkap untuk Event Sukses';
+        $this->features_title = $features['title'] ?? 'Dari meja daftar ulang sampai papan skor';
         $this->features_items = $features['items'] ?? $this->defaultFeatures();
 
         // Load Pricing
         $pricing = json_decode(Setting::get('landing_pricing', '{}'), true) ?? [];
-        $this->pricing_title = $pricing['title'] ?? 'Harga & Paket';
-        $this->pricing_subtitle = $pricing['subtitle'] ?? 'Kelola perlombaan sekolah dengan gratis. Aktifkan fitur premium sekali bayar per event — tanpa langganan bulanan.';
+        $this->pricing_title = $pricing['title'] ?? 'Pilih paket sesuai skala lomba';
+        $this->pricing_subtitle = $pricing['subtitle'] ?? 'Kelola perlombaan sekolah dengan gratis. Aktifkan fitur premium sekali bayar per event, tanpa langganan bulanan.';
 
         // Load Comparison
         $perbandingan = json_decode(Setting::get('landing_perbandingan', '{}'), true) ?? [];
-        $this->perbandingan_title = $perbandingan['title'] ?? 'Bandingkan Paket';
-        $this->perbandingan_subtitle = $perbandingan['subtitle'] ?? 'Fitur dasar sudah terbuka di paket gratis. Fitur premium dibuka sekali bayar per event — tanpa langganan bulanan.';
+        $this->perbandingan_title = $perbandingan['title'] ?? 'Bandingkan rincian fitur antar paket';
+        $this->perbandingan_subtitle = $perbandingan['subtitle'] ?? 'Fitur dasar sudah terbuka di paket gratis. Fitur premium dibuka sekali bayar per event, tanpa langganan bulanan.';
 
         // Load About (kunci warisan — lihat catatan di deklarasi propertinya)
         $about = json_decode(Setting::get('landing_about', '{}'), true) ?? [];
@@ -173,10 +173,10 @@ class LandingPage extends Component
 
         // Load CTA
         $cta = json_decode(Setting::get('landing_cta', '{}'), true) ?? [];
-        $this->cta_heading = $cta['heading'] ?? 'Siap Mengelola Event Lebih Efisien?';
+        $this->cta_heading = $cta['heading'] ?? 'Siap menyiapkan event berikutnya?';
         $this->cta_description = $cta['description'] ?? '';
-        $this->cta_button_text = $cta['button_text'] ?? 'Daftar Sekarang';
-        $this->cta_button_url = $cta['button_url'] ?? route('login');
+        $this->cta_button_text = $cta['button_text'] ?? 'Daftarkan Event Sekarang';
+        $this->cta_button_url = $cta['button_url'] ?? route('register.eventner');
         $this->cta_image_current = $cta['image'] ?? '';
 
         // Load Contact
@@ -188,18 +188,18 @@ class LandingPage extends Component
 
         // Load FAQ
         $faq = json_decode(Setting::get('landing_faq', '{}'), true) ?? [];
-        $this->faq_title = $faq['title'] ?? 'Pertanyaan yang Sering Diajukan';
+        $this->faq_title = $faq['title'] ?? 'Pertanyaan yang sering diajukan';
         $this->faq_items = $faq['items'] ?? [];
 
         // Load Ticket section
         $ticket = json_decode(Setting::get('landing_ticket', '{}'), true) ?? [];
-        $this->ticket_title = $ticket['title'] ?? 'E-Tiket Digital';
-        $this->ticket_subtitle = $ticket['subtitle'] ?? 'Beli tiket event favoritmu secara online. Praktis, aman, dengan QR code check-in.';
+        $this->ticket_title = $ticket['title'] ?? 'Tiket penonton';
+        $this->ticket_subtitle = $ticket['subtitle'] ?? 'Beli tiket masuk langsung dari halaman event. E-tiket dengan QR dikirim otomatis.';
 
         // Load Vote section
         $vote = json_decode(Setting::get('landing_vote', '{}'), true) ?? [];
-        $this->vote_title = $vote['title'] ?? 'Voting Online';
-        $this->vote_subtitle = $vote['subtitle'] ?? 'Dukung peserta favoritmu lewat voting online. Setiap suara menentukan juara favorit.';
+        $this->vote_title = $vote['title'] ?? 'Voting favorit';
+        $this->vote_subtitle = $vote['subtitle'] ?? 'Dukung pasukan pilihan Anda selama periode voting dibuka. Hasil tampil transparan.';
 
         // Load Team section
         $team = json_decode(Setting::get('landing_team', '{}'), true) ?? [];

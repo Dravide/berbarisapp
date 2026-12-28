@@ -7,7 +7,7 @@
         ['icon' => 'icon5.png', 'title' => 'Voting Online', 'description' => 'Fitur voting online terintegrasi dengan pembayaran digital untuk penghargaan favorit penonton.'],
         ['icon' => 'icon6.png', 'title' => 'E-Tiket & Check-in QR', 'description' => 'Jual tiket event secara online dengan integrasi gateway pembayaran dan QR code check-in.'],
         ['icon' => 'icon7.png', 'title' => 'Live Scoreboard', 'description' => 'Papan skor real-time yang bisa dipancarkan ke layar proyektor untuk transparansi penilaian.'],
-        ['icon' => 'icon8.png', 'title' => 'Drawing & Undian', 'description' => 'Sistem undian digital untuk menentukan urutan tampil peserta dengan animasi menarik.'],
+        ['icon' => 'icon8.png', 'title' => 'Drawing & Undian', 'description' => 'Sistem undian digital untuk menentukan urutan tampil peserta dan langsung ditampilkan ke layar.'],
         ['icon' => 'icon9.png', 'title' => 'Sertifikat Digital', 'description' => 'Cetak sertifikat peserta dan juara otomatis lengkap dengan tanda tangan digital penyelenggara.'],
         ['icon' => 'icon10.png', 'title' => 'Livestream Overlay', 'description' => 'Overlay skor dan nama peserta untuk siaran langsung di YouTube maupun Facebook.'],
         ['icon' => 'icon11.png', 'title' => 'Sponsor & Tenant', 'description' => 'Kelola sponsor, stan tenant, dan peta lokasi venue dalam satu halaman publik event.'],

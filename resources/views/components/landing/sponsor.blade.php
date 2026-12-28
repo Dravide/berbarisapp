@@ -26,13 +26,13 @@
             <div class="max-w-2xl">
                 <span class="inline-flex items-center gap-2 font-display text-xs font-bold uppercase tracking-[0.15em] text-primary">
                     <span class="h-1.5 w-1.5 rounded-full bg-secondary"></span>
-                    Mitra Ekosistem
+                    Mitra &amp; Dukungan
                 </span>
                 <h2 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-deep-slate md:text-3xl">
                     Sponsor &amp; Media Partner
                 </h2>
                 <p class="mt-2 text-sm text-on-surface-variant">
-                    Didukung oleh sponsor dan media partner yang ikut menggerakkan ekosistem baris-berbaris.
+                    Sponsor dan media partner yang mendukung penyelenggaraan lomba baris-berbaris.
                 </p>
             </div>
             <span class="inline-flex items-center gap-1.5 rounded-full border border-outline-variant/60 bg-white px-3.5 py-1.5 font-mono text-xs font-semibold text-on-surface-variant shadow-xs">

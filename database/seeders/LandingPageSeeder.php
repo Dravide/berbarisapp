@@ -44,9 +44,9 @@ class LandingPageSeeder extends Seeder
 
         // Hero
         Setting::set('landing_hero', json_encode([
-            'heading' => 'Kelola Event & Kompetisi dengan Mudah',
-            'subheading' => 'Platform all-in-one untuk penyelenggara event. Pendaftaran digital, penilaian real-time, voting online, e-tiket, sertifikat, live scoreboard — semua dalam satu dashboard.',
-            'cta_text' => 'Mulai Sekarang',
+            'heading' => 'Satu sistem untuk seluruh hari lomba.',
+            'subheading' => 'Pendaftaran sekolah, daftar ulang dengan QR, penilaian juri di tablet, papan skor langsung, sampai sertifikat. Semuanya tersambung dalam satu event.',
+            'cta_text' => 'Daftarkan Event Anda',
             'cta_url' => '/register/eventner',
             'video_url' => '',
             'background_image' => '',
@@ -57,7 +57,7 @@ class LandingPageSeeder extends Seeder
         // sisanya hidup di /fitur. Ditandai, bukan dipotong jadi empat: admin
         // masih bisa menukar mana yang tampil dari panel tanpa kehilangan teks.
         Setting::set('landing_features', json_encode([
-            'title' => 'Fitur Lengkap untuk Event Sukses',
+            'title' => 'Dari meja daftar ulang sampai papan skor',
             'items' => [
                 [
                     'icon' => 'icon3.png',
@@ -113,26 +113,21 @@ class LandingPageSeeder extends Seeder
 
         // About
         Setting::set('landing_about', json_encode([
-            'heading' => 'Platform Event & Kompetisi Terpadu',
-            'description' => 'BARIS APP hadir untuk menyederhanakan manajemen event dan kompetisi dari awal hingga akhir. Dari pendaftaran peserta, penilaian juri, voting publik, pencetakan sertifikat, hingga overlay livestream — semua terintegrasi dalam satu platform yang mudah digunakan.',
+            'heading' => 'Platform Manajemen Lomba & Kompetisi',
+            'description' => 'BARIS APP menyatukan pendaftaran peserta, penilaian juri, voting publik, sertifikat, dan overlay livestream dalam satu sistem untuk panitia.',
             'image' => '',
             'video' => 'https://videos.pexels.com/video-files/3209259/3209259-hd_1920_1080_25fps.mp4',
             'points' => [
-                ['title' => '100+ Event Sukses', 'text' => 'Telah dipercaya oleh ratusan penyelenggara untuk event skala lokal dan nasional.'],
-                ['title' => 'Keamanan Terjamin', 'text' => 'Data peserta, nilai, dan transaksi keuangan dienkripsi dengan standar keamanan terkini.'],
-                ['title' => 'Support Responsif', 'text' => 'Tim support siap membantu 7 hari seminggu melalui chat, email, atau telepon.'],
-                ['title' => 'Dapat Dikustomisasi', 'text' => 'Sesuaikan tampilan, format, dan alur kerja sesuai kebutuhan event Anda.'],
+                ['title' => 'Pendaftaran & verifikasi online', 'text' => 'Kelola berkas sekolah, kuota per kategori, dan daftar ulang dengan QR.'],
+                ['title' => 'Penilaian langsung di tablet juri', 'text' => 'Juri menginput nilai sesuai format juknis dan sistem merekap skor otomatis.'],
+                ['title' => 'Papan skor publik real-time', 'text' => 'Hasil penilaian bisa langsung ditampilkan ke layar proyektor arena.'],
+                ['title' => 'Sertifikat otomatis siap cetak', 'text' => 'Template sertifikat peserta dan juara terisi otomatis dari data rekap.'],
             ],
         ]));
 
-        // Statistics
+        // Statistics (kosong secara bawaan — hanya diisi data nyata)
         Setting::set('landing_statistics', json_encode([
-            'items' => [
-                ['value' => '500', 'label' => 'Event Terkelola', 'suffix' => '+'],
-                ['value' => '50', 'label' => 'Penyelenggara Aktif', 'suffix' => 'K'],
-                ['value' => '1', 'label' => 'Peserta Terdaftar', 'suffix' => 'jt+'],
-                ['value' => '99.9', 'label' => 'Uptime Server', 'suffix' => '%'],
-            ],
+            'items' => [],
         ]));
 
         // Schedule
@@ -156,7 +151,7 @@ class LandingPageSeeder extends Seeder
                 [
                     'date' => '3',
                     'time' => '',
-                    'title' => 'Hari-H — Penilaian & Voting',
+                    'title' => 'Hari-H: Penilaian & Voting',
                     'description' => 'Juri menginput nilai secara digital. Publik mem-voting peserta favorit. Semua berjalan paralel dan real-time.',
                     'location' => '',
                 ],
@@ -170,86 +165,43 @@ class LandingPageSeeder extends Seeder
             ],
         ]));
 
-        // Testimonials
+        // Testimonials (kosong secara bawaan — hanya diisi testimoni nyata)
         Setting::set('landing_testimonials', json_encode([
-            'title' => 'Apa Kata Mereka?',
-            'items' => [
-                [
-                    'name' => 'Budi Santoso',
-                    'role' => 'Ketua Panitia FLS2N 2026',
-                    'text' => 'BARIS APP benar-benar mengubah cara kami mengelola lomba. Penilaian yang dulu manual sekarang jadi otomatis. Skor langsung tampil ke layar!',
-                    'rating' => 5,
-                    'avatar' => '',
-                ],
-                [
-                    'name' => 'Rina Anggraini',
-                    'role' => 'Event Organizer',
-                    'text' => 'Fitur voting-nya transparan dan mudah. Pendaftaran peserta lancar. Support tim-nya luar biasa responsif!',
-                    'rating' => 5,
-                    'avatar' => '',
-                ],
-                [
-                    'name' => 'Ahmad Fauzi',
-                    'role' => 'Kepala Sekolah SMAN 1',
-                    'text' => 'E-tiket dan check-in QR sangat membantu saat hari H. Tidak ada antrian panjang, semua terdata rapi.',
-                    'rating' => 5,
-                    'avatar' => '',
-                ],
-                [
-                    'name' => 'Dewi Lestari',
-                    'role' => 'Komite Olimpiade Sains',
-                    'text' => 'Format penilaian kustom dan multi-juri bikin hasil lebih objektif. Sertifikat langsung jadi tanpa ribet!',
-                    'rating' => 4,
-                    'avatar' => '',
-                ],
-                [
-                    'name' => 'Rudi Hermawan',
-                    'role' => 'Koor Umum Porseni 2026',
-                    'text' => 'Drawing undian digital-nya keren banget! Peserta dan penonton suka. Sekarang undian tidak membosankan lagi.',
-                    'rating' => 5,
-                    'avatar' => '',
-                ],
-                [
-                    'name' => 'Sari Nirmala',
-                    'role' => 'Koordinator Livestream',
-                    'text' => 'Overlay livestream bikin siaran kami terlihat profesional. Sponsor senang karena logonya tampil jelas di layar.',
-                    'rating' => 5,
-                    'avatar' => '',
-                ],
-            ],
+            'title' => 'Testimoni Penyelenggara',
+            'items' => [],
         ]));
 
         // FAQ
         Setting::set('landing_faq', json_encode([
-            'title' => 'Pertanyaan yang Sering Diajukan',
+            'title' => 'Pertanyaan yang sering diajukan',
             'items' => [
                 [
                     'question' => 'Apa itu BARIS APP?',
-                    'answer' => 'BARIS APP adalah platform digital untuk manajemen event dan kompetisi. Kami menyediakan tools lengkap: pendaftaran online, penilaian digital, voting publik, e-tiket, live scoreboard, drawing undian, sertifikat, dan livestream overlay — semua terintegrasi.',
+                    'answer' => 'BARIS APP adalah platform manajemen event dan kompetisi untuk panitia. Di dalamnya tersedia pendaftaran online, penilaian juri digital, voting publik, e-tiket, papan skor langsung, undian urutan tampil, sertifikat, dan overlay livestream.',
                 ],
                 [
                     'question' => 'Berapa biaya untuk menggunakan BARIS APP?',
-                    'answer' => 'Kami menyediakan paket gratis (trial 14 hari) dengan fitur dasar, dan paket berbayar dengan akses penuh ke semua fitur. Anda bisa memilih paket yang sesuai dengan kebutuhan event Anda.',
+                    'answer' => 'Fitur dasar seperti pendaftaran, penilaian juri, rekap nilai, dan QR check-in bisa dipakai gratis untuk event standar. Fitur premium dibuka sekali bayar per event via QRIS, tanpa langganan bulanan.',
                 ],
                 [
                     'question' => 'Apakah BARIS APP bisa digunakan untuk event kecil?',
-                    'answer' => 'Tentu! BARIS APP dirancang fleksibel untuk event skala kecil hingga besar. Dari lomba antar kelas, olimpiade sekolah, hingga festival dan kompetisi nasional.',
+                    'answer' => 'Bisa. Anda bisa memakainya untuk lomba tingkat sekolah, antar kelas, hingga kompetisi tingkat daerah dan nasional.',
                 ],
                 [
-                    'question' => 'Bagaimana cara pendaftaran event?',
-                    'answer' => 'Cukup daftarkan akun Eventner di website kami. Setelah akun aktif, Anda bisa langsung mengatur profil event, membuat kategori lomba, dan membuka pendaftaran peserta.',
+                    'question' => 'Bagaimana cara mendaftarkan event?',
+                    'answer' => 'Daftarkan akun Eventner melalui tombol Daftarkan Event. Setelah akun aktif, Anda bisa langsung melengkapi profil event, membuat kategori lomba, dan membuka pendaftaran peserta.',
                 ],
                 [
-                    'question' => 'Apakah data peserta aman?',
-                    'answer' => 'Ya. Kami menggunakan enkripsi SSL, penyimpanan data terpusat di server aman, dan backup berkala. Data Anda hanya bisa diakses oleh Anda dan tim yang Anda beri izin.',
+                    'question' => 'Apakah format penilaian bisa mengikuti juknis lomba kami?',
+                    'answer' => 'Bisa. Panitia dapat menyusun komponen penilaian, rentang nilai, dan bobot kriteria sendiri agar sesuai dengan juknis perlombaan.',
                 ],
                 [
                     'question' => 'Bagaimana cara membuat sertifikat?',
-                    'answer' => 'Buka menu Sertifikat di dashboard, buat template dengan drag-and-drop editor, lalu klik Generate. Sertifikat otomatis terisi data juara dari hasil penilaian. Bisa langsung download PDF.',
+                    'answer' => 'Buka menu Sertifikat di dashboard, susun template dengan editor yang tersedia, lalu jalankan generate. Data juara dan peserta otomatis terisi dari hasil rekap dan siap diunduh sebagai PDF.',
                 ],
                 [
                     'question' => 'Apakah ada fitur overlay untuk live streaming?',
-                    'answer' => 'Ya, BARIS APP menyediakan fitur Livestream Overlay. Anda bisa menampilkan skor, nama peserta, logo sponsor, dan info event langsung di siaran YouTube atau Facebook.',
+                    'answer' => 'Ada. Fitur Livestream Overlay menampilkan skor, nama peserta, dan logo sponsor langsung ke siaran YouTube atau Facebook melalui OBS.',
                 ],
             ],
         ]));
@@ -262,23 +214,23 @@ class LandingPageSeeder extends Seeder
 
         // CTA
         Setting::set('landing_cta', json_encode([
-            'heading' => 'Siap Mengelola Event Lebih Efisien?',
-            'description' => 'Daftar sekarang dan dapatkan akses penuh gratis selama 14 hari. Tidak perlu kartu kredit.',
-            'button_text' => 'Daftar Eventner Sekarang',
+            'heading' => 'Siap menyiapkan event berikutnya?',
+            'description' => 'Daftarkan penyelenggara sekarang dan susun halaman pendaftaran, format nilai juri, sampai sertifikat di satu tempat.',
+            'button_text' => 'Daftarkan Event Sekarang',
             'button_url' => '/register/eventner',
             'image' => '',
         ]));
 
         // Ticket section settings
         Setting::set('landing_ticket', json_encode([
-            'title' => 'E-Tiket Digital',
-            'subtitle' => 'Jelajahi event yang tersedia dan beli tiket langsung. QR code siap digunakan di hari H.',
+            'title' => 'Tiket penonton',
+            'subtitle' => 'Beli tiket masuk langsung dari halaman event. E-tiket dengan QR dikirim otomatis.',
         ]));
 
         // Vote section settings
         Setting::set('landing_vote', json_encode([
-            'title' => 'Voting Online',
-            'subtitle' => 'Dukung peserta favoritmu! Setiap suara menentukan siapa juara favorit penonton.',
+            'title' => 'Voting favorit',
+            'subtitle' => 'Dukung pasukan pilihan Anda selama periode voting dibuka. Hasil tampil transparan.',
         ]));
 
         // Social links
