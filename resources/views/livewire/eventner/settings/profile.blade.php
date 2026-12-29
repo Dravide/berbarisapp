@@ -420,11 +420,16 @@
                                 <i class="ti ti-bell-ringing text-primary me-1"></i>
                                 Pengingat terkumpul: <strong class="text-body">{{ $waitlistCount }} pasukan</strong>
                             </span>
-                            @if ($waitlistCount > 0)
-                                <button type="button" wire:click="exportWaitlist" class="btn btn-outline-primary btn-sm">
-                                    <i class="ti ti-download me-1"></i> Unduh Daftar Waitlist (CSV)
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <button type="button" wire:click="openWaitlistModal" class="btn btn-primary btn-sm">
+                                    <i class="ti ti-list-details me-1"></i> Lihat Daftar Waitlist ({{ $waitlistCount }})
                                 </button>
-                            @endif
+                                @if ($waitlistCount > 0)
+                                    <button type="button" wire:click="exportWaitlist" class="btn btn-outline-primary btn-sm">
+                                        <i class="ti ti-download me-1"></i> Unduh CSV
+                                    </button>
+                                @endif
+                            </div>
                         </div>
                     @endif
                 </div>
@@ -855,4 +860,100 @@
             </button>
         </div>
     </form>
+
+    {{-- Modal Daftar Waitlist / Pengingat Pasukan --}}
+    @if ($showWaitlistModal)
+        <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" style="background: rgba(15, 23, 42, 0.55); z-index: 1060;">
+            <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content border-0 shadow-lg">
+                    <div class="modal-header border-bottom">
+                        <div>
+                            <h5 class="modal-title fw-semibold mb-0">Daftar Pengingat / Waitlist Pasukan</h5>
+                            <p class="text-muted small mb-0">Klik <strong>Chat WA</strong> untuk langsung menghubungi pelatih/pembina.</p>
+                        </div>
+                        <button type="button" class="btn-close" wire:click="closeWaitlistModal" aria-label="Tutup"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                            <div class="input-group input-group-sm" style="max-width: 320px;">
+                                <span class="input-group-text bg-white"><i class="ti ti-search text-muted"></i></span>
+                                <input type="text" class="form-control" wire:model.live.debounce.300ms="waitlistSearch" placeholder="Cari sekolah, WA, atau kategori...">
+                            </div>
+                            <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2">
+                                Total: {{ $waitlistCount }} pasukan
+                            </span>
+                        </div>
+
+                        @php $items = $this->waitlistItems; @endphp
+                        @if ($items->isEmpty())
+                            <div class="text-center py-5 text-muted">
+                                <i class="ti ti-bell-off fs-8 d-block mb-2 opacity-50"></i>
+                                <p class="mb-0 fw-medium">
+                                    {{ $waitlistSearch !== '' ? 'Tidak ada data yang cocok dengan pencarian.' : 'Belum ada pasukan yang mendaftar pengingat.' }}
+                                </p>
+                            </div>
+                        @else
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0 small">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Sekolah / Pasukan</th>
+                                            <th>WhatsApp</th>
+                                            <th>Rencana Kategori</th>
+                                            <th>Status</th>
+                                            <th class="text-end">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($items as $item)
+                                            <tr wire:key="wl-row-{{ $item->id }}">
+                                                <td>
+                                                    <div class="fw-semibold text-dark">{{ $item->school_name ?: 'Tanpa Nama Sekolah' }}</div>
+                                                    <div class="text-muted" style="font-size: 11px;">{{ $item->created_at?->translatedFormat('d M Y, H:i') }}</div>
+                                                </td>
+                                                <td class="font-monospace">+{{ $item->whatsapp }}</td>
+                                                <td>{{ $item->category_interest ?: '-' }}</td>
+                                                <td>
+                                                    @if ($item->notified_at)
+                                                        <span class="badge bg-success-subtle text-success">Sudah dihubungi</span>
+                                                    @else
+                                                        <span class="badge bg-warning-subtle text-warning-emphasis">Menunggu</span>
+                                                    @endif
+                                                </td>
+                                                <td class="text-end text-nowrap">
+                                                    <a href="{{ $this->waitlistWaUrl($item) }}"
+                                                       target="_blank" rel="noopener"
+                                                       wire:click="markWaitlistNotified({{ $item->id }})"
+                                                       class="btn btn-success btn-sm me-1">
+                                                        <i class="ti ti-brand-whatsapp me-1"></i> Chat WA
+                                                    </a>
+                                                    <button type="button"
+                                                            wire:click="deleteWaitlist({{ $item->id }})"
+                                                            wire:confirm="Hapus data pengingat ini?"
+                                                            class="btn btn-outline-danger btn-sm"
+                                                            title="Hapus">
+                                                        <i class="ti ti-trash"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
+                    </div>
+                    <div class="modal-footer border-top d-flex justify-content-between">
+                        <div>
+                            @if ($waitlistCount > 0)
+                                <button type="button" wire:click="exportWaitlist" class="btn btn-outline-primary btn-sm">
+                                    <i class="ti ti-download me-1"></i> Unduh CSV
+                                </button>
+                            @endif
+                        </div>
+                        <button type="button" class="btn btn-light btn-sm" wire:click="closeWaitlistModal">Tutup</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>

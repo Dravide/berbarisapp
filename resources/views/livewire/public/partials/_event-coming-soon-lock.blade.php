@@ -8,8 +8,6 @@
         : null;
 @endphp
 
-<div class="min-h-screen bg-surface text-on-surface">
-
     {{-- ========== 1. SPLIT SHOWCASE HERO (7:5, Putih + Garis Bawah Secondary 4px — selaras subdomain biasa) ========== --}}
     <section id="info-top" class="border-b-4 border-secondary bg-white">
         <div class="container-landing py-7 md:py-11">
@@ -308,4 +306,3 @@
 
         </div>
     </div>
-</div>

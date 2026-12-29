@@ -5,9 +5,11 @@ namespace App\Livewire\Eventner\Settings;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use App\Models\Eventner;
+use App\Models\EventnerWaitlist;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 
@@ -43,6 +45,8 @@ class Profile extends Component
     public $coming_soon_waitlist_enabled = true;
     public $coming_soon_note = '';
     public $waitlistCount = 0;
+    public bool $showWaitlistModal = false;
+    public string $waitlistSearch = '';
     public $surat_tugas_required = true;
     public $kwitansi_required = true;
 
@@ -333,6 +337,69 @@ class Profile extends Component
         $this->theme_bg = null;
 
         session()->flash('success', 'Profil Event berhasil diperbarui!');
+    }
+
+    public function openWaitlistModal(): void
+    {
+        $this->showWaitlistModal = true;
+    }
+
+    public function closeWaitlistModal(): void
+    {
+        $this->showWaitlistModal = false;
+    }
+
+    #[Computed]
+    public function waitlistItems()
+    {
+        if (! $this->showWaitlistModal) {
+            return collect();
+        }
+
+        $search = trim($this->waitlistSearch);
+
+        return EventnerWaitlist::where('eventner_id', $this->eventnerId)
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('school_name', 'like', '%' . $search . '%')
+                        ->orWhere('whatsapp', 'like', '%' . $search . '%')
+                        ->orWhere('category_interest', 'like', '%' . $search . '%');
+                });
+            })
+            ->orderByDesc('created_at')
+            ->get();
+    }
+
+    public function waitlistWaUrl(EventnerWaitlist $item): string
+    {
+        $publicUrl = event_url(new Eventner([
+            'subdomain' => $this->subdomain ?: null,
+            'slug' => $this->slug ?: null,
+        ]), 'detail');
+
+        $sapaan = $item->school_name ? "Halo Kak dari {$item->school_name}," : 'Halo Kak,';
+        $pesan = "{$sapaan} terima kasih sudah mendaftar pengingat {$this->nama_event}. Info terbaru & pendaftaran dapat diakses di: {$publicUrl}";
+
+        return 'https://wa.me/' . $item->whatsapp . '?text=' . urlencode($pesan);
+    }
+
+    public function markWaitlistNotified(int $waitlistId): void
+    {
+        $item = EventnerWaitlist::where('eventner_id', $this->eventnerId)->find($waitlistId);
+        if ($item && ! $item->notified_at) {
+            $item->update(['notified_at' => now()]);
+        }
+        unset($this->waitlistItems);
+    }
+
+    public function deleteWaitlist(int $waitlistId): void
+    {
+        EventnerWaitlist::where('eventner_id', $this->eventnerId)
+            ->where('id', $waitlistId)
+            ->delete();
+
+        $this->waitlistCount = EventnerWaitlist::where('eventner_id', $this->eventnerId)->count();
+        unset($this->waitlistItems);
     }
 
     public function exportWaitlist()

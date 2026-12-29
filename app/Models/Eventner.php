@@ -320,17 +320,13 @@ class Eventner extends Model
             ->where(function ($q) {
                 $q->whereNull('registration_open_at')
                   ->orWhere('registration_open_at', '>', now());
-            })
-            ->where(function ($q) {
-                $q->whereNull('tanggal')
-                  ->orWhereDate(\Illuminate\Support\Facades\DB::raw('COALESCE(tanggal_akhir, tanggal)'), '>=', today());
             });
     }
 
     /**
      * Menentukan apakah event saat ini benar-benar berada pada status Coming Soon.
-     * Otomatis berakhir jika jadwal buka pendaftaran (registration_open_at) sudah tiba
-     * atau jika hari pelaksanaan event sudah berlalu.
+     * Aktif selama panitia menyalakan is_coming_soon, dan otomatis berakhir
+     * jika jadwal buka pendaftaran (registration_open_at) sudah tiba.
      */
     public function isComingSoonActive(): bool
     {
@@ -340,11 +336,6 @@ class Eventner extends Model
 
         $openAt = $this->registration_open_at ? \Carbon\Carbon::parse($this->registration_open_at) : null;
         if ($openAt && now()->gte($openAt)) {
-            return false;
-        }
-
-        $tglSelesaiEvent = $this->parseBatasTanggal($this->tanggal_akhir ?: $this->tanggal);
-        if ($tglSelesaiEvent && now()->gt($tglSelesaiEvent)) {
             return false;
         }
 

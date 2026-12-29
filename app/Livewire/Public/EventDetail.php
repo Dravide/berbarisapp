@@ -83,11 +83,13 @@ class EventDetail extends Component
 
     public function submitWaitlist(): void
     {
-        if (! $this->eventner->isComingSoonActive() || ! $this->eventner->coming_soon_waitlist_enabled) {
+        $eventner = Eventner::find($this->eventner->id);
+        if (! $eventner || ! $eventner->isComingSoonActive() || ! $eventner->coming_soon_waitlist_enabled) {
             return;
         }
+        $this->eventner = $eventner;
 
-        $isLockMode = ($this->eventner->coming_soon_mode ?: 'teaser') === 'lock';
+        $isLockMode = ($eventner->coming_soon_mode ?: 'teaser') === 'lock';
 
         $this->validate([
             'waitlistSchool' => $isLockMode ? 'nullable|string|max:180' : 'required|string|max:180',

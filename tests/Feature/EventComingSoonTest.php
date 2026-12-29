@@ -196,4 +196,59 @@ class EventComingSoonTest extends TestCase
         $this->assertTrue($ev->coming_soon_hide_poster);
         $this->assertSame('coming_soon', $ev->registration_status);
     }
+
+    public function test_coming_soon_tetap_aktif_walau_tanggal_lama_sudah_lewat_selama_toggle_nyala_dan_jadwal_buka_belum_tiba()
+    {
+        $ev = Eventner::factory()->create([
+            'tanggal' => now()->subDays(10)->format('Y-m-d'),
+            'is_coming_soon' => true,
+            'coming_soon_mode' => 'lock',
+            'coming_soon_waitlist_enabled' => true,
+            'registration_open_at' => now()->addDays(10),
+        ]);
+
+        $this->assertTrue($ev->isComingSoonActive());
+
+        Livewire::test(EventDetail::class, ['slug' => $ev->slug])
+            ->set('waitlistSchool', 'SMAN 1 Sangkara')
+            ->set('waitlistWhatsapp', '0813-9999-8888')
+            ->call('submitWaitlist')
+            ->assertSet('waitlistSubmitted', true);
+
+        $this->assertDatabaseHas('eventner_waitlists', [
+            'eventner_id' => $ev->id,
+            'school_name' => 'SMAN 1 Sangkara',
+            'whatsapp' => '6281399998888',
+        ]);
+    }
+
+    public function test_panitia_dapat_melihat_menghubungi_dan_menghapus_waitlist_dari_modal_profil()
+    {
+        $user = User::factory()->eventner()->create(['is_active' => true]);
+        $ev = Eventner::factory()->create([
+            'user_id' => $user->id,
+            'nama_event' => 'LKBB Waitlist Modal',
+            'is_coming_soon' => true,
+            'subdomain' => null,
+        ]);
+
+        $wl = EventnerWaitlist::create([
+            'eventner_id' => $ev->id,
+            'school_name' => 'SMKN 2 Cimahi',
+            'whatsapp' => '6281211112222',
+            'category_interest' => 'SMA',
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(Profile::class)
+            ->call('openWaitlistModal')
+            ->assertSee('SMKN 2 Cimahi')
+            ->assertSee('wa.me/6281211112222')
+            ->call('markWaitlistNotified', $wl->id)
+            ->assertSee('Sudah dihubungi')
+            ->call('deleteWaitlist', $wl->id)
+            ->assertSet('waitlistCount', 0);
+
+        $this->assertDatabaseMissing('eventner_waitlists', ['id' => $wl->id]);
+    }
 }

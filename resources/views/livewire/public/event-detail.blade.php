@@ -58,6 +58,7 @@
     $isComingSoon = method_exists($eventner, 'isComingSoonActive') && $eventner->isComingSoonActive();
 @endphp
 
+<div class="min-h-screen bg-surface text-on-surface">
 @if($isComingSoon)
     @if(($eventner->coming_soon_mode ?: 'teaser') === 'lock')
         @include('livewire.public.partials._event-coming-soon-lock')
@@ -65,7 +66,6 @@
         @include('livewire.public.partials._event-coming-soon-teaser')
     @endif
 @else
-<div class="min-h-screen bg-surface text-on-surface">
 
     {{-- ========== 1. SPLIT SHOWCASE HERO (7:5, Putih + Garis Bawah Neon Lime 4px) ========== --}}
     <section id="info-top" class="border-b-4 border-secondary bg-white">
@@ -1062,10 +1062,10 @@
             </div>
         </div>
     @endif
-
-</div>
 @endif
+</div>
 
+@push('scripts')
 {{-- Alpine Component Definitions --}}
 <script>
 (function() {
@@ -1295,3 +1295,4 @@
     }
 })();
 </script>
+@endpush
