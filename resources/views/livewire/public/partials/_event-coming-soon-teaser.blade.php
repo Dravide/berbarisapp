@@ -350,7 +350,7 @@
                                     <span class="font-mono text-xs font-bold text-secondary">{{ $waitlistCount }} antre</span>
                                 @endif
                             </div>
-                            <h3 class="mt-2.5 font-display text-lg font-extrabold leading-snug">Jangan ketinggalan pembukaan slot</h3>
+                            <h3 class="mt-2.5 font-display text-lg font-extrabold leading-snug text-white">Jangan ketinggalan pembukaan slot</h3>
                             <p class="mt-1 text-xs text-white/75">Tinggalkan kontak WhatsApp agar panitia dapat mengabari saat Juknis rilis &amp; pendaftaran dibuka.</p>
                         </div>
 
