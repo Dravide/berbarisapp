@@ -93,4 +93,49 @@ class LandingFeaturedEventTest extends TestCase
 
         $this->assertFalse($ev->fresh()->is_featured);
     }
+
+    public function test_kartu_carousel_menampilkan_drawer_tiket_dan_vote_hanya_jika_aktif()
+    {
+        $evAktif = Eventner::factory()->voteAktif()->create([
+            'nama_event' => 'LKBB Dengan Tiket Vote',
+            'tanggal' => now()->addWeeks(2)->format('Y-m-d'),
+            'ticket_active' => true,
+            'ticket_price' => 25000,
+        ]);
+        $evBiasa = Eventner::factory()->create([
+            'nama_event' => 'LKBB Tanpa Tiket Vote',
+            'tanggal' => now()->addWeeks(3)->format('Y-m-d'),
+            'ticket_active' => false,
+            'vote_active' => false,
+        ]);
+
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('<section id="ticket"', $html);
+        $this->assertStringNotContainsString('<section id="vote"', $html);
+        $this->assertSame(1, substr_count($html, 'data-ev-expandable=true'));
+        $this->assertStringContainsString(event_url($evAktif, 'ticket'), $html);
+        $this->assertStringContainsString(event_url($evAktif, 'vote'), $html);
+        $this->assertStringNotContainsString(event_url($evBiasa, 'ticket'), $html);
+        $this->assertStringNotContainsString(event_url($evBiasa, 'vote'), $html);
+    }
+
+    public function test_kartu_featured_menampilkan_strip_inline_tiket_dan_vote()
+    {
+        $ev = Eventner::factory()->voteAktif()->create([
+            'nama_event' => 'LKBB Featured Aktif',
+            'tanggal' => now()->addWeeks(2)->format('Y-m-d'),
+            'is_featured' => true,
+            'ticket_active' => true,
+            'ticket_price' => 30000,
+        ]);
+
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString('data-featured-event="true"', $html);
+        $this->assertStringContainsString('data-featured-tv-strip="true"', $html);
+        $this->assertStringContainsString('Rp 30.000', $html);
+        $this->assertStringContainsString(event_url($ev, 'ticket'), $html);
+        $this->assertStringContainsString(event_url($ev, 'vote'), $html);
+    }
 }

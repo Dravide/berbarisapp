@@ -202,6 +202,119 @@
         user-select: none;
     }
 
+    /* Slide-out drawer E-Tiket & Voting pada kartu event landing */
+    .ev-expandable {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transition: box-shadow 0.28s ease, border-color 0.28s ease, transform 0.28s ease;
+    }
+    @media (min-width: 768px) {
+        .ev-expandable {
+            flex-direction: row;
+        }
+    }
+    .ev-expandable-main {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        flex-shrink: 0;
+    }
+    @media (min-width: 640px) {
+        .ev-expandable-main {
+            width: 320px;
+        }
+    }
+    @media (min-width: 1024px) {
+        .ev-expandable-main {
+            width: 340px;
+        }
+    }
+    .ev-drawer-cue {
+        position: absolute;
+        top: 50%;
+        right: 0;
+        transform: translateY(-50%);
+        width: 22px;
+        height: 52px;
+        border-radius: 10px 0 0 10px;
+        background: #111827;
+        color: #a3e635;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    @media (min-width: 768px) {
+        .ev-drawer-cue {
+            display: flex;
+        }
+        .ev-expandable:hover .ev-drawer-cue,
+        .ev-expandable:focus-within .ev-drawer-cue,
+        .ev-expandable.is-open .ev-drawer-cue {
+            opacity: 0;
+            transform: translate(6px, -50%);
+        }
+    }
+    .ev-drawer {
+        background: #111827;
+        color: #ffffff;
+        overflow: hidden;
+        max-height: 0;
+        opacity: 0;
+        border-top: 0 solid rgba(255, 255, 255, 0.12);
+        transition: max-height 0.3s ease, opacity 0.22s ease;
+    }
+    .ev-expandable.is-open .ev-drawer {
+        max-height: 460px;
+        opacity: 1;
+        border-top-width: 1px;
+    }
+    .ev-drawer-inner {
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+        height: 100%;
+    }
+    @media (min-width: 768px) {
+        .ev-drawer {
+            width: 0;
+            max-height: none;
+            border-top: 0;
+            border-left: 0 solid rgba(255, 255, 255, 0.12);
+            transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+        }
+        .ev-expandable:hover .ev-drawer,
+        .ev-expandable:focus-within .ev-drawer,
+        .ev-expandable.is-open .ev-drawer {
+            width: 264px;
+            max-height: none;
+            opacity: 1;
+            border-left-width: 1px;
+        }
+        .ev-drawer-inner {
+            width: 264px;
+            transform: translateX(-12px);
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .ev-expandable:hover .ev-drawer-inner,
+        .ev-expandable:focus-within .ev-drawer-inner,
+        .ev-expandable.is-open .ev-drawer-inner {
+            transform: translateX(0);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .ev-expandable, .ev-drawer, .ev-drawer-inner, .ev-drawer-cue {
+            transition: none !important;
+        }
+    }
+
     /* Input fields */
     .field-input {
         @apply rounded-md border border-cool-gray/40 bg-surface-container-lowest px-4 py-2.5 text-sm text-on-surface transition focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15;

@@ -295,14 +295,6 @@
                     <ul class="space-y-2.5 text-sm">
                         <li><a href="{{ $prefiksNav }}#hero" class="transition hover:text-secondary">Beranda</a></li>
                         <li><a href="{{ $prefiksNav }}#eventners" class="transition hover:text-secondary">Event</a></li>
-                        {{-- Vote digerbangi `sectionsRender`, bukan sekadar
-                             saklar: section-nya cuma render kalau ada event
-                             yang membuka voting, dan footer ini juga dipakai
-                             halaman lain yang tidak punya anchor sama sekali
-                             ($sectionsRender kosong di sana). --}}
-                        @if(($sectionsActive['vote'] ?? true) && ($sectionsRender['vote'] ?? false))
-                        <li><a href="{{ $prefiksNav }}#vote" class="transition hover:text-secondary">Vote</a></li>
-                        @endif
                         <li><a href="{{ $prefiksNav }}#features" class="transition hover:text-secondary">Fitur</a></li>
                         <li><a href="{{ route('public.features') }}" class="transition hover:text-secondary">Semua Fitur</a></li>
                         <li><a href="{{ $prefiksNav }}#pricing" class="transition hover:text-secondary">Harga</a></li>

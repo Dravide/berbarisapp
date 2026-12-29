@@ -143,7 +143,10 @@ class LandingPage extends Component
         // dibatasi supaya halamannya tidak jadi katalog.
         $eventners = Eventner::approved()
             ->withCount('registrations')
-            ->with(['competitionCategories' => fn ($q) => $q->withCount('registrations')->orderBy('sort_order')])
+            ->with([
+                'venues',
+                'competitionCategories' => fn ($q) => $q->withCount('registrations')->orderBy('sort_order'),
+            ])
             ->orderByDesc('tanggal')
             ->limit(8)
             ->get();
@@ -151,62 +154,18 @@ class LandingPage extends Component
         $featuredEvent = Eventner::approved()
             ->featured()
             ->withCount('registrations')
-            ->with(['competitionCategories' => fn ($q) => $q->withCount('registrations')->orderBy('sort_order')])
+            ->with([
+                'venues',
+                'competitionCategories' => fn ($q) => $q->withCount('registrations')->orderBy('sort_order'),
+            ])
             ->first();
 
-        // Event yang menjual tiket per tempat tidak punya `eventners.ticket_price`,
-        // jadi penyaring harga dipindah ke hasTicketPrice() — kalau tidak, event
-        // itu hilang dari section E-Tiket di landing.
-        $ticketEvents = Eventner::approved()
-            ->where('ticket_active', true)
-            ->with('venues')
-            ->where(function ($q) {
-                $q->whereNotNull('ticket_price')
-                  ->orWhereHas('venues', fn ($v) => $v->where('is_active', true)->whereNotNull('ticket_price'));
-            })
-            ->where(function ($q) {
-                $q->whereNull('ticket_end')
-                  ->orWhere('ticket_end', '>=', now());
-            })
-            ->orderBy('created_at', 'desc')
-            ->limit(8)
-            ->get()
-            ->filter(fn ($event) => $event->hasTicketPrice())
-            ->values();
-
-        // Voting dibuka sampai `vote_end` lewat (null = tanpa batas), sama
-        // seperti penyaring tiket di atas. Eventnya sendiri sudah disetujui,
-        // jadi kartunya tidak menautkan ke 404.
-        $voteEvents = Eventner::approved()
-            ->where('vote_active', true)
-            ->where(function ($q) {
-                $q->whereNull('vote_end')
-                  ->orWhere('vote_end', '>=', now());
-            })
-            ->orderBy('created_at', 'desc')
-            ->limit(8)
-            ->get();
-
-        // Section yang benar-benar menghasilkan markup. Saklar di pengaturan
-        // saja tidak cukup: beberapa komponen punya gerbang datanya sendiri
-        // (`@if($events->count() > 0)`), jadi section yang menyala tapi
-        // datanya kosong tidak render apa-apa — dan nav-nya jadi tautan yang
-        // kliknya tidak terjadi apa-apa. Persis masalah #vote dan #gallery
-        // dulu, yang cuma kebetulan tidak terlihat karena keduanya juga
-        // dikeluarkan dari urutan.
-        //
-        // Daftar ini harus sepakat dengan gerbang di
-        // `resources/views/components/landing/*.blade.php`. Yang menjaga
-        // kesepakatannya adalah `test_tautan_nav_landing_menunjuk_ke_section_yang_ada`,
-        // bukan disiplin manual.
         $sectionsRender = [
             'hero' => true,
             'features' => true,
             'pricing' => true,
             'perbandingan' => true,
             'eventners' => $eventners->isNotEmpty() || $featuredEvent !== null,
-            'ticket' => $ticketEvents->isNotEmpty(),
-            'vote' => $voteEvents->isNotEmpty(),
             'cta' => true,
             'faq' => $this->faqRenderable(),
             // Gerbang section sponsor: ada partner aktif, apapun tipenya.
@@ -228,8 +187,6 @@ class LandingPage extends Component
             'eventners' => $eventners,
             'featuredEvent' => $featuredEvent,
             'upcomingEvent' => $upcomingEvent,
-            'ticketEvents' => $ticketEvents,
-            'voteEvents' => $voteEvents,
         ])
             ->layout('layouts.landing', [
                 'logoPath' => $this->logoPath,

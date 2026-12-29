@@ -50,8 +50,6 @@
                                             'about' => 'Visual & Poin',
                                             'pricing' => 'Harga',
                                             'perbandingan' => 'Perbandingan',
-                                            'ticket' => 'Tiket',
-                                            'vote' => 'Vote',
                                             'faq' => 'FAQ',
                                             'team' => 'Tim',
                                             'contact' => 'Kontak',

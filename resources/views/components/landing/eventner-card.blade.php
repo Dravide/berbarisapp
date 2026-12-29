@@ -1,5 +1,6 @@
 @php
     /** @var \App\Models\Eventner $eventner */
+    $expandableDrawer = $expandableDrawer ?? false;
     $tanggalSelesai = $eventner->tanggal_akhir ?: $eventner->tanggal;
     $sudahTerlaksana = $tanggalSelesai && \Carbon\Carbon::parse($tanggalSelesai)->endOfDay()->isPast();
     $tanggalCarbon = $eventner->tanggal ? \Carbon\Carbon::parse($eventner->tanggal) : null;
@@ -7,10 +8,24 @@
         && ($eventner->registration_status ?? 'open') !== 'closed'
         && (! $eventner->tanggal_pendaftaran || ! \Carbon\Carbon::parse($eventner->tanggal_pendaftaran)->endOfDay()->isPast());
     $pesertaCount = $eventner->registrations_count ?? $eventner->registrations->count();
+
+    $ticketOpen = ! $sudahTerlaksana
+        && (bool) $eventner->ticket_active
+        && $eventner->hasTicketPrice()
+        && (! $eventner->ticket_end || ! \Illuminate\Support\Carbon::parse($eventner->ticket_end)->isPast());
+    $voteOpen = ! $sudahTerlaksana
+        && (bool) $eventner->vote_active
+        && (! $eventner->vote_end || ! \Illuminate\Support\Carbon::parse($eventner->vote_end)->isPast());
+    $hasDrawer = $expandableDrawer && ($ticketOpen || $voteOpen);
+    $mulaiHarga = $ticketOpen ? $eventner->startingTicketPrice() : null;
+    $akhirVote = ($voteOpen && $eventner->vote_end)
+        ? \Illuminate\Support\Carbon::parse($eventner->vote_end)->translatedFormat('d M Y')
+        : null;
 @endphp
 {{-- Kartu penyelenggara — dipakai carousel section landing (#eventners) dan halaman
      daftar /eventner. Satu sumber tampilan agar tetap konsisten. --}}
-<div class="surface-card surface-card-hover group flex h-full flex-col overflow-hidden p-0 transition-all duration-300 hover:-translate-y-1 {{ $sudahTerlaksana ? 'card-past hover:border-deep-slate/35' : '' }}" {{ $sudahTerlaksana ? 'data-past=true' : '' }}>
+<div class="surface-card surface-card-hover group h-full p-0 transition-all duration-300 hover:-translate-y-1 {{ $hasDrawer ? 'ev-expandable' : 'flex flex-col overflow-hidden' }} {{ $sudahTerlaksana ? 'card-past hover:border-deep-slate/35' : '' }}" {{ $sudahTerlaksana ? 'data-past=true' : '' }} {{ $hasDrawer ? 'data-ev-expandable=true' : '' }}>
+    <div class="{{ $hasDrawer ? 'ev-expandable-main flex-1' : 'flex h-full flex-col' }}">
     {{-- Poster banner --}}
     <a href="{{ event_url($eventner, 'detail') }}" class="card-past-media relative block aspect-[16/10] overflow-hidden bg-surface-container-low">
         @if($eventner->poster)
@@ -61,10 +76,19 @@
                     <x-verified-badge size="xs" />
                 @endif
             </p>
-            @if(! $sudahTerlaksana && ($eventner->ticket_active || $eventner->vote_active))
-                <span class="shrink-0 rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
-                    {{ $eventner->ticket_active ? 'E-Tiket' : 'Voting' }}
-                </span>
+            @if($ticketOpen || $voteOpen)
+                <div class="flex shrink-0 items-center gap-1">
+                    @if($ticketOpen)
+                        <span class="inline-flex items-center gap-0.5 rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">
+                            <i class="ti ti-ticket text-xs" aria-hidden="true"></i>Tiket
+                        </span>
+                    @endif
+                    @if($voteOpen)
+                        <span class="inline-flex items-center gap-0.5 rounded-md bg-secondary/35 px-1.5 py-0.5 text-[10px] font-bold text-[#365314]">
+                            <i class="ti ti-thumb-up text-xs" aria-hidden="true"></i>Vote
+                        </span>
+                    @endif
+                </div>
             @endif
         </div>
 
@@ -88,6 +112,22 @@
             @endif
         </div>
 
+        @if($hasDrawer)
+            <button type="button" data-ev-drawer-toggle aria-expanded="false"
+                    class="mt-3 inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-primary/40 bg-primary/5 px-3 text-xs font-bold text-primary transition hover:bg-primary/10 md:hidden">
+                <i class="ti {{ $ticketOpen ? 'ti-ticket' : 'ti-thumb-up' }} text-sm" aria-hidden="true"></i>
+                <span>
+                    @if($ticketOpen && $voteOpen)
+                        Buka E-Tiket &amp; Voting
+                    @elseif($ticketOpen)
+                        Buka E-Tiket
+                    @else
+                        Buka Voting Favorit
+                    @endif
+                </span>
+            </button>
+        @endif
+
         {{-- Footer Aksi --}}
         <div class="mt-auto flex items-center justify-between gap-3 border-t border-outline-variant/45 pt-4 mt-4">
             <div>
@@ -101,4 +141,79 @@
             </a>
         </div>
     </div>
+
+    @if($hasDrawer)
+        <div class="ev-drawer-cue" aria-hidden="true">
+            <i class="ti ti-chevron-right text-sm"></i>
+        </div>
+    @endif
+    </div>
+
+    @if($hasDrawer)
+    <aside class="ev-drawer" aria-label="Akses cepat penonton {{ $eventner->nama_event }}">
+        <div class="ev-drawer-inner">
+            <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+                <span class="font-display text-[11px] font-bold uppercase tracking-wider text-secondary">Akses Penonton</span>
+                <span class="text-[11px] text-white/60">
+                    @if($ticketOpen && $voteOpen)
+                        Tiket &amp; Vote
+                    @elseif($ticketOpen)
+                        E-Tiket
+                    @else
+                        Voting
+                    @endif
+                </span>
+            </div>
+
+            <div class="my-auto flex flex-col gap-3">
+                @if($ticketOpen)
+                <div class="rounded-xl border border-white/10 bg-white/[0.06] p-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-1.5 font-display text-xs font-bold text-white">
+                            <i class="ti ti-ticket text-base text-secondary" aria-hidden="true"></i>
+                            E-Tiket
+                        </span>
+                        @if($mulaiHarga)
+                            <span class="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-extrabold text-deep-slate">
+                                @if($eventner->sellsTicketPerVenue())Mulai @endif Rp {{ number_format($mulaiHarga, 0, ',', '.') }}
+                            </span>
+                        @else
+                            <span class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold text-white">Gratis</span>
+                        @endif
+                    </div>
+                    <p class="mt-1.5 text-[11px] leading-relaxed text-white/75">Beli tiket masuk penonton. E-tiket QR dikirim otomatis.</p>
+                    <a href="{{ event_url($eventner, 'ticket') }}"
+                       class="mt-2.5 inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-bold text-white transition hover:brightness-110">
+                        <i class="ti ti-ticket text-sm" aria-hidden="true"></i>
+                        Beli Tiket
+                    </a>
+                </div>
+                @endif
+
+                @if($voteOpen)
+                <div class="rounded-xl border border-white/10 bg-white/[0.06] p-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-1.5 font-display text-xs font-bold text-white">
+                            <i class="ti ti-thumb-up text-base text-secondary" aria-hidden="true"></i>
+                            Voting Favorit
+                        </span>
+                        <span class="inline-flex items-center gap-1 rounded-full bg-secondary/20 px-2 py-0.5 text-[10px] font-bold text-secondary">
+                            <span class="h-1.5 w-1.5 rounded-full bg-secondary"></span>
+                            Dibuka
+                        </span>
+                    </div>
+                    <p class="mt-1.5 text-[11px] leading-relaxed text-white/75">
+                        Dukung pasukan pilihan Anda.@if($akhirVote) Berakhir {{ $akhirVote }}.@endif
+                    </p>
+                    <a href="{{ event_url($eventner, 'vote') }}"
+                       class="mt-2.5 inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg bg-secondary px-3 text-xs font-extrabold text-deep-slate transition hover:brightness-105">
+                        <i class="ti ti-thumb-up text-sm" aria-hidden="true"></i>
+                        Vote Sekarang
+                    </a>
+                </div>
+                @endif
+            </div>
+        </div>
+    </aside>
+    @endif
 </div>

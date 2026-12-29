@@ -30,8 +30,6 @@ final class LandingSections
     public const DIKENAL = [
         'hero',
         'eventners',
-        'ticket',
-        'vote',
         'features',
         'pricing',
         'perbandingan',
@@ -48,8 +46,6 @@ final class LandingSections
     private const LABEL_NAV = [
         'hero' => 'Beranda',
         'eventners' => 'Event',
-        'ticket' => 'Tiket',
-        'vote' => 'Vote',
         'features' => 'Fitur',
         'pricing' => 'Harga',
         'perbandingan' => 'Perbandingan',

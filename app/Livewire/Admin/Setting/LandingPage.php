@@ -137,8 +137,17 @@ class LandingPage extends Component
 
     public function mount()
     {
-        // Load section order & active
-        $this->sectionsOrder = json_decode(Setting::get('landing_sections_order', LandingSections::urutanBawaan()), true);
+        // Load section order & active (saring section lama yang sudah dihapus)
+        $tersimpanOrder = json_decode(Setting::get('landing_sections_order', LandingSections::urutanBawaan()), true) ?: [];
+        $this->sectionsOrder = array_values(array_filter(
+            $tersimpanOrder,
+            fn ($type) => in_array($type, self::SECTION_DIKENAL, true)
+        ));
+        foreach (self::SECTION_DIKENAL as $type) {
+            if (! in_array($type, $this->sectionsOrder, true)) {
+                $this->sectionsOrder[] = $type;
+            }
+        }
         $this->sectionsActive = json_decode(Setting::get('landing_sections_active', LandingSections::aktifBawaan()), true);
 
         // Load Hero

@@ -59,6 +59,17 @@
                     && ($featured->registration_status ?? 'open') !== 'closed'
                     && (! $featured->tanggal_pendaftaran || ! \Carbon\Carbon::parse($featured->tanggal_pendaftaran)->endOfDay()->isPast());
                 $descPlain = $featured->deskripsi ? trim(preg_replace('/\s+/', ' ', strip_tags($featured->deskripsi))) : '';
+                $featuredTicketOpen = ! $featuredIsPast
+                    && (bool) $featured->ticket_active
+                    && $featured->hasTicketPrice()
+                    && (! $featured->ticket_end || ! \Illuminate\Support\Carbon::parse($featured->ticket_end)->isPast());
+                $featuredVoteOpen = ! $featuredIsPast
+                    && (bool) $featured->vote_active
+                    && (! $featured->vote_end || ! \Illuminate\Support\Carbon::parse($featured->vote_end)->isPast());
+                $featuredHargaTiket = $featuredTicketOpen ? $featured->startingTicketPrice() : null;
+                $featuredAkhirVote = ($featuredVoteOpen && $featured->vote_end)
+                    ? \Illuminate\Support\Carbon::parse($featured->vote_end)->translatedFormat('d M Y')
+                    : null;
             @endphp
             <div class="surface-card surface-card-hover group grid overflow-hidden p-0 md:grid-cols-12" data-ev-item="{{ $featuredIsPast ? 'past' : 'upcoming' }}" data-featured-event="true">
                 <a href="{{ event_url($featured, 'detail') }}" class="relative block min-h-[260px] overflow-hidden bg-surface-container-low md:col-span-5">
@@ -218,6 +229,62 @@
                             @endif
                         </div>
                         @endif
+
+                        {{-- Strip inline E-Tiket & Voting untuk Event Featured --}}
+                        @if($featuredTicketOpen || $featuredVoteOpen)
+                        <div class="mt-5 grid grid-cols-1 gap-3 rounded-2xl bg-deep-slate p-3.5 text-white {{ ($featuredTicketOpen && $featuredVoteOpen) ? 'sm:grid-cols-2' : '' }}" data-featured-tv-strip="true">
+                            @if($featuredTicketOpen)
+                            <div class="flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.06] p-3.5">
+                                <div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="inline-flex items-center gap-1.5 font-display text-xs font-bold text-white">
+                                            <i class="ti ti-ticket text-base text-secondary" aria-hidden="true"></i>
+                                            E-Tiket Penonton
+                                        </span>
+                                        @if($featuredHargaTiket)
+                                            <span class="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-extrabold text-deep-slate">
+                                                @if($featured->sellsTicketPerVenue())Mulai @endif Rp {{ number_format($featuredHargaTiket, 0, ',', '.') }}
+                                            </span>
+                                        @else
+                                            <span class="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold text-white">Gratis</span>
+                                        @endif
+                                    </div>
+                                    <p class="mt-1.5 text-xs leading-relaxed text-white/75">Beli tiket masuk penonton. E-tiket QR dikirim otomatis.</p>
+                                </div>
+                                <a href="{{ event_url($featured, 'ticket') }}"
+                                   class="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-bold text-white transition hover:brightness-110">
+                                    <i class="ti ti-ticket text-sm" aria-hidden="true"></i>
+                                    Beli Tiket
+                                </a>
+                            </div>
+                            @endif
+
+                            @if($featuredVoteOpen)
+                            <div class="flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.06] p-3.5">
+                                <div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="inline-flex items-center gap-1.5 font-display text-xs font-bold text-white">
+                                            <i class="ti ti-thumb-up text-base text-secondary" aria-hidden="true"></i>
+                                            Voting Favorit
+                                        </span>
+                                        <span class="inline-flex items-center gap-1 rounded-full bg-secondary/20 px-2.5 py-0.5 text-[11px] font-bold text-secondary">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-secondary"></span>
+                                            Dibuka
+                                        </span>
+                                    </div>
+                                    <p class="mt-1.5 text-xs leading-relaxed text-white/75">
+                                        Dukung pasukan pilihan Anda.@if($featuredAkhirVote) Berakhir {{ $featuredAkhirVote }}.@endif
+                                    </p>
+                                </div>
+                                <a href="{{ event_url($featured, 'vote') }}"
+                                   class="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-lg bg-secondary px-3.5 text-xs font-extrabold text-deep-slate transition hover:brightness-105">
+                                    <i class="ti ti-thumb-up text-sm" aria-hidden="true"></i>
+                                    Vote Sekarang
+                                </a>
+                            </div>
+                            @endif
+                        </div>
+                        @endif
                     </div>
 
                     {{-- Baris aksi bawah --}}
@@ -228,11 +295,6 @@
                         @if($regOpen)
                             <a href="{{ event_url($featured, 'register') }}" class="btn-primary">
                                 Daftar Lomba
-                            </a>
-                        @endif
-                        @if($featured->ticket_active)
-                            <a href="{{ event_url($featured, 'ticket') }}" class="btn-ghost">
-                                <i class="ti ti-ticket"></i> Beli Tiket
                             </a>
                         @endif
                         @if($featured->link_whatsapp)
@@ -289,9 +351,9 @@
                         @foreach($restEvents as $eventner)
                             @php $evPast = $isPast($eventner); @endphp
                             <div data-ev-item="{{ $evPast ? 'past' : 'upcoming' }}"
-                                 class="ev-carousel-slide flex w-[84vw] max-w-[340px] shrink-0 sm:w-[320px] lg:w-[350px]">
-                                <div class="w-full">
-                                    @include('components.landing.eventner-card', ['eventner' => $eventner])
+                                 class="ev-carousel-slide flex w-[84vw] max-w-[340px] shrink-0 sm:w-auto sm:max-w-none">
+                                <div class="w-full sm:w-auto">
+                                    @include('components.landing.eventner-card', ['eventner' => $eventner, 'expandableDrawer' => true])
                                 </div>
                             </div>
                         @endforeach
@@ -432,6 +494,15 @@
                 });
 
                 updateCarouselUI();
+
+                track.querySelectorAll('[data-ev-drawer-toggle]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        var card = btn.closest('[data-ev-expandable]');
+                        if (!card) return;
+                        var isOpen = card.classList.toggle('is-open');
+                        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                    });
+                });
             }
 
             var bar = document.querySelector('[data-ev-filters]');

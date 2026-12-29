@@ -24,15 +24,13 @@ class LandingPageSeeder extends Seeder
         // bukan daftar fitur. Empat fitur utama ditandai `featured` supaya yang
         // tampil di laman depan bukan sekadar empat teratas daftar.
         Setting::set('landing_sections_order', json_encode([
-            'hero', 'eventners', 'ticket', 'vote', 'features', 'pricing',
+            'hero', 'eventners', 'features', 'pricing',
             'perbandingan', 'faq', 'team', 'sponsor', 'cta',
         ]));
 
         Setting::set('landing_sections_active', json_encode([
             'hero' => true,
             'eventners' => true,
-            'ticket' => true,
-            'vote' => true,
             'features' => true,
             'pricing' => true,
             'perbandingan' => true,
