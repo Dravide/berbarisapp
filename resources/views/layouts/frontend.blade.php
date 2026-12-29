@@ -201,20 +201,30 @@
             </a>
 
             {{-- Desktop navigation --}}
+            @php
+                $evComingSoon = $eventner && method_exists($eventner, 'isComingSoonActive') && $eventner->isComingSoonActive();
+            @endphp
             <nav class="hidden items-center gap-1 md:flex">
                 @isset($eventner?->slug)
-                    <a href="{{ event_url($eventner, 'detail') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.detail') || request()->routeIs('subdomain.detail') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Info</a>
-                    <a href="{{ event_url($eventner, 'participant') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.participant') || request()->routeIs('subdomain.participant') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Peserta</a>
-                    <a href="{{ event_url($eventner, 'rundown') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.rundown') || request()->routeIs('subdomain.rundown') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Rundown</a>
-                    <a href="{{ event_url($eventner, 'results') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.results') || request()->routeIs('subdomain.results') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Hasil</a>
-                    @if($eventner?->hasPublishedLayout())
-                        <a href="{{ event_url($eventner, 'denah') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.denah') || request()->routeIs('subdomain.denah') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Denah</a>
-                    @endif
-                    @if($eventner?->vote_active)
-                        <a href="{{ event_url($eventner, 'vote') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.vote') || request()->routeIs('subdomain.vote') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Vote</a>
-                    @endif
-                    @if($eventner?->ticket_active && $eventner?->hasTicketPrice())
-                        <a href="{{ event_url($eventner, 'ticket') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.ticket') || request()->routeIs('subdomain.ticket') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Tiket</a>
+                    @if($evComingSoon)
+                        <a href="{{ event_url($eventner, 'detail') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold text-primary shadow-[inset_0_-3px_0_var(--color-primary)]">Info Teaser</a>
+                        @if(($eventner->coming_soon_mode ?: 'teaser') !== 'lock')
+                            <a href="{{ event_url($eventner, 'detail') }}#tahapan-rilis" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low hover:text-primary">Tahapan Rilis</a>
+                        @endif
+                    @else
+                        <a href="{{ event_url($eventner, 'detail') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.detail') || request()->routeIs('subdomain.detail') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Info</a>
+                        <a href="{{ event_url($eventner, 'participant') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.participant') || request()->routeIs('subdomain.participant') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Peserta</a>
+                        <a href="{{ event_url($eventner, 'rundown') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.rundown') || request()->routeIs('subdomain.rundown') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Rundown</a>
+                        <a href="{{ event_url($eventner, 'results') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.results') || request()->routeIs('subdomain.results') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Hasil</a>
+                        @if($eventner?->hasPublishedLayout())
+                            <a href="{{ event_url($eventner, 'denah') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.denah') || request()->routeIs('subdomain.denah') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Denah</a>
+                        @endif
+                        @if($eventner?->vote_active)
+                            <a href="{{ event_url($eventner, 'vote') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.vote') || request()->routeIs('subdomain.vote') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Vote</a>
+                        @endif
+                        @if($eventner?->ticket_active && $eventner?->hasTicketPrice())
+                            <a href="{{ event_url($eventner, 'ticket') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.ticket') || request()->routeIs('subdomain.ticket') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Tiket</a>
+                        @endif
                     @endif
                 @else
                     <a href="{{ url('/') }}#features" class="rounded-md px-3 py-2 text-sm font-semibold text-on-surface-variant hover:text-primary">Fitur</a>
@@ -227,9 +237,20 @@
             {{-- CTA / Action Buttons --}}
             <div class="flex items-center gap-2">
                 @isset($eventner?->slug)
-                    <a href="{{ event_url($eventner, 'register') }}" class="btn-primary py-2 px-4 text-xs font-bold leading-none inline-flex">
-                        Daftar
-                    </a>
+                    @if($evComingSoon)
+                        @if($eventner->coming_soon_waitlist_enabled)
+                            <a href="{{ event_url($eventner, 'detail') }}#daftar-pengingat" class="btn-primary py-2 px-4 text-xs font-bold leading-none inline-flex items-center gap-1.5">
+                                <i class="ti ti-bell-ringing text-sm" aria-hidden="true"></i>
+                                Ingatkan Saya
+                            </a>
+                        @else
+                            <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1.5 text-xs font-bold text-amber-900">Segera Hadir</span>
+                        @endif
+                    @else
+                        <a href="{{ event_url($eventner, 'register') }}" class="btn-primary py-2 px-4 text-xs font-bold leading-none inline-flex">
+                            Daftar
+                        </a>
+                    @endif
                 @else
                     <a href="{{ route('login') }}" class="btn-ghost py-2 px-4 text-xs font-bold leading-none hidden sm:inline-flex">Login</a>
                     <a href="{{ route('register.eventner') }}" class="btn-primary py-2 px-4 text-xs font-bold leading-none inline-flex">Daftar Eventner</a>
@@ -422,8 +443,9 @@
         </footer>
     @endisset
 
-    {{-- Mobile bottom navigation (hanya halaman event) --}}
+    {{-- Mobile bottom navigation (hanya halaman event yang sudah aktif penuh) --}}
     @isset($eventner?->slug)
+        @if(!($evComingSoon ?? false))
         @php
             $bottomNavItems = [
                 ['url' => event_url($eventner, 'detail'), 'label' => 'Info', 'icon' => 'ti-info-circle', 'active' => request()->routeIs('event.detail') || request()->routeIs('subdomain.detail')],
@@ -458,6 +480,7 @@
                 @endforeach
             </div>
         </nav>
+        @endif
     @endisset
 
     {{-- Scripts --}}

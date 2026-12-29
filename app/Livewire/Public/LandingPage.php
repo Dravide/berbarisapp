@@ -142,7 +142,7 @@ class LandingPage extends Component
         // tetap ditampilkan (bertanda "Terlaksana") — hanya jumlahnya yang
         // dibatasi supaya halamannya tidak jadi katalog.
         $eventners = Eventner::approved()
-            ->withCount('registrations')
+            ->withCount(['registrations', 'waitlists'])
             ->with([
                 'venues',
                 'competitionCategories' => fn ($q) => $q->withCount('registrations')->orderBy('sort_order'),
@@ -153,7 +153,7 @@ class LandingPage extends Component
 
         $featuredEvent = Eventner::approved()
             ->featured()
-            ->withCount('registrations')
+            ->withCount(['registrations', 'waitlists'])
             ->with([
                 'venues',
                 'competitionCategories' => fn ($q) => $q->withCount('registrations')->orderBy('sort_order'),

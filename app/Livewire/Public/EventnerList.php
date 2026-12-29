@@ -32,7 +32,7 @@ class EventnerList extends Component
 
     public function setFilter(string $filter): void
     {
-        $this->filter = in_array($filter, ['all', 'verified'], true) ? $filter : 'all';
+        $this->filter = in_array($filter, ['all', 'verified', 'coming_soon'], true) ? $filter : 'all';
         $this->resetPage();
     }
 
@@ -57,11 +57,13 @@ class EventnerList extends Component
         $counts = [
             'all' => Eventner::approved()->count(),
             'verified' => Eventner::approved()->verified()->count(),
+            'coming_soon' => Eventner::approved()->comingSoon()->count(),
         ];
 
         $eventners = Eventner::approved()
             ->when($this->filter === 'verified', fn ($q) => $q->verified())
-            ->withCount('registrations')
+            ->when($this->filter === 'coming_soon', fn ($q) => $q->comingSoon())
+            ->withCount(['registrations', 'waitlists'])
             ->orderByDesc('tanggal')
             ->paginate(16);
 

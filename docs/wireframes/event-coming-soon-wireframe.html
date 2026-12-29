@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wireframe — Konsep Event Coming Soon (BerbarisApp)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'ui-sans-serif', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            primary: '#0062ff',
+            secondary: '#a3e635',
+            'deep-slate': '#111827',
+            arena: '#0b1120',
+            surface: '#f8f9fa',
+            'surface-low': '#f3f4f5',
+            'surface-high': '#e7e8e9',
+            'on-surface': '#191c1d',
+            'on-surface-variant': '#424656',
+            'outline-variant': '#c2c6d9',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #e6eaf2; color: #191c1d; -webkit-font-smoothing: antialiased; }
+    .wf-bar { position: sticky; top: 0; z-index: 90; background: #0f172a; color: #e2e8f0; border-bottom: 1px solid #1e293b; }
+    .wf-btn { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 7px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: .15s; }
+    .wf-btn:hover { border-color: #64748b; color: #fff; }
+    .wf-btn.active { background: #0062ff; border-color: #0062ff; color: #fff; }
+    .wf-btn.lime.active { background: #a3e635; border-color: #a3e635; color: #111827; }
+
+    /* Viewport frame */
+    .vp { width: 100%; margin: 0 auto; transition: max-width .25s ease; }
+    .vp.mobile-mode { max-width: 412px; margin: 20px auto 36px; border: 8px solid #1e293b; border-radius: 30px; overflow: hidden; box-shadow: 0 24px 60px rgba(15, 23, 42, .28); }
+    .vp.mobile-mode .desktop-only { display: none !important; }
+    .vp.mobile-mode .force-mobile-stack { grid-template-columns: 1fr !important; }
+    .vp.mobile-mode .force-mobile-col { flex-direction: column !important; align-items: stretch !important; }
+
+    /* Annotation system */
+    .anno-legend { display: none; background: #fffbeb; border-bottom: 1px solid #fde68a; }
+    body.show-anno .anno-legend { display: block; }
+    .anno-dot { display: none; position: absolute; z-index: 40; width: 22px; height: 22px; border-radius: 999px; background: #e11d48; color: #fff; font-size: 11px; font-weight: 800; place-items: center; box-shadow: 0 0 0 3px rgba(255,255,255,.92), 0 3px 8px rgba(0,0,0,.24); pointer-events: none; }
+    body.show-anno .anno-dot { display: grid; }
+
+    /* Teaser visual treatments */
+    .poster-teaser {
+      background:
+        radial-gradient(circle at 18% 22%, rgba(245, 158, 11, 0.34), transparent 46%),
+        radial-gradient(circle at 82% 78%, rgba(0, 98, 255, 0.42), transparent 50%),
+        linear-gradient(140deg, #0b1120 0%, #172554 58%, #0f172a 100%);
+    }
+    .poster-open {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(163, 230, 53, 0.36), transparent 45%),
+        linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+    }
+    .poster-past {
+      background:
+        radial-gradient(circle at 25% 75%, rgba(148, 163, 184, 0.25), transparent 50%),
+        linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    }
+    .grid-dots {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+    .surface-card {
+      background: #fff;
+      border: 1px solid rgba(194, 198, 217, 0.65);
+      border-radius: 18px;
+      box-shadow: 0 2px 10px rgba(17, 24, 39, 0.04);
+    }
+    .coming-card {
+      background: #fff;
+      border: 1.5px dashed rgba(217, 119, 6, 0.48);
+      border-radius: 18px;
+      box-shadow: 0 4px 16px rgba(217, 119, 6, 0.06);
+    }
+    .poster-locked-blur { filter: blur(11px) saturate(0.85); transform: scale(1.06); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { scrollbar-width: none; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+  </style>
+</head>
+<body class="show-anno">
+
+  <!-- ==================== WIREFRAME CONTROL BAR ==================== -->
+  <header class="wf-bar">
+    <div class="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-2.5 px-4 py-2.5">
+      <div class="flex items-center gap-2.5">
+        <span class="rounded-full border border-amber-400/40 bg-amber-400/15 px-2.5 py-0.5 font-mono text-[10.5px] font-bold uppercase tracking-wider text-amber-300">
+          Wireframe Konsep
+        </span>
+        <strong class="font-display text-xs font-bold text-white sm:text-sm">Event Coming Soon — BerbarisApp</strong>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Pilih tampilan wireframe">
+        <button type="button" class="wf-btn active" data-view="landing">1. Landing Page</button>
+        <button type="button" class="wf-btn" data-view="eventner-full">2. Eventner: Teaser Lengkap</button>
+        <button type="button" class="wf-btn" data-view="eventner-lock">3. Eventner: Mode Kunci</button>
+        <button type="button" class="wf-btn" data-view="panitia">4. Setting Panitia</button>
+
+        <span class="mx-1 h-5 w-px bg-slate-700"></span>
+
+        <button type="button" class="wf-btn active" id="btn-desktop" title="Preview Desktop">
+          <i class="ti ti-device-desktop"></i> Desktop
+        </button>
+        <button type="button" class="wf-btn" id="btn-mobile" title="Preview Mobile">
+          <i class="ti ti-device-mobile"></i> Mobile
+        </button>
+
+        <span class="mx-1 h-5 w-px bg-slate-700"></span>
+
+        <button type="button" class="wf-btn lime active" id="btn-anno">
+          <i class="ti ti-notes"></i> Anotasi
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== ANNOTATION LEGEND ==================== -->
+  <aside class="anno-legend px-4 py-3.5 text-xs text-amber-950">
+    <div class="mx-auto max-w-[1280px]">
+      <div class="mb-2 flex items-center justify-between">
+        <span class="font-display text-xs font-extrabold uppercase tracking-wider text-amber-900">Catatan UX &amp; Alasan Desain (Klik tombol "Anotasi" untuk sembunyikan)</span>
+      </div>
+      <ol class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3" id="anno-list">
+        <!-- Diisi dinamis sesuai tab aktif -->
+      </ol>
+    </div>
+  </aside>
+
+  <!-- ==================== VIEWPORT FRAME ==================== -->
+  <main class="vp" id="viewport">
+
+    <!-- ================================================================ -->
+    <!-- VIEW 1: LANDING PAGE (#eventners & /eventner)                    -->
+    <!-- ================================================================ -->
+    <div class="tab-view active bg-surface min-h-screen" id="view-landing">
+      <!-- Mini Topbar BerbarisApp -->
+      <div class="border-b border-outline-variant/60 bg-white/95 backdrop-blur">
+        <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+          <div class="flex items-center gap-2.5">
+            <span class="grid h-9 w-9 place-items-center rounded-xl bg-deep-slate font-display text-sm font-extrabold text-secondary">B</span>
+            <span class="font-display text-base font-extrabold tracking-tight text-deep-slate">BerbarisApp</span>
+          </div>
+          <div class="desktop-only flex items-center gap-6 text-sm font-semibold text-on-surface-variant">
+            <a href="#" class="text-primary">Event</a>
+            <a href="#" class="hover:text-primary">Fitur</a>
+            <a href="#" class="hover:text-primary">Harga</a>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" class="rounded-lg bg-primary px-3.5 py-2 text-xs font-bold text-white">Daftarkan Event</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section #eventners -->
+      <section class="py-10 md:py-14">
+        <div class="mx-auto max-w-6xl px-5">
+          <!-- Header & Filter Pills -->
+          <div class="force-mobile-col flex flex-wrap items-end justify-between gap-5">
+            <div class="max-w-2xl">
+              <span class="inline-flex items-center gap-2 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+                <span class="h-0.5 w-6 bg-primary"></span> Kalender Kompetisi
+              </span>
+              <h1 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-deep-slate md:text-4xl">
+                Event yang berjalan di BerbarisApp
+              </h1>
+              <p class="mt-2 text-sm text-on-surface-variant">
+                Event dibuka tampil lebih dulu, diikuti event <strong>Segera Hadir</strong> yang bisa dipasang pengingatnya, serta arsip event terlaksana.
+              </p>
+            </div>
+
+            <!-- Filter Bar dengan Tab "Segera Hadir" -->
+            <div class="relative flex flex-wrap gap-2" id="landing-filters">
+              <span class="anno-dot -top-3 -right-2">1</span>
+              <button type="button" data-lf="all" class="lf-btn min-h-[40px] rounded-full border border-deep-slate bg-deep-slate px-4 text-xs font-bold text-white transition">
+                Semua <span class="ml-1 opacity-75">4</span>
+              </button>
+              <button type="button" data-lf="open" class="lf-btn min-h-[40px] rounded-full border border-outline-variant bg-white px-4 text-xs font-semibold text-on-surface-variant hover:border-primary">
+                Dibuka <span class="ml-1 opacity-60">1</span>
+              </button>
+              <button type="button" data-lf="coming" class="lf-btn min-h-[40px] rounded-full border border-amber-300 bg-amber-50 px-4 text-xs font-bold text-amber-900 hover:border-amber-500">
+                <i class="ti ti-sparkles mr-1 text-amber-600"></i>Segera Hadir <span class="ml-1 rounded-full bg-amber-200/80 px-1.5 py-0.5 text-[10px]">2</span>
+              </button>
+              <button type="button" data-lf="past" class="lf-btn min-h-[40px] rounded-full border border-outline-variant bg-white px-4 text-xs font-semibold text-on-surface-variant hover:border-primary">
+                Terlaksana <span class="ml-1 opacity-60">1</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- FEATURED COMING SOON SPOTLIGHT (Contoh jika event coming soon jadi Event Pilihan) -->
+          <div class="relative mt-8" data-lcard="coming">
+            <span class="anno-dot -top-2.5 left-4">2</span>
+            <div class="overflow-hidden rounded-2xl border border-amber-300/80 bg-white shadow-sm">
+              <div class="force-mobile-stack grid grid-cols-1 md:grid-cols-12">
+                <!-- Poster Teaser -->
+                <div class="poster-teaser grid-dots relative flex min-h-[240px] flex-col justify-between p-6 text-white md:col-span-5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-[11px] font-extrabold text-deep-slate shadow-xs">
+                      <i class="ti ti-clock-hour-4 text-xs"></i> SEGERA HADIR
+                    </span>
+                    <span class="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 font-mono text-[11px] font-bold text-white backdrop-blur">
+                      AGT 2026
+                    </span>
+                  </div>
+
+                  <div class="my-6 text-center">
+                    <span class="inline-block rounded-lg border border-amber-300/40 bg-amber-400/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-amber-200">
+                      Teaser Resmi
+                    </span>
+                    <p class="mt-2 font-display text-2xl font-extrabold tracking-tight text-white">LKBB GARUDA NUSANTARA V</p>
+                    <p class="mt-1 text-xs text-slate-300">Poster final &amp; Juknis rilis 10 Mei 2026</p>
+                  </div>
+
+                  <div class="flex items-center justify-between text-[11px] text-slate-300">
+                    <span><i class="ti ti-map-pin mr-1 text-amber-300"></i>Bandung, Jawa Barat</span>
+                    <span class="font-mono text-amber-300">Tingkat Nasional</span>
+                  </div>
+                </div>
+
+                <!-- Detail Teaser -->
+                <div class="flex flex-col justify-between gap-5 p-6 md:col-span-7 md:p-7">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="rounded-full bg-primary px-3 py-1 text-[11px] font-bold text-white">Event Pilihan</span>
+                      <span class="rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold text-amber-900">Pendaftaran Belum Dibuka</span>
+                      <span class="rounded-full bg-surface-high px-3 py-1 text-[11px] font-semibold text-on-surface-variant">SD • SMP • SMA • Purna</span>
+                    </div>
+
+                    <h2 class="mt-3 font-display text-2xl font-extrabold leading-tight text-deep-slate md:text-3xl">
+                      LKBB Garuda Nusantara V — 2026
+                    </h2>
+                    <p class="mt-1 flex items-center gap-1.5 text-sm font-medium text-on-surface-variant">
+                      <span>Paskibra SMAN 1 Nusantara</span>
+                      <i class="ti ti-discount-check-filled text-base text-primary"></i>
+                    </p>
+
+                    <!-- Countdown Strip -->
+                    <div class="mt-4 rounded-2xl border border-amber-200 bg-amber-50/75 p-4">
+                      <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <p class="font-mono text-[10.5px] font-bold uppercase tracking-wider text-amber-800">
+                            Pendaftaran Dibuka Dalam
+                          </p>
+                          <p class="mt-0.5 text-xs text-amber-900/80">Target pembukaan: <strong>15 Mei 2026, 09:00 WIB</strong></p>
+                        </div>
+                        <div class="flex items-center gap-1.5 font-mono" data-countdown>
+                          <div class="rounded-lg bg-deep-slate px-2.5 py-1.5 text-center text-white">
+                            <span class="block text-sm font-bold leading-none" data-cd="d">12</span>
+                            <span class="text-[9px] uppercase text-slate-400">Hari</span>
+                          </div>
+                          <span class="font-bold text-amber-700">:</span>
+                          <div class="rounded-lg bg-deep-slate px-2.5 py-1.5 text-center text-white">
+                            <span class="block text-sm font-bold leading-none" data-cd="h">08</span>
+                            <span class="text-[9px] uppercase text-slate-400">Jam</span>
+                          </div>
+                          <span class="font-bold text-amber-700">:</span>
+                          <div class="rounded-lg bg-deep-slate px-2.5 py-1.5 text-center text-white">
+                            <span class="block text-sm font-bold leading-none" data-cd="m">42</span>
+                            <span class="text-[9px] uppercase text-slate-400">Mnt</span>
+                          </div>
+                          <span class="font-bold text-amber-700">:</span>
+                          <div class="rounded-lg bg-deep-slate px-2.5 py-1.5 text-center text-white">
+                            <span class="block text-sm font-bold leading-none text-secondary" data-cd="s">19</span>
+                            <span class="text-[9px] uppercase text-slate-400">Dtk</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Meta ringkas tentatif -->
+                    <dl class="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
+                      <div class="rounded-xl bg-surface-low p-3">
+                        <dt class="font-mono text-[10px] font-bold uppercase text-on-surface-variant">Perkiraan Hari H</dt>
+                        <dd class="mt-1 font-semibold text-deep-slate">Agustus 2026 (Tentatif)</dd>
+                      </div>
+                      <div class="rounded-xl bg-surface-low p-3">
+                        <dt class="font-mono text-[10px] font-bold uppercase text-on-surface-variant">Rencana Kuota</dt>
+                        <dd class="mt-1 font-semibold text-deep-slate">60 Pasukan</dd>
+                      </div>
+                      <div class="col-span-2 rounded-xl bg-surface-low p-3 sm:col-span-1">
+                        <dt class="font-mono text-[10px] font-bold uppercase text-on-surface-variant">Antusiasme</dt>
+                        <dd class="mt-1 font-semibold text-primary">48 pasukan menunggu</dd>
+                      </div>
+                    </dl>
+                  </div>
+
+                  <!-- CTA Row -->
+                  <div class="flex flex-wrap items-center gap-2.5 border-t border-outline-variant/50 pt-4">
+                    <button type="button" onclick="openRemindModal('LKBB Garuda Nusantara V')"
+                            class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-deep-slate px-5 text-xs font-bold text-white transition hover:bg-primary">
+                      <i class="ti ti-bell-ringing text-base text-secondary"></i>
+                      Ingatkan Saat Dibuka
+                    </button>
+                    <button type="button" onclick="switchView('eventner-full')"
+                            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-outline-variant bg-white px-4 text-xs font-bold text-deep-slate transition hover:border-primary hover:text-primary">
+                      Lihat Halaman Teaser <i class="ti ti-arrow-right"></i>
+                    </button>
+                    <span class="ml-auto text-xs text-on-surface-variant">
+                      <i class="ti ti-brand-whatsapp text-emerald-600"></i> Tanya Panitia
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PERBANDINGAN 3 STATUS KARTU DI CAROUSEL / GRID -->
+          <div class="mt-10">
+            <div class="mb-4 flex items-center justify-between">
+              <div>
+                <h3 class="font-display text-lg font-extrabold text-deep-slate">Perbandingan Kartu Event di Carousel &amp; Direktori</h3>
+                <p class="text-xs text-on-surface-variant">Hierarki visual yang langsung membedakan: <strong>Dibuka</strong> vs <strong>Segera Hadir</strong> vs <strong>Terlaksana</strong>.</p>
+              </div>
+            </div>
+
+            <div class="force-mobile-stack grid grid-cols-1 gap-5 md:grid-cols-3">
+
+              <!-- KARTU A: DIBUKA (Existing reference) -->
+              <article class="surface-card flex flex-col overflow-hidden" data-lcard="open">
+                <div class="poster-open relative aspect-[16/10] p-3 text-white">
+                  <div class="flex items-start justify-between">
+                    <div class="rounded-xl bg-white/95 px-2.5 py-1.5 text-center shadow-xs">
+                      <span class="block font-display text-sm font-extrabold leading-none text-deep-slate">18</span>
+                      <span class="mt-0.5 block font-mono text-[10px] font-bold uppercase text-primary">MEI</span>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-bold text-deep-slate">
+                      <span class="h-1.5 w-1.5 rounded-full bg-deep-slate"></span> Dibuka
+                    </span>
+                  </div>
+                  <span class="absolute bottom-3 left-3 rounded-full bg-deep-slate/85 px-2.5 py-0.5 text-[11px] font-semibold">Se-Jawa Barat</span>
+                </div>
+                <div class="flex flex-1 flex-col p-5">
+                  <p class="text-xs font-medium text-on-surface-variant">Paskibra SMKN 2 Cimahi <i class="ti ti-discount-check-filled text-primary"></i></p>
+                  <h4 class="mt-1.5 font-display text-base font-extrabold text-deep-slate">LKBB Satria Muda Cup 2026</h4>
+                  <div class="mt-3.5 space-y-1.5 rounded-xl bg-surface-low p-3 text-xs text-on-surface-variant">
+                    <div class="flex items-center gap-2"><i class="ti ti-calendar-event text-primary"></i> <strong class="text-deep-slate">18 Mei 2026</strong></div>
+                    <div class="flex items-center gap-2"><i class="ti ti-map-pin text-primary"></i> GOR Padjadjaran, Bandung</div>
+                  </div>
+                  <div class="mt-auto flex items-center justify-between border-t border-outline-variant/45 pt-3.5 mt-4">
+                    <div>
+                      <p class="text-[11px] text-on-surface-variant">Pendaftar</p>
+                      <p class="font-mono text-xs font-bold text-deep-slate">34 <span class="font-sans font-normal text-on-surface-variant">peserta</span></p>
+                    </div>
+                    <span class="inline-flex items-center gap-1 rounded-lg bg-primary/10 px-3 py-2 text-xs font-bold text-primary">
+                      Lihat Event <i class="ti ti-arrow-right"></i>
+                    </span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- KARTU B: SEGERA HADIR (COMING SOON — BARU!) -->
+              <article class="coming-card relative flex flex-col overflow-hidden" data-lcard="coming">
+                <span class="anno-dot right-3 top-14">3</span>
+                <div class="poster-teaser grid-dots relative aspect-[16/10] p-3 text-white">
+                  <div class="flex items-start justify-between">
+                    <!-- Date stamp bulan/TBA -->
+                    <div class="rounded-xl border border-amber-300/60 bg-deep-slate/90 px-2.5 py-1.5 text-center backdrop-blur">
+                      <span class="block font-mono text-[10px] font-bold uppercase leading-none text-amber-300">OKT</span>
+                      <span class="mt-0.5 block font-mono text-[10px] font-bold text-white">2026</span>
+                    </div>
+                    <!-- Status pill Coming Soon -->
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-extrabold text-deep-slate shadow-xs">
+                      <i class="ti ti-clock-hour-4 text-xs"></i> Segera Hadir
+                    </span>
+                  </div>
+                  <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <span class="rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-amber-200 backdrop-blur-sm">
+                      Teaser
+                    </span>
+                  </div>
+                  <span class="absolute bottom-3 left-3 rounded-full bg-deep-slate/85 px-2.5 py-0.5 text-[11px] font-semibold">Nasional</span>
+                </div>
+
+                <div class="flex flex-1 flex-col p-5">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="truncate text-xs font-medium text-on-surface-variant">Paskibra SMAN 8 Jakarta <i class="ti ti-discount-check-filled text-primary"></i></p>
+                    <span class="shrink-0 rounded-md bg-amber-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-900">H-18 Buka</span>
+                  </div>
+                  <h4 class="mt-1.5 font-display text-base font-extrabold text-deep-slate">LKBB Rajawali Trophy Season 7</h4>
+
+                  <!-- Meta Box Coming Soon: jadwal buka pendaftaran, bukan 0 peserta -->
+                  <div class="mt-3.5 space-y-1.5 rounded-xl border border-amber-200/70 bg-amber-50/60 p-3 text-xs text-amber-950">
+                    <div class="flex items-center gap-2">
+                      <i class="ti ti-bell-ringing text-amber-600"></i>
+                      <span>Buka daftar: <strong>1 Juni 2026</strong></span>
+                    </div>
+                    <div class="flex items-center gap-2 text-on-surface-variant">
+                      <i class="ti ti-map-pin text-amber-600"></i>
+                      <span>Jakarta Selatan (Venue menyusul)</span>
+                    </div>
+                  </div>
+
+                  <!-- Footer: Waitlist count + Tombol Ingatkan -->
+                  <div class="relative mt-auto flex items-center justify-between border-t border-outline-variant/45 pt-3.5 mt-4">
+                    <span class="anno-dot -top-3 left-2">4</span>
+                    <div>
+                      <p class="text-[11px] text-on-surface-variant">Pengingat</p>
+                      <p class="font-mono text-xs font-bold text-deep-slate">27 <span class="font-sans font-normal text-on-surface-variant">menunggu</span></p>
+                    </div>
+                    <button type="button" onclick="openRemindModal('LKBB Rajawali Trophy Season 7')"
+                            class="inline-flex items-center gap-1.5 rounded-lg bg-deep-slate px-3 py-2 text-xs font-bold text-white transition hover:bg-primary">
+                      <i class="ti ti-bell text-sm text-secondary"></i> Ingatkan
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- KARTU C: TERLAKSANA (Existing reference) -->
+              <article class="surface-card flex flex-col overflow-hidden opacity-85" data-lcard="past">
+                <div class="poster-past relative aspect-[16/10] p-3 text-white grayscale-[35%]">
+                  <div class="flex items-start justify-between">
+                    <div class="rounded-xl bg-white/95 px-2.5 py-1.5 text-center shadow-xs">
+                      <span class="block font-display text-sm font-extrabold leading-none text-on-surface-variant">09</span>
+                      <span class="mt-0.5 block font-mono text-[10px] font-bold uppercase text-on-surface-variant">FEB</span>
+                    </div>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-deep-slate">
+                      <i class="ti ti-check text-primary"></i> Terlaksana
+                    </span>
+                  </div>
+                  <span class="absolute bottom-3 left-3 rounded-full bg-deep-slate/85 px-2.5 py-0.5 text-[11px] font-semibold">Se-Jabodetabek</span>
+                </div>
+                <div class="flex flex-1 flex-col p-5">
+                  <p class="text-xs font-medium text-on-surface-variant">Paskibra SMA Harapan Bangsa</p>
+                  <h4 class="mt-1.5 font-display text-base font-extrabold text-on-surface-variant">LKBB Nusantara Open 2026</h4>
+                  <div class="mt-3.5 space-y-1.5 rounded-xl bg-surface-low p-3 text-xs text-on-surface-variant">
+                    <div class="flex items-center gap-2"><i class="ti ti-calendar-check"></i> 09 Feb 2026</div>
+                    <div class="flex items-center gap-2"><i class="ti ti-map-pin"></i> GOR Bekasi</div>
+                  </div>
+                  <div class="mt-auto flex items-center justify-between border-t border-outline-variant/45 pt-3.5 mt-4">
+                    <div>
+                      <p class="text-[11px] text-on-surface-variant">Total Peserta</p>
+                      <p class="font-mono text-xs font-bold text-deep-slate">52 <span class="font-sans font-normal text-on-surface-variant">peserta</span></p>
+                    </div>
+                    <span class="inline-flex items-center gap-1 rounded-lg border border-outline-variant bg-white px-3 py-2 text-xs font-bold text-deep-slate">
+                      Lihat Hasil <i class="ti ti-trophy"></i>
+                    </span>
+                  </div>
+                </div>
+              </article>
+
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 2: EVENTNER PAGE — MODE A: TEASER LENGKAP (EDITORIAL)       -->
+    <!-- ================================================================ -->
+    <div class="tab-view bg-surface min-h-screen" id="view-eventner-full">
+      <!-- Sticky Subdomain Header -->
+      <div class="border-b border-outline-variant/60 bg-white/95 backdrop-blur">
+        <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-deep-slate font-display text-xs font-extrabold text-secondary">GN</span>
+            <div class="min-w-0">
+              <p class="truncate font-display text-sm font-extrabold text-deep-slate">LKBB Garuda Nusantara V</p>
+              <p class="font-mono text-[10.5px] text-on-surface-variant">garudanusantara.berbaris.id</p>
+            </div>
+          </div>
+          <!-- Nav menyederhanakan item: tidak tampilkan Hasil/Voting/Rundown yang belum ada -->
+          <nav class="desktop-only relative flex items-center gap-1 text-xs font-semibold text-on-surface-variant">
+            <span class="anno-dot -top-2 -right-3">1</span>
+            <a href="#teaser-hero" class="rounded-lg bg-primary/10 px-3 py-2 text-primary">Info Teaser</a>
+            <a href="#teaser-roadmap" class="rounded-lg px-3 py-2 hover:bg-surface-low">Tahapan Rilis</a>
+            <a href="#teaser-kategori" class="rounded-lg px-3 py-2 hover:bg-surface-low">Rencana Kategori</a>
+            <span class="rounded-lg px-3 py-2 text-on-surface-variant/45 cursor-not-allowed" title="Tersedia setelah pendaftaran dibuka">
+              <i class="ti ti-lock text-[11px] mr-0.5"></i>Daftar &amp; Rundown
+            </span>
+          </nav>
+          <button type="button" onclick="openRemindModal('LKBB Garuda Nusantara V')"
+                  class="shrink-0 rounded-lg bg-secondary px-3.5 py-2 text-xs font-extrabold text-deep-slate hover:brightness-95">
+            <i class="ti ti-bell-ringing mr-1"></i> Ingatkan Saya
+          </button>
+        </div>
+      </div>
+
+      <!-- SPLIT HERO 7:5 (Selaras dengan event-detail.blade.php, garis bawah amber/secondary) -->
+      <section id="teaser-hero" class="border-b-4 border-amber-400 bg-white">
+        <div class="mx-auto max-w-6xl px-5 py-8 md:py-12">
+          <div class="force-mobile-stack grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+
+            <!-- Kolom Kiri (7/12) -->
+            <div class="lg:col-span-7">
+              <div class="mb-3.5 flex flex-wrap items-center gap-2">
+                <span class="text-xs font-medium text-on-surface-variant">Event &rsaquo; Tingkat Nasional &rsaquo; Bandung</span>
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-0.5 text-xs font-extrabold text-amber-900">
+                  <i class="ti ti-clock-hour-4 text-amber-600"></i> Segera Hadir
+                </span>
+              </div>
+
+              <div class="mb-3 inline-flex items-center gap-2.5">
+                <span class="grid h-10 w-10 place-items-center rounded-xl bg-deep-slate font-display text-xs font-extrabold text-secondary">PS</span>
+                <p class="text-xs text-on-surface-variant sm:text-sm">
+                  Diselenggarakan oleh <strong class="font-bold text-deep-slate">Paskibra SMAN 1 Nusantara</strong>
+                  <i class="ti ti-discount-check-filled text-primary"></i>
+                </p>
+              </div>
+
+              <h1 class="font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-deep-slate sm:text-4xl lg:text-[44px]">
+                LKBB Garuda Nusantara V — 2026
+              </h1>
+              <p class="mt-3 max-w-xl text-sm leading-relaxed text-on-surface-variant">
+                Ajang ketangkasan baris-berbaris tahunan tingkat nasional kembali hadir dengan format penilaian digital langsung di BerbarisApp. Juknis resmi dan pendaftaran akan segera dibuka.
+              </p>
+
+              <!-- Countdown Banner -->
+              <div class="relative mt-5 rounded-2xl bg-deep-slate p-4 text-white">
+                <span class="anno-dot -top-2.5 -right-2.5">2</span>
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <span class="font-mono text-[10.5px] font-bold uppercase tracking-wider text-secondary">Menuju Pembukaan Pendaftaran</span>
+                    <p class="mt-0.5 text-xs text-slate-300">Jumat, 15 Mei 2026 pukul 09:00 WIB</p>
+                  </div>
+                  <div class="flex items-center gap-2 font-mono" data-countdown>
+                    <div class="min-w-[52px] rounded-xl border border-white/10 bg-white/10 px-2.5 py-2 text-center">
+                      <span class="block text-lg font-extrabold leading-none" data-cd="d">12</span>
+                      <span class="mt-1 block text-[9px] uppercase text-slate-300">Hari</span>
+                    </div>
+                    <div class="min-w-[52px] rounded-xl border border-white/10 bg-white/10 px-2.5 py-2 text-center">
+                      <span class="block text-lg font-extrabold leading-none" data-cd="h">08</span>
+                      <span class="mt-1 block text-[9px] uppercase text-slate-300">Jam</span>
+                    </div>
+                    <div class="min-w-[52px] rounded-xl border border-white/10 bg-white/10 px-2.5 py-2 text-center">
+                      <span class="block text-lg font-extrabold leading-none" data-cd="m">42</span>
+                      <span class="mt-1 block text-[9px] uppercase text-slate-300">Menit</span>
+                    </div>
+                    <div class="min-w-[52px] rounded-xl border border-white/10 bg-white/10 px-2.5 py-2 text-center">
+                      <span class="block text-lg font-extrabold leading-none text-secondary" data-cd="s">19</span>
+                      <span class="mt-1 block text-[9px] uppercase text-slate-300">Detik</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Ledger 3 Fakta Tentatif -->
+              <dl class="mt-5 grid grid-cols-1 gap-3 border-y border-outline-variant/50 py-4 sm:grid-cols-3 sm:gap-0">
+                <div class="sm:pr-4">
+                  <dt class="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-on-surface-variant">Perkiraan Hari H</dt>
+                  <dd class="mt-1 font-display text-sm font-extrabold text-deep-slate">Agustus 2026 <span class="font-sans text-xs font-medium text-amber-700">(Tentatif)</span></dd>
+                </div>
+                <div class="sm:border-l sm:border-outline-variant/50 sm:px-4">
+                  <dt class="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-on-surface-variant">Kota / Venue</dt>
+                  <dd class="mt-1 font-display text-sm font-extrabold text-deep-slate">Bandung <span class="font-sans text-xs font-medium text-on-surface-variant">(Venue TBA)</span></dd>
+                </div>
+                <div class="sm:border-l sm:border-outline-variant/50 sm:pl-4">
+                  <dt class="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-on-surface-variant">Target Kuota</dt>
+                  <dd class="mt-1 font-display text-sm font-extrabold text-deep-slate">60 Pasukan</dd>
+                  <span class="text-xs text-primary font-medium">48 pasukan pasang pengingat</span>
+                </div>
+              </dl>
+
+              <!-- Aksi Utama -->
+              <div class="mt-5 flex flex-wrap items-center gap-2.5">
+                <button type="button" onclick="openRemindModal('LKBB Garuda Nusantara V')"
+                        class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-secondary px-5 text-sm font-extrabold text-deep-slate transition hover:brightness-95">
+                  <i class="ti ti-bell-ringing text-base"></i> Ingatkan Saat Dibuka
+                </button>
+                <a href="#" class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-outline-variant bg-white px-4 text-xs font-bold text-deep-slate hover:border-primary hover:text-primary">
+                  <i class="ti ti-brand-instagram text-base text-pink-600"></i> @garudanusantara.lkbb
+                </a>
+                <a href="#" class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-outline-variant bg-white px-4 text-xs font-bold text-deep-slate hover:border-emerald-600 hover:text-emerald-700">
+                  <i class="ti ti-brand-whatsapp text-base text-emerald-600"></i> Tanya Panitia
+                </a>
+              </div>
+            </div>
+
+            <!-- Kolom Kanan (5/12): Poster Teaser / Mode Reveal -->
+            <div class="relative lg:col-span-5">
+              <span class="anno-dot -top-2.5 right-6">3</span>
+              <div class="mx-auto w-full max-w-[350px] overflow-hidden rounded-[22px] border border-outline-variant/65 bg-white p-3 shadow-[0_18px_44px_rgba(17,24,39,0.10)]">
+                <div class="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-deep-slate">
+                  <div id="poster-artwork" class="poster-teaser grid-dots poster-locked-blur flex h-full w-full flex-col items-center justify-center p-6 text-center text-white transition-all duration-300">
+                    <span class="font-mono text-xs uppercase tracking-widest text-amber-300">Season V • 2026</span>
+                    <p class="mt-2 font-display text-3xl font-extrabold">GARUDA NUSANTARA</p>
+                    <p class="mt-2 text-xs text-slate-300">Total Hadiah Rp 45.000.000</p>
+                  </div>
+                  <!-- Overlay lock saat poster belum rilis -->
+                  <div id="poster-lock-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-deep-slate/45 p-6 text-center text-white backdrop-blur-[2px]">
+                    <span class="grid h-14 w-14 place-items-center rounded-2xl border border-amber-300/40 bg-amber-400/20 text-amber-300">
+                      <i class="ti ti-eye-off text-2xl"></i>
+                    </span>
+                    <p class="mt-3 font-display text-base font-extrabold">Poster Resmi Segera Rilis</p>
+                    <p class="mt-1 text-xs text-slate-200">Dijadwalkan tampil 10 Mei 2026 bersama Juknis resmi.</p>
+                  </div>
+                </div>
+                <div class="mt-2.5 flex items-center justify-between px-1 text-xs text-on-surface-variant">
+                  <span class="font-medium">Teaser Poster</span>
+                  <button type="button" id="toggle-poster-reveal"
+                          class="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-outline-variant bg-surface px-2.5 text-[11px] font-bold text-deep-slate hover:border-primary hover:text-primary">
+                    <i class="ti ti-sparkles"></i> Simulasi Sudah Rilis
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KONTEN 8:4 — ROADMAP + RENCANA KATEGORI + STICKY WAITLIST CARD -->
+      <div class="mx-auto max-w-6xl px-5 py-9">
+        <div class="force-mobile-stack grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+
+          <!-- Kiri (8/12) -->
+          <div class="flex flex-col gap-9 lg:col-span-8">
+
+            <!-- 1. Roadmap Persiapan Event -->
+            <section id="teaser-roadmap" class="relative">
+              <span class="anno-dot -top-1 right-0">4</span>
+              <span class="inline-flex items-center gap-2 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+                <span class="h-0.5 w-6 bg-primary"></span> Linimasa Persiapan
+              </span>
+              <h2 class="mt-1.5 font-display text-xl font-extrabold text-deep-slate">Tahapan menuju pembukaan</h2>
+              <p class="mt-1 text-xs text-on-surface-variant">Pelatih dan pembina dapat memantau kesiapan dokumen sebelum pendaftaran resmi dibuka.</p>
+
+              <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div class="rounded-2xl border border-emerald-200 bg-white p-4">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-[11px] font-bold text-emerald-700">TAHAP 01</span>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10.5px] font-bold text-emerald-800">
+                      <i class="ti ti-check"></i> Rilis
+                    </span>
+                  </div>
+                  <h3 class="mt-2 font-display text-sm font-bold text-deep-slate">Pengumuman &amp; Teaser</h3>
+                  <p class="mt-1 text-xs text-on-surface-variant">Halaman resmi aktif, kanal informasi &amp; pengingat dibuka.</p>
+                </div>
+
+                <div class="rounded-2xl border-2 border-amber-400 bg-amber-50/40 p-4">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-[11px] font-bold text-amber-800">TAHAP 02</span>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-amber-200/80 px-2 py-0.5 text-[10.5px] font-bold text-amber-950">
+                      Berikutnya • 10 Mei
+                    </span>
+                  </div>
+                  <h3 class="mt-2 font-display text-sm font-bold text-deep-slate">Rilis Juknis &amp; Poster Final</h3>
+                  <p class="mt-1 text-xs text-on-surface-variant">PDF Juknis penilaian, rincian biaya, dan denah lapangan.</p>
+                </div>
+
+                <div class="rounded-2xl border border-outline-variant/60 bg-white p-4">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-[11px] font-bold text-on-surface-variant">TAHAP 03</span>
+                    <span class="rounded-full bg-surface-high px-2 py-0.5 text-[10.5px] font-bold text-on-surface-variant">15 Mei 2026</span>
+                  </div>
+                  <h3 class="mt-2 font-display text-sm font-bold text-deep-slate">Pendaftaran / Booking Slot</h3>
+                  <p class="mt-1 text-xs text-on-surface-variant">Formulir pasukan online &amp; pemilihan kategori lomba dibuka.</p>
+                </div>
+
+                <div class="rounded-2xl border border-outline-variant/60 bg-white p-4">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-[11px] font-bold text-on-surface-variant">TAHAP 04</span>
+                    <span class="rounded-full bg-surface-high px-2 py-0.5 text-[10.5px] font-bold text-on-surface-variant">Agustus 2026</span>
+                  </div>
+                  <h3 class="mt-2 font-display text-sm font-bold text-deep-slate">Technical Meeting &amp; Hari H</h3>
+                  <p class="mt-1 text-xs text-on-surface-variant">Undian nomor tampil, penampilan pasukan, dan pengumuman juara.</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- 2. Rencana Kategori (Tanpa angka Rp 0 yang menyesatkan) -->
+            <section id="teaser-kategori" class="border-t border-outline-variant/50 pt-7">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 class="font-display text-xl font-extrabold text-deep-slate">Rencana Kategori Lomba</h2>
+                <span class="rounded-full bg-amber-100 px-3 py-0.5 text-xs font-bold text-amber-900">Biaya &amp; kuota menyusul</span>
+              </div>
+              <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div class="flex items-center justify-between rounded-xl border border-outline-variant/60 bg-white px-4 py-3.5">
+                  <div>
+                    <p class="font-display text-sm font-bold text-deep-slate">Tingkat SD / MI Sederajat</p>
+                    <p class="text-xs text-on-surface-variant">Estimasi 15 pasukan</p>
+                  </div>
+                  <span class="rounded-md bg-surface-low px-2.5 py-1 font-mono text-[11px] font-semibold text-on-surface-variant">Segera</span>
+                </div>
+                <div class="flex items-center justify-between rounded-xl border border-outline-variant/60 bg-white px-4 py-3.5">
+                  <div>
+                    <p class="font-display text-sm font-bold text-deep-slate">Tingkat SMP / MTs Sederajat</p>
+                    <p class="text-xs text-on-surface-variant">Estimasi 20 pasukan</p>
+                  </div>
+                  <span class="rounded-md bg-surface-low px-2.5 py-1 font-mono text-[11px] font-semibold text-on-surface-variant">Segera</span>
+                </div>
+                <div class="flex items-center justify-between rounded-xl border border-outline-variant/60 bg-white px-4 py-3.5">
+                  <div>
+                    <p class="font-display text-sm font-bold text-deep-slate">Tingkat SMA / SMK / MA</p>
+                    <p class="text-xs text-on-surface-variant">Estimasi 20 pasukan</p>
+                  </div>
+                  <span class="rounded-md bg-surface-low px-2.5 py-1 font-mono text-[11px] font-semibold text-on-surface-variant">Segera</span>
+                </div>
+                <div class="flex items-center justify-between rounded-xl border border-outline-variant/60 bg-white px-4 py-3.5">
+                  <div>
+                    <p class="font-display text-sm font-bold text-deep-slate">Tingkat Purna / Umum</p>
+                    <p class="text-xs text-on-surface-variant">Estimasi 5 pasukan</p>
+                  </div>
+                  <span class="rounded-md bg-surface-low px-2.5 py-1 font-mono text-[11px] font-semibold text-on-surface-variant">Segera</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- 3. Dokumen / Juknis Placeholder (Jujur & Jelas) -->
+            <section class="border-t border-outline-variant/50 pt-7">
+              <h2 class="font-display text-xl font-extrabold text-deep-slate">Dokumen &amp; Juknis</h2>
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-dashed border-outline-variant bg-white p-5">
+                <div class="flex items-center gap-3.5">
+                  <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-700">
+                    <i class="ti ti-file-text text-xl"></i>
+                  </span>
+                  <div>
+                    <p class="font-display text-sm font-bold text-deep-slate">Juknis Resmi Sedang Difinalisasi</p>
+                    <p class="text-xs text-on-surface-variant">Akan tersedia untuk diunduh pada 10 Mei 2026. Daftar pengingat agar langsung dapat tautan PDF.</p>
+                  </div>
+                </div>
+                <button type="button" onclick="openRemindModal('LKBB Garuda Nusantara V')"
+                        class="rounded-lg border border-primary/40 bg-primary/5 px-3.5 py-2 text-xs font-bold text-primary hover:bg-primary hover:text-white transition">
+                  Kabari Saat Juknis Rilis
+                </button>
+              </div>
+            </section>
+          </div>
+
+          <!-- Kanan (4/12): STICKY WAITLIST / PENGINGAT HUB -->
+          <aside class="relative lg:col-span-4 lg:sticky lg:top-20">
+            <span class="anno-dot -top-2.5 -right-2">5</span>
+            <div class="overflow-hidden rounded-2xl border border-outline-variant/70 bg-white shadow-sm">
+              <div class="border-b border-outline-variant/50 bg-deep-slate p-5 text-white">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-amber-300">
+                    <i class="ti ti-bell-ringing"></i> DAFTAR PENGINGAT
+                  </span>
+                  <span class="font-mono text-xs font-bold text-secondary">48 antre</span>
+                </div>
+                <h3 class="mt-2.5 font-display text-lg font-extrabold leading-snug">Jangan ketinggalan slot pendaftaran</h3>
+                <p class="mt-1 text-xs text-slate-300">Kami kirimkan info langsung begitu Juknis rilis &amp; formulir dibuka.</p>
+              </div>
+
+              <form class="space-y-3.5 p-5" onsubmit="handleInlineRemind(event)">
+                <div>
+                  <label class="block text-xs font-semibold text-deep-slate">Nama Sekolah / Pasukan</label>
+                  <input type="text" required placeholder="Contoh: SMAN 3 Bandung"
+                         class="mt-1 w-full rounded-xl border border-outline-variant bg-surface px-3.5 py-2.5 text-sm focus:border-primary focus:bg-white focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-deep-slate">No. WhatsApp Pelatih / Pembina</label>
+                  <input type="tel" required placeholder="0812-xxxx-xxxx"
+                         class="mt-1 w-full rounded-xl border border-outline-variant bg-surface px-3.5 py-2.5 text-sm focus:border-primary focus:bg-white focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-deep-slate">Rencana Tingkat</label>
+                  <select class="mt-1 w-full rounded-xl border border-outline-variant bg-surface px-3.5 py-2.5 text-sm focus:border-primary focus:bg-white focus:outline-none">
+                    <option>SMP / MTs Sederajat</option>
+                    <option>SMA / SMK / MA</option>
+                    <option>SD / MI Sederajat</option>
+                    <option>Purna / Umum</option>
+                  </select>
+                </div>
+
+                <button type="submit" id="inline-remind-btn"
+                        class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white transition hover:brightness-110">
+                  <i class="ti ti-bell-plus text-base"></i> Daftar Pengingat Gratis
+                </button>
+
+                <p class="text-center text-[11px] text-on-surface-variant">
+                  Hanya untuk pengumuman event ini. Tanpa spam.
+                </p>
+
+                <div class="flex items-center justify-between border-t border-outline-variant/45 pt-3 text-xs">
+                  <span class="font-semibold text-on-surface-variant">Bagikan teaser</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" class="grid h-8 w-8 place-items-center rounded-lg border border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary" title="Salin tautan"><i class="ti ti-link"></i></button>
+                    <button type="button" class="grid h-8 w-8 place-items-center rounded-lg border border-outline-variant text-emerald-600 hover:border-emerald-600" title="Bagikan ke WA"><i class="ti ti-brand-whatsapp"></i></button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </aside>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 3: EVENTNER PAGE — MODE B: TEASER MINIMALIS (PRE-REVEAL)    -->
+    <!-- ================================================================ -->
+    <div class="tab-view min-h-screen bg-arena text-white" id="view-eventner-lock">
+      <div class="grid-dots relative flex min-h-screen flex-col justify-between px-5 py-8">
+        <!-- Top identity -->
+        <div class="mx-auto flex w-full max-w-4xl items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="grid h-9 w-9 place-items-center rounded-xl bg-white/10 font-display text-xs font-extrabold text-secondary border border-white/15">GN</span>
+            <span class="font-mono text-xs text-slate-300">garudanusantara.berbaris.id</span>
+          </div>
+          <a href="#" onclick="switchView('landing'); return false;" class="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/10">
+            Powered by <strong class="text-white">BerbarisApp</strong>
+          </a>
+        </div>
+
+        <!-- Centerpiece -->
+        <div class="relative mx-auto my-12 max-w-2xl text-center">
+          <span class="anno-dot -top-4 right-4">1</span>
+          <span class="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-400/15 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-widest text-amber-300">
+            <span class="h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span> Coming Soon • 2026
+          </span>
+
+          <h1 class="mt-6 font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-6xl">
+            LKBB GARUDA NUSANTARA V
+          </h1>
+          <p class="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-slate-300 sm:text-base">
+            Sesuatu yang besar sedang dipersiapkan oleh <strong class="text-white">Paskibra SMAN 1 Nusantara</strong>. Pantau terus halaman ini untuk rilis poster resmi, juknis, dan pembukaan kuota pasukan.
+          </p>
+
+          <!-- Big Countdown -->
+          <div class="mt-8 inline-flex flex-wrap items-center justify-center gap-3 font-mono" data-countdown>
+            <div class="min-w-[72px] rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3.5 backdrop-blur">
+              <span class="block text-2xl font-extrabold text-white sm:text-3xl" data-cd="d">12</span>
+              <span class="mt-1 block text-[10px] uppercase tracking-widest text-slate-400">Hari</span>
+            </div>
+            <div class="min-w-[72px] rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3.5 backdrop-blur">
+              <span class="block text-2xl font-extrabold text-white sm:text-3xl" data-cd="h">08</span>
+              <span class="mt-1 block text-[10px] uppercase tracking-widest text-slate-400">Jam</span>
+            </div>
+            <div class="min-w-[72px] rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3.5 backdrop-blur">
+              <span class="block text-2xl font-extrabold text-white sm:text-3xl" data-cd="m">42</span>
+              <span class="mt-1 block text-[10px] uppercase tracking-widest text-slate-400">Menit</span>
+            </div>
+            <div class="min-w-[72px] rounded-2xl border border-secondary/40 bg-secondary/10 px-4 py-3.5 backdrop-blur">
+              <span class="block text-2xl font-extrabold text-secondary sm:text-3xl" data-cd="s">19</span>
+              <span class="mt-1 block text-[10px] uppercase tracking-widest text-secondary/80">Detik</span>
+            </div>
+          </div>
+
+          <!-- Compact inline waitlist -->
+          <form onsubmit="handleInlineRemind(event)" class="relative mx-auto mt-8 flex max-w-md flex-col gap-2.5 sm:flex-row">
+            <span class="anno-dot -top-3 -right-3">2</span>
+            <input type="tel" required placeholder="Masukkan No. WhatsApp pelatih..."
+                   class="min-h-[48px] flex-1 rounded-xl border border-white/20 bg-white/10 px-4 text-sm text-white placeholder:text-slate-400 focus:border-secondary focus:outline-none" />
+            <button type="submit" class="min-h-[48px] shrink-0 rounded-xl bg-secondary px-5 text-sm font-extrabold text-deep-slate transition hover:brightness-105">
+              Ingatkan Saya
+            </button>
+          </form>
+          <p class="mt-3 text-xs text-slate-400">48 pasukan sudah mendaftar pengingat pembukaan.</p>
+
+          <!-- Social links -->
+          <div class="mt-7 flex items-center justify-center gap-3">
+            <a href="#" class="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10">
+              <i class="ti ti-brand-instagram text-base text-pink-400"></i> Instagram
+            </a>
+            <a href="#" class="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10">
+              <i class="ti ti-brand-tiktok text-base text-cyan-300"></i> TikTok
+            </a>
+            <a href="#" class="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10">
+              <i class="ti ti-brand-whatsapp text-base text-emerald-400"></i> Hubungi Panitia
+            </a>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-5 text-xs text-slate-400">
+          <span>&copy; 2026 Paskibra SMAN 1 Nusantara</span>
+          <span>Masih dalam tahap persiapan panitia</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 4: PANEL PANITIA — PENGATURAN MODE COMING SOON              -->
+    <!-- ================================================================ -->
+    <div class="tab-view bg-surface min-h-screen py-8" id="view-panitia">
+      <div class="mx-auto max-w-4xl px-5">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">Dashboard Eventner &rsaquo; Pengaturan Profil</span>
+            <h1 class="mt-1 font-display text-2xl font-extrabold text-deep-slate">Status Publikasi &amp; Mode Coming Soon</h1>
+            <p class="mt-1 text-sm text-on-surface-variant">Kontrol sederhana bagi panitia untuk mengatur tampilan event sebelum pendaftaran dibuka.</p>
+          </div>
+        </div>
+
+        <div class="surface-card relative p-6 space-y-6">
+          <span class="anno-dot right-4 top-4">1</span>
+
+          <!-- Status Selector -->
+          <div>
+            <label class="block font-display text-sm font-bold text-deep-slate">Status Tampilan Event</label>
+            <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <label class="cursor-pointer rounded-xl border-2 border-amber-400 bg-amber-50/70 p-4">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-900"><i class="ti ti-clock-hour-4"></i> Coming Soon</span>
+                  <input type="radio" name="ev_status" checked class="accent-amber-600" />
+                </div>
+                <p class="mt-1.5 text-xs text-amber-900/80">Tampil sebagai teaser di Landing &amp; halaman event dengan countdown + pengingat.</p>
+              </label>
+
+              <label class="cursor-pointer rounded-xl border border-outline-variant bg-white p-4 hover:border-primary/50">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-bold text-deep-slate"><i class="ti ti-check text-emerald-600"></i> Pendaftaran Dibuka</span>
+                  <input type="radio" name="ev_status" class="accent-primary" />
+                </div>
+                <p class="mt-1.5 text-xs text-on-surface-variant">Halaman penuh aktif, pasukan bisa mendaftar sesuai deadline.</p>
+              </label>
+
+              <label class="cursor-pointer rounded-xl border border-outline-variant bg-white p-4 hover:border-primary/50">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-bold text-deep-slate"><i class="ti ti-lock text-on-surface-variant"></i> Ditutup / Selesai</span>
+                  <input type="radio" name="ev_status" class="accent-primary" />
+                </div>
+                <p class="mt-1.5 text-xs text-on-surface-variant">Formulir ditutup, halaman menampilkan jadwal / hasil lomba.</p>
+              </label>
+            </div>
+          </div>
+
+          <!-- Opsi Khusus Coming Soon -->
+          <div class="relative rounded-2xl border border-amber-200 bg-amber-50/40 p-5 space-y-4">
+            <span class="anno-dot -top-2.5 right-4">2</span>
+            <h2 class="font-display text-sm font-extrabold text-deep-slate">Konfigurasi Teaser Coming Soon</h2>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label class="block text-xs font-semibold text-deep-slate">Jadwal Buka Pendaftaran (Opsional)</label>
+                <input type="datetime-local" value="2026-05-15T09:00"
+                       class="mt-1 w-full rounded-xl border border-outline-variant bg-white px-3.5 py-2.5 text-sm" />
+                <p class="mt-1 text-[11px] text-on-surface-variant">Jika diisi, countdown tampil otomatis &amp; pendaftaran bisa terbuka otomatis.</p>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-deep-slate">Gaya Halaman Eventner</label>
+                <select class="mt-1 w-full rounded-xl border border-outline-variant bg-white px-3.5 py-2.5 text-sm">
+                  <option selected>Teaser Lengkap (Info + Roadmap + Kategori Tentatif)</option>
+                  <option>Mode Kunci Minimalis (Hanya Judul, Countdown &amp; Waitlist)</option>
+                </select>
+                <p class="mt-1 text-[11px] text-on-surface-variant">Bisa diubah kapan saja saat informasi event sudah siap.</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-5 pt-1 text-xs">
+              <label class="inline-flex items-center gap-2 font-medium text-deep-slate">
+                <input type="checkbox" checked class="h-4 w-4 accent-primary" />
+                Tampilkan di Landing Page BerbarisApp (Badge "Segera Hadir")
+              </label>
+              <label class="inline-flex items-center gap-2 font-medium text-deep-slate">
+                <input type="checkbox" checked class="h-4 w-4 accent-primary" />
+                Aktifkan Form Pengingat / Waitlist Pasukan
+              </label>
+              <label class="inline-flex items-center gap-2 font-medium text-deep-slate">
+                <input type="checkbox" checked class="h-4 w-4 accent-primary" />
+                Sembunyikan Poster (Efek Blur "Segera Rilis")
+              </label>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between border-t border-outline-variant/50 pt-4">
+            <span class="text-xs text-on-surface-variant">Waitlist terkumpul: <strong class="text-deep-slate">48 pasukan</strong> (bisa diekspor ke CSV / WA Broadcast)</span>
+            <button type="button" class="rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-white">Simpan Pengaturan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== MODAL "INGATKAN SAYA" ==================== -->
+  <div id="remind-modal" class="fixed inset-0 z-[120] hidden items-center justify-center bg-deep-slate/65 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-outline-variant/50 bg-deep-slate px-5 py-4 text-white">
+        <div>
+          <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-secondary">Pengingat Pembukaan</span>
+          <h3 id="modal-event-title" class="font-display text-base font-extrabold">LKBB Garuda Nusantara V</h3>
+        </div>
+        <button type="button" onclick="closeRemindModal()" class="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-white hover:bg-white/20">
+          <i class="ti ti-x"></i>
+        </button>
+      </div>
+      <form class="space-y-3.5 p-5" onsubmit="submitRemindModal(event)">
+        <p class="text-xs text-on-surface-variant">Isi data singkat ini agar kami bisa mengabari begitu Juknis rilis dan pendaftaran resmi dibuka.</p>
+        <div>
+          <label class="block text-xs font-semibold text-deep-slate">Nama Sekolah / Pasukan</label>
+          <input type="text" required placeholder="Contoh: SMPN 5 Bandung"
+                 class="mt-1 w-full rounded-xl border border-outline-variant bg-surface px-3.5 py-2.5 text-sm focus:border-primary focus:bg-white focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-deep-slate">No. WhatsApp</label>
+          <input type="tel" required placeholder="0812-xxxx-xxxx"
+                 class="mt-1 w-full rounded-xl border border-outline-variant bg-surface px-3.5 py-2.5 text-sm focus:border-primary focus:bg-white focus:outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeRemindModal()" class="rounded-xl border border-outline-variant px-4 py-2.5 text-xs font-bold text-on-surface-variant">Batal</button>
+          <button type="submit" class="rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-white">Simpan Pengingat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[130] hidden items-center gap-2 rounded-xl bg-deep-slate px-4 py-3 text-xs font-semibold text-white shadow-xl">
+    <i class="ti ti-circle-check text-base text-secondary"></i>
+    <span id="toast-text">Pengingat berhasil disimpan!</span>
+  </div>
+
+  <script>
+    const annotationsByView = {
+      landing: [
+        ['Filter "Segera Hadir"', 'Dipisah dari "Dibuka" agar pelatih bisa langsung menyaring event yang masih bisa didaftar vs yang baru mau rilis.'],
+        ['Featured Teaser Card', 'Jika panitia/admin menyorot event coming soon di Beranda, tampilkan countdown buka pendaftaran + antusiasme waitlist, bukan tombol "Daftar" yang mati.'],
+        ['Visual Kartu Berbeda', 'Border putus-putus amber halus + badge "Segera Hadir" + date stamp bulan/tahun (OKT 2026) supaya langsung kontras dengan Neon Lime (Dibuka) dan abu-abu (Terlaksana).'],
+        ['Hindari "0 Peserta"', 'Event baru yang belum buka pendaftaran tidak boleh menampilkan "0 peserta". Ganti dengan counter "27 menunggu" + tombol aksi "Ingatkan".']
+      ],
+      'eventner-full': [
+        ['Navigasi Disederhanakan', 'Tab yang belum relevan (Hasil, Voting, Rundown) disembunyikan/dikunci agar pengunjung tidak klik halaman kosong.'],
+        ['Live Countdown Strip', 'Memberi urgensi jelas kapan pendaftaran dibuka. Jika tanggal belum pasti, otomatis berganti menjadi "Tanggal Buka Segera Diumumkan".'],
+        ['Poster Reveal Opsional', 'Jika poster final belum siap, panitia bisa pakai mode blur/terkunci dengan jadwal rilis agar tetap terasa profesional.'],
+        ['Roadmap Persiapan', 'Menjawab pertanyaan umum pelatih: "Juknis sudah ada belum?", "Kapan buka slot?" secara transparan dalam 4 tahap.'],
+        ['Sticky Waitlist Hub', 'Menggantikan box pendaftaran biasa dengan form pengingat 2 field + social proof jumlah pasukan yang menunggu.']
+      ],
+      'eventner-lock': [
+        ['Mode Kunci Minimalis', 'Cocok untuk panitia yang baru aktifkan subdomain dan belum mengisi kategori/deskripsi, tapi sudah ingin mulai promosi link di Instagram/TikTok.'],
+        ['Capture Leads Sejak Awal', 'Satu input WhatsApp + tombol "Ingatkan Saya" sudah cukup untuk mengumpulkan database pelatih sebelum hari buka pendaftaran.']
+      ],
+      panitia: [
+        ['Satu Sumber Status', 'Menambahkan state "coming_soon" melengkapi "open", "booking", dan "closed" yang sudah ada di model Eventner.'],
+        ['Auto-Open & Pilihan Gaya', 'Panitia cukup set tanggal buka pendaftaran + pilih gaya (Teaser Lengkap vs Mode Kunci) tanpa perlu konfigurasi rumit.']
+      ]
+    };
+
+    function renderAnnotations(view) {
+      const list = document.getElementById('anno-list');
+      const items = annotationsByView[view] || [];
+      list.innerHTML = items.map((item, i) => `
+        <li class="flex items-start gap-2">
+          <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-rose-600 text-[10.5px] font-extrabold text-white">${i + 1}</span>
+          <span><strong class="text-amber-950">${item[0]}:</strong> ${item[1]}</span>
+        </li>
+      `).join('');
+    }
+
+    function switchView(view) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('view-' + view);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-view') === view);
+      });
+      renderAnnotations(view);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('[data-view]').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.getAttribute('data-view')));
+    });
+
+    // Desktop / Mobile toggle
+    const vp = document.getElementById('viewport');
+    document.getElementById('btn-desktop').addEventListener('click', function () {
+      vp.classList.remove('mobile-mode');
+      this.classList.add('active');
+      document.getElementById('btn-mobile').classList.remove('active');
+    });
+    document.getElementById('btn-mobile').addEventListener('click', function () {
+      vp.classList.add('mobile-mode');
+      this.classList.add('active');
+      document.getElementById('btn-desktop').classList.remove('active');
+    });
+
+    // Annotation toggle
+    document.getElementById('btn-anno').addEventListener('click', function () {
+      document.body.classList.toggle('show-anno');
+      this.classList.toggle('active', document.body.classList.contains('show-anno'));
+    });
+
+    // Landing filter simulation
+    document.querySelectorAll('.lf-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-lf');
+        document.querySelectorAll('.lf-btn').forEach(b => {
+          const active = b === btn;
+          b.classList.toggle('bg-deep-slate', active);
+          b.classList.toggle('border-deep-slate', active);
+          b.classList.toggle('text-white', active);
+          if (!active) {
+            b.classList.remove('bg-deep-slate', 'border-deep-slate', 'text-white');
+          }
+        });
+        document.querySelectorAll('[data-lcard]').forEach(card => {
+          const type = card.getAttribute('data-lcard');
+          card.style.display = (filter === 'all' || type === filter) ? '' : 'none';
+        });
+      });
+    });
+
+    // Poster reveal simulation
+    let posterRevealed = false;
+    document.getElementById('toggle-poster-reveal').addEventListener('click', function () {
+      posterRevealed = !posterRevealed;
+      document.getElementById('poster-artwork').classList.toggle('poster-locked-blur', !posterRevealed);
+      document.getElementById('poster-lock-overlay').classList.toggle('hidden', posterRevealed);
+      this.innerHTML = posterRevealed
+        ? '<i class="ti ti-eye-off"></i> Kembalikan Mode Terkunci'
+        : '<i class="ti ti-sparkles"></i> Simulasi Sudah Rilis';
+    });
+
+    // Modal & Toast
+    function openRemindModal(name) {
+      document.getElementById('modal-event-title').textContent = name;
+      const m = document.getElementById('remind-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeRemindModal() {
+      const m = document.getElementById('remind-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 3000);
+    }
+    function submitRemindModal(e) {
+      e.preventDefault();
+      closeRemindModal();
+      showToast('Pengingat tersimpan! Kami akan kabari via WhatsApp saat dibuka.');
+      e.target.reset();
+    }
+    function handleInlineRemind(e) {
+      e.preventDefault();
+      showToast('Berhasil masuk daftar pengingat event!');
+      e.target.reset();
+    }
+
+    // Live countdown ticker
+    let totalSec = (12 * 86400) + (8 * 3600) + (42 * 60) + 19;
+    setInterval(() => {
+      if (totalSec > 0) totalSec--;
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      document.querySelectorAll('[data-countdown]').forEach(el => {
+        el.querySelector('[data-cd="d"]').textContent = String(d).padStart(2, '0');
+        el.querySelector('[data-cd="h"]').textContent = String(h).padStart(2, '0');
+        el.querySelector('[data-cd="m"]').textContent = String(m).padStart(2, '0');
+        el.querySelector('[data-cd="s"]').textContent = String(s).padStart(2, '0');
+      });
+    }, 1000);
+
+    // Init
+    renderAnnotations('landing');
+  </script>
+</body>
+</html>

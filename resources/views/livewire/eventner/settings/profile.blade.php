@@ -7,7 +7,7 @@
         'slug' => $slug ?: null,
     ]), 'detail');
 
-    $infoErrorKeys = ['nama_event', 'diselenggarakan_oleh', 'deskripsi', 'lokasi', 'venue', 'tingkat_perlombaan', 'latitude', 'longitude', 'tanggal', 'tanggal_akhir', 'tanggal_pendaftaran', 'technical_meeting'];
+    $infoErrorKeys = ['nama_event', 'diselenggarakan_oleh', 'deskripsi', 'lokasi', 'venue', 'tingkat_perlombaan', 'latitude', 'longitude', 'tanggal', 'tanggal_akhir', 'tanggal_pendaftaran', 'technical_meeting', 'is_coming_soon', 'coming_soon_mode', 'registration_open_at', 'coming_soon_note'];
     $mediaErrorKeys = ['newLogo', 'newPoster', 'newHeaderBanner'];
     $temaErrorKeys = ['theme_bg', 'theme_primary', 'theme_accent', 'theme_bg_type', 'theme_gradient_dir', 'theme_gradient_color', 'theme_font_sans', 'theme_font_display'];
     $aksesErrorKeys = ['subdomain', 'scoring_code', 'drawing_code', 'link_instagram', 'link_tiktok', 'link_whatsapp', 'link_livestreaming'];
@@ -131,7 +131,19 @@
                 {{-- Strip Status Pendaftaran Otomatis --}}
                 <div class="ev-status-strip d-flex flex-wrap align-items-center justify-content-between gap-3">
                     <div class="d-flex flex-wrap align-items-center gap-2">
-                        @if ($computedStatus === 'open')
+                        @if ($computedStatus === 'coming_soon')
+                            <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis px-3 py-2 d-inline-flex align-items-center gap-2">
+                                <span class="ev-status-dot" aria-hidden="true"></span> Coming Soon (Segera Hadir)
+                            </span>
+                            <span class="text-muted small">
+                                Halaman publik menampilkan mode teaser
+                                @if ($registration_open_at)
+                                    &middot; otomatis dibuka {{ \Carbon\Carbon::parse($registration_open_at)->translatedFormat('d M Y, H:i') }} WIB.
+                                @else
+                                    sampai Anda mematikan mode ini.
+                                @endif
+                            </span>
+                        @elseif ($computedStatus === 'open')
                             <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2 d-inline-flex align-items-center gap-2">
                                 <span class="ev-status-dot" aria-hidden="true"></span> Open Registration
                             </span>
@@ -332,6 +344,89 @@
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            {{-- Mode Coming Soon (Teaser Pra-Pendaftaran) --}}
+            <div class="card w-100 mb-4 border-warning-subtle">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
+                        <div>
+                            <h5 class="card-title fw-semibold mb-1 d-flex align-items-center gap-2">
+                                <i class="ti ti-clock-hour-4 text-warning"></i>
+                                <span>Mode Coming Soon (Segera Hadir)</span>
+                            </h5>
+                            <p class="text-muted small mb-0">
+                                Aktifkan sebelum pendaftaran dibuka agar event tampil sebagai teaser dengan hitung mundur &amp; formulir pengingat (waitlist).
+                            </p>
+                        </div>
+                        <div class="form-check form-switch m-0">
+                            <input class="form-check-input" type="checkbox" role="switch" id="is_coming_soon" wire:model.live="is_coming_soon" style="width: 3rem; height: 1.5rem;">
+                            <label class="form-check-label fw-semibold ms-2" for="is_coming_soon">
+                                {{ $is_coming_soon ? 'Aktif' : 'Nonaktif' }}
+                            </label>
+                        </div>
+                    </div>
+
+                    @if ($is_coming_soon)
+                        <div class="rounded-3 border bg-warning-subtle bg-opacity-25 p-3 p-md-4 mt-3">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="registration_open_at" class="form-label fw-semibold">Jadwal Buka Pendaftaran <span class="text-muted fw-normal">(Opsional)</span></label>
+                                    <input type="datetime-local" id="registration_open_at" class="form-control @error('registration_open_at') is-invalid @enderror" wire:model="registration_open_at">
+                                    @error('registration_open_at') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                    <div class="form-text">Jika diisi, hitung mundur tampil otomatis dan pendaftaran otomatis keluar dari Coming Soon saat waktunya tiba.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="coming_soon_mode" class="form-label fw-semibold">Gaya Halaman Event</label>
+                                    <select id="coming_soon_mode" class="form-select @error('coming_soon_mode') is-invalid @enderror" wire:model="coming_soon_mode">
+                                        <option value="teaser">Teaser Lengkap (Info + Linimasa + Rencana Kategori + Waitlist)</option>
+                                        <option value="lock">Mode Kunci Minimalis (Hanya Judul, Countdown &amp; Waitlist)</option>
+                                    </select>
+                                    @error('coming_soon_mode') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                    <div class="form-text">Pilih Mode Kunci jika detail event &amp; kategori belum siap ditampilkan.</div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label for="coming_soon_note" class="form-label fw-semibold">Catatan Teaser / Info Juknis <span class="text-muted fw-normal">(Opsional)</span></label>
+                                    <input type="text" id="coming_soon_note" class="form-control @error('coming_soon_note') is-invalid @enderror" wire:model="coming_soon_note" placeholder="Contoh: Poster final &amp; Juknis resmi rilis 10 Mei 2026">
+                                    @error('coming_soon_note') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="d-flex flex-wrap gap-4 pt-1">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="coming_soon_waitlist_enabled" wire:model="coming_soon_waitlist_enabled">
+                                            <label class="form-check-label fw-medium" for="coming_soon_waitlist_enabled">
+                                                Aktifkan Form Pengingat / Waitlist Pasukan
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="coming_soon_hide_poster" wire:model="coming_soon_hide_poster">
+                                            <label class="form-check-label fw-medium" for="coming_soon_hide_poster">
+                                                Sembunyikan Poster (Efek Blur "Segera Rilis")
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
+                    @if ($waitlistCount > 0 || $is_coming_soon)
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-3 border-top small">
+                            <span class="text-muted">
+                                <i class="ti ti-bell-ringing text-primary me-1"></i>
+                                Pengingat terkumpul: <strong class="text-body">{{ $waitlistCount }} pasukan</strong>
+                            </span>
+                            @if ($waitlistCount > 0)
+                                <button type="button" wire:click="exportWaitlist" class="btn btn-outline-primary btn-sm">
+                                    <i class="ti ti-download me-1"></i> Unduh Daftar Waitlist (CSV)
+                                </button>
+                            @endif
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

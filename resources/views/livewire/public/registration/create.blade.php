@@ -57,7 +57,7 @@
     @endif
 
     {{-- ========== PROGRESS STEPPER ========== --}}
-    @if(($eventner->registration_status ?? 'open') != 'closed')
+    @if(! in_array($eventner->registration_status ?? 'open', ['closed', 'coming_soon'], true))
         <div class="container-landing pt-5 pb-2">
             <div class="max-w-3xl mx-auto grid grid-cols-3 gap-3">
                 @php
@@ -83,8 +83,31 @@
     <div class="container-landing py-6">
         <div class="max-w-3xl mx-auto">
 
+            {{-- 0. COMING SOON STATE --}}
+            @if(($eventner->registration_status ?? 'open') === 'coming_soon')
+                <div class="surface-card p-8 md:p-10 text-center flex flex-col items-center border-amber-300/80">
+                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 text-amber-700 border border-amber-200 mb-4">
+                        <i class="ti ti-clock-hour-4 text-2xl"></i>
+                    </div>
+                    <h2 class="font-display text-lg font-bold text-deep-slate mb-2">Pendaftaran Belum Dibuka</h2>
+                    <p class="text-xs text-on-surface-variant leading-relaxed max-w-md mb-6 font-medium">
+                        Event <strong>{{ $eventner->nama_event }}</strong> masih dalam tahap persiapan (Segera Hadir).
+                        @if($eventner->registration_open_at)
+                            Pendaftaran dijadwalkan dibuka pada <strong>{{ \Carbon\Carbon::parse($eventner->registration_open_at)->translatedFormat('d F Y, H:i') }} WIB</strong>.
+                        @endif
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <a href="{{ event_url($eventner, 'detail') }}{{ $eventner->coming_soon_waitlist_enabled ? '#daftar-pengingat' : '' }}" class="btn-primary py-2 px-4 text-xs font-bold text-decoration-none">
+                            <i class="ti ti-bell-ringing mr-1"></i>
+                            {{ $eventner->coming_soon_waitlist_enabled ? 'Daftar Pengingat' : 'Lihat Halaman Teaser' }}
+                        </a>
+                        <a href="{{ event_url($eventner, 'detail') }}" class="btn-ghost py-2 px-4 text-xs font-bold text-decoration-none">
+                            Kembali Ke Event
+                        </a>
+                    </div>
+                </div>
             {{-- 1. CLOSED REGISTRATION STATE --}}
-            @if(($eventner->registration_status ?? 'open') == 'closed')
+            @elseif(($eventner->registration_status ?? 'open') == 'closed')
                 <div class="surface-card p-8 md:p-10 text-center flex flex-col items-center">
                     <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-red-500/10 text-red-500 border border-red-500/20 mb-4">
                         <i class="ti ti-lock text-2xl"></i>

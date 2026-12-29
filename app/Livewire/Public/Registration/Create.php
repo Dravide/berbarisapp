@@ -66,7 +66,9 @@ class Create extends Component
         $this->isiNilaiAwal();
         $this->muatWilayahTersimpan($this->fields);
 
-        if ($this->eventner->registration_status === 'closed' && $this->eventner->tanggal_pendaftaran) {
+        if ($this->eventner->registration_status === 'coming_soon') {
+            session()->flash('error', 'Pendaftaran belum dibuka. Event masih dalam tahap persiapan (Coming Soon).');
+        } elseif ($this->eventner->registration_status === 'closed' && $this->eventner->tanggal_pendaftaran) {
             session()->flash('error', 'Pendaftaran sudah ditutup.');
         }
     }
@@ -379,6 +381,11 @@ class Create extends Component
 
     public function submit()
     {
+        if ($this->eventner->registration_status === 'coming_soon') {
+            session()->flash('error', 'Pendaftaran belum dibuka. Silakan daftar pengingat di halaman event.');
+            return;
+        }
+
         $this->sinkronPropertiKeField();
         $this->validate($this->aturanField(), $this->pesanField());
         $this->sinkronFieldKeProperti();

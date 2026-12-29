@@ -64,6 +64,12 @@ class Eventner extends Model
         'ticket_max_per_order',
         'theme_config',
         'registration_status',
+        'is_coming_soon',
+        'coming_soon_mode',
+        'registration_open_at',
+        'coming_soon_hide_poster',
+        'coming_soon_waitlist_enabled',
+        'coming_soon_note',
         'vote_active',
         'vote_price',
         'vote_max_per_order',
@@ -103,6 +109,10 @@ class Eventner extends Model
         'format_share_revoked_at' => 'datetime',
         'is_verified' => 'boolean',
         'is_featured' => 'boolean',
+        'is_coming_soon' => 'boolean',
+        'coming_soon_hide_poster' => 'boolean',
+        'coming_soon_waitlist_enabled' => 'boolean',
+        'registration_open_at' => 'datetime',
         'verified_at' => 'datetime',
         'barrack_default_capacity' => 'integer',
     ];
@@ -294,6 +304,51 @@ class Eventner extends Model
     public function registrations()
     {
         return $this->hasMany(Registration::class);
+    }
+
+    public function waitlists()
+    {
+        return $this->hasMany(EventnerWaitlist::class);
+    }
+
+    /**
+     * Scope event yang sedang aktif dalam mode Coming Soon.
+     */
+    public function scopeComingSoon($query)
+    {
+        return $query->where('is_coming_soon', true)
+            ->where(function ($q) {
+                $q->whereNull('registration_open_at')
+                  ->orWhere('registration_open_at', '>', now());
+            })
+            ->where(function ($q) {
+                $q->whereNull('tanggal')
+                  ->orWhereDate(\Illuminate\Support\Facades\DB::raw('COALESCE(tanggal_akhir, tanggal)'), '>=', today());
+            });
+    }
+
+    /**
+     * Menentukan apakah event saat ini benar-benar berada pada status Coming Soon.
+     * Otomatis berakhir jika jadwal buka pendaftaran (registration_open_at) sudah tiba
+     * atau jika hari pelaksanaan event sudah berlalu.
+     */
+    public function isComingSoonActive(): bool
+    {
+        if (! (bool) ($this->attributes['is_coming_soon'] ?? $this->is_coming_soon ?? false)) {
+            return false;
+        }
+
+        $openAt = $this->registration_open_at ? \Carbon\Carbon::parse($this->registration_open_at) : null;
+        if ($openAt && now()->gte($openAt)) {
+            return false;
+        }
+
+        $tglSelesaiEvent = $this->parseBatasTanggal($this->tanggal_akhir ?: $this->tanggal);
+        if ($tglSelesaiEvent && now()->gt($tglSelesaiEvent)) {
+            return false;
+        }
+
+        return true;
     }
 
     public function voteTransactions()
@@ -524,6 +579,10 @@ class Eventner extends Model
      */
     public function getRegistrationStatusAttribute($value): string
     {
+        if ($this->isComingSoonActive()) {
+            return 'coming_soon';
+        }
+
         foreach (['tanggal_pendaftaran', 'tanggal', 'tanggal_akhir', 'technical_meeting'] as $kolom) {
             if (!array_key_exists($kolom, $this->attributes)) {
                 return $value ?? 'open';
@@ -546,6 +605,10 @@ class Eventner extends Model
      */
     public function computeRegistrationStatus(): string
     {
+        if ($this->isComingSoonActive()) {
+            return 'coming_soon';
+        }
+
         $tglPendaftaran = $this->parseBatasTanggal($this->tanggal_pendaftaran);
 
         if (!$tglPendaftaran) {

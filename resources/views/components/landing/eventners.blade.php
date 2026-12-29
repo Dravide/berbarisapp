@@ -7,16 +7,22 @@
         return $tglSelesai && \Carbon\Carbon::parse($tglSelesai)->endOfDay()->isPast();
     };
 
+    $isComingSoon = function ($ev) {
+        return method_exists($ev, 'isComingSoonActive') && $ev->isComingSoonActive();
+    };
+
     $allEvents = $featured
         ? collect([$featured])->merge($eventners)->unique('id')->values()
         : $eventners;
 
-    $upcomingEvents = $allEvents->reject($isPast)->values();
+    $comingSoonEvents = $allEvents->filter($isComingSoon)->values();
+    $upcomingEvents = $allEvents->reject($isPast)->reject($isComingSoon)->values();
     $pastEvents = $allEvents->filter($isPast)->values();
     $restEvents = $featured
         ? $eventners->reject(fn ($e) => $e->id === $featured->id)->values()
         : $eventners;
-    $showFilter = $upcomingEvents->isNotEmpty() && $pastEvents->isNotEmpty();
+    $activeGroups = (int) $upcomingEvents->isNotEmpty() + (int) $comingSoonEvents->isNotEmpty() + (int) $pastEvents->isNotEmpty();
+    $showFilter = $activeGroups >= 2;
 @endphp
 
 @if($allEvents->count() > 0)
@@ -38,6 +44,12 @@
                         class="ev-fbtn min-h-[44px] rounded-full border border-outline-variant bg-white px-4 text-sm font-semibold text-on-surface-variant transition hover:border-primary">
                     Akan datang
                 </button>
+                @if($comingSoonEvents->isNotEmpty())
+                <button type="button" data-ev-filter="coming_soon" aria-pressed="false"
+                        class="ev-fbtn min-h-[44px] rounded-full border border-amber-300 bg-amber-50 px-4 text-sm font-semibold text-amber-900 transition hover:border-amber-500">
+                    Segera Hadir
+                </button>
+                @endif
                 <button type="button" data-ev-filter="past" aria-pressed="false"
                         class="ev-fbtn min-h-[44px] rounded-full border border-outline-variant bg-white px-4 text-sm font-semibold text-on-surface-variant transition hover:border-primary">
                     Terlaksana
@@ -51,19 +63,25 @@
             @if($featured)
             @php
                 $featuredIsPast = $isPast($featured);
+                $featuredIsComingSoon = $isComingSoon($featured);
+                $featuredWaitlistCount = $featured->waitlists_count ?? 0;
+                $featuredOpenAt = $featured->registration_open_at ? \Carbon\Carbon::parse($featured->registration_open_at) : null;
                 $allCats = $featured->competitionCategories ?? collect();
                 $allCatsById = $allCats->keyBy('id');
                 $leafCats = $allCats->whereNotNull('parent_id')->values();
                 $featuredCats = $leafCats->isNotEmpty() ? $leafCats : $allCats->values();
                 $regOpen = ! $featuredIsPast
+                    && ! $featuredIsComingSoon
                     && ($featured->registration_status ?? 'open') !== 'closed'
                     && (! $featured->tanggal_pendaftaran || ! \Carbon\Carbon::parse($featured->tanggal_pendaftaran)->endOfDay()->isPast());
                 $descPlain = $featured->deskripsi ? trim(preg_replace('/\s+/', ' ', strip_tags($featured->deskripsi))) : '';
                 $featuredTicketOpen = ! $featuredIsPast
+                    && ! $featuredIsComingSoon
                     && (bool) $featured->ticket_active
                     && $featured->hasTicketPrice()
                     && (! $featured->ticket_end || ! \Illuminate\Support\Carbon::parse($featured->ticket_end)->isPast());
                 $featuredVoteOpen = ! $featuredIsPast
+                    && ! $featuredIsComingSoon
                     && (bool) $featured->vote_active
                     && (! $featured->vote_end || ! \Illuminate\Support\Carbon::parse($featured->vote_end)->isPast());
                 $featuredHargaTiket = $featuredTicketOpen ? $featured->startingTicketPrice() : null;
@@ -71,16 +89,28 @@
                     ? \Illuminate\Support\Carbon::parse($featured->vote_end)->translatedFormat('d M Y')
                     : null;
             @endphp
-            <div class="surface-card surface-card-hover group grid overflow-hidden p-0 md:grid-cols-12" data-ev-item="{{ $featuredIsPast ? 'past' : 'upcoming' }}" data-featured-event="true">
+            <div class="surface-card surface-card-hover group grid overflow-hidden p-0 md:grid-cols-12 {{ $featuredIsComingSoon ? 'border-amber-300/90' : '' }}" data-ev-item="{{ $featuredIsPast ? 'past' : ($featuredIsComingSoon ? 'coming_soon' : 'upcoming') }}" data-featured-event="true">
                 <a href="{{ event_url($featured, 'detail') }}" class="relative block min-h-[260px] overflow-hidden bg-surface-container-low md:col-span-5">
                     @if($featured->poster)
-                        <img src="{{ Storage::url($featured->poster) }}" alt="{{ $featured->nama_event }}" class="h-full w-full object-cover object-top">
+                        <img src="{{ Storage::url($featured->poster) }}" alt="{{ $featured->nama_event }}" class="h-full w-full object-cover object-top {{ ($featuredIsComingSoon && $featured->coming_soon_hide_poster) ? 'blur-md scale-105' : '' }}">
                     @else
-                        <div class="flex h-full min-h-[260px] w-full items-center justify-center bg-surface-container-high">
-                            <span class="font-display text-5xl font-extrabold text-primary/50">
+                        <div class="flex h-full min-h-[260px] w-full items-center justify-center {{ $featuredIsComingSoon ? 'bg-gradient-to-br from-deep-slate via-[#172554] to-primary' : 'bg-surface-container-high' }}">
+                            <span class="font-display text-5xl font-extrabold {{ $featuredIsComingSoon ? 'text-white/30' : 'text-primary/50' }}">
                                 {{ strtoupper(substr($featured->nama_event ?? '?', 0, 1)) }}
                             </span>
                         </div>
+                    @endif
+                    @if($featuredIsComingSoon)
+                        <span class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold text-deep-slate shadow-xs">
+                            <i class="ti ti-clock-hour-4 text-xs" aria-hidden="true"></i>
+                            Segera Hadir
+                        </span>
+                        @if($featured->coming_soon_hide_poster)
+                            <div class="absolute inset-0 flex flex-col items-center justify-center bg-deep-slate/45 p-5 text-center text-white">
+                                <span class="rounded-full border border-amber-300/40 bg-amber-400/20 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-amber-200">Teaser Resmi</span>
+                                <p class="mt-2 font-display text-sm font-bold">Poster Final Segera Rilis</p>
+                            </div>
+                        @endif
                     @endif
                 </a>
 
@@ -96,9 +126,15 @@
                                     {{ $featured->tingkat_perlombaan }}
                                 </span>
                             @endif
+                            @if($featuredIsComingSoon)
+                            <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">
+                                Segera Hadir
+                            </span>
+                            @else
                             <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $regOpen ? 'bg-secondary/25 text-[#365314]' : 'bg-surface-container-high text-on-surface-variant' }}">
                                 {{ $regOpen ? 'Pendaftaran Dibuka' : 'Pendaftaran Ditutup' }}
                             </span>
+                            @endif
                             @if($featured->ticket_active)
                                 <span class="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">E-Tiket</span>
                             @endif
@@ -121,6 +157,33 @@
                             <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-on-surface-variant">
                                 {{ \Illuminate\Support\Str::limit($descPlain, 240) }}
                             </p>
+                        @endif
+
+                        @if($featuredIsComingSoon && ($featuredOpenAt || $featured->coming_soon_note))
+                            <div class="mt-4 rounded-2xl border border-amber-200 bg-amber-50/80 p-4">
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <div>
+                                        <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-900">
+                                            {{ $featuredOpenAt ? 'Pendaftaran Dibuka Dalam' : 'Status Persiapan' }}
+                                        </p>
+                                        <p class="mt-0.5 text-xs text-amber-950/80">
+                                            @if($featuredOpenAt)
+                                                Target: <strong>{{ $featuredOpenAt->translatedFormat('d M Y, H:i') }} WIB</strong>
+                                            @else
+                                                {{ $featured->coming_soon_note }}
+                                            @endif
+                                        </p>
+                                    </div>
+                                    @if($featuredOpenAt)
+                                        <div class="flex items-center gap-1.5 font-mono" data-ev-countdown="{{ $featuredOpenAt->toIso8601String() }}">
+                                            <span class="rounded-lg bg-deep-slate px-2.5 py-1.5 text-xs font-bold text-white"><span data-cd="d">00</span>h</span>
+                                            <span class="rounded-lg bg-deep-slate px-2.5 py-1.5 text-xs font-bold text-white"><span data-cd="h">00</span>j</span>
+                                            <span class="rounded-lg bg-deep-slate px-2.5 py-1.5 text-xs font-bold text-white"><span data-cd="m">00</span>m</span>
+                                            <span class="rounded-lg bg-deep-slate px-2.5 py-1.5 text-xs font-bold text-secondary"><span data-cd="s">00</span>d</span>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
                         @endif
 
                         {{-- Grid informasi jadwal & lokasi --}}
@@ -289,13 +352,28 @@
 
                     {{-- Baris aksi bawah --}}
                     <div class="flex flex-wrap items-center gap-2.5 border-t border-outline-variant/50 pt-4">
-                        <a href="{{ event_url($featured, 'detail') }}" class="btn-secondary">
-                            Lihat Event
-                        </a>
-                        @if($regOpen)
-                            <a href="{{ event_url($featured, 'register') }}" class="btn-primary">
-                                Daftar Lomba
+                        @if($featuredIsComingSoon)
+                            @if($featured->coming_soon_waitlist_enabled)
+                                <a href="{{ event_url($featured, 'detail') }}#daftar-pengingat" class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-deep-slate px-5 text-sm font-bold text-white transition hover:bg-primary">
+                                    <i class="ti ti-bell-ringing text-base text-secondary" aria-hidden="true"></i>
+                                    Ingatkan Saat Dibuka
+                                </a>
+                            @endif
+                            <a href="{{ event_url($featured, 'detail') }}" class="btn-secondary">
+                                Lihat Teaser
                             </a>
+                            @if($featuredWaitlistCount > 0)
+                                <span class="text-xs font-semibold text-on-surface-variant">{{ $featuredWaitlistCount }} pasukan menunggu</span>
+                            @endif
+                        @else
+                            <a href="{{ event_url($featured, 'detail') }}" class="btn-secondary">
+                                Lihat Event
+                            </a>
+                            @if($regOpen)
+                                <a href="{{ event_url($featured, 'register') }}" class="btn-primary">
+                                    Daftar Lomba
+                                </a>
+                            @endif
                         @endif
                         @if($featured->link_whatsapp)
                             <a href="{{ $featured->link_whatsapp }}" target="_blank" rel="noopener" class="ml-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-3 text-xs font-semibold text-on-surface-variant transition hover:bg-surface-container-low hover:text-primary">
@@ -349,8 +427,11 @@
                     <div id="landing-event-track"
                          class="ev-carousel-track -mx-4 flex cursor-grab gap-5 overflow-x-auto px-4 pb-4 pt-1 md:mx-0 md:px-0">
                         @foreach($restEvents as $eventner)
-                            @php $evPast = $isPast($eventner); @endphp
-                            <div data-ev-item="{{ $evPast ? 'past' : 'upcoming' }}"
+                            @php
+                                $evPast = $isPast($eventner);
+                                $evComing = $isComingSoon($eventner);
+                            @endphp
+                            <div data-ev-item="{{ $evPast ? 'past' : ($evComing ? 'coming_soon' : 'upcoming') }}"
                                  class="ev-carousel-slide flex w-[84vw] max-w-[340px] shrink-0 sm:w-auto sm:max-w-none">
                                 <div class="w-full sm:w-auto">
                                     @include('components.landing.eventner-card', ['eventner' => $eventner, 'expandableDrawer' => true])
@@ -535,6 +616,29 @@
                         }
                     });
                 });
+            }
+            // Countdown ringan untuk event Coming Soon di landing
+            var cdNodes = Array.from(document.querySelectorAll('[data-ev-countdown]'));
+            if (cdNodes.length > 0) {
+                var tickCountdowns = function () {
+                    var nowMs = Date.now();
+                    cdNodes.forEach(function (el) {
+                        var targetMs = Date.parse(el.getAttribute('data-ev-countdown'));
+                        if (isNaN(targetMs)) return;
+                        var diff = Math.max(0, Math.floor((targetMs - nowMs) / 1000));
+                        var d = Math.floor(diff / 86400);
+                        var h = Math.floor((diff % 86400) / 3600);
+                        var m = Math.floor((diff % 3600) / 60);
+                        var s = diff % 60;
+                        var set = function (k, v) {
+                            var n = el.querySelector('[data-cd="' + k + '"]');
+                            if (n) n.textContent = String(v).padStart(2, '0');
+                        };
+                        set('d', d); set('h', h); set('m', m); set('s', s);
+                    });
+                };
+                tickCountdowns();
+                setInterval(tickCountdowns, 1000);
             }
         })();
     </script>

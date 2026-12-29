@@ -52,6 +52,15 @@
                     <span>Terverifikasi</span>
                     <span class="rounded-full px-1.5 py-0.5 text-[10px] {{ $filter === 'verified' ? 'bg-white/20 text-white' : 'bg-black/5 text-on-surface-variant' }}">{{ $counts['verified'] ?? 0 }}</span>
                 </button>
+                @if(($counts['coming_soon'] ?? 0) > 0 || $filter === 'coming_soon')
+                <button type="button"
+                        wire:click="setFilter('coming_soon')"
+                        class="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-colors {{ $filter === 'coming_soon' ? 'bg-amber-500 text-deep-slate shadow-sm' : 'bg-amber-50 text-amber-900 border border-amber-200 hover:border-amber-400' }}">
+                    <i class="ti ti-clock-hour-4 text-xs" aria-hidden="true"></i>
+                    <span>Segera Hadir</span>
+                    <span class="rounded-full px-1.5 py-0.5 text-[10px] {{ $filter === 'coming_soon' ? 'bg-deep-slate/15 text-deep-slate' : 'bg-amber-200/70 text-amber-950' }}">{{ $counts['coming_soon'] ?? 0 }}</span>
+                </button>
+                @endif
             </div>
 
             @if($eventners->count() > 0)

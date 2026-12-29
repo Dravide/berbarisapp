@@ -1,0 +1,150 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Livewire\Eventner\Settings\Profile;
+use App\Livewire\Public\EventDetail;
+use App\Livewire\Public\EventnerList;
+use App\Livewire\Public\Registration\Create as PublicRegistrationCreate;
+use App\Models\Eventner;
+use App\Models\EventnerWaitlist;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class EventComingSoonTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_event_coming_soon_menghitung_status_dan_otomatis_berakhir_saat_jadwal_buka_tiba()
+    {
+        $ev = Eventner::factory()->create([
+            'tanggal' => now()->addMonths(2)->format('Y-m-d'),
+            'tanggal_pendaftaran' => now()->addMonth()->format('Y-m-d'),
+            'technical_meeting' => null,
+            'is_coming_soon' => true,
+            'registration_open_at' => now()->addDays(5),
+        ]);
+
+        $this->assertTrue($ev->isComingSoonActive());
+        $this->assertSame('coming_soon', $ev->registration_status);
+
+        // Begitu registration_open_at sudah lewat, otomatis keluar dari Coming Soon
+        $ev->update(['registration_open_at' => now()->subMinute()]);
+        $ev->refresh();
+
+        $this->assertFalse($ev->isComingSoonActive());
+        $this->assertSame('open', $ev->registration_status);
+    }
+
+    public function test_landing_dan_direktori_menampilkan_badge_segera_hadir_dan_filter()
+    {
+        Eventner::factory()->create([
+            'nama_event' => 'LKBB Garuda Teaser',
+            'tanggal' => now()->addMonths(2)->format('Y-m-d'),
+            'is_coming_soon' => true,
+            'registration_open_at' => now()->addDays(10),
+        ]);
+
+        Eventner::factory()->create([
+            'nama_event' => 'LKBB Aktif Terbuka',
+            'tanggal' => now()->addWeeks(3)->format('Y-m-d'),
+            'tanggal_pendaftaran' => now()->addWeeks(2)->format('Y-m-d'),
+            'is_coming_soon' => false,
+        ]);
+
+        $landingHtml = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('LKBB Garuda Teaser', $landingHtml);
+        $this->assertStringContainsString('Segera Hadir', $landingHtml);
+        $this->assertStringContainsString('data-coming-soon=true', $landingHtml);
+
+        Livewire::test(EventnerList::class)
+            ->call('setFilter', 'coming_soon')
+            ->assertSee('LKBB Garuda Teaser')
+            ->assertDontSee('LKBB Aktif Terbuka');
+    }
+
+    public function test_halaman_event_detail_teaser_dan_lock_serta_waitlist_berfungsi()
+    {
+        $ev = Eventner::factory()->create([
+            'nama_event' => 'LKBB Teaser Mode',
+            'tanggal' => now()->addMonths(2)->format('Y-m-d'),
+            'is_coming_soon' => true,
+            'coming_soon_mode' => 'teaser',
+            'coming_soon_waitlist_enabled' => true,
+            'registration_open_at' => now()->addDays(7),
+            'coming_soon_note' => 'Juknis rilis 10 Mei',
+        ]);
+
+        // Mode Teaser Lengkap
+        Livewire::test(EventDetail::class, ['slug' => $ev->slug])
+            ->assertSee('Tahapan menuju pembukaan')
+            ->assertSee('Juknis rilis 10 Mei')
+            ->set('waitlistSchool', 'SMAN 3 Bandung')
+            ->set('waitlistWhatsapp', '0812-3456-7890')
+            ->call('submitWaitlist')
+            ->assertSet('waitlistSubmitted', true);
+
+        $this->assertDatabaseHas('eventner_waitlists', [
+            'eventner_id' => $ev->id,
+            'school_name' => 'SMAN 3 Bandung',
+            'whatsapp' => '6281234567890',
+        ]);
+
+        // Submit ulang dengan nomor format +62 tidak menduplikasi baris
+        Livewire::test(EventDetail::class, ['slug' => $ev->slug])
+            ->set('waitlistSchool', 'SMAN 3 Bandung')
+            ->set('waitlistWhatsapp', '+62 812 3456 7890')
+            ->call('submitWaitlist')
+            ->assertSet('waitlistSubmitted', true);
+
+        $this->assertSame(1, EventnerWaitlist::where('eventner_id', $ev->id)->count());
+
+        // Mode Kunci Minimalis
+        $ev->update(['coming_soon_mode' => 'lock']);
+
+        Livewire::test(EventDetail::class, ['slug' => $ev->slug])
+            ->assertSee('Coming Soon')
+            ->assertDontSee('Tahapan menuju pembukaan');
+    }
+
+    public function test_halaman_daftar_publik_memblokir_event_coming_soon()
+    {
+        $ev = Eventner::factory()->create([
+            'nama_event' => 'LKBB Belum Dibuka',
+            'tanggal' => now()->addMonths(2)->format('Y-m-d'),
+            'is_coming_soon' => true,
+            'registration_open_at' => now()->addDays(4),
+        ]);
+
+        Livewire::test(PublicRegistrationCreate::class, ['slug' => $ev->slug])
+            ->assertSee('Pendaftaran Belum Dibuka');
+    }
+
+    public function test_panitia_dapat_mengatur_mode_coming_soon_di_profil()
+    {
+        $user = User::factory()->eventner()->create(['is_active' => true]);
+        $ev = Eventner::factory()->create([
+            'user_id' => $user->id,
+            'nama_event' => 'LKBB Panitia Test',
+            'tanggal' => now()->addMonths(2)->format('Y-m-d'),
+            'subdomain' => null,
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(Profile::class)
+            ->set('is_coming_soon', true)
+            ->set('coming_soon_mode', 'lock')
+            ->set('coming_soon_hide_poster', true)
+            ->set('coming_soon_note', 'Segera rilis poster resmi')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $ev->refresh();
+        $this->assertTrue($ev->is_coming_soon);
+        $this->assertSame('lock', $ev->coming_soon_mode);
+        $this->assertTrue($ev->coming_soon_hide_poster);
+        $this->assertSame('coming_soon', $ev->registration_status);
+    }
+}

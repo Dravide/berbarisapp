@@ -55,8 +55,16 @@
     $descLong = mb_strlen($descText) > 340;
     $waNumber = $eventner->link_whatsapp ? preg_replace('/[^0-9]/', '', $eventner->link_whatsapp) : null;
     $showArenaBlock = $leaderboardData->isNotEmpty() || $dewan->isNotEmpty();
+    $isComingSoon = method_exists($eventner, 'isComingSoonActive') && $eventner->isComingSoonActive();
 @endphp
 
+@if($isComingSoon)
+    @if(($eventner->coming_soon_mode ?: 'teaser') === 'lock')
+        @include('livewire.public.partials._event-coming-soon-lock')
+    @else
+        @include('livewire.public.partials._event-coming-soon-teaser')
+    @endif
+@else
 <div class="min-h-screen bg-surface text-on-surface">
 
     {{-- ========== 1. SPLIT SHOWCASE HERO (7:5, Putih + Garis Bawah Neon Lime 4px) ========== --}}
@@ -1056,6 +1064,7 @@
     @endif
 
 </div>
+@endif
 
 {{-- Alpine Component Definitions --}}
 <script>

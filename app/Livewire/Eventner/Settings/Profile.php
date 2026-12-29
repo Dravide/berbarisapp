@@ -36,6 +36,13 @@ class Profile extends Component
     public $link_whatsapp;
     public $link_livestreaming;
     public $registration_status = 'open';
+    public $is_coming_soon = false;
+    public $coming_soon_mode = 'teaser';
+    public $registration_open_at = null;
+    public $coming_soon_hide_poster = false;
+    public $coming_soon_waitlist_enabled = true;
+    public $coming_soon_note = '';
+    public $waitlistCount = 0;
     public $surat_tugas_required = true;
     public $kwitansi_required = true;
 
@@ -98,6 +105,15 @@ class Profile extends Component
         $this->link_whatsapp = $eventner->link_whatsapp;
         $this->link_livestreaming = $eventner->link_livestreaming;
         $this->registration_status = $eventner->registration_status ?? 'open';
+        $this->is_coming_soon = (bool) ($eventner->is_coming_soon ?? false);
+        $this->coming_soon_mode = $eventner->coming_soon_mode ?: 'teaser';
+        $this->registration_open_at = $eventner->registration_open_at
+            ? $eventner->registration_open_at->format('Y-m-d\TH:i')
+            : null;
+        $this->coming_soon_hide_poster = (bool) ($eventner->coming_soon_hide_poster ?? false);
+        $this->coming_soon_waitlist_enabled = (bool) ($eventner->coming_soon_waitlist_enabled ?? true);
+        $this->coming_soon_note = $eventner->coming_soon_note ?? '';
+        $this->waitlistCount = $eventner->waitlists()->count();
         $this->surat_tugas_required = (bool)($eventner->surat_tugas_required ?? true);
         $this->kwitansi_required = (bool)($eventner->kwitansi_required ?? true);
 
@@ -171,6 +187,7 @@ class Profile extends Component
     {
         // Convert empty string to null so DB saves null, not ''
         $this->tanggal_akhir = $this->tanggal_akhir ?: null;
+        $this->registration_open_at = $this->registration_open_at ?: null;
 
         $this->validate([
             'nama_event' => 'required|string|max:255',
@@ -191,6 +208,12 @@ class Profile extends Component
             'link_livestreaming' => 'nullable|url|max:255',
             'surat_tugas_required' => 'required|boolean',
             'kwitansi_required' => 'required|boolean',
+            'is_coming_soon' => 'required|boolean',
+            'coming_soon_mode' => 'required|in:teaser,lock',
+            'registration_open_at' => 'nullable|date',
+            'coming_soon_hide_poster' => 'required|boolean',
+            'coming_soon_waitlist_enabled' => 'required|boolean',
+            'coming_soon_note' => 'nullable|string|max:255',
             // Subdomain pertama host entry (mis. "entry" dari entry.berbaris.app)
             // dicadangkan — kalau dipakai event, host input juri jadi rebutan.
             'subdomain' => 'nullable|string|max:63|regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/|not_in:' . $this->reservedSubdomain() . '|unique:eventners,subdomain,' . $this->eventnerId,
@@ -213,6 +236,8 @@ class Profile extends Component
             'tanggal_akhir' => $this->tanggal_akhir ?: null,
             'tanggal_pendaftaran' => $this->tanggal_pendaftaran ?: null,
             'technical_meeting' => $this->technical_meeting ?: null,
+            'is_coming_soon' => (bool) $this->is_coming_soon,
+            'registration_open_at' => $this->registration_open_at ?: null,
         ]))->computeRegistrationStatus();
 
         if ($this->newLogo) {
@@ -274,6 +299,12 @@ class Profile extends Component
             'link_whatsapp' => strip_tags($this->link_whatsapp),
             'link_livestreaming' => strip_tags($this->link_livestreaming),
             'registration_status' => $this->registration_status,
+            'is_coming_soon' => (bool) $this->is_coming_soon,
+            'coming_soon_mode' => $this->coming_soon_mode,
+            'registration_open_at' => $this->registration_open_at ?: null,
+            'coming_soon_hide_poster' => (bool) $this->coming_soon_hide_poster,
+            'coming_soon_waitlist_enabled' => (bool) $this->coming_soon_waitlist_enabled,
+            'coming_soon_note' => $this->coming_soon_note ? strip_tags($this->coming_soon_note) : null,
             'surat_tugas_required' => $this->surat_tugas_required,
             'kwitansi_required' => $this->kwitansi_required,
             'subdomain' => $this->subdomain ?: null,
@@ -302,6 +333,35 @@ class Profile extends Component
         $this->theme_bg = null;
 
         session()->flash('success', 'Profil Event berhasil diperbarui!');
+    }
+
+    public function exportWaitlist()
+    {
+        $eventner = Eventner::where('user_id', Auth::id())->findOrFail($this->eventnerId);
+        Gate::authorize('manage', $eventner);
+
+        $rows = $eventner->waitlists()->orderByDesc('created_at')->get();
+        $filename = 'waitlist-' . ($eventner->slug ?: $eventner->id) . '-' . now()->format('Ymd') . '.csv';
+
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            // UTF-8 BOM agar Excel membaca teks Indonesia dengan benar
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['Tanggal Daftar', 'Nama Sekolah / Pasukan', 'WhatsApp', 'Rencana Tingkat']);
+
+            foreach ($rows as $row) {
+                fputcsv($out, [
+                    $row->created_at?->format('Y-m-d H:i'),
+                    $row->school_name ?: '-',
+                    $row->whatsapp,
+                    $row->category_interest ?: '-',
+                ]);
+            }
+
+            fclose($out);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
     }
 
     public function selectThemePreset(string $preset, string $primary, string $accent): void

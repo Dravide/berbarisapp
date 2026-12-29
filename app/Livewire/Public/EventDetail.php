@@ -3,6 +3,7 @@
 namespace App\Livewire\Public;
 
 use App\Models\Eventner;
+use App\Models\EventnerWaitlist;
 use App\Support\PenugasanJuri;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -17,6 +18,13 @@ class EventDetail extends Component
     // Tab state
     public $tab = 'info';
     public $registration_status;
+
+    // Waitlist / pengingat Coming Soon
+    public string $waitlistSchool = '';
+    public string $waitlistWhatsapp = '';
+    public string $waitlistCategory = '';
+    public bool $waitlistSubmitted = false;
+    public string $waitlistMessage = '';
 
     protected $queryString = [
         'tab' => ['except' => 'info'],
@@ -60,6 +68,7 @@ class EventDetail extends Component
             ])->approved()->where('slug', $slug)->firstOrFail();
         }
 
+        $this->eventner->loadCount('waitlists');
         $this->registration_status = $this->eventner->registration_status ?? 'open';
 
         if (!in_array($this->tab, ['info', 'participants', 'vote'])) {
@@ -70,6 +79,58 @@ class EventDetail extends Component
     public function setTab($tab)
     {
         $this->tab = $tab;
+    }
+
+    public function submitWaitlist(): void
+    {
+        if (! $this->eventner->isComingSoonActive() || ! $this->eventner->coming_soon_waitlist_enabled) {
+            return;
+        }
+
+        $isLockMode = ($this->eventner->coming_soon_mode ?: 'teaser') === 'lock';
+
+        $this->validate([
+            'waitlistSchool' => $isLockMode ? 'nullable|string|max:180' : 'required|string|max:180',
+            'waitlistWhatsapp' => 'required|string|min:9|max:30',
+            'waitlistCategory' => 'nullable|string|max:120',
+        ], [
+            'waitlistSchool.required' => 'Nama sekolah atau pasukan wajib diisi.',
+            'waitlistWhatsapp.required' => 'Nomor WhatsApp wajib diisi.',
+            'waitlistWhatsapp.min' => 'Masukkan nomor WhatsApp yang valid.',
+        ]);
+
+        $normalizedWa = EventnerWaitlist::normalizeWhatsapp($this->waitlistWhatsapp);
+        if (strlen($normalizedWa) < 10 || strlen($normalizedWa) > 16) {
+            $this->addError('waitlistWhatsapp', 'Format nomor WhatsApp tidak valid.');
+            return;
+        }
+
+        $existing = EventnerWaitlist::where('eventner_id', $this->eventner->id)
+            ->where('whatsapp', $normalizedWa)
+            ->first();
+
+        if ($existing) {
+            $existing->update([
+                'school_name' => $this->waitlistSchool !== '' ? strip_tags($this->waitlistSchool) : $existing->school_name,
+                'category_interest' => $this->waitlistCategory !== '' ? strip_tags($this->waitlistCategory) : $existing->category_interest,
+            ]);
+            $this->waitlistMessage = 'Nomor WhatsApp Anda sudah terdaftar di daftar pengingat event ini.';
+        } else {
+            EventnerWaitlist::create([
+                'eventner_id' => $this->eventner->id,
+                'school_name' => $this->waitlistSchool !== '' ? strip_tags($this->waitlistSchool) : null,
+                'whatsapp' => $normalizedWa,
+                'category_interest' => $this->waitlistCategory !== '' ? strip_tags($this->waitlistCategory) : null,
+                'ip_address' => request()->ip(),
+            ]);
+            $this->eventner->loadCount('waitlists');
+            $this->waitlistMessage = 'Pengingat berhasil disimpan! Panitia akan mengabari saat pendaftaran dibuka.';
+        }
+
+        $this->waitlistSubmitted = true;
+        $this->waitlistSchool = '';
+        $this->waitlistWhatsapp = '';
+        $this->waitlistCategory = '';
     }
 
     /**
