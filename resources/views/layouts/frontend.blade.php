@@ -207,10 +207,16 @@
             <nav class="hidden items-center gap-1 md:flex">
                 @isset($eventner?->slug)
                     @if($evComingSoon)
-                        <a href="{{ event_url($eventner, 'detail') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold text-primary shadow-[inset_0_-3px_0_var(--color-primary)]">Info Teaser</a>
-                        @if(($eventner->coming_soon_mode ?: 'teaser') !== 'lock')
-                            <a href="{{ event_url($eventner, 'detail') }}#tahapan-rilis" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low hover:text-primary">Tahapan Rilis</a>
-                        @endif
+                        <a href="{{ event_url($eventner, 'detail') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold text-primary shadow-[inset_0_-3px_0_var(--color-primary)]">Info</a>
+                        <span class="inline-flex min-h-[44px] items-center gap-1 px-3 text-sm font-semibold text-on-surface-variant/45 cursor-not-allowed" title="Tersedia setelah pendaftaran dibuka">
+                            <i class="ti ti-lock text-xs" aria-hidden="true"></i> Peserta
+                        </span>
+                        <span class="inline-flex min-h-[44px] items-center gap-1 px-3 text-sm font-semibold text-on-surface-variant/45 cursor-not-allowed" title="Tersedia setelah pendaftaran dibuka">
+                            <i class="ti ti-lock text-xs" aria-hidden="true"></i> Rundown
+                        </span>
+                        <span class="inline-flex min-h-[44px] items-center gap-1 px-3 text-sm font-semibold text-on-surface-variant/45 cursor-not-allowed" title="Tersedia saat hari lomba">
+                            <i class="ti ti-lock text-xs" aria-hidden="true"></i> Hasil
+                        </span>
                     @else
                         <a href="{{ event_url($eventner, 'detail') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.detail') || request()->routeIs('subdomain.detail') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Info</a>
                         <a href="{{ event_url($eventner, 'participant') }}" class="inline-flex min-h-[44px] items-center rounded-t-md px-3 text-sm font-semibold transition {{ request()->routeIs('event.participant') || request()->routeIs('subdomain.participant') ? 'text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary' }}">Peserta</a>

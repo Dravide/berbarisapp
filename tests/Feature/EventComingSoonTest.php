@@ -77,9 +77,9 @@ class EventComingSoonTest extends TestCase
             'coming_soon_note' => 'Juknis rilis 10 Mei',
         ]);
 
-        // Mode Teaser Lengkap
+        // Mode Teaser Lengkap (selaras subdomain biasa)
         Livewire::test(EventDetail::class, ['slug' => $ev->slug])
-            ->assertSee('Tahapan menuju pembukaan')
+            ->assertSee('Alur & jadwal penting')
             ->assertSee('Juknis rilis 10 Mei')
             ->set('waitlistSchool', 'SMAN 3 Bandung')
             ->set('waitlistWhatsapp', '0812-3456-7890')
@@ -101,12 +101,12 @@ class EventComingSoonTest extends TestCase
 
         $this->assertSame(1, EventnerWaitlist::where('eventner_id', $ev->id)->count());
 
-        // Mode Kunci Minimalis
+        // Mode Kunci (selaras subdomain biasa)
         $ev->update(['coming_soon_mode' => 'lock']);
 
         Livewire::test(EventDetail::class, ['slug' => $ev->slug])
-            ->assertSee('Coming Soon')
-            ->assertDontSee('Tahapan menuju pembukaan');
+            ->assertSee('Detail lengkap acara sedang dipersiapkan')
+            ->assertDontSee('Alur & jadwal penting');
     }
 
     public function test_halaman_daftar_publik_memblokir_event_coming_soon()
