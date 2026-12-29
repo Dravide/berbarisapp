@@ -51,6 +51,9 @@
                             <tr>
                                 <td class="ps-0">
                                     <h6 class="fw-semibold mb-1">{{ $eventner->nama_event }}</h6>
+                                    @if($eventner->is_featured)
+                                        <span class="badge bg-warning-subtle text-warning fs-2 mb-1 me-1"><i class="ti ti-star-filled me-1"></i>Featured</span>
+                                    @endif
                                     @if($eventner->tingkat_perlombaan)
                                         <span
                                             class="badge bg-secondary-subtle text-secondary fs-2 mb-1">{{ $eventner->tingkat_perlombaan }}</span>
@@ -112,6 +115,12 @@
                                     @endif
                                 </td>
                                 <td class="text-end">
+                                    <button type="button"
+                                        class="btn btn-sm {{ $eventner->is_featured ? 'btn-warning' : 'btn-outline-warning' }} me-1"
+                                        wire:click="toggleFeatured({{ $eventner->id }})"
+                                        title="{{ $eventner->is_featured ? 'Hapus dari Featured Landing' : 'Jadikan Featured di Landing' }}">
+                                        <i class="ti {{ $eventner->is_featured ? 'ti-star-filled' : 'ti-star' }}"></i>
+                                    </button>
                                     <a href="{{ route('admin.eventner.show', $eventner->id) }}"
                                         class="btn btn-sm btn-primary me-1">
                                         <i class="ti ti-eye"></i>

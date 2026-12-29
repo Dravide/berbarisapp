@@ -1,21 +1,25 @@
 @php
     $eventners = $eventners ?? collect();
+    $featured = $featuredEvent ?? null;
 
     $isPast = function ($ev) {
         $tglSelesai = $ev->tanggal_akhir ?: $ev->tanggal;
         return $tglSelesai && \Carbon\Carbon::parse($tglSelesai)->endOfDay()->isPast();
     };
 
-    $upcomingEvents = $eventners->reject($isPast)->values();
-    $pastEvents = $eventners->filter($isPast)->values();
-    $featured = $upcomingEvents->first();
+    $allEvents = $featured
+        ? collect([$featured])->merge($eventners)->unique('id')->values()
+        : $eventners;
+
+    $upcomingEvents = $allEvents->reject($isPast)->values();
+    $pastEvents = $allEvents->filter($isPast)->values();
     $restEvents = $featured
         ? $eventners->reject(fn ($e) => $e->id === $featured->id)->values()
         : $eventners;
     $showFilter = $upcomingEvents->isNotEmpty() && $pastEvents->isNotEmpty();
 @endphp
 
-@if($eventners->count() > 0)
+@if($allEvents->count() > 0)
 <section id="eventners" class="section-pad bg-surface">
     <div class="container-landing">
         <div class="flex flex-wrap items-end justify-between gap-5">
@@ -43,18 +47,20 @@
         </div>
 
         <div class="mt-10" id="landing-event-grid">
-            {{-- Kartu unggulan lebar penuh untuk event mendatang pertama --}}
+            {{-- Kartu unggulan lebar penuh untuk event yang ditandai featured oleh admin --}}
             @if($featured)
             @php
+                $featuredIsPast = $isPast($featured);
                 $allCats = $featured->competitionCategories ?? collect();
                 $allCatsById = $allCats->keyBy('id');
                 $leafCats = $allCats->whereNotNull('parent_id')->values();
                 $featuredCats = $leafCats->isNotEmpty() ? $leafCats : $allCats->values();
-                $regOpen = ($featured->registration_status ?? 'open') !== 'closed'
+                $regOpen = ! $featuredIsPast
+                    && ($featured->registration_status ?? 'open') !== 'closed'
                     && (! $featured->tanggal_pendaftaran || ! \Carbon\Carbon::parse($featured->tanggal_pendaftaran)->endOfDay()->isPast());
                 $descPlain = $featured->deskripsi ? trim(preg_replace('/\s+/', ' ', strip_tags($featured->deskripsi))) : '';
             @endphp
-            <div class="surface-card surface-card-hover group grid overflow-hidden p-0 md:grid-cols-12" data-ev-item="upcoming">
+            <div class="surface-card surface-card-hover group grid overflow-hidden p-0 md:grid-cols-12" data-ev-item="{{ $featuredIsPast ? 'past' : 'upcoming' }}" data-featured-event="true">
                 <a href="{{ event_url($featured, 'detail') }}" class="relative block min-h-[260px] overflow-hidden bg-surface-container-low md:col-span-5">
                     @if($featured->poster)
                         <img src="{{ Storage::url($featured->poster) }}" alt="{{ $featured->nama_event }}" class="h-full w-full object-cover object-top">
@@ -69,8 +75,11 @@
 
                 <div class="flex flex-col justify-between gap-5 p-6 md:col-span-7 md:p-8">
                     <div>
-                        {{-- Badge tingkat + status --}}
+                        {{-- Badge pilihan + tingkat + status --}}
                         <div class="flex flex-wrap items-center gap-2">
+                            <span class="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white">
+                                Event Pilihan
+                            </span>
                             @if($featured->tingkat_perlombaan)
                                 <span class="rounded-full bg-deep-slate px-3 py-1 text-xs font-semibold text-white">
                                     {{ $featured->tingkat_perlombaan }}

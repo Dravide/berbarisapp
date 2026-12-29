@@ -148,6 +148,12 @@ class LandingPage extends Component
             ->limit(8)
             ->get();
 
+        $featuredEvent = Eventner::approved()
+            ->featured()
+            ->withCount('registrations')
+            ->with(['competitionCategories' => fn ($q) => $q->withCount('registrations')->orderBy('sort_order')])
+            ->first();
+
         // Event yang menjual tiket per tempat tidak punya `eventners.ticket_price`,
         // jadi penyaring harga dipindah ke hasTicketPrice() — kalau tidak, event
         // itu hilang dari section E-Tiket di landing.
@@ -198,7 +204,7 @@ class LandingPage extends Component
             'features' => true,
             'pricing' => true,
             'perbandingan' => true,
-            'eventners' => $eventners->isNotEmpty(),
+            'eventners' => $eventners->isNotEmpty() || $featuredEvent !== null,
             'ticket' => $ticketEvents->isNotEmpty(),
             'vote' => $voteEvents->isNotEmpty(),
             'cta' => true,
@@ -220,6 +226,7 @@ class LandingPage extends Component
 
         return view('livewire.public.landing-page', [
             'eventners' => $eventners,
+            'featuredEvent' => $featuredEvent,
             'upcomingEvent' => $upcomingEvent,
             'ticketEvents' => $ticketEvents,
             'voteEvents' => $voteEvents,

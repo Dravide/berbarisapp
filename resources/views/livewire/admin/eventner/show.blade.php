@@ -30,6 +30,9 @@
                                         <span class="text-muted fs-2">oleh {{ $eventner->verifiedBy->name }} &bull; {{ $eventner->verified_at?->format('d M Y H:i') }}</span>
                                     @endif
                                 @endif
+                                @if($eventner->is_featured)
+                                    <span class="badge bg-warning-subtle text-warning fs-2"><i class="ti ti-star-filled me-1"></i>Featured Landing</span>
+                                @endif
                             </div>
                             @if($eventner->status === 'rejected' && $eventner->rejection_reason)
                                 <div class="alert alert-danger py-2 px-3 mb-2 fs-2 border-0 bg-danger-subtle text-danger">Alasan penolakan: {{ $eventner->rejection_reason }}</div>
@@ -201,6 +204,13 @@
                                             <i class="ti {{ $eventner->is_verified ? 'ti-circle-x' : 'ti-discount-check' }} me-1"></i>
                                             {{ $eventner->is_verified ? 'Cabut Verifikasi' : 'Verifikasi Penyelenggara' }}
                                         </button>
+                                        @if($eventner->status === 'approved')
+                                            <button wire:click="toggleFeatured"
+                                                    class="btn btn-sm {{ $eventner->is_featured ? 'btn-warning' : 'btn-outline-warning' }}">
+                                                <i class="ti {{ $eventner->is_featured ? 'ti-star-filled' : 'ti-star' }} me-1"></i>
+                                                {{ $eventner->is_featured ? 'Hapus dari Featured' : 'Jadikan Featured Landing' }}
+                                            </button>
+                                        @endif
                                     </div>
                                 </div>
                                 <div class="col-md-8">

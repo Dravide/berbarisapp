@@ -387,6 +387,27 @@ class Show extends Component
         $this->loadData();
     }
 
+    public function toggleFeatured()
+    {
+        abort_unless(auth()->user()?->role === 'Admin', 403);
+
+        $this->eventner = Eventner::findOrFail($this->eventnerId);
+
+        if ($this->eventner->status !== 'approved') {
+            session()->flash('error', 'Hanya event yang sudah disetujui yang dapat dijadikan Featured.');
+            return;
+        }
+
+        $next = ! $this->eventner->is_featured;
+        $this->eventner->setFeatured($next);
+
+        session()->flash('success', $next
+            ? 'Event dijadikan Featured di laman landing.'
+            : 'Event dihapus dari Featured laman landing.');
+
+        $this->loadData();
+    }
+
     public function saveHandoverSettings()
     {
         abort_unless(auth()->user()?->role === 'Admin', 403);

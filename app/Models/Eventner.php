@@ -14,6 +14,7 @@ class Eventner extends Model
         'user_id',
         'status',
         'is_verified',
+        'is_featured',
         'verified_at',
         'verified_by',
         'approved_at',
@@ -101,6 +102,7 @@ class Eventner extends Model
         'registration_paid_at' => 'datetime',
         'format_share_revoked_at' => 'datetime',
         'is_verified' => 'boolean',
+        'is_featured' => 'boolean',
         'verified_at' => 'datetime',
         'barrack_default_capacity' => 'integer',
     ];
@@ -234,6 +236,29 @@ class Eventner extends Model
     public function scopeVerified($query)
     {
         return $query->where('is_verified', true);
+    }
+
+    public function scopeFeatured($query)
+    {
+        return $query->where('is_featured', true);
+    }
+
+    /**
+     * Tandai atau lepas status featured di laman landing.
+     * Hanya satu event yang featured pada satu waktu agar kartu unggulan
+     * di landing selalu mencerminkan pilihan terakhir admin.
+     */
+    public function setFeatured(bool $featured): void
+    {
+        \Illuminate\Support\Facades\DB::transaction(function () use ($featured) {
+            if ($featured) {
+                static::where('is_featured', true)
+                    ->where('id', '!=', $this->id)
+                    ->update(['is_featured' => false]);
+            }
+
+            $this->update(['is_featured' => $featured]);
+        });
     }
 
     public function verifiedBy()

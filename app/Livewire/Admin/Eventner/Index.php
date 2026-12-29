@@ -70,6 +70,7 @@ class Index extends Component
                 $q->where('nama_event', 'like', '%' . $this->search . '%')
                   ->orWhere('diselenggarakan_oleh', 'like', '%' . $this->search . '%');
             })
+            ->orderByDesc('is_featured')
             ->orderBy('id', 'desc')
             ->get();
     }
@@ -238,6 +239,27 @@ class Index extends Component
         session()->flash('success', $user->is_active
             ? "Akun penyelenggara \"{$eventner->nama_event}\" diaktifkan kembali."
             : "Akun penyelenggara \"{$eventner->nama_event}\" dinonaktifkan (suspend).");
+
+        $this->loadEventners();
+    }
+
+    public function toggleFeatured($id)
+    {
+        abort_unless(auth()->user()?->role === 'Admin', 403);
+
+        $eventner = Eventner::findOrFail($id);
+
+        if ($eventner->status !== 'approved') {
+            session()->flash('error', 'Hanya event yang sudah disetujui yang dapat dijadikan Featured.');
+            return;
+        }
+
+        $next = ! $eventner->is_featured;
+        $eventner->setFeatured($next);
+
+        session()->flash('success', $next
+            ? "\"{$eventner->nama_event}\" dijadikan Event Featured di laman landing."
+            : "\"{$eventner->nama_event}\" dihapus dari Event Featured.");
 
         $this->loadEventners();
     }

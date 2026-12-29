@@ -55,7 +55,7 @@
                     @include('components.landing.perbandingan', ['section' => (object)['content' => $section['content']]])
                     @break
                 @case('eventners')
-                    @include('components.landing.eventners', ['eventners' => $eventners])
+                    @include('components.landing.eventners', ['eventners' => $eventners, 'featuredEvent' => $featuredEvent ?? null])
                     @break
                 @case('ticket')
                     @include('components.landing.ticket', ['section' => (object)['content' => $section['content']], 'events' => $ticketEvents, 'inPair' => false])
