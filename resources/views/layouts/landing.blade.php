@@ -102,14 +102,8 @@
         <div class="container-landing">
             <div class="flex h-16 items-center justify-between md:h-20">
                 {{-- Logo --}}
-                <a href="{{ url('/') }}" class="flex items-center gap-2">
-                    @if(($logoPath ?? null) && is_string($logoPath))
-                        <img src="{{ $logoPath }}" alt="{{ get_setting('site_title', 'Berbaris App') }}" class="h-9 w-auto md:h-10" style="max-height: 40px; object-fit: contain;">
-                    @else
-                        <span class="font-display text-lg font-extrabold tracking-tight text-deep-slate">
-                            {{ get_setting('site_title', 'Berbaris App') }}
-                        </span>
-                    @endif
+                <a href="{{ url('/') }}" class="flex items-center gap-2" aria-label="{{ get_setting('site_title', 'Berbaris App') }}">
+                    <x-landing.animated-logo class="h-9 w-auto md:h-10" />
                 </a>
 
                 {{-- Desktop nav — dynamic based on active sections --}}
@@ -275,14 +269,8 @@
             <div class="grid grid-cols-1 gap-10 md:grid-cols-3">
                 {{-- Brand --}}
                 <div class="lg:col-span-1">
-                    <a href="{{ url('/') }}" class="mb-4 flex items-center gap-2">
-                        @if(($logoPath ?? null) && is_string($logoPath))
-                            <img src="{{ $logoPath }}" alt="{{ get_setting('site_title', 'Berbaris App') }}" class="h-9 w-auto" style="max-height: 40px; object-fit: contain;">
-                        @else
-                            <span class="font-display text-lg font-extrabold tracking-tight text-white">
-                                {{ get_setting('site_title', 'Berbaris App') }}
-                            </span>
-                        @endif
+                    <a href="{{ url('/') }}" class="mb-4 inline-flex items-center gap-2" aria-label="{{ get_setting('site_title', 'Berbaris App') }}">
+                        <x-landing.animated-logo :animated="false" class="h-9 w-auto" />
                     </a>
                     <p class="text-sm leading-relaxed">
                         {{ get_setting('site_title', 'Berbaris App') }}: platform manajemen event dan kompetisi untuk penyelenggara dan peserta.
