@@ -74,16 +74,33 @@
     </style>
 
     <style>
-        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-        html, body { width: 100%; height: 100%; overflow: hidden; }
-        .videotron-container { width: 1920px; height: 1080px; position: relative; transform-origin: top left; }
-        @media (max-width: 1920px) { .videotron-container { transform: scale(calc(100vw / 1920)); } }
+        /* Jangan reset margin/padding pada wildcard (*) di luar @layer —
+           di Tailwind v4 aturan unlayered akan menimpa semua utilitas p-*/m-*. */
+        html, body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; background: #060a14; }
+        .videotron-viewport { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .videotron-container { width: 1920px; height: 1080px; position: relative; flex-shrink: 0; transform-origin: center center; }
     </style>
 
     @livewireStyles
 </head>
 <body class="bg-surface text-on-surface font-sans antialiased">
-    {{ $slot }}
+    <div class="videotron-viewport">
+        {{ $slot }}
+    </div>
+    <script>
+        (function () {
+            function fitVideotron() {
+                var el = document.querySelector('.videotron-container');
+                if (!el) return;
+                var scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+                el.style.transform = 'scale(' + scale + ')';
+            }
+            window.addEventListener('resize', fitVideotron);
+            document.addEventListener('DOMContentLoaded', fitVideotron);
+            document.addEventListener('livewire:navigated', fitVideotron);
+            fitVideotron();
+        })();
+    </script>
     @livewireScripts
 </body>
 </html>

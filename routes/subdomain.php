@@ -33,6 +33,7 @@ Route::get('/drawing', App\Livewire\Eventner\Drawing\Spin::class)->name('subdoma
 Route::get('/hasil-drawing', App\Livewire\Eventner\Drawing\Results::class)->name('subdomain.drawing.results');
 Route::get('/overlay', App\Livewire\Public\LivestreamOverlay::class)->name('subdomain.overlay');
 Route::get('/videotron', App\Livewire\Public\VideotronDisplay::class)->name('subdomain.videotron');
+Route::get('/videotron-juara', App\Livewire\Public\ChampionVideotron::class)->name('subdomain.videotron-juara');
 Route::get('/juknis', [App\Http\Controllers\Public\PublicJuknisController::class, 'downloadJuknis'])->name('subdomain.juknis');
 // Unduh dokumen unggahan panitia di host subdomain — event_url() menyusun
 // /dokumen/{id} untuk event ber-subdomain, jadi tanpa baris ini tautannya 404.

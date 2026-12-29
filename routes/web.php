@@ -93,6 +93,7 @@ Route::get('/event/{slug}/overlay', App\Livewire\Public\LivestreamOverlay::class
 
 // Videotron Display — layar big-screen venue (beda kasus dari overlay OBS)
 Route::get('/event/{slug}/videotron', App\Livewire\Public\VideotronDisplay::class)->name('event.videotron');
+Route::get('/event/{slug}/videotron-juara', App\Livewire\Public\ChampionVideotron::class)->name('event.videotron-juara');
 
 // Legal & Support Pages
 Route::get('/privacy', App\Livewire\Public\PrivacyPolicy::class)->name('privacy');

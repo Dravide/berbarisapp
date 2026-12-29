@@ -84,6 +84,7 @@ Route::get('scoring/pdf-participant', [App\Http\Controllers\Eventner\ScoringCont
 Route::get('scoring/perbandingan', App\Livewire\Eventner\Scoring\Perbandingan::class)->name('eventner.scoring.perbandingan');
 Route::get('scoring', App\Livewire\Eventner\Scoring\Index::class)->name('eventner.scoring.index');
 Route::get('champion-categories', App\Livewire\Eventner\ChampionCategory\Index::class)->name('eventner.champion-categories.index');
+Route::get('champion-categories/videotron', App\Livewire\Eventner\ChampionCategory\VideotronOperator::class)->name('eventner.champion-categories.videotron');
 Route::get('champion-categories/pdf', [App\Http\Controllers\Eventner\ChampionCategoryController::class, 'downloadPdf'])->name('eventner.champion-categories.pdf');
 Route::get('champion-categories/berita-acara-pdf', [App\Http\Controllers\Eventner\ChampionCategoryController::class, 'downloadBeritaAcaraPdf'])->name('eventner.champion-categories.berita-acara-pdf');
 Route::get('tickets', App\Livewire\Eventner\Ticket\Index::class)->name('eventner.tickets.index');

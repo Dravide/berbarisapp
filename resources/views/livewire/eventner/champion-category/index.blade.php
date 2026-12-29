@@ -48,6 +48,14 @@
                     @endif
                 </div>
                 <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ route('eventner.champion-categories.videotron', array_filter([
+                            'competition_category_id' => $selectedCompetitionCategoryId,
+                            'scope_id' => $selectedScopeId ?: null,
+                       ])) }}"
+                       class="btn btn-sm btn-dark px-3 fw-semibold"
+                       title="Buka panel operator untuk mengendalikan layar videotron pengumuman juara">
+                        <i class="ti ti-device-tv me-1"></i> Operator Videotron
+                    </a>
                     <a href="{{ route('eventner.champion-categories.berita-acara-pdf', array_filter([
                             'competition_category_id' => $selectedCompetitionCategoryId,
                             'competition_round_id' => $selectedRound?->id,
