@@ -24,8 +24,8 @@
 @endphp
 {{-- Kartu penyelenggara — dipakai carousel section landing (#eventners) dan halaman
      daftar /eventner. Satu sumber tampilan agar tetap konsisten. --}}
-<div class="surface-card surface-card-hover group h-full p-0 transition-all duration-300 hover:-translate-y-1 {{ $hasDrawer ? 'ev-expandable' : 'flex flex-col overflow-hidden' }} {{ $sudahTerlaksana ? 'card-past hover:border-deep-slate/35' : '' }}" {{ $sudahTerlaksana ? 'data-past=true' : '' }} {{ $hasDrawer ? 'data-ev-expandable=true' : '' }}>
-    <div class="{{ $hasDrawer ? 'ev-expandable-main flex-1' : 'flex h-full flex-col' }}">
+<div class="surface-card surface-card-hover group h-full p-0 transition-all duration-300 hover:-translate-y-1 {{ $expandableDrawer ? 'ev-expandable' : 'flex flex-col overflow-hidden' }} {{ $sudahTerlaksana ? 'card-past hover:border-deep-slate/35' : '' }}" {{ $sudahTerlaksana ? 'data-past=true' : '' }} {{ $hasDrawer ? 'data-ev-expandable=true' : '' }}>
+    <div class="{{ $expandableDrawer ? 'ev-expandable-main h-full' : 'flex h-full flex-col' }}">
     {{-- Poster banner --}}
     <a href="{{ event_url($eventner, 'detail') }}" class="card-past-media relative block aspect-[16/10] overflow-hidden bg-surface-container-low">
         @if($eventner->poster)
