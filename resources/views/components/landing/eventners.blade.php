@@ -18,9 +18,27 @@
     $comingSoonEvents = $allEvents->filter($isComingSoon)->values();
     $upcomingEvents = $allEvents->reject($isPast)->reject($isComingSoon)->values();
     $pastEvents = $allEvents->filter($isPast)->values();
-    $restEvents = $featured
-        ? $eventners->reject(fn ($e) => $e->id === $featured->id)->values()
-        : $eventners;
+    $restEvents = ($featured
+        ? $eventners->reject(fn ($e) => $e->id === $featured->id)
+        : $eventners)
+        ->sortBy(function ($ev) use ($isPast, $isComingSoon) {
+            $past = $isPast($ev);
+            $coming = $isComingSoon($ev);
+            $tsEvent = $ev->tanggal ? \Carbon\Carbon::parse($ev->tanggal)->timestamp : PHP_INT_MAX;
+
+            if (! $past && ! $coming) {
+                return [0, $tsEvent];
+            }
+            if ($coming) {
+                $tsOpen = $ev->registration_open_at
+                    ? \Carbon\Carbon::parse($ev->registration_open_at)->timestamp
+                    : $tsEvent;
+                return [1, $tsOpen];
+            }
+
+            return [2, -$tsEvent];
+        })
+        ->values();
     $activeGroups = (int) $upcomingEvents->isNotEmpty() + (int) $comingSoonEvents->isNotEmpty() + (int) $pastEvents->isNotEmpty();
     $showFilter = $activeGroups >= 2;
 @endphp

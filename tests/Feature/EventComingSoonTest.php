@@ -122,6 +122,55 @@ class EventComingSoonTest extends TestCase
             ->assertSee('Pendaftaran Belum Dibuka');
     }
 
+    public function test_urutan_event_lainnya_di_landing_segera_terlaksana_lalu_coming_soon_lalu_selesai()
+    {
+        Eventner::factory()->create([
+            'nama_event' => 'LKBB Sudah Selesai',
+            'tanggal' => now()->subDays(10)->format('Y-m-d'),
+            'is_coming_soon' => false,
+        ]);
+
+        Eventner::factory()->create([
+            'nama_event' => 'LKBB Coming Soon',
+            'tanggal' => now()->addMonths(3)->format('Y-m-d'),
+            'is_coming_soon' => true,
+            'registration_open_at' => now()->addDays(14),
+        ]);
+
+        Eventner::factory()->create([
+            'nama_event' => 'LKBB Sebulan Lagi',
+            'tanggal' => now()->addDays(30)->format('Y-m-d'),
+            'tanggal_pendaftaran' => now()->addDays(20)->format('Y-m-d'),
+            'is_coming_soon' => false,
+        ]);
+
+        Eventner::factory()->create([
+            'nama_event' => 'LKBB Minggu Depan',
+            'tanggal' => now()->addDays(7)->format('Y-m-d'),
+            'tanggal_pendaftaran' => now()->addDays(5)->format('Y-m-d'),
+            'is_coming_soon' => false,
+        ]);
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $trackStart = strpos($html, 'id="landing-event-track"');
+        $this->assertNotFalse($trackStart);
+        $trackHtml = substr($html, $trackStart);
+
+        $posMingguDepan = strpos($trackHtml, 'LKBB Minggu Depan');
+        $posSebulanLagi = strpos($trackHtml, 'LKBB Sebulan Lagi');
+        $posComingSoon = strpos($trackHtml, 'LKBB Coming Soon');
+        $posSudahSelesai = strpos($trackHtml, 'LKBB Sudah Selesai');
+
+        $this->assertNotFalse($posMingguDepan);
+        $this->assertNotFalse($posSebulanLagi);
+        $this->assertNotFalse($posComingSoon);
+        $this->assertNotFalse($posSudahSelesai);
+
+        $this->assertLessThan($posSebulanLagi, $posMingguDepan);
+        $this->assertLessThan($posComingSoon, $posSebulanLagi);
+        $this->assertLessThan($posSudahSelesai, $posComingSoon);
+    }
+
     public function test_panitia_dapat_mengatur_mode_coming_soon_di_profil()
     {
         $user = User::factory()->eventner()->create(['is_active' => true]);

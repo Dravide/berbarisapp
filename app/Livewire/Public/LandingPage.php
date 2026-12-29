@@ -141,16 +141,10 @@ class LandingPage extends Component
         // event lampau muncul di laman publik, jadi event yang sudah lewat
         // tetap ditampilkan (bertanda "Terlaksana") — hanya jumlahnya yang
         // dibatasi supaya halamannya tidak jadi katalog.
-        $eventners = Eventner::approved()
-            ->withCount(['registrations', 'waitlists'])
-            ->with([
-                'venues',
-                'competitionCategories' => fn ($q) => $q->withCount('registrations')->orderBy('sort_order'),
-            ])
-            ->orderByDesc('tanggal')
-            ->limit(8)
-            ->get();
-
+        // Urutan tampilan di landing (#eventners):
+        //   1. Segera terlaksana (aktif, bukan coming soon, belum lewat) — tanggal terdekat paling kiri
+        //   2. Coming Soon (sedang tahap persiapan) — jadwal buka / tanggal terdekat lebih dulu
+        //   3. Sudah terlaksana (lewat hari-H) — yang paling baru selesai lebih dulu
         $featuredEvent = Eventner::approved()
             ->featured()
             ->withCount(['registrations', 'waitlists'])
@@ -159,6 +153,39 @@ class LandingPage extends Component
                 'competitionCategories' => fn ($q) => $q->withCount('registrations')->orderBy('sort_order'),
             ])
             ->first();
+
+        $eventners = Eventner::approved()
+            ->when($featuredEvent, fn ($q) => $q->where('id', '!=', $featuredEvent->id))
+            ->withCount(['registrations', 'waitlists'])
+            ->with([
+                'venues',
+                'competitionCategories' => fn ($q) => $q->withCount('registrations')->orderBy('sort_order'),
+            ])
+            ->get()
+            ->sortBy(function (Eventner $ev) {
+                $tglSelesai = $ev->tanggal_akhir ?: $ev->tanggal;
+                $isPast = $tglSelesai && \Carbon\Carbon::parse($tglSelesai)->endOfDay()->isPast();
+                $isComingSoon = $ev->isComingSoonActive();
+                $tsEvent = $ev->tanggal ? \Carbon\Carbon::parse($ev->tanggal)->timestamp : PHP_INT_MAX;
+
+                if (! $isPast && ! $isComingSoon) {
+                    // 0: Segera terlaksana — terdekat di paling kiri
+                    return [0, $tsEvent];
+                }
+
+                if ($isComingSoon) {
+                    // 1: Coming Soon — jadwal buka pendaftaran / tanggal terdekat lebih dulu
+                    $tsOpen = $ev->registration_open_at
+                        ? \Carbon\Carbon::parse($ev->registration_open_at)->timestamp
+                        : $tsEvent;
+                    return [1, $tsOpen];
+                }
+
+                // 2: Sudah terlaksana — paling baru selesai lebih dulu
+                return [2, -$tsEvent];
+            })
+            ->take(8)
+            ->values();
 
         $sectionsRender = [
             'hero' => true,
