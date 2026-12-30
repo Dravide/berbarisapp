@@ -484,3 +484,135 @@
 .ops-modal-backdrop {
     background-color: rgba(15, 23, 42, 0.55);
 }
+
+/* ==========================================================================
+   Eventner Phase-Tab Sidebar (Opsi B) & Quick Search
+   ========================================================================== */
+.ev-sb-search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.ev-sb-search-ico {
+    position: absolute;
+    left: 10px;
+    font-size: 0.95rem;
+    color: var(--bs-secondary-color);
+    pointer-events: none;
+}
+
+.ev-sb-search-input {
+    padding-left: 2rem;
+    padding-right: 1.9rem;
+    min-height: 36px;
+    border-radius: 0.5rem;
+    font-size: 0.82rem;
+}
+
+.ev-sb-search-clear {
+    position: absolute;
+    right: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--bs-secondary-color);
+    width: 26px;
+    height: 26px;
+    border-radius: 0.375rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.ev-sb-search-clear:hover {
+    color: var(--bs-emphasis-color);
+}
+
+.ev-sb-phase-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 3px;
+    border-radius: 0.55rem;
+    border: 1px solid var(--bs-border-color);
+    background-color: var(--bs-tertiary-bg);
+}
+
+.ev-sb-phase-btn {
+    position: relative;
+    appearance: none;
+    -webkit-appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--bs-secondary-color);
+    min-height: 40px;
+    padding: 6px;
+    border-radius: 0.4rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.ev-sb-phase-ico {
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+.ev-sb-phase-btn:hover {
+    color: var(--bs-emphasis-color);
+}
+
+.ev-sb-phase-btn.is-active {
+    background-color: var(--bs-primary);
+    color: #ffffff;
+}
+
+.ev-sb-phase-btn:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+}
+
+.ev-sb-phase-dot {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background-color: var(--bs-warning);
+    display: inline-block;
+}
+
+.ev-sb-phase-panel {
+    list-style: none;
+}
+
+.ev-sb-phase-panel[hidden] {
+    display: none !important;
+}
+
+.ev-sb-phase-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.ev-sb-lock {
+    font-size: 0.72rem;
+}
+
+.ev-sb-ext {
+    font-size: 0.82rem;
+}
+
+#main-wrapper[data-sidebartype="mini-sidebar"] .ev-sb-search-item,
+#main-wrapper[data-sidebartype="mini-sidebar"] .ev-sb-phase-item {
+    display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ev-sb-phase-btn { transition: none !important; }
+}

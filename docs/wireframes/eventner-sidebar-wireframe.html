@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wireframe Penyederhanaan Sidebar Eventner - BerbarisApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8f9fb;
+      --border: #dfe5ef;
+      --text: #191c1d;
+      --muted: #5a6a85;
+      --primary: #004cca;
+      --primary-bright: #0062ff;
+      --primary-soft: #ecf2ff;
+      --primary-text: #003ea8;
+      --success: #137333;
+      --success-soft: #e6f4ea;
+      --warning: #9a5b00;
+      --warning-soft: #fef5e5;
+      --danger: #ba1a1a;
+      --danger-soft: #ffdad6;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111622;
+      --surface: #1a2130;
+      --surface-subtle: #20293b;
+      --border: #2f3b52;
+      --text: #edf1f7;
+      --muted: #9fb0cc;
+      --primary: #5d96ff;
+      --primary-bright: #7aaaff;
+      --primary-soft: rgba(93, 150, 255, 0.16);
+      --primary-text: #bfd6ff;
+      --success: #6ee7b7;
+      --success-soft: rgba(16, 185, 129, 0.18);
+      --warning: #fcd34d;
+      --warning-soft: rgba(245, 158, 11, 0.18);
+      --danger: #fca5a5;
+      --danger-soft: rgba(239, 68, 68, 0.18);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+      margin: 0;
+      letter-spacing: -0.015em;
+    }
+
+    button, a[href], input, select {
+      font-family: inherit;
+    }
+
+    button, a[href], select {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    :is(button, a[href], input, select):focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Top Wireframe Control Bar */
+    .wf-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+
+    .wf-topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .wf-title-block h1 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .wf-title-block p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .wf-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wf-seg {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .wf-seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      min-height: 38px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wf-seg button:hover {
+      color: var(--text);
+    }
+
+    .wf-seg button.is-active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .wf-seg button.is-active {
+      color: #0b1320;
+    }
+
+    .wf-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wf-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Main Layout */
+    .wf-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    /* Metrics Strip */
+    .wf-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .wf-metric {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .wf-metric-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .wf-metric-value {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      margin: 4px 0 2px;
+    }
+
+    .wf-metric-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Interactive App Frame */
+    .app-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 680px;
+    }
+
+    .app-frame.is-mobile {
+      max-width: 410px;
+      width: 100%;
+      margin: 0 auto;
+      grid-template-columns: 1fr;
+      position: relative;
+      min-height: 660px;
+    }
+
+    /* Sidebar Prototype */
+    .sb-rail {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      max-height: 760px;
+    }
+
+    .app-frame.is-mobile .sb-rail {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 300px;
+      max-width: 86%;
+      z-index: 30;
+      transform: translateX(-105%);
+      transition: transform 0.2s ease;
+      box-shadow: 8px 0 24px rgba(15, 23, 42, 0.22);
+      max-height: none;
+    }
+
+    .app-frame.is-mobile.drawer-open .sb-rail {
+      transform: translateX(0);
+    }
+
+    .sb-backdrop {
+      display: none;
+    }
+
+    .app-frame.is-mobile.drawer-open .sb-backdrop {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.45);
+      border: 0;
+      padding: 0;
+    }
+
+    .sb-head {
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sb-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .sb-logo-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    html[data-theme="dark"] .sb-logo-mark {
+      color: #0b1320;
+    }
+
+    .sb-brand-name {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sb-brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .sb-close-mobile {
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-frame.is-mobile .sb-close-mobile {
+      display: inline-flex;
+    }
+
+    /* Sidebar Search */
+    .sb-search-wrap {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .sb-search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .sb-search-box i {
+      position: absolute;
+      left: 10px;
+      color: var(--muted);
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    .sb-search-input {
+      width: 100%;
+      min-height: 38px;
+      padding: 6px 30px 6px 32px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .sb-search-clear {
+      position: absolute;
+      right: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Phase Tabs (Option B) */
+    .sb-phase-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 8px 14px 0;
+    }
+
+    .sb-phase-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      min-height: 36px;
+      border-radius: 7px;
+      padding: 4px 6px;
+    }
+
+    .sb-phase-btn.is-active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    /* Sidebar Scroll Body */
+    .sb-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 14px;
+    }
+
+    .sb-cap {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      padding: 10px 10px 6px;
+    }
+
+    .sb-cap:first-child {
+      padding-top: 2px;
+    }
+
+    .sb-item {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 500;
+      min-height: 42px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      margin-bottom: 2px;
+    }
+
+    .sb-item:hover {
+      background: var(--surface-subtle);
+    }
+
+    .sb-item.is-active {
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      font-weight: 600;
+    }
+
+    .sb-item i.sb-ico {
+      font-size: 18px;
+      color: var(--muted);
+      width: 20px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .sb-item.is-active i.sb-ico {
+      color: var(--primary);
+    }
+
+    .sb-label {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sb-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .sb-badge-primary { background: var(--primary-soft); color: var(--primary-text); }
+    .sb-badge-warning { background: var(--warning-soft); color: var(--warning); }
+    .sb-badge-success { background: var(--success-soft); color: var(--success); }
+    .sb-badge-muted { background: var(--surface-subtle); color: var(--muted); border: 1px solid var(--border); }
+
+    .sb-chevron {
+      font-size: 15px;
+      color: var(--muted);
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .sb-group-btn[aria-expanded="true"] .sb-chevron {
+      transform: rotate(180deg);
+    }
+
+    .sb-sublist {
+      list-style: none;
+      margin: 2px 0 6px 19px;
+      padding: 0 0 0 11px;
+      border-left: 1.5px solid var(--border);
+    }
+
+    .sb-sublist[hidden] {
+      display: none;
+    }
+
+    .sb-subitem {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      min-height: 38px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      margin-bottom: 1px;
+    }
+
+    .sb-subitem:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .sb-subitem.is-active {
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      font-weight: 600;
+    }
+
+    .sb-subitem .sb-ext {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .sb-foot {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sb-user-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sb-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sb-user-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sb-user-name {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sb-user-role {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .sb-icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sb-icon-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Main Preview Workspace */
+    .preview-main {
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .preview-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .preview-mobile-trigger {
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .app-frame.is-mobile .preview-mobile-trigger {
+      display: inline-flex;
+    }
+
+    .preview-canvas {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .preview-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .preview-card h2 {
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .preview-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .route-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .why-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .why-box h3 {
+      font-size: 14px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .why-box p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Mapping Audit Table */
+    .mapping-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .mapping-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mapping-table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-subtle);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-chip {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .empty-search {
+      padding: 24px 12px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 900px) {
+      .app-frame:not(.is-mobile) {
+        grid-template-columns: 1fr;
+      }
+      .app-frame:not(.is-mobile) .sb-rail {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+        max-height: 460px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sb-chevron, .sb-rail { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wf-topbar">
+    <div class="wf-topbar-inner">
+      <div class="wf-title-block">
+        <h1>Wireframe Penyederhanaan Sidebar Eventner</h1>
+        <p>Perbandingan struktur 46 menu datar saat ini dengan 2 opsi sidebar ringkas tanpa menghapus satu pun fitur.</p>
+      </div>
+      <div class="wf-controls">
+        <div class="wf-seg" role="tablist" aria-label="Pilih mode sidebar">
+          <button type="button" role="tab" aria-selected="true" class="is-active" data-mode="optionA">
+            <i class="ti ti-layout-sidebar" aria-hidden="true"></i> Opsi A: Accordion Ringkas
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-mode="optionB">
+            <i class="ti ti-calendar-event" aria-hidden="true"></i> Opsi B: Tab Fase Kerja
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-mode="before">
+            <i class="ti ti-list" aria-hidden="true"></i> Sebelum (46 Menu)
+          </button>
+        </div>
+
+        <button type="button" class="wf-btn" id="btnViewport" aria-pressed="false">
+          <i class="ti ti-device-mobile" aria-hidden="true"></i> Mode Mobile
+        </button>
+        <button type="button" class="wf-btn" id="btnTheme" aria-pressed="false">
+          <i class="ti ti-moon" aria-hidden="true"></i> Mode Gelap
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wf-shell">
+    <!-- Ringkasan Perbandingan Nyata -->
+    <section class="wf-summary-strip" aria-label="Ringkasan perbandingan jumlah menu">
+      <div class="wf-metric">
+        <div class="wf-metric-label">Struktur Saat Ini</div>
+        <div class="wf-metric-value">46 menu datar</div>
+        <div class="wf-metric-sub">8 judul bagian, butuh scroll panjang di desktop dan HP.</div>
+      </div>
+      <div class="wf-metric">
+        <div class="wf-metric-label">Opsi A (Direkomendasikan)</div>
+        <div class="wf-metric-value">10 baris utama</div>
+        <div class="wf-metric-sub">3 menu pin teratas + 7 grup accordion, muat 1 layar.</div>
+      </div>
+      <div class="wf-metric">
+        <div class="wf-metric-label">Opsi B (Tab Fase Kerja)</div>
+        <div class="wf-metric-value">6 sampai 9 menu per fase</div>
+        <div class="wf-metric-sub">Tab Pra-Lomba, Hari-H, dan Publik/Bisnis di kepala sidebar.</div>
+      </div>
+      <div class="wf-metric">
+        <div class="wf-metric-label">Kelengkapan Fitur</div>
+        <div class="wf-metric-value">100% utuh</div>
+        <div class="wf-metric-sub">Seluruh 46 rute Eventner tetap tersedia + kotak cari cepat.</div>
+      </div>
+    </section>
+
+    <!-- Simulasi Interaktif Sidebar + Workspace -->
+    <section class="app-frame" id="appFrame" aria-label="Simulasi panel Eventner">
+      <button type="button" class="sb-backdrop" id="sbBackdrop" aria-label="Tutup menu navigasi"></button>
+
+      <aside class="sb-rail" aria-label="Navigasi sidebar Eventner">
+        <div class="sb-head">
+          <div class="sb-brand">
+            <div class="sb-logo-mark" aria-hidden="true">B</div>
+            <div>
+              <div class="sb-brand-name">BerbarisApp</div>
+              <span class="sb-brand-sub" id="sbModeTag">Opsi A: Accordion Ringkas</span>
+            </div>
+          </div>
+          <button type="button" class="sb-close-mobile" id="btnCloseDrawer" aria-label="Tutup navigasi">
+            <i class="ti ti-x" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="sb-search-wrap" id="sbSearchWrap">
+          <div class="sb-search-box">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input type="text" class="sb-search-input" id="sbSearchInput" placeholder="Cari menu (mis. barak, juri, vote)..." aria-label="Cari menu sidebar" />
+            <button type="button" class="sb-search-clear" id="sbSearchClear" aria-label="Hapus pencarian" hidden>
+              <i class="ti ti-x" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="sb-phase-tabs" id="sbPhaseTabs" hidden role="tablist" aria-label="Filter fase kerja">
+          <button type="button" role="tab" aria-selected="true" class="sb-phase-btn is-active" data-phase="pra">Pra-Lomba</button>
+          <button type="button" role="tab" aria-selected="false" class="sb-phase-btn" data-phase="harih">Hari-H</button>
+          <button type="button" role="tab" aria-selected="false" class="sb-phase-btn" data-phase="publik">Bisnis &amp; Publik</button>
+        </div>
+
+        <nav class="sb-body" id="sbNavBody" aria-label="Daftar menu"></nav>
+
+        <div class="sb-foot">
+          <div class="sb-user-row">
+            <div class="sb-avatar" aria-hidden="true">PN</div>
+            <div class="sb-user-meta">
+              <div class="sb-user-name">Panitia LKBB</div>
+              <div class="sb-user-role">Eventner &middot; Paket Aktif</div>
+            </div>
+            <button type="button" class="sb-icon-btn" id="btnQuickPassword" title="Ganti Password" aria-label="Ganti Password">
+              <i class="ti ti-lock" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="sb-icon-btn" id="btnQuickLogout" title="Logout" aria-label="Logout">
+              <i class="ti ti-power" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="preview-main">
+        <div class="preview-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button type="button" class="preview-mobile-trigger" id="btnOpenDrawer" aria-expanded="false">
+              <i class="ti ti-menu-2" aria-hidden="true"></i> Menu
+            </button>
+            <strong style="font-size:14px;">Pratinjau Layar Aktif</strong>
+          </div>
+          <span class="sb-badge sb-badge-primary" id="activeCountBadge">10 baris utama</span>
+        </div>
+
+        <div class="preview-canvas">
+          <div class="preview-card">
+            <h2 id="previewTitle">Dashboard Event</h2>
+            <p id="previewDesc">Klik menu atau grup di sidebar kiri untuk mencoba alur buka-tutup, pencarian cepat, dan tampilan mobile drawer.</p>
+            <div class="route-pill">
+              <i class="ti ti-link" aria-hidden="true"></i>
+              <span id="previewRoute">/eventner/dashboard</span>
+            </div>
+          </div>
+
+          <div class="why-grid">
+            <div class="why-box">
+              <h3><i class="ti ti-pin" aria-hidden="true"></i> 3 Menu Inti Dipin di Atas</h3>
+              <p>Dashboard, Kesiapan Event, dan Pusat Kendali Hari H selalu terlihat di bagian atas agar panitia langsung tahu status lomba tanpa menggulir.</p>
+            </div>
+            <div class="why-box">
+              <h3><i class="ti ti-folders" aria-hidden="true"></i> 7 Grup Accordion Terfokus</h3>
+              <p>Memanfaatkan perilaku accordion bawaan <code>sidebarmenu.js</code>: hanya grup yang sedang dibuka yang melebar, sehingga tinggi sidebar turun drastis.</p>
+            </div>
+            <div class="why-box">
+              <h3><i class="ti ti-search" aria-hidden="true"></i> Filter Menu Instan</h3>
+              <p>Mengetik "barak", "ttd", "rundown", atau "booster" di kotak cari atas langsung menampilkan menunya tanpa perlu mengingat ada di grup mana.</p>
+            </div>
+            <div class="why-box">
+              <h3><i class="ti ti-bell-ringing" aria-hidden="true"></i> Lencana Status di Induk</h3>
+              <p>Antrean pembayaran pending tetap terlihat pada grup <strong>Keuangan</strong> meski sub-menunya sedang terlipat, dan status aktif/nonaktif tampil pada Tiket &amp; Voting.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Peta Pemindahan 46 Menu -->
+    <section class="mapping-card" aria-label="Peta pemindahan seluruh menu Eventner">
+      <div class="mapping-head">
+        <div>
+          <h2 style="font-size:16px;">Peta Pemindahan 46 Menu Eventner (Opsi A)</h2>
+          <p style="margin:2px 0 0;font-size:13px;color:var(--muted);">Seluruh rute eksisting dipertahankan; hanya dikelompokkan ulang agar tidak memanjang ke bawah.</p>
+        </div>
+        <button type="button" class="wf-btn" id="btnToggleMap" aria-expanded="true">Sembunyikan Tabel</button>
+      </div>
+      <div class="mapping-table-wrap" id="mappingTableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:220px;">Grup Baru (10 Baris)</th>
+              <th>Menu di Dalamnya (Total 46 Rute Eksisting)</th>
+              <th style="width:260px;">Alasan Pengelompokan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Dashboard</strong><br><span style="color:var(--muted);font-size:12px;">Pin teratas</span></td>
+              <td><div class="tag-list"><span class="tag-chip">Dashboard</span></div></td>
+              <td>Ringkasan angka utama &amp; akses cepat.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Kesiapan Event</strong><br><span style="color:var(--muted);font-size:12px;">Pin teratas + skor %</span></td>
+              <td><div class="tag-list"><span class="tag-chip">Kesiapan Event</span></div></td>
+              <td>Panduan langkah sebelum hari pelaksanaan.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Pusat Kendali Hari H</strong><br><span style="color:var(--muted);font-size:12px;">Pin teratas</span></td>
+              <td><div class="tag-list"><span class="tag-chip">Pusat Kendali Hari H</span></div></td>
+              <td>Layar komando utama panitia saat lomba berjalan.</td>
+            </tr>
+            <tr>
+              <td><strong>4. Pengaturan Event</strong><br><span style="color:var(--muted);font-size:12px;">Accordion (8 sub)</span></td>
+              <td><div class="tag-list"><span class="tag-chip">Profil Event</span><span class="tag-chip">Kategori Lomba</span><span class="tag-chip">Tempat Lomba</span><span class="tag-chip">Denah Lapangan</span><span class="tag-chip">Field Pendaftaran</span><span class="tag-chip">TTD &amp; Stempel</span><span class="tag-chip">Activity Log</span><span class="tag-chip">Upgrade Paket</span></div></td>
+              <td>Semua konfigurasi yang umumnya diatur sekali di awal (Ganti Password dipindah ke ikon kunci footer profil).</td>
+            </tr>
+            <tr>
+              <td><strong>5. Peserta &amp; Lapangan</strong><br><span style="color:var(--muted);font-size:12px;">Accordion (8 sub)</span></td>
+              <td><div class="tag-list"><span class="tag-chip">Daftar Peserta</span><span class="tag-chip">Barak Peserta</span><span class="tag-chip">Daftar Ulang</span><span class="tag-chip">Pos DP &amp; Layar MC</span><span class="tag-chip">Drawing / Undian</span><span class="tag-chip">Jadwal Pertandingan</span><span class="tag-chip">Rundown Acara</span><span class="tag-chip">Pusat Magic Link</span></div></td>
+              <td>Satu alur utuh dari pendaftaran pasukan sampai antrean tampil di lapangan.</td>
+            </tr>
+            <tr>
+              <td><strong>6. Penilaian &amp; Juara</strong><br><span style="color:var(--muted);font-size:12px;">Accordion (6 sub)</span></td>
+              <td><div class="tag-list"><span class="tag-chip">Daftar Juri</span><span class="tag-chip">Format Penilaian</span><span class="tag-chip">Input Nilai</span><span class="tag-chip">Rekap Nilai</span><span class="tag-chip">Kategori Juara</span><span class="tag-chip">Sertifikat</span></div></td>
+              <td>Daftar Juri dipindah ke sini agar satu alur dengan Format Nilai dan Input Nilai.</td>
+            </tr>
+            <tr>
+              <td><strong>7. Keuangan</strong><br><span style="color:var(--muted);font-size:12px;">Accordion (2 sub) + badge</span></td>
+              <td><div class="tag-list"><span class="tag-chip">Dashboard Keuangan</span><span class="tag-chip">Rekening Bank</span></div></td>
+              <td>Fokus bendahara; badge pending bayar langsung tampil di judul grup.</td>
+            </tr>
+            <tr>
+              <td><strong>8. Tiket &amp; Voting</strong><br><span style="color:var(--muted);font-size:12px;">Accordion (7 sub)</span></td>
+              <td><div class="tag-list"><span class="tag-chip">Daftar Tiket</span><span class="tag-chip">Pengaturan Tiket</span><span class="tag-chip">Hasil Voting</span><span class="tag-chip">Transaksi Voting</span><span class="tag-chip">Komentar Voting</span><span class="tag-chip">Vote Booster</span><span class="tag-chip">Pengaturan Vote</span></div></td>
+              <td>Menghemat 7 baris datar bagi panitia yang belum mengaktifkan tiket atau voting.</td>
+            </tr>
+            <tr>
+              <td><strong>9. Publik &amp; Promosi</strong><br><span style="color:var(--muted);font-size:12px;">Accordion (7 sub)</span></td>
+              <td><div class="tag-list"><span class="tag-chip">QR Link Event</span><span class="tag-chip">Juknis &amp; Dokumen</span><span class="tag-chip">Galeri</span><span class="tag-chip">FAQ</span><span class="tag-chip">Sponsor &amp; Partner</span><span class="tag-chip">Tenant / Stand</span><span class="tag-chip">Kirim Notifikasi</span></div></td>
+              <td>Seluruh konten yang tampil ke peserta dan pengunjung di subdomain event.</td>
+            </tr>
+            <tr>
+              <td><strong>10. Layar &amp; Siaran</strong><br><span style="color:var(--muted);font-size:12px;">Accordion (4 sub)</span></td>
+              <td><div class="tag-list"><span class="tag-chip">Livestream Overlay</span><span class="tag-chip">Videotron Display</span><span class="tag-chip">Live Scoreboard</span><span class="tag-chip">Pengumuman Juara</span></div></td>
+              <td>Menyatukan seluruh tampilan layar besar dan broadcast di satu pintu.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const PINNED = [
+      { id: 'dashboard', label: 'Dashboard', icon: 'ti-aperture', route: '/eventner/dashboard', desc: 'Ringkasan pendaftaran, pendapatan, kuota, dan jadwal event.' },
+      { id: 'readiness', label: 'Kesiapan Event', icon: 'ti-list-check', route: '/eventner/readiness', badge: '78%', badgeType: 'primary', desc: 'Pemeriksaan kesiapan event per tahap beserta daftar item kritis.' },
+      { id: 'command', label: 'Pusat Kendali Hari H', icon: 'ti-radar-2', route: '/eventner/command-center', desc: 'Pemantauan langsung daftar ulang, Pos DP, progres juri, dan rundown.' }
+    ];
+
+    const GROUPS = [
+      {
+        id: 'setup',
+        label: 'Pengaturan Event',
+        icon: 'ti-settings',
+        phase: 'pra',
+        items: [
+          { id: 'profile', label: 'Profil Event', route: '/eventner/profile' },
+          { id: 'categories', label: 'Kategori Lomba', route: '/eventner/competition-categories' },
+          { id: 'venues', label: 'Tempat Lomba', route: '/eventner/venues' },
+          { id: 'denah', label: 'Denah Lapangan', route: '/eventner/denah', locked: true },
+          { id: 'reg-fields', label: 'Field Pendaftaran', route: '/eventner/registration-fields' },
+          { id: 'signatures', label: 'TTD & Stempel', route: '/eventner/signatures' },
+          { id: 'activity', label: 'Activity Log', route: '/eventner/activity-log' },
+          { id: 'upgrade', label: 'Upgrade Paket', route: '/eventner/billing/upgrade' }
+        ]
+      },
+      {
+        id: 'ops',
+        label: 'Peserta & Lapangan',
+        icon: 'ti-users',
+        phase: 'harih',
+        items: [
+          { id: 'participants', label: 'Daftar Peserta', route: '/eventner/participants' },
+          { id: 'barracks', label: 'Barak Peserta', route: '/eventner/barak' },
+          { id: 'daftar-ulang', label: 'Daftar Ulang', route: '/eventner/daftar-ulang' },
+          { id: 'dp-pos', label: 'Pos DP & Layar MC', route: '/eventner/dp-absensi' },
+          { id: 'drawing', label: 'Drawing / Undian', route: '/eventner/drawing' },
+          { id: 'schedule', label: 'Jadwal Pertandingan', route: '/eventner/schedule' },
+          { id: 'rundown', label: 'Rundown Acara', route: '/eventner/rundown' },
+          { id: 'magic-links', label: 'Pusat Magic Link', route: '/eventner/magic-links' }
+        ]
+      },
+      {
+        id: 'scoring',
+        label: 'Penilaian & Juara',
+        icon: 'ti-trophy',
+        phase: 'harih',
+        items: [
+          { id: 'judges', label: 'Daftar Juri', route: '/eventner/judges' },
+          { id: 'format-nilai', label: 'Format Penilaian', route: '/eventner/format-nilai' },
+          { id: 'scoring-input', label: 'Input Nilai', route: '/eventner/scoring' },
+          { id: 'score-recap', label: 'Rekap Nilai', route: '/eventner/score-recap' },
+          { id: 'champions', label: 'Kategori Juara', route: '/eventner/champion-categories' },
+          { id: 'certificate', label: 'Sertifikat', route: '/eventner/certificate' }
+        ]
+      },
+      {
+        id: 'finance',
+        label: 'Keuangan',
+        icon: 'ti-wallet',
+        badge: '3',
+        badgeType: 'warning',
+        phase: 'pra',
+        items: [
+          { id: 'finance-dash', label: 'Dashboard Keuangan', route: '/eventner/finance', badge: '3', badgeType: 'warning' },
+          { id: 'bank-accounts', label: 'Rekening Bank', route: '/eventner/bank-accounts' }
+        ]
+      },
+      {
+        id: 'monetize',
+        label: 'Tiket & Voting',
+        icon: 'ti-ticket',
+        phase: 'publik',
+        items: [
+          { id: 'tickets', label: 'Daftar Tiket', route: '/eventner/tickets' },
+          { id: 'ticket-settings', label: 'Pengaturan Tiket', route: '/eventner/tickets/settings' },
+          { id: 'vote-results', label: 'Hasil Voting', route: '/eventner/vote-results' },
+          { id: 'vote-tx', label: 'Transaksi Voting', route: '/eventner/vote-transactions' },
+          { id: 'vote-comments', label: 'Komentar Voting', route: '/eventner/vote-comments' },
+          { id: 'vote-booster', label: 'Vote Booster', route: '/eventner/vote-booster' },
+          { id: 'vote-settings', label: 'Pengaturan Vote', route: '/eventner/vote-settings' }
+        ]
+      },
+      {
+        id: 'public',
+        label: 'Publik & Promosi',
+        icon: 'ti-world',
+        phase: 'publik',
+        items: [
+          { id: 'event-qr', label: 'QR Link Event', route: '/eventner/event-qr' },
+          { id: 'documents', label: 'Juknis & Dokumen', route: '/eventner/documents' },
+          { id: 'gallery', label: 'Galeri', route: '/eventner/gallery' },
+          { id: 'faq', label: 'FAQ', route: '/eventner/faq' },
+          { id: 'sponsors', label: 'Sponsor & Partner', route: '/eventner/sponsors' },
+          { id: 'tenants', label: 'Tenant / Stand', route: '/eventner/tenants' },
+          { id: 'notif', label: 'Kirim Notifikasi', route: '/eventner/notifications' }
+        ]
+      },
+      {
+        id: 'broadcast',
+        label: 'Layar & Siaran',
+        icon: 'ti-device-tv',
+        phase: 'harih',
+        items: [
+          { id: 'livestream', label: 'Livestream Overlay', route: '/eventner/livestream' },
+          { id: 'videotron', label: 'Videotron Display', route: '/videotron?mode=loop', external: true },
+          { id: 'scoreboard', label: 'Live Scoreboard', route: '/scoreboard/{code}', external: true },
+          { id: 'pub-champions', label: 'Pengumuman Juara', route: '/champions/{code}', external: true }
+        ]
+      }
+    ];
+
+    const BEFORE_SECTIONS = [
+      { cap: 'Home', items: [{ id: 'dashboard', label: 'Dashboard', icon: 'ti-aperture', route: '/eventner/dashboard' }] },
+      {
+        cap: 'Persiapan Event',
+        items: [
+          { id: 'readiness', label: 'Kesiapan Event', icon: 'ti-list-check', route: '/eventner/readiness' },
+          { id: 'profile', label: 'Profil Event', icon: 'ti-home-cog', route: '/eventner/profile' },
+          { id: 'categories', label: 'Kategori Lomba', icon: 'ti-layers-intersect', route: '/eventner/competition-categories' },
+          { id: 'venues', label: 'Tempat Lomba', icon: 'ti-map-pin', route: '/eventner/venues' },
+          { id: 'denah', label: 'Denah Lapangan', icon: 'ti-layout-board-split', route: '/eventner/denah', locked: true },
+          { id: 'reg-fields', label: 'Field Pendaftaran', icon: 'ti-forms', route: '/eventner/registration-fields' },
+          { id: 'judges', label: 'Daftar Juri', icon: 'ti-user-check', route: '/eventner/judges' }
+        ]
+      },
+      {
+        cap: 'Peserta & Hari-H',
+        items: [
+          { id: 'command', label: 'Pusat Kendali Hari H', icon: 'ti-radar-2', route: '/eventner/command-center' },
+          { id: 'participants', label: 'Daftar Peserta', icon: 'ti-users', route: '/eventner/participants' },
+          { id: 'barracks', label: 'Barak Peserta', icon: 'ti-home-2', route: '/eventner/barak' },
+          { id: 'daftar-ulang', label: 'Daftar Ulang', icon: 'ti-clipboard-check', route: '/eventner/daftar-ulang' },
+          { id: 'dp-pos', label: 'Pos DP & Layar MC', icon: 'ti-camera', route: '/eventner/dp-absensi' },
+          { id: 'drawing', label: 'Drawing / Undian', icon: 'ti-arrows-shuffle', route: '/eventner/drawing' },
+          { id: 'schedule', label: 'Jadwal Pertandingan', icon: 'ti-calendar-time', route: '/eventner/schedule' },
+          { id: 'rundown', label: 'Rundown Acara', icon: 'ti-list-details', route: '/eventner/rundown' },
+          { id: 'magic-links', label: 'Pusat Magic Link', icon: 'ti-link', route: '/eventner/magic-links' }
+        ]
+      },
+      {
+        cap: 'Penilaian & Juara',
+        items: [
+          { id: 'format-nilai', label: 'Format Penilaian', icon: 'ti-checklist', route: '/eventner/format-nilai' },
+          { id: 'scoring-input', label: 'Input Nilai', icon: 'ti-pencil', route: '/eventner/scoring' },
+          { id: 'score-recap', label: 'Rekap Nilai', icon: 'ti-chart-bar', route: '/eventner/score-recap' },
+          { id: 'champions', label: 'Kategori Juara', icon: 'ti-trophy', route: '/eventner/champion-categories' },
+          { id: 'certificate', label: 'Sertifikat', icon: 'ti-certificate', route: '/eventner/certificate' }
+        ]
+      },
+      {
+        cap: 'Keuangan & Tiket',
+        items: [
+          { id: 'finance-dash', label: 'Dashboard Keuangan', icon: 'ti-wallet', route: '/eventner/finance', badge: '3', badgeType: 'warning' },
+          { id: 'bank-accounts', label: 'Rekening Bank', icon: 'ti-building-bank', route: '/eventner/bank-accounts' },
+          { id: 'signatures', label: 'TTD & Stempel', icon: 'ti-signature', route: '/eventner/signatures' },
+          { id: 'tickets', label: 'Daftar Tiket', icon: 'ti-receipt', route: '/eventner/tickets' },
+          { id: 'ticket-settings', label: 'Pengaturan Tiket', icon: 'ti-ticket', route: '/eventner/tickets/settings' }
+        ]
+      },
+      {
+        cap: 'Voting',
+        items: [
+          { id: 'vote-results', label: 'Hasil Voting', icon: 'ti-chart-bar', route: '/eventner/vote-results' },
+          { id: 'vote-tx', label: 'Transaksi Voting', icon: 'ti-file-invoice', route: '/eventner/vote-transactions' },
+          { id: 'vote-comments', label: 'Komentar Voting', icon: 'ti-messages', route: '/eventner/vote-comments' },
+          { id: 'vote-booster', label: 'Vote Booster', icon: 'ti-bolt', route: '/eventner/vote-booster' },
+          { id: 'vote-settings', label: 'Pengaturan Vote', icon: 'ti-settings', route: '/eventner/vote-settings' }
+        ]
+      },
+      {
+        cap: 'Publik & Siaran',
+        items: [
+          { id: 'event-qr', label: 'QR Link Event', icon: 'ti-qrcode', route: '/eventner/event-qr' },
+          { id: 'documents', label: 'Juknis & Dokumen', icon: 'ti-file-download', route: '/eventner/documents' },
+          { id: 'gallery', label: 'Galeri', icon: 'ti-photo', route: '/eventner/gallery' },
+          { id: 'faq', label: 'FAQ', icon: 'ti-info-circle', route: '/eventner/faq' },
+          { id: 'sponsors', label: 'Sponsor & Partner', icon: 'ti-affiliate', route: '/eventner/sponsors' },
+          { id: 'tenants', label: 'Tenant / Stand', icon: 'ti-building-store', route: '/eventner/tenants' },
+          { id: 'notif', label: 'Kirim Notifikasi', icon: 'ti-bell', route: '/eventner/notifications' },
+          { id: 'livestream', label: 'Livestream Overlay', icon: 'ti-video', route: '/eventner/livestream' },
+          { id: 'videotron', label: 'Videotron Display', icon: 'ti-device-tv', route: '/videotron?mode=loop', external: true },
+          { id: 'scoreboard', label: 'Live Scoreboard', icon: 'ti-presentation', route: '/scoreboard/{code}', external: true },
+          { id: 'pub-champions', label: 'Pengumuman Juara', icon: 'ti-trophy', route: '/champions/{code}', external: true }
+        ]
+      },
+      {
+        cap: 'Akun & Sistem',
+        items: [
+          { id: 'activity', label: 'Activity Log', icon: 'ti-history', route: '/eventner/activity-log' },
+          { id: 'password', label: 'Ganti Password', icon: 'ti-lock', route: '/eventner/password' },
+          { id: 'upgrade', label: 'Upgrade Paket', icon: 'ti-credit-card', route: '/eventner/billing/upgrade' }
+        ]
+      }
+    ];
+
+    const state = {
+      mode: 'optionA',
+      phase: 'pra',
+      openGroupId: 'ops',
+      activeId: 'dashboard',
+      query: '',
+      isMobile: false
+    };
+
+    const navBody = document.getElementById('sbNavBody');
+    const searchWrap = document.getElementById('sbSearchWrap');
+    const searchInput = document.getElementById('sbSearchInput');
+    const searchClear = document.getElementById('sbSearchClear');
+    const phaseTabs = document.getElementById('sbPhaseTabs');
+    const modeTag = document.getElementById('sbModeTag');
+    const countBadge = document.getElementById('activeCountBadge');
+    const appFrame = document.getElementById('appFrame');
+    const previewTitle = document.getElementById('previewTitle');
+    const previewDesc = document.getElementById('previewDesc');
+    const previewRoute = document.getElementById('previewRoute');
+    const btnOpenDrawer = document.getElementById('btnOpenDrawer');
+
+    function selectItem(item) {
+      state.activeId = item.id;
+      previewTitle.textContent = item.label;
+      previewRoute.textContent = item.route + (item.external ? ' (tab baru)' : '');
+      previewDesc.textContent = item.desc || 'Halaman ' + item.label + ' dibuka dari sidebar yang lebih ringkas tanpa mengubah fitur atau rute aslinya.';
+      closeDrawer();
+      renderSidebar();
+    }
+
+    function renderBadge(item) {
+      if (!item.badge) return '';
+      return '<span class="sb-badge sb-badge-' + (item.badgeType || 'muted') + '">' + item.badge + '</span>';
+    }
+
+    function renderLock(item) {
+      if (!item.locked) return '';
+      return '<i class="ti ti-lock" style="font-size:13px;color:var(--muted);" aria-label="Terkunci di paket ini"></i>';
+    }
+
+    function renderSearchResults(q) {
+      const all = [...PINNED];
+      GROUPS.forEach(g => g.items.forEach(i => all.push({ ...i, groupLabel: g.label, icon: g.icon })));
+      all.push({ id: 'password', label: 'Ganti Password', icon: 'ti-lock', route: '/eventner/password', groupLabel: 'Profil Footer' });
+
+      const matches = all.filter(it => it.label.toLowerCase().includes(q) || (it.groupLabel && it.groupLabel.toLowerCase().includes(q)));
+      if (!matches.length) {
+        navBody.innerHTML = '<div class="empty-search">Tidak ada menu yang cocok dengan "' + q + '".</div>';
+        return;
+      }
+
+      let html = '<div class="sb-cap">Hasil Pencarian (' + matches.length + ')</div>';
+      matches.forEach(it => {
+        const active = state.activeId === it.id ? ' is-active' : '';
+        html += '<button type="button" class="sb-item' + active + '" data-select-id="' + it.id + '">'
+          + '<i class="ti ' + (it.icon || 'ti-point') + ' sb-ico" aria-hidden="true"></i>'
+          + '<span class="sb-label">' + it.label + (it.groupLabel ? ' <small style="color:var(--muted);font-weight:400;">(' + it.groupLabel + ')</small>' : '') + '</span>'
+          + renderLock(it)
+          + '</button>';
+      });
+      navBody.innerHTML = html;
+
+      navBody.querySelectorAll('[data-select-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = matches.find(m => m.id === btn.dataset.selectId);
+          if (found) selectItem(found);
+        });
+      });
+    }
+
+    function renderSidebar() {
+      const q = state.query.trim().toLowerCase();
+      searchClear.hidden = q === '';
+
+      if (state.mode === 'before') {
+        searchWrap.hidden = true;
+        phaseTabs.hidden = true;
+        modeTag.textContent = 'Sebelum: 46 Menu Datar';
+        countBadge.textContent = '46 baris datar (perlu scroll)';
+
+        let html = '';
+        BEFORE_SECTIONS.forEach(sec => {
+          html += '<div class="sb-cap">' + sec.cap + '</div>';
+          sec.items.forEach(it => {
+            const active = state.activeId === it.id ? ' is-active' : '';
+            html += '<button type="button" class="sb-item' + active + '" data-before-id="' + it.id + '">'
+              + '<i class="ti ' + it.icon + ' sb-ico" aria-hidden="true"></i>'
+              + '<span class="sb-label">' + it.label + '</span>'
+              + renderBadge(it)
+              + renderLock(it)
+              + (it.external ? '<i class="ti ti-external-link sb-ext" aria-hidden="true"></i>' : '')
+              + '</button>';
+          });
+        });
+        navBody.innerHTML = html;
+        navBody.querySelectorAll('[data-before-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            for (const sec of BEFORE_SECTIONS) {
+              const found = sec.items.find(i => i.id === btn.dataset.beforeId);
+              if (found) { selectItem(found); break; }
+            }
+          });
+        });
+        return;
+      }
+
+      searchWrap.hidden = false;
+      if (q !== '') {
+        phaseTabs.hidden = true;
+        renderSearchResults(q);
+        return;
+      }
+
+      if (state.mode === 'optionA') {
+        phaseTabs.hidden = true;
+        modeTag.textContent = 'Opsi A: Accordion Ringkas';
+        countBadge.textContent = '10 baris utama (3 pin + 7 grup)';
+
+        let html = '<div class="sb-cap">Utama</div>';
+        PINNED.forEach(it => {
+          const active = state.activeId === it.id ? ' is-active' : '';
+          html += '<button type="button" class="sb-item' + active + '" data-pin-id="' + it.id + '">'
+            + '<i class="ti ' + it.icon + ' sb-ico" aria-hidden="true"></i>'
+            + '<span class="sb-label">' + it.label + '</span>'
+            + renderBadge(it)
+            + '</button>';
+        });
+
+        html += '<div class="sb-cap">Modul Event</div>';
+        GROUPS.forEach(g => {
+          const isOpen = state.openGroupId === g.id;
+          const hasActiveChild = g.items.some(i => i.id === state.activeId);
+          html += '<button type="button" class="sb-item sb-group-btn' + (hasActiveChild ? ' is-active' : '') + '" data-group-id="' + g.id + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '">'
+            + '<i class="ti ' + g.icon + ' sb-ico" aria-hidden="true"></i>'
+            + '<span class="sb-label">' + g.label + '</span>'
+            + renderBadge(g)
+            + '<i class="ti ti-chevron-down sb-chevron" aria-hidden="true"></i>'
+            + '</button>';
+
+          html += '<ul class="sb-sublist"' + (isOpen ? '' : ' hidden') + '>';
+          g.items.forEach(sub => {
+            const subActive = state.activeId === sub.id ? ' is-active' : '';
+            html += '<li><button type="button" class="sb-subitem' + subActive + '" data-sub-id="' + sub.id + '" data-parent-id="' + g.id + '">'
+              + '<span class="sb-label">' + sub.label + '</span>'
+              + renderBadge(sub)
+              + renderLock(sub)
+              + (sub.external ? '<i class="ti ti-external-link sb-ext" aria-hidden="true"></i>' : '')
+              + '</button></li>';
+          });
+          html += '</ul>';
+        });
+
+        navBody.innerHTML = html;
+        bindInteractiveOptionA();
+        return;
+      }
+
+      // Option B: Tab Fase Kerja
+      phaseTabs.hidden = false;
+      modeTag.textContent = 'Opsi B: Tab Fase Kerja';
+      const filteredGroups = GROUPS.filter(g => g.phase === state.phase);
+      const visiblePinned = state.phase === 'harih'
+        ? PINNED.filter(p => p.id !== 'readiness')
+        : (state.phase === 'pra' ? PINNED.filter(p => p.id !== 'command') : [PINNED[0]]);
+
+      let totalFlat = visiblePinned.length;
+      filteredGroups.forEach(g => { totalFlat += g.items.length; });
+      countBadge.textContent = 'Fase aktif: ' + totalFlat + ' menu relevan';
+
+      let html = '<div class="sb-cap">Akses Utama</div>';
+      visiblePinned.forEach(it => {
+        const active = state.activeId === it.id ? ' is-active' : '';
+        html += '<button type="button" class="sb-item' + active + '" data-pin-id="' + it.id + '">'
+          + '<i class="ti ' + it.icon + ' sb-ico" aria-hidden="true"></i>'
+          + '<span class="sb-label">' + it.label + '</span>'
+          + renderBadge(it)
+          + '</button>';
+      });
+
+      filteredGroups.forEach(g => {
+        html += '<div class="sb-cap">' + g.label + '</div>';
+        g.items.forEach(sub => {
+          const active = state.activeId === sub.id ? ' is-active' : '';
+          html += '<button type="button" class="sb-item' + active + '" data-sub-id="' + sub.id + '" data-parent-id="' + g.id + '">'
+            + '<i class="ti ' + g.icon + ' sb-ico" aria-hidden="true"></i>'
+            + '<span class="sb-label">' + sub.label + '</span>'
+            + renderBadge(sub)
+            + renderLock(sub)
+            + (sub.external ? '<i class="ti ti-external-link sb-ext" aria-hidden="true"></i>' : '')
+            + '</button>';
+        });
+      });
+
+      navBody.innerHTML = html;
+      bindInteractiveOptionA();
+    }
+
+    function bindInteractiveOptionA() {
+      navBody.querySelectorAll('[data-pin-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = PINNED.find(p => p.id === btn.dataset.pinId);
+          if (found) selectItem(found);
+        });
+      });
+
+      navBody.querySelectorAll('[data-group-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const gid = btn.dataset.groupId;
+          state.openGroupId = state.openGroupId === gid ? null : gid;
+          renderSidebar();
+        });
+      });
+
+      navBody.querySelectorAll('[data-sub-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const group = GROUPS.find(g => g.id === btn.dataset.parentId);
+          const found = group && group.items.find(i => i.id === btn.dataset.subId);
+          if (found) {
+            state.openGroupId = group.id;
+            selectItem(found);
+          }
+        });
+      });
+    }
+
+    // Mode switcher
+    document.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        state.query = '';
+        searchInput.value = '';
+        document.querySelectorAll('[data-mode]').forEach(b => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        renderSidebar();
+      });
+    });
+
+    // Phase tabs (Option B)
+    document.querySelectorAll('[data-phase]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.phase = btn.dataset.phase;
+        document.querySelectorAll('[data-phase]').forEach(b => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        renderSidebar();
+      });
+    });
+
+    // Search
+    searchInput.addEventListener('input', () => {
+      state.query = searchInput.value;
+      renderSidebar();
+    });
+
+    searchClear.addEventListener('click', () => {
+      state.query = '';
+      searchInput.value = '';
+      searchInput.focus();
+      renderSidebar();
+    });
+
+    // Mobile drawer controls
+    function openDrawer() {
+      appFrame.classList.add('drawer-open');
+      btnOpenDrawer.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeDrawer() {
+      if (!appFrame.classList.contains('drawer-open')) return;
+      appFrame.classList.remove('drawer-open');
+      btnOpenDrawer.setAttribute('aria-expanded', 'false');
+      if (state.isMobile) btnOpenDrawer.focus();
+    }
+
+    document.getElementById('btnViewport').addEventListener('click', function () {
+      state.isMobile = !state.isMobile;
+      appFrame.classList.toggle('is-mobile', state.isMobile);
+      this.setAttribute('aria-pressed', state.isMobile ? 'true' : 'false');
+      this.innerHTML = state.isMobile
+        ? '<i class="ti ti-device-desktop" aria-hidden="true"></i> Mode Desktop'
+        : '<i class="ti ti-device-mobile" aria-hidden="true"></i> Mode Mobile';
+      if (!state.isMobile) closeDrawer();
+    });
+
+    btnOpenDrawer.addEventListener('click', openDrawer);
+    document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
+    document.getElementById('sbBackdrop').addEventListener('click', closeDrawer);
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeDrawer();
+    });
+
+    // Theme toggle
+    document.getElementById('btnTheme').addEventListener('click', function () {
+      const root = document.documentElement;
+      const dark = root.getAttribute('data-theme') !== 'dark';
+      root.setAttribute('data-theme', dark ? 'dark' : 'light');
+      this.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      this.innerHTML = dark
+        ? '<i class="ti ti-sun" aria-hidden="true"></i> Mode Terang'
+        : '<i class="ti ti-moon" aria-hidden="true"></i> Mode Gelap';
+    });
+
+    // Quick footer buttons
+    document.getElementById('btnQuickPassword').addEventListener('click', () => {
+      selectItem({ id: 'password', label: 'Ganti Password', route: '/eventner/password', desc: 'Dipindah ke tombol ikon kunci di footer profil agar tidak memakan baris navigasi utama.' });
+    });
+
+    document.getElementById('btnQuickLogout').addEventListener('click', () => {
+      previewTitle.textContent = 'Konfirmasi Logout';
+      previewRoute.textContent = 'POST /logout';
+      previewDesc.textContent = 'Tombol keluar tetap berada di pojok kanan footer profil seperti saat ini.';
+    });
+
+    // Toggle mapping table
+    document.getElementById('btnToggleMap').addEventListener('click', function () {
+      const wrap = document.getElementById('mappingTableWrap');
+      const hidden = !wrap.hidden;
+      wrap.hidden = hidden;
+      this.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+      this.textContent = hidden ? 'Tampilkan Tabel' : 'Sembunyikan Tabel';
+    });
+
+    renderSidebar();
+  </script>
+</body>
+</html>

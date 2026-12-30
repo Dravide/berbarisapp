@@ -98,8 +98,103 @@
   <script src="{{ asset('templates/assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js') }}"></script>
   <script src="{{ asset('templates/assets/libs/simplebar/dist/simplebar.min.js') }}"></script>
   <script>
-    // Auto-scroll sidebar ke item aktif
+    // Auto-scroll sidebar ke item aktif + tab fase kerja & pencarian cepat sidebar Eventner
     document.addEventListener('DOMContentLoaded', function() {
+      const nav = document.getElementById('sidebarnav');
+
+      if (nav) {
+        const phaseBar = nav.querySelector('[data-sb-phase-bar]');
+        const phaseTabs = nav.querySelectorAll('[data-sb-phase-tab]');
+        const phasePanels = nav.querySelectorAll('[data-sb-phase-panel]');
+        let currentPhase = 'pra';
+
+        phaseTabs.forEach(function (tab) {
+          if (tab.classList.contains('is-active')) {
+            currentPhase = tab.getAttribute('data-sb-phase-tab') || 'pra';
+          }
+        });
+
+        const showPhase = function (phase) {
+          currentPhase = phase;
+          phaseTabs.forEach(function (tab) {
+            const on = tab.getAttribute('data-sb-phase-tab') === phase;
+            tab.classList.toggle('is-active', on);
+            tab.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          phasePanels.forEach(function (panel) {
+            const on = panel.getAttribute('data-sb-phase-panel') === phase;
+            panel.hidden = !on;
+            panel.querySelectorAll('[data-sb-item]').forEach(function (item) { item.hidden = false; });
+            panel.querySelectorAll('[data-sb-cap]').forEach(function (cap) { cap.hidden = false; });
+          });
+        };
+
+        phaseTabs.forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            const phase = tab.getAttribute('data-sb-phase-tab');
+            if (phase) showPhase(phase);
+          });
+        });
+
+        const searchInput = document.getElementById('evSidebarSearch');
+        const searchClear = document.getElementById('evSidebarSearchClear');
+        const searchEmpty = document.getElementById('evSidebarSearchEmpty');
+
+        if (searchInput) {
+          const applyFilter = function () {
+            const q = searchInput.value.trim().toLowerCase();
+            if (searchClear) searchClear.hidden = q === '';
+
+            if (q === '') {
+              if (phaseBar) phaseBar.hidden = false;
+              showPhase(currentPhase);
+              if (searchEmpty) searchEmpty.hidden = true;
+              return;
+            }
+
+            // Saat mencari, tampilkan seluruh fase yang punya item cocok
+            if (phaseBar) phaseBar.hidden = true;
+            let totalMatches = 0;
+
+            phasePanels.forEach(function (panel) {
+              let panelMatches = 0;
+              panel.querySelectorAll('[data-sb-item]').forEach(function (item) {
+                const hay = (item.getAttribute('data-sb-label') || item.textContent || '').toLowerCase();
+                const match = hay.includes(q);
+                item.hidden = !match;
+                if (match) {
+                  panelMatches++;
+                  totalMatches++;
+                }
+              });
+
+              panel.hidden = panelMatches === 0;
+              panel.querySelectorAll('[data-sb-cap]').forEach(function (cap) {
+                cap.hidden = true;
+              });
+            });
+
+            if (searchEmpty) searchEmpty.hidden = totalMatches > 0;
+          };
+
+          searchInput.addEventListener('input', applyFilter);
+          searchInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && searchInput.value !== '') {
+              searchInput.value = '';
+              applyFilter();
+            }
+          });
+
+          if (searchClear) {
+            searchClear.addEventListener('click', function () {
+              searchInput.value = '';
+              applyFilter();
+              searchInput.focus();
+            });
+          }
+        }
+      }
+
       setTimeout(function() {
         const active = document.querySelector('.sidebar-link.active');
         if (active) {

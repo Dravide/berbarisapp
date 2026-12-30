@@ -115,4 +115,34 @@ class SidebarEventnerTest extends TestCase
             ->assertSee('Komentar Voting')
             ->assertSee(route('eventner.vote-transactions.index'));
     }
+
+    public function test_sidebar_eventner_opsi_b_memuat_tab_fase_dan_otomatis_aktif_sesuai_halaman()
+    {
+        $user = $this->akunDenganEvent();
+
+        // Pada dashboard, tab Pra-Lomba aktif (aria-selected="true") dan kotak cari tampil.
+        $this->actingAs($user)
+            ->get(route('eventner.dashboard'))
+            ->assertOk()
+            ->assertSee('id="evSidebarSearch"', false)
+            ->assertSee('data-sb-phase-tab="pra"', false)
+            ->assertSee('data-sb-phase-tab="harih"', false)
+            ->assertSee('data-sb-phase-tab="publik"', false)
+            ->assertSee('aria-controls="ev-phase-pra"', false)
+            ->assertSee('Kesiapan Event')
+            ->assertSee('Pusat Kendali Hari H')
+            ->assertSee(route('eventner.password.index'), false);
+
+        // Saat membuka halaman Daftar Peserta, tab Hari-H otomatis aktif dari server.
+        $this->actingAs($user)
+            ->get(route('eventner.participants.index'))
+            ->assertOk()
+            ->assertSee('id="ev-phase-harih" role="tabpanel" data-sb-phase-panel="harih" ', false);
+
+        // Saat membuka halaman FAQ, tab Publik otomatis aktif dari server.
+        $this->actingAs($user)
+            ->get(route('eventner.faq.index'))
+            ->assertOk()
+            ->assertSee('id="ev-phase-publik" role="tabpanel" data-sb-phase-panel="publik" ', false);
+    }
 }
