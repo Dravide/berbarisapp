@@ -31,34 +31,70 @@
     </div>
 
     {{-- Strip Prioritas Kondisi (Klik untuk Menyaring) --}}
-    <div class="ops-health-grid mb-4" role="group" aria-label="Ringkasan kondisi kesehatan event">
-        <button type="button" wire:click="setHealthFilter('all')"
-                class="ops-pipe-btn text-start {{ $healthFilter === 'all' ? 'is-active' : '' }}">
-            <span class="small text-muted d-block">Event Dipantau</span>
-            <span class="h4 fw-bold mb-0 d-block">{{ $summary['total'] }}</span>
-            <span class="small text-muted">{{ $summary['urgent_window'] }} berlangsung atau &le; 7 hari</span>
-        </button>
+    <div class="row g-3 mb-4" role="group" aria-label="Ringkasan kondisi kesehatan event">
+        <div class="col-12 col-sm-6 col-lg-3">
+            <button type="button" wire:click="setHealthFilter('all')"
+                    class="card border w-100 h-100 mb-0 text-start shadow-none ops-pipe-btn {{ $healthFilter === 'all' ? 'is-active border-primary bg-primary-subtle' : '' }}">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <span class="small fw-semibold text-muted">Event Dipantau</span>
+                        <span class="badge bg-primary-subtle text-primary rounded-2 p-2">
+                            <i class="ti ti-activity-heartbeat fs-5" aria-hidden="true"></i>
+                        </span>
+                    </div>
+                    <div class="h3 fw-bold mb-1">{{ $summary['total'] }}</div>
+                    <div class="small text-muted">{{ $summary['urgent_window'] }} berlangsung atau &le; 7 hari</div>
+                </div>
+            </button>
+        </div>
 
-        <button type="button" wire:click="setHealthFilter('kritis')"
-                class="ops-pipe-btn text-start {{ $healthFilter === 'kritis' ? 'is-active' : '' }}">
-            <span class="small text-muted d-block">Kondisi Kritis</span>
-            <span class="h4 fw-bold mb-0 d-block {{ $summary['kritis'] > 0 ? 'text-danger' : '' }}">{{ $summary['kritis'] }}</span>
-            <span class="small text-muted">Butuh pendampingan segera</span>
-        </button>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <button type="button" wire:click="setHealthFilter('kritis')"
+                    class="card border w-100 h-100 mb-0 text-start shadow-none ops-pipe-btn {{ $healthFilter === 'kritis' ? 'is-active border-danger bg-danger-subtle' : '' }}">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <span class="small fw-semibold text-muted">Kondisi Kritis</span>
+                        <span class="badge bg-danger-subtle text-danger rounded-2 p-2">
+                            <i class="ti ti-alert-octagon fs-5" aria-hidden="true"></i>
+                        </span>
+                    </div>
+                    <div class="h3 fw-bold mb-1 {{ $summary['kritis'] > 0 ? 'text-danger' : '' }}">{{ $summary['kritis'] }}</div>
+                    <div class="small text-muted">Butuh pendampingan segera</div>
+                </div>
+            </button>
+        </div>
 
-        <button type="button" wire:click="setHealthFilter('perhatian')"
-                class="ops-pipe-btn text-start {{ $healthFilter === 'perhatian' ? 'is-active' : '' }}">
-            <span class="small text-muted d-block">Perlu Perhatian</span>
-            <span class="h4 fw-bold mb-0 d-block {{ $summary['perhatian'] > 0 ? 'text-warning-emphasis' : '' }}">{{ $summary['perhatian'] }}</span>
-            <span class="small text-muted">Ada kelengkapan atau risiko</span>
-        </button>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <button type="button" wire:click="setHealthFilter('perhatian')"
+                    class="card border w-100 h-100 mb-0 text-start shadow-none ops-pipe-btn {{ $healthFilter === 'perhatian' ? 'is-active border-warning bg-warning-subtle' : '' }}">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <span class="small fw-semibold text-muted">Perlu Perhatian</span>
+                        <span class="badge bg-warning-subtle text-warning-emphasis rounded-2 p-2">
+                            <i class="ti ti-alert-triangle fs-5" aria-hidden="true"></i>
+                        </span>
+                    </div>
+                    <div class="h3 fw-bold mb-1 {{ $summary['perhatian'] > 0 ? 'text-warning-emphasis' : '' }}">{{ $summary['perhatian'] }}</div>
+                    <div class="small text-muted">Ada kelengkapan atau risiko</div>
+                </div>
+            </button>
+        </div>
 
-        <button type="button" wire:click="setHealthFilter('siap')"
-                class="ops-pipe-btn text-start {{ $healthFilter === 'siap' ? 'is-active' : '' }}">
-            <span class="small text-muted d-block">Siap Dilaksanakan</span>
-            <span class="h4 fw-bold mb-0 d-block text-success">{{ $summary['siap'] }}</span>
-            <span class="small text-muted">Skor tinggi tanpa blocker kritis</span>
-        </button>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <button type="button" wire:click="setHealthFilter('siap')"
+                    class="card border w-100 h-100 mb-0 text-start shadow-none ops-pipe-btn {{ $healthFilter === 'siap' ? 'is-active border-success bg-success-subtle' : '' }}">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <span class="small fw-semibold text-muted">Siap Dilaksanakan</span>
+                        <span class="badge bg-success-subtle text-success rounded-2 p-2">
+                            <i class="ti ti-circle-check fs-5" aria-hidden="true"></i>
+                        </span>
+                    </div>
+                    <div class="h3 fw-bold mb-1 text-success">{{ $summary['siap'] }}</div>
+                    <div class="small text-muted">Skor tinggi tanpa blocker kritis</div>
+                </div>
+            </button>
+        </div>
     </div>
 
     {{-- Kontrol Filter dan Tabel Prioritas Pendampingan --}}

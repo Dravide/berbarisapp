@@ -132,48 +132,90 @@
 
     {{-- Alur Operasional Pasukan (Bisa Diklik untuk Menyaring Tabel) --}}
     @php $pipe = $snapshot['pipeline']; @endphp
-    <div class="ops-pipeline-grid mb-4" role="group" aria-label="Ringkasan alur pasukan">
-        <button type="button" wire:click="setStageFilter('all')"
-                class="ops-pipe-btn text-start {{ $stageFilter === 'all' ? 'is-active' : '' }}">
-            <span class="small text-muted d-block">Total Pasukan</span>
-            <span class="h4 fw-bold mb-0 d-block">{{ $pipe['total'] }}</span>
-            <span class="small text-muted">{{ $pipe['daftar_ulang'] }} sudah daftar ulang</span>
-        </button>
+    <div class="row g-3 mb-4" role="group" aria-label="Ringkasan alur pasukan">
+        <div class="col-6 col-md-4 col-xl-2">
+            <button type="button" wire:click="setStageFilter('all')"
+                    class="card border w-100 h-100 mb-0 text-start shadow-none ops-pipe-btn {{ $stageFilter === 'all' ? 'is-active border-primary bg-primary-subtle' : '' }}">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between gap-1 mb-2">
+                        <span class="small fw-semibold text-muted">Total Pasukan</span>
+                        <i class="ti ti-users text-primary" aria-hidden="true"></i>
+                    </div>
+                    <div class="h3 fw-bold mb-1">{{ $pipe['total'] }}</div>
+                    <div class="small text-muted">{{ $pipe['daftar_ulang'] }} daftar ulang</div>
+                </div>
+            </button>
+        </div>
 
-        <button type="button" wire:click="setStageFilter('belum_hadir')"
-                class="ops-pipe-btn text-start {{ $stageFilter === 'belum_hadir' ? 'is-active' : '' }}">
-            <span class="small text-muted d-block">Belum Daftar Ulang</span>
-            <span class="h4 fw-bold mb-0 d-block {{ $pipe['belum_hadir'] > 0 ? 'text-danger' : '' }}">{{ $pipe['belum_hadir'] }}</span>
-            <span class="small text-muted">Menunggu hadir</span>
-        </button>
+        <div class="col-6 col-md-4 col-xl-2">
+            <button type="button" wire:click="setStageFilter('belum_hadir')"
+                    class="card border w-100 h-100 mb-0 text-start shadow-none ops-pipe-btn {{ $stageFilter === 'belum_hadir' ? 'is-active border-danger bg-danger-subtle' : '' }}">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between gap-1 mb-2">
+                        <span class="small fw-semibold text-muted">Belum Hadir</span>
+                        <i class="ti ti-user-exclamation text-danger" aria-hidden="true"></i>
+                    </div>
+                    <div class="h3 fw-bold mb-1 {{ $pipe['belum_hadir'] > 0 ? 'text-danger' : '' }}">{{ $pipe['belum_hadir'] }}</div>
+                    <div class="small text-muted">Belum daftar ulang</div>
+                </div>
+            </button>
+        </div>
 
-        <button type="button" wire:click="setStageFilter('dp1')"
-                class="ops-pipe-btn text-start {{ $stageFilter === 'dp1' ? 'is-active' : '' }}">
-            <span class="small text-muted d-block">Di DP 1</span>
-            <span class="h4 fw-bold mb-0 d-block text-primary">{{ $pipe['dp1'] }}</span>
-            <span class="small text-muted">Antre menuju DP 2</span>
-        </button>
+        <div class="col-6 col-md-4 col-xl-2">
+            <button type="button" wire:click="setStageFilter('dp1')"
+                    class="card border w-100 h-100 mb-0 text-start shadow-none ops-pipe-btn {{ $stageFilter === 'dp1' ? 'is-active border-primary bg-primary-subtle' : '' }}">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between gap-1 mb-2">
+                        <span class="small fw-semibold text-muted">Di DP 1</span>
+                        <i class="ti ti-flag text-primary" aria-hidden="true"></i>
+                    </div>
+                    <div class="h3 fw-bold mb-1 text-primary">{{ $pipe['dp1'] }}</div>
+                    <div class="small text-muted">Antre ke DP 2</div>
+                </div>
+            </button>
+        </div>
 
-        <button type="button" wire:click="setStageFilter('dp2')"
-                class="ops-pipe-btn text-start {{ $stageFilter === 'dp2' ? 'is-active' : '' }}">
-            <span class="small text-muted d-block">Di DP 2 / Tampil</span>
-            <span class="h4 fw-bold mb-0 d-block text-info">{{ $pipe['dp2'] }}</span>
-            <span class="small text-muted">Siap atau sedang tampil</span>
-        </button>
+        <div class="col-6 col-md-4 col-xl-2">
+            <button type="button" wire:click="setStageFilter('dp2')"
+                    class="card border w-100 h-100 mb-0 text-start shadow-none ops-pipe-btn {{ $stageFilter === 'dp2' ? 'is-active border-info bg-info-subtle' : '' }}">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between gap-1 mb-2">
+                        <span class="small fw-semibold text-muted">Di DP 2 / Tampil</span>
+                        <i class="ti ti-camera text-info" aria-hidden="true"></i>
+                    </div>
+                    <div class="h3 fw-bold mb-1 text-info">{{ $pipe['dp2'] }}</div>
+                    <div class="small text-muted">Siap / tampil</div>
+                </div>
+            </button>
+        </div>
 
-        <button type="button" wire:click="setStageFilter('nilai_belum_lengkap')"
-                class="ops-pipe-btn text-start {{ $stageFilter === 'nilai_belum_lengkap' ? 'is-active' : '' }}">
-            <span class="small text-muted d-block">Nilai Belum Lengkap</span>
-            <span class="h4 fw-bold mb-0 d-block {{ $pipe['scoring_partial'] > 0 ? 'text-warning-emphasis' : '' }}">{{ $pipe['scoring_partial'] }}</span>
-            <span class="small text-muted">Menunggu finalisasi juri</span>
-        </button>
+        <div class="col-6 col-md-4 col-xl-2">
+            <button type="button" wire:click="setStageFilter('nilai_belum_lengkap')"
+                    class="card border w-100 h-100 mb-0 text-start shadow-none ops-pipe-btn {{ $stageFilter === 'nilai_belum_lengkap' ? 'is-active border-warning bg-warning-subtle' : '' }}">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between gap-1 mb-2">
+                        <span class="small fw-semibold text-muted">Nilai Parsial</span>
+                        <i class="ti ti-clock-exclamation text-warning" aria-hidden="true"></i>
+                    </div>
+                    <div class="h3 fw-bold mb-1 {{ $pipe['scoring_partial'] > 0 ? 'text-warning-emphasis' : '' }}">{{ $pipe['scoring_partial'] }}</div>
+                    <div class="small text-muted">Menunggu juri</div>
+                </div>
+            </button>
+        </div>
 
-        <button type="button" wire:click="setStageFilter('selesai')"
-                class="ops-pipe-btn text-start {{ $stageFilter === 'selesai' ? 'is-active' : '' }}">
-            <span class="small text-muted d-block">Selesai Dinilai</span>
-            <span class="h4 fw-bold mb-0 d-block text-success">{{ $pipe['selesai'] }}</span>
-            <span class="small text-muted">Nilai seluruh juri terkunci</span>
-        </button>
+        <div class="col-6 col-md-4 col-xl-2">
+            <button type="button" wire:click="setStageFilter('selesai')"
+                    class="card border w-100 h-100 mb-0 text-start shadow-none ops-pipe-btn {{ $stageFilter === 'selesai' ? 'is-active border-success bg-success-subtle' : '' }}">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between gap-1 mb-2">
+                        <span class="small fw-semibold text-muted">Selesai Dinilai</span>
+                        <i class="ti ti-circle-check text-success" aria-hidden="true"></i>
+                    </div>
+                    <div class="h3 fw-bold mb-1 text-success">{{ $pipe['selesai'] }}</div>
+                    <div class="small text-muted">Nilai terkunci</div>
+                </div>
+            </button>
+        </div>
     </div>
 
     {{-- Workspace Utama: Tabel Kontrol Pasukan (8 col) + Juri & Rundown (4 col) --}}

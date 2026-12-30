@@ -29,7 +29,7 @@
 
   <!-- Core Css -->
   <link rel="stylesheet" href="{{ asset('templates/assets/css/styles.css') }}" />
-  <link rel="stylesheet" href="{{ asset('templates/assets/css/dashboard-custom.css') }}" />
+  <link rel="stylesheet" href="{{ asset('templates/assets/css/dashboard-custom.css') }}?v={{ @filemtime(public_path('templates/assets/css/dashboard-custom.css')) ?: '1' }}" />
   <!-- Tabler Icons latest (fallback for icons newer than bundled v1.112.0) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
 
