@@ -44,6 +44,24 @@ class VoteTransaction extends Model
         'payable_until' => 'datetime',
     ];
 
+    protected static function booted(): void
+    {
+        static::updated(function (self $tx) {
+            if ($tx->wasChanged('status') && strtoupper((string) $tx->status) === 'PAID') {
+                $voter = $tx->voter_name ?: 'Pendukung';
+                \App\Support\InAppNotifier::notifyEventner(
+                    $tx->eventner,
+                    'Transaksi Voting Lunas',
+                    "{$voter} mengirim {$tx->votes_earned} suara (Rp " . number_format((float) $tx->amount, 0, ',', '.') . ').',
+                    route('eventner.vote-transactions.index'),
+                    'ti-thumb-up',
+                    'success',
+                    'vote',
+                );
+            }
+        });
+    }
+
     /**
      * Klaim atomik transaksi ini sebagai lunas.
      *

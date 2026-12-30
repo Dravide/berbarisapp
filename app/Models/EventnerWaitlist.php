@@ -23,6 +23,24 @@ class EventnerWaitlist extends Model
         'notified_at' => 'datetime',
     ];
 
+    protected static function booted(): void
+    {
+        static::created(function (self $waitlist) {
+            $eventner = $waitlist->eventner;
+            $pengirim = $waitlist->school_name ?: ('+' . $waitlist->whatsapp);
+
+            \App\Support\InAppNotifier::notifyEventner(
+                $eventner,
+                'Pengingat Waitlist Baru',
+                "{$pengirim} mendaftar pengingat pembukaan event.",
+                route('eventner.profile.index'),
+                'ti-bell-ringing',
+                'warning',
+                'waitlist',
+            );
+        });
+    }
+
     public function eventner(): BelongsTo
     {
         return $this->belongsTo(Eventner::class);

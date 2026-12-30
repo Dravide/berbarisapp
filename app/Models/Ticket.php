@@ -44,6 +44,21 @@ class Ticket extends Model
                 $model->order_code = 'tkt-' . strtolower(Str::random(40));
             }
         });
+
+        static::updated(function (self $ticket) {
+            if ($ticket->wasChanged('status') && strtoupper((string) $ticket->status) === 'PAID') {
+                $pembeli = $ticket->buyer_name ?: 'Penonton';
+                \App\Support\InAppNotifier::notifyEventner(
+                    $ticket->eventner,
+                    'E-Tiket Penonton Lunas',
+                    "{$pembeli} membeli {$ticket->quantity} e-tiket (Rp " . number_format((float) $ticket->total_amount, 0, ',', '.') . ').',
+                    route('eventner.tickets.index'),
+                    'ti-ticket',
+                    'info',
+                    'ticket',
+                );
+            }
+        });
     }
 
     protected $casts = [

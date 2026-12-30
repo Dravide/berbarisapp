@@ -37,6 +37,29 @@ class RegistrationPayment extends Model
         'rejection_reason',
     ];
 
+    protected static function booted(): void
+    {
+        static::created(function (self $payment) {
+            $reg = $payment->registration;
+            if (! $reg) {
+                return;
+            }
+
+            $sekolah = $reg->display_name ?: ($reg->nama_sekolah ?: 'Peserta');
+            $jenis = $payment->kind === self::KIND_DP ? 'DP' : 'Pelunasan';
+
+            \App\Support\InAppNotifier::notifyEventner(
+                $reg->eventner,
+                'Bukti Pembayaran Masuk',
+                "{$sekolah} mengunggah bukti {$jenis} sebesar Rp " . number_format((float) $payment->amount, 0, ',', '.') . '.',
+                route('eventner.participants.index'),
+                'ti-receipt',
+                'success',
+                'payment',
+            );
+        });
+    }
+
     protected function casts(): array
     {
         return [

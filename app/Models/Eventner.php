@@ -145,6 +145,17 @@ class Eventner extends Model
             // memanggil ensureDefaults() sebagai jaring kedua, tapi jalur
             // pendaftaran event (Public\EventnerRegister) tidak melewatinya.
             \App\Models\RegistrationField::ensureDefaults($model);
+
+            if (($model->status ?? null) === 'pending') {
+                \App\Support\InAppNotifier::notifyAdmins(
+                    'Eventner Baru Menunggu Persetujuan',
+                    ($model->nama_event ?: 'Event Baru') . ' — ' . ($model->diselenggarakan_oleh ?: 'Penyelenggara'),
+                    route('admin.eventner.pending'),
+                    'ti-calendar-plus',
+                    'warning',
+                    'eventner_pending',
+                );
+            }
         });
 
         static::updating(function ($model) {

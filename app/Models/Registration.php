@@ -81,6 +81,21 @@ class Registration extends Model
         static::addGlobalScope('active', function (Builder $builder) {
             $builder->where('registrations.is_active', true);
         });
+
+        static::created(function (self $registration) {
+            $eventner = $registration->eventner;
+            $sekolah = $registration->display_name ?: ($registration->nama_sekolah ?: 'Pasukan baru');
+
+            \App\Support\InAppNotifier::notifyEventner(
+                $eventner,
+                'Pendaftar Pasukan Baru',
+                "{$sekolah} baru saja mendaftar pada event Anda.",
+                route('eventner.participants.index'),
+                'ti-user-plus',
+                'primary',
+                'registration',
+            );
+        });
     }
 
     /**

@@ -60,23 +60,7 @@
             <!-- ------------------------------- -->
             <!-- start notification Dropdown -->
             <!-- ------------------------------- -->
-            <li class="nav-item nav-icon-hover-bg rounded-circle dropdown">
-              <a class="nav-link position-relative" href="javascript:void(0)" id="drop2" aria-expanded="false">
-                <i class="ti ti-bell-ringing"></i>
-                <div class="notification bg-primary rounded-circle"></div>
-              </a>
-              <div class="dropdown-menu content-dd dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop2">
-                <div class="d-flex align-items-center justify-content-between py-3 px-7">
-                  <h5 class="mb-0 fs-5 fw-semibold">Notifications</h5>
-                  <span class="badge text-bg-primary rounded-4 px-3 py-1 lh-sm">0 new</span>
-                </div>
-                <div class="message-body" data-simplebar>
-                  <div class="py-6 px-7 text-center">
-                    <span class="fs-2 d-block text-body-secondary">Tidak ada notifikasi baru</span>
-                  </div>
-                </div>
-              </div>
-            </li>
+            <livewire:layout.notification-bell />
             <!-- ------------------------------- -->
             <!-- end notification Dropdown -->
             <!-- ------------------------------- -->
