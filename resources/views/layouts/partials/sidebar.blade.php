@@ -47,6 +47,15 @@
             <span class="hide-menu">Manajemen</span>
           </li>
           <li class="sidebar-item">
+            <a class="sidebar-link {{ request()->routeIs('admin.health-monitor') ? 'active' : '' }}"
+              href="{{ route('admin.health-monitor') }}" aria-expanded="false">
+              <span>
+                <i class="ti ti-activity-heartbeat"></i>
+              </span>
+              <span class="hide-menu">Radar Kesehatan</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
             <a class="sidebar-link {{ request()->routeIs('admin.eventner.pending') ? 'active' : '' }}"
               href="{{ route('admin.eventner.pending') }}" aria-expanded="false">
               <span>
@@ -196,6 +205,15 @@
             <span class="hide-menu">Persiapan Event</span>
           </li>
           <li class="sidebar-item">
+            <a class="sidebar-link {{ request()->routeIs('eventner.readiness.*') ? 'active' : '' }}"
+              href="{{ route('eventner.readiness.index') }}" aria-expanded="false">
+              <span>
+                <i class="ti ti-list-check"></i>
+              </span>
+              <span class="hide-menu">Kesiapan Event</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
             <a class="sidebar-link {{ request()->routeIs('eventner.profile.*') ? 'active' : '' }}"
               href="{{ route('eventner.profile.index') }}" aria-expanded="false">
               <span>
@@ -257,6 +275,15 @@
           <li class="nav-small-cap">
             <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
             <span class="hide-menu">Peserta &amp; Hari-H</span>
+          </li>
+          <li class="sidebar-item">
+            <a class="sidebar-link {{ request()->routeIs('eventner.command-center.*') ? 'active' : '' }}"
+              href="{{ route('eventner.command-center.index') }}" aria-expanded="false">
+              <span>
+                <i class="ti ti-radar-2"></i>
+              </span>
+              <span class="hide-menu">Pusat Kendali Hari H</span>
+            </a>
           </li>
           <li class="sidebar-item">
             <a class="sidebar-link {{ request()->routeIs('eventner.participants.*') ? 'active' : '' }}"

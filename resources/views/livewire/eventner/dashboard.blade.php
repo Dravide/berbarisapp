@@ -172,6 +172,9 @@
                         <small class="text-muted fw-semibold text-nowrap me-1 d-none d-sm-block">
                             <i class="ti ti-bolt me-1"></i>Aksi Cepat:
                         </small>
+                        <a href="{{ route('eventner.command-center.index') }}" class="btn btn-sm btn-primary text-nowrap">
+                            <i class="ti ti-radar-2 me-1"></i> Pusat Kendali Hari H
+                        </a>
                         <a href="{{ route('eventner.finance.index') }}" class="btn btn-sm btn-warning text-nowrap">
                             <i class="ti ti-alert-circle me-1"></i> Verifikasi
                             @if($pendingVerificationCount > 0)
@@ -199,16 +202,26 @@
             {{-- Event Readiness --}}
             <div class="card w-100 mb-4">
                 <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
                         <div>
                             <h5 class="card-title fw-semibold mb-1">
                                 <i class="ti ti-list-check me-2 text-primary"></i>Kesiapan Event Anda
                             </h5>
-                            <p class="text-muted small mb-0">Lengkapi daftar persiapan sebelum hari pelaksanaan.</p>
+                            <p class="text-muted small mb-0">
+                                Lengkapi daftar persiapan sebelum hari pelaksanaan.
+                                @if($readinessBlockersCount > 0)
+                                    <span class="text-danger fw-semibold">{{ $readinessBlockersCount }} item kritis perlu diselesaikan.</span>
+                                @endif
+                            </p>
                         </div>
-                        <span class="fw-semibold fs-3 text-nowrap {{ $readinessPercent >= 80 ? 'text-success' : ($readinessPercent >= 50 ? 'text-warning' : 'text-danger') }}">
-                            {{ $readinessPercent }}% siap
-                        </span>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fw-semibold fs-3 text-nowrap {{ $readinessPercent >= 80 ? 'text-success' : ($readinessPercent >= 50 ? 'text-warning' : 'text-danger') }}">
+                                {{ $readinessPercent }}% siap
+                            </span>
+                            <a href="{{ route('eventner.readiness.index') }}" class="btn btn-sm btn-outline-primary text-nowrap">
+                                Detail Kesiapan
+                            </a>
+                        </div>
                     </div>
                     <div class="progress mb-3" style="height: 10px;">
                         <div class="progress-bar {{ $readinessPercent >= 80 ? 'bg-success' : ($readinessPercent >= 50 ? 'bg-warning' : 'bg-danger') }}"

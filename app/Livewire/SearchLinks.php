@@ -49,6 +49,12 @@ class SearchLinks extends Component
                 'category' => 'Manajemen',
                 'items' => [
                     [
+                        'label' => 'Radar Kesehatan Event',
+                        'route' => 'admin.health-monitor',
+                        'icon' => 'ti ti-activity-heartbeat',
+                        'locked' => false,
+                    ],
+                    [
                         'label' => 'Pendaftaran Eventner',
                         'route' => 'admin.eventner.pending',
                         'icon' => 'ti ti-user-plus',
@@ -124,6 +130,18 @@ class SearchLinks extends Component
                         'label' => 'Dashboard Event',
                         'route' => 'eventner.dashboard',
                         'icon' => 'ti ti-aperture',
+                        'locked' => false,
+                    ],
+                    [
+                        'label' => 'Kesiapan Event',
+                        'route' => 'eventner.readiness.index',
+                        'icon' => 'ti ti-list-check',
+                        'locked' => false,
+                    ],
+                    [
+                        'label' => 'Pusat Kendali Hari H',
+                        'route' => 'eventner.command-center.index',
+                        'icon' => 'ti ti-radar-2',
                         'locked' => false,
                     ],
                     [

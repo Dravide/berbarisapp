@@ -62,6 +62,7 @@ class Dashboard extends Component
     // Command center
     public $readiness = [];
     public $readinessPercent = 0;
+    public $readinessBlockersCount = 0;
     public $alerts = [];
     public $checkinsToday = 0;
 
@@ -347,7 +348,8 @@ class Dashboard extends Component
     }
 
     /**
-     * Checklist kesiapan event — tiap item: done / partial / todo + route aksi.
+     * Checklist kesiapan ringkas di dashboard (8 item inti) sekaligus mengambil
+     * jumlah blocker kritis dari EventReadinessService untuk tautan detail.
      */
     public function loadReadiness(): array
     {
@@ -427,6 +429,9 @@ class Dashboard extends Component
             $score += $item['status'] === 'done' ? 1.0 : ($item['status'] === 'partial' ? 0.5 : 0);
         }
         $this->readinessPercent = (int) round(($score / count($items)) * 100);
+
+        $deepSummary = app(\App\Services\EventReadinessService::class)->summarizeForDashboard($eventner);
+        $this->readinessBlockersCount = $deepSummary['blockers_count'];
 
         return $this->readiness = $items;
     }

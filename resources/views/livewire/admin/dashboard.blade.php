@@ -303,12 +303,22 @@
                 {{-- Event mendekati hari-H --}}
                 <div class="col-lg-5">
                     <div class="card mb-4">
-                        <div class="card-header bg-white">
-                            <h5 class="card-title fw-semibold mb-0">Event ≤ 7 Hari</h5>
+                        <div class="card-header bg-white d-flex align-items-center justify-content-between gap-2">
+                            <h5 class="card-title fw-semibold mb-0">Event &le; 7 Hari</h5>
+                            <a href="{{ route('admin.health-monitor') }}" class="btn btn-sm btn-outline-primary">
+                                Radar Kesehatan
+                            </a>
                         </div>
                         <div class="card-body">
                             @forelse($upcomingEvents as $e)
-                                @php $siap = $e->rubrik_count > 0 && $e->juri_count > 0; @endphp
+                                @php
+                                    $siap = $e->rubrik_count > 0 && $e->juri_count > 0;
+                                    $healthBadge = match ($e->readiness_status ?? 'perhatian') {
+                                        'siap' => 'bg-success-subtle text-success',
+                                        'kritis' => 'bg-danger-subtle text-danger',
+                                        default => 'bg-warning-subtle text-warning-emphasis',
+                                    };
+                                @endphp
                                 <div class="d-flex align-items-start justify-content-between gap-2 border-bottom pb-2 mb-2 {{ $loop->last ? 'border-0 mb-0 pb-0' : '' }}">
                                     <div class="text-truncate">
                                         <a href="{{ route('admin.eventner.show', $e->id) }}" class="fw-semibold text-decoration-none">{{ \Illuminate\Support\Str::limit($e->nama_event, 32) }}</a>
@@ -326,11 +336,19 @@
                                             @else
                                                 <span class="badge bg-danger-subtle text-danger">Juri kosong</span>
                                             @endif
+                                            @if(($e->blockers_count ?? 0) > 0)
+                                                <span class="badge bg-danger-subtle text-danger">{{ $e->blockers_count }} kritis</span>
+                                            @endif
                                         </small>
                                     </div>
-                                    @if(!$siap)
-                                        <span class="badge bg-warning text-dark text-nowrap align-self-start">Belum siap</span>
-                                    @endif
+                                    <div class="d-flex flex-column align-items-end gap-1">
+                                        <span class="badge {{ $healthBadge }} text-nowrap">
+                                            {{ $e->readiness_score ?? 0 }}%
+                                        </span>
+                                        @if(!$siap)
+                                            <span class="badge bg-warning text-dark text-nowrap">Belum siap</span>
+                                        @endif
+                                    </div>
                                 </div>
                             @empty
                                 <div class="text-center py-4">

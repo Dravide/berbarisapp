@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 
 Route::get('dashboard', App\Livewire\Eventner\Dashboard::class)->name('eventner.dashboard');
+Route::get('readiness', App\Livewire\Eventner\Readiness\Index::class)->name('eventner.readiness.index');
+Route::get('command-center', App\Livewire\Eventner\CommandCenter\Index::class)->name('eventner.command-center.index');
 Route::get('magic-links', App\Livewire\Eventner\MagicLinks\Index::class)->name('eventner.magic-links.index');
 Route::get('format-nilai', App\Livewire\Eventner\FormatNilai\Builder::class)->name('eventner.format-nilai.builder');
 Route::get('format-nilai/unduh', App\Livewire\Eventner\FormatNilai\Download::class)->name('eventner.format-nilai.download');

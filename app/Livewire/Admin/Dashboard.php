@@ -241,12 +241,13 @@ class Dashboard extends Component
     }
 
     /**
-     * Event approved yang digelar ≤ 7 hari ke depan, dengan tanda
-     * persiapan: rubrik dan juri sudah diisi atau belum.
+     * Event approved yang digelar ≤ 7 hari ke depan, dilengkapi skor kesiapan
+     * dari EventReadinessService agar konsisten dengan Radar Kesehatan Event.
      */
     private function loadUpcoming(): void
     {
-        $this->upcomingEvents = Eventner::query()
+        $events = Eventner::query()
+            ->with(['saasPlan.features'])
             ->withCount([
                 'assessmentCategories as rubrik_count',
                 'judges as juri_count',
@@ -254,12 +255,18 @@ class Dashboard extends Component
             ->where('status', 'approved')
             ->whereBetween('tanggal', [now()->toDateString(), now()->addDays(7)->toDateString()])
             ->orderBy('tanggal')
-            ->get()
-            ->each(function ($e) {
-                // Kolom tanggal event berupa string Y-m-d tanpa cast — format di sini
-                // sekali, di PHP, supaya blade tetap polos.
-                $e->tanggal_pendek = $e->tanggal ? substr($e->tanggal, 0, 10) : null;
-            });
+            ->get();
+
+        $reports = app(\App\Services\EventReadinessService::class)->evaluateMany($events);
+
+        $this->upcomingEvents = $events->each(function ($e) use ($reports) {
+            $e->tanggal_pendek = $e->tanggal ? substr($e->tanggal, 0, 10) : null;
+            $rep = $reports->get($e->id);
+            $e->readiness_score = $rep['score'] ?? 0;
+            $e->readiness_status = $rep['status'] ?? 'perhatian';
+            $e->readiness_label = $rep['status_label'] ?? 'Perlu Perhatian';
+            $e->blockers_count = isset($rep['blockers']) ? count($rep['blockers']) : 0;
+        });
     }
 
     public function approve($eventnerId)

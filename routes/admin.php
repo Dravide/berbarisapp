@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\ExportController;
 
 Route::get('dashboard', App\Livewire\Admin\Dashboard::class)->name('admin.dashboard');
+Route::get('health-monitor', App\Livewire\Admin\HealthMonitor::class)->name('admin.health-monitor');
 Route::get('revenue', App\Livewire\Admin\RevenueDashboard::class)->name('admin.revenue');
 Route::get('eventner/pending', App\Livewire\Admin\Eventner\Pending::class)->name('admin.eventner.pending');
 Route::get('eventner', App\Livewire\Admin\Eventner\Index::class)->name('admin.eventner.index');
