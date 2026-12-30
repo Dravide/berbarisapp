@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\EventResource;
 use App\Http\Resources\V1\ParticipantResource;
 use App\Models\Eventner;
+use App\Models\EventnerWaitlist;
 use App\Models\Registration;
 use Illuminate\Http\Request;
 
@@ -15,30 +16,153 @@ class EventController extends Controller
     {
         $query = Eventner::query()
             ->where('status', 'approved')
-            ->select(['id', 'nama_event', 'slug', 'scoring_code', 'poster', 'venue', 'tanggal', 'tanggal_akhir', 'logo_event', 'subdomain', 'lokasi', 'link_instagram', 'link_tiktok', 'link_whatsapp', 'deskripsi'])
-            ->orderByDesc('tanggal');
+            ->withCount(['registrations', 'waitlists'])
+            ->with(['venues']);
 
-        if ($request->search) {
-            $query->where('nama_event', 'like', '%' . $request->search . '%');
+        if ($request->filled('search')) {
+            $search = $request->string('search')->toString();
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_event', 'like', '%' . $search . '%')
+                    ->orWhere('diselenggarakan_oleh', 'like', '%' . $search . '%')
+                    ->orWhere('lokasi', 'like', '%' . $search . '%');
+            });
         }
 
-        if ($request->lokasi) {
-            $query->where('lokasi', 'like', '%' . $request->lokasi . '%');
+        if ($request->filled('lokasi')) {
+            $query->where('lokasi', 'like', '%' . $request->string('lokasi')->toString() . '%');
         }
 
-        return EventResource::collection($query->paginate(20));
+        if ($request->boolean('featured')) {
+            $query->where('is_featured', true);
+        }
+
+        if ($request->boolean('verified')) {
+            $query->where('is_verified', true);
+        }
+
+        $statusFilter = $request->string('status')->toString();
+        if ($statusFilter === 'coming_soon') {
+            $query->comingSoon();
+        } elseif ($statusFilter === 'past') {
+            $query->where(function ($q) {
+                $q->whereDate(\Illuminate\Support\Facades\DB::raw('COALESCE(tanggal_akhir, tanggal)'), '<', today());
+            });
+        } elseif ($statusFilter === 'upcoming') {
+            $query->where(function ($q) {
+                $q->whereNull('tanggal')
+                    ->orWhereDate(\Illuminate\Support\Facades\DB::raw('COALESCE(tanggal_akhir, tanggal)'), '>=', today());
+            });
+        }
+
+        $perPage = min(50, max(1, (int) $request->integer('per_page', 20)));
+
+        $paginator = $query->orderByDesc('tanggal')->paginate($perPage);
+
+        if ($statusFilter === 'open') {
+            $paginator->setCollection(
+                $paginator->getCollection()->filter(fn (Eventner $ev) => in_array($ev->registration_status, ['open', 'booking'], true))->values()
+            );
+        }
+
+        return EventResource::collection($paginator);
     }
 
     public function show($slug)
     {
         $event = Eventner::where('slug', $slug)
             ->where('status', 'approved')
-            ->with(['competitionCategories' => function ($q) {
-                $q->whereNotNull('parent_id')->with('parent', 'gelombang');
-            }])
+            ->withCount(['registrations', 'waitlists'])
+            ->with([
+                'venues',
+                'competitionCategories' => function ($q) {
+                    $q->whereNotNull('parent_id')
+                        ->with(['parent', 'gelombang', 'venue'])
+                        ->withCount('registrations')
+                        ->orderBy('sort_order');
+                },
+                'documents' => fn ($q) => $q->orderBy('sort_order')->orderBy('id'),
+                'rundowns' => fn ($q) => $q->with('sourceCategory.parent')->orderBy('sort_order')->orderBy('start_time'),
+                'judges',
+                'faqs' => fn ($q) => $q->orderBy('sort_order'),
+                'sponsors' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order')->latest(),
+                'tenants' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order')->latest(),
+                'galleries' => fn ($q) => $q->orderBy('sort_order')->latest(),
+            ])
             ->firstOrFail();
 
         return new EventResource($event);
+    }
+
+    public function storeWaitlist($slug, Request $request)
+    {
+        $event = Eventner::where('slug', $slug)
+            ->where('status', 'approved')
+            ->firstOrFail();
+
+        if (! $event->isComingSoonActive() || ! $event->coming_soon_waitlist_enabled) {
+            return response()->json([
+                'message' => 'Daftar pengingat tidak aktif untuk event ini.',
+            ], 422);
+        }
+
+        $isLockMode = ($event->coming_soon_mode ?: 'teaser') === 'lock';
+
+        $validated = $request->validate([
+            'school_name' => $isLockMode ? 'nullable|string|max:180' : 'required|string|max:180',
+            'whatsapp' => 'required|string|min:9|max:30',
+            'category_interest' => 'nullable|string|max:120',
+        ]);
+
+        $normalizedWa = EventnerWaitlist::normalizeWhatsapp($validated['whatsapp']);
+        if (strlen($normalizedWa) < 10 || strlen($normalizedWa) > 16) {
+            return response()->json([
+                'message' => 'Format nomor WhatsApp tidak valid.',
+                'errors' => ['whatsapp' => ['Format nomor WhatsApp tidak valid.']],
+            ], 422);
+        }
+
+        $existing = EventnerWaitlist::where('eventner_id', $event->id)
+            ->where('whatsapp', $normalizedWa)
+            ->first();
+
+        if ($existing) {
+            $existing->update([
+                'school_name' => ! empty($validated['school_name']) ? strip_tags($validated['school_name']) : $existing->school_name,
+                'category_interest' => ! empty($validated['category_interest']) ? strip_tags($validated['category_interest']) : $existing->category_interest,
+            ]);
+
+            return response()->json([
+                'message' => 'Nomor WhatsApp Anda sudah terdaftar di daftar pengingat event ini.',
+                'already_registered' => true,
+                'waitlists_count' => $event->waitlists()->count(),
+                'data' => [
+                    'id' => $existing->id,
+                    'school_name' => $existing->school_name,
+                    'whatsapp' => $existing->whatsapp,
+                    'category_interest' => $existing->category_interest,
+                ],
+            ], 200);
+        }
+
+        $waitlist = EventnerWaitlist::create([
+            'eventner_id' => $event->id,
+            'school_name' => ! empty($validated['school_name']) ? strip_tags($validated['school_name']) : null,
+            'whatsapp' => $normalizedWa,
+            'category_interest' => ! empty($validated['category_interest']) ? strip_tags($validated['category_interest']) : null,
+            'ip_address' => $request->ip(),
+        ]);
+
+        return response()->json([
+            'message' => 'Pengingat berhasil disimpan! Panitia akan mengabari saat pendaftaran dibuka.',
+            'already_registered' => false,
+            'waitlists_count' => $event->waitlists()->count(),
+            'data' => [
+                'id' => $waitlist->id,
+                'school_name' => $waitlist->school_name,
+                'whatsapp' => $waitlist->whatsapp,
+                'category_interest' => $waitlist->category_interest,
+            ],
+        ], 201);
     }
 
     public function categories($slug)

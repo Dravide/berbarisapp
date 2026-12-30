@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\EventDocument;
 use App\Models\EventFaq;
 use App\Models\EventGallery;
 use App\Models\Eventner;
+use App\Models\EventRundown;
 use App\Models\Registration;
 use App\Models\Sponsor;
 use App\Models\Tenant;
+use App\Support\PenugasanJuri;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
@@ -160,5 +163,76 @@ class EventContentController extends Controller
         });
 
         return response()->json(['data' => $data]);
+    }
+
+    public function documents(Request $request, $slug)
+    {
+        $event = $this->event($request);
+
+        $docs = EventDocument::where('eventner_id', $event->id)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn ($d) => [
+                'id' => $d->id,
+                'title' => $d->title,
+                'description' => $d->description,
+                'extension' => $d->extension,
+                'file_size' => $d->file_size,
+                'readable_size' => $d->ukuran_terbaca,
+                'is_primary' => (bool) $d->is_primary,
+                'previewable' => $d->bisa_dipratinjau,
+                'download_count' => $d->download_count,
+                'download_url' => event_url($event, 'documents.download', ['document' => $d->id]),
+            ]);
+
+        return response()->json(['data' => $docs]);
+    }
+
+    public function rundowns(Request $request, $slug)
+    {
+        $event = $this->event($request);
+
+        $rundowns = EventRundown::with('sourceCategory.parent')
+            ->where('eventner_id', $event->id)
+            ->orderBy('sort_order')
+            ->orderBy('start_time')
+            ->get()
+            ->map(fn ($r) => [
+                'id' => $r->id,
+                'title' => $r->title,
+                'location' => $r->location,
+                'description' => $r->description,
+                'start_time' => $r->start_time?->format('H:i'),
+                'end_time' => $r->end_time?->format('H:i'),
+                'duration_minutes' => $r->duration_minutes,
+                'category_name' => $r->sourceCategory?->full_name,
+            ]);
+
+        return response()->json(['data' => $rundowns]);
+    }
+
+    public function judges(Request $request, $slug)
+    {
+        $event = $this->event($request);
+        $penugasan = PenugasanJuri::perJuri($event->id);
+
+        $judges = $event->judges()
+            ->get()
+            ->sortBy(fn ($j) => mb_strtolower($j->name ?? ''))
+            ->values()
+            ->map(function ($j) use ($penugasan) {
+                $perTingkat = $penugasan->get($j->id, collect());
+
+                return [
+                    'id' => $j->id,
+                    'name' => $j->name,
+                    'photo' => $j->photo ? asset('storage/' . $j->photo) : null,
+                    'institution' => $j->institution ?? null,
+                    'tugas' => PenugasanJuri::ringkas($perTingkat),
+                ];
+            });
+
+        return response()->json(['data' => $judges]);
     }
 }

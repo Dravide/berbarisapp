@@ -28,6 +28,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/events/{slug}', [EventController::class, 'show']);
     Route::get('/events/{slug}/categories', [EventController::class, 'categories']);
     Route::get('/events/{slug}/participants', [EventController::class, 'participants']);
+    Route::post('/events/{slug}/waitlist', [EventController::class, 'storeWaitlist']);
 
     // ─── Public: Konten Event ────────────────────────────────
     Route::get('/events/{slug}/gallery', [EventContentController::class, 'gallery']);
@@ -35,6 +36,9 @@ Route::prefix('v1')->group(function () {
     Route::get('/events/{slug}/sponsors', [EventContentController::class, 'sponsors']);
     Route::get('/events/{slug}/tenants', [EventContentController::class, 'tenants']);
     Route::get('/events/{slug}/juknis', [EventContentController::class, 'juknis']);
+    Route::get('/events/{slug}/documents', [EventContentController::class, 'documents']);
+    Route::get('/events/{slug}/rundowns', [EventContentController::class, 'rundowns']);
+    Route::get('/events/{slug}/judges', [EventContentController::class, 'judges']);
     Route::get('/events/{slug}/drawing-results', [EventContentController::class, 'drawingResults']);
 
     // ─── Public: Vote ────────────────────────────────────────

@@ -1,0 +1,661 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "BerbarisApp REST API v1",
+    "version": "1.2.0",
+    "description": "Dokumentasi resmi & lengkap REST API v1 BerbarisApp untuk aplikasi mobile (Flutter/Android/iOS) dan integrasi web.\n\n### Autentikasi\n- **Public Endpoints**: Tidak memerlukan token.\n- **Portal Pasukan (Private Endpoints)**: Memerlukan **Bearer Token** (Sanctum) yang diperoleh dari endpoint `POST /qr/scan`. Klik tombol **Authorize** di kanan atas lalu masukkan token Anda.\n\n### Catatan Penting\n- Harga pendaftaran per kategori dapat berubah mengikuti gelombang biaya (`fee_waves`). Selalu gunakan `fee_saat_ini` sebagai harga aktif hari ini, bukan `registration_fee` mentah.\n- Event dengan `is_coming_soon: true` (`registration_status: \"coming_soon\"`) belum membuka pendaftaran, namun mendukung pendaftaran pengingat melalui `POST /events/{slug}/waitlist`."
+  },
+  "servers": [
+    {
+      "url": "https://berbaris.app/api/v1",
+      "description": "Produksi (BerbarisApp)"
+    }
+  ],
+  "tags": [
+    { "name": "Events", "description": "Daftar event, detail lengkap (termasuk Coming Soon, kategori, dokumen, rundown, juri, FAQ, sponsor, tenant, galeri), dan peserta." },
+    { "name": "Waitlist (Coming Soon)", "description": "Pendaftaran pengingat WhatsApp untuk event berstatus Coming Soon." },
+    { "name": "Event Content", "description": "Sub-endpoint konten read-only per event (dokumen, rundown, dewan juri, galeri, FAQ, sponsor, tenant, juknis PDF, hasil undian)." },
+    { "name": "Vote", "description": "Pembelian vote favorit (QRIS), cek status transaksi vote, dan komentar dukungan." },
+    { "name": "Ticket", "description": "Pembelian e-tiket penonton (termasuk dukungan multi-venue) dan cek status pesanan." },
+    { "name": "Scoreboard & Champions", "description": "Papan skor langsung dan daftar juara menggunakan scoring_code." },
+    { "name": "QR & Portal (Auth)", "description": "Autentikasi QR pasukan dan manajemen data pendaftaran, anggota, berkas, nilai, peringkat, serta e-tiket pasukan." }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Sanctum Token",
+        "description": "Token hasil dari POST /qr/scan"
+      }
+    },
+    "schemas": {
+      "FeeWave": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "example": "Gelombang 1 (Early Bird)" },
+          "starts_on": { "type": "string", "format": "date", "example": "2026-05-01" },
+          "ends_on": { "type": "string", "format": "date", "example": "2026-05-31" },
+          "amount": { "type": "number", "example": 350000 }
+        }
+      },
+      "EventCategory": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 12 },
+          "name": { "type": "string", "example": "LKBB Utama — Tingkat SMA/SMK" },
+          "short_name": { "type": "string", "example": "Tingkat SMA/SMK" },
+          "parent_id": { "type": "integer", "nullable": true, "example": 3 },
+          "parent_name": { "type": "string", "nullable": true, "example": "LKBB Utama" },
+          "kuota": { "type": "integer", "nullable": true, "example": 25 },
+          "total_peserta": { "type": "integer", "example": 18 },
+          "sisa_kuota": { "type": "integer", "nullable": true, "example": 7 },
+          "registration_fee": { "type": "string", "nullable": true, "example": "450000.00" },
+          "fee_saat_ini": { "type": "number", "nullable": true, "example": 400000 },
+          "fee_terendah": { "type": "number", "nullable": true, "example": 350000 },
+          "fee_waves": { "type": "array", "items": { "$ref": "#/components/schemas/FeeWave" } },
+          "venue": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": { "type": "integer", "example": 2 },
+              "name": { "type": "string", "example": "Lapangan Utama A" },
+              "alamat": { "type": "string", "nullable": true, "example": "GOR Padjadjaran, Bandung" }
+            }
+          }
+        }
+      },
+      "EventDocument": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 5 },
+          "title": { "type": "string", "example": "Juknis Resmi 2026" },
+          "description": { "type": "string", "nullable": true },
+          "extension": { "type": "string", "example": "pdf" },
+          "file_size": { "type": "integer", "example": 2457600 },
+          "readable_size": { "type": "string", "example": "2.3 MB" },
+          "is_primary": { "type": "boolean", "example": true },
+          "previewable": { "type": "boolean", "example": true },
+          "download_url": { "type": "string", "format": "uri", "example": "https://berbaris.app/event/lkbb-garuda/dokumen/5" }
+        }
+      },
+      "EventRundown": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "title": { "type": "string", "example": "Daftar Ulang & Check-in Pasukan" },
+          "location": { "type": "string", "nullable": true, "example": "Meja Sekretariat" },
+          "description": { "type": "string", "nullable": true },
+          "start_time": { "type": "string", "nullable": true, "example": "07:00" },
+          "end_time": { "type": "string", "nullable": true, "example": "08:00" },
+          "duration_minutes": { "type": "integer", "nullable": true, "example": 60 },
+          "category_name": { "type": "string", "nullable": true }
+        }
+      },
+      "EventJudge": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 4 },
+          "name": { "type": "string", "example": "Budi Santoso, S.Pd" },
+          "photo": { "type": "string", "format": "uri", "nullable": true },
+          "institution": { "type": "string", "nullable": true, "example": "PPI Jawa Barat" },
+          "tugas": { "type": "string", "example": "PBB, Variasi & Formasi (SMA)" }
+        }
+      },
+      "TicketVenue": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "name": { "type": "string", "example": "Tribun Utama" },
+          "alamat": { "type": "string", "nullable": true },
+          "latitude": { "type": "number", "nullable": true },
+          "longitude": { "type": "number", "nullable": true },
+          "ticket_price": { "type": "integer", "example": 25000 },
+          "ticket_kuota": { "type": "integer", "nullable": true, "example": 500 },
+          "remaining": { "type": "integer", "nullable": true, "example": 320 },
+          "is_sold_out": { "type": "boolean", "example": false }
+        }
+      },
+      "Event": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 11 },
+          "nama_event": { "type": "string", "example": "LKBB Garuda Nusantara V 2026" },
+          "slug": { "type": "string", "example": "lkbb-garuda-nusantara-v" },
+          "scoring_code": { "type": "string", "nullable": true, "example": "GN2026" },
+          "drawing_code": { "type": "string", "nullable": true, "example": "DRW26" },
+          "subdomain": { "type": "string", "nullable": true, "example": "garudanusantara" },
+          "public_url": { "type": "string", "format": "uri", "example": "https://garudanusantara.berbaris.app" },
+          "register_url": { "type": "string", "format": "uri", "example": "https://garudanusantara.berbaris.app/daftar" },
+          "deskripsi": { "type": "string", "nullable": true },
+          "tingkat_perlombaan": { "type": "string", "nullable": true, "example": "Tingkat Nasional" },
+          "diselenggarakan_oleh": { "type": "string", "nullable": true, "example": "Paskibra SMAN 1 Nusantara" },
+          "is_verified": { "type": "boolean", "example": true },
+          "is_featured": { "type": "boolean", "example": false },
+          "poster": { "type": "string", "format": "uri", "nullable": true },
+          "logo_event": { "type": "string", "format": "uri", "nullable": true },
+          "header_banner": { "type": "string", "format": "uri", "nullable": true },
+          "venue": { "type": "string", "nullable": true, "example": "GOR Padjadjaran" },
+          "lokasi": { "type": "string", "nullable": true, "example": "Bandung, Jawa Barat" },
+          "latitude": { "type": "number", "nullable": true, "example": -6.9147 },
+          "longitude": { "type": "number", "nullable": true, "example": 107.6098 },
+          "tanggal": { "type": "string", "format": "date", "nullable": true, "example": "2026-08-15" },
+          "tanggal_akhir": { "type": "string", "format": "date", "nullable": true, "example": "2026-08-16" },
+          "tanggal_pendaftaran": { "type": "string", "nullable": true, "example": "2026-07-30" },
+          "technical_meeting": { "type": "string", "nullable": true, "example": "2026-08-02T09:00" },
+          "is_past": { "type": "boolean", "example": false },
+          "has_event_day_started": { "type": "boolean", "example": false },
+          "registration_status": { "type": "string", "enum": ["open", "booking", "coming_soon", "closed"], "example": "open" },
+          "is_coming_soon": { "type": "boolean", "example": false },
+          "coming_soon_mode": { "type": "string", "enum": ["teaser", "lock"], "example": "teaser" },
+          "registration_open_at": { "type": "string", "format": "date-time", "nullable": true, "example": "2026-05-15T09:00:00+07:00" },
+          "coming_soon_hide_poster": { "type": "boolean", "example": false },
+          "coming_soon_waitlist_enabled": { "type": "boolean", "example": true },
+          "coming_soon_note": { "type": "string", "nullable": true, "example": "Juknis resmi rilis 10 Mei 2026" },
+          "waitlists_count": { "type": "integer", "example": 48 },
+          "registrations_count": { "type": "integer", "example": 34 },
+          "vote_active": { "type": "boolean", "example": true },
+          "vote_start": { "type": "string", "format": "date-time", "nullable": true },
+          "vote_end": { "type": "string", "format": "date-time", "nullable": true },
+          "vote_price": { "type": "integer", "nullable": true, "example": 2000 },
+          "vote_max_per_order": { "type": "integer", "nullable": true, "example": 100 },
+          "ticket_active": { "type": "boolean", "example": true },
+          "ticket_start": { "type": "string", "format": "date-time", "nullable": true },
+          "ticket_end": { "type": "string", "format": "date-time", "nullable": true },
+          "ticket_price": { "type": "integer", "nullable": true, "example": 25000 },
+          "ticket_max_per_order": { "type": "integer", "nullable": true, "example": 5 },
+          "ticket_description": { "type": "string", "nullable": true },
+          "ticket_venues": { "type": "array", "items": { "$ref": "#/components/schemas/TicketVenue" } },
+          "link_instagram": { "type": "string", "nullable": true },
+          "link_tiktok": { "type": "string", "nullable": true },
+          "link_whatsapp": { "type": "string", "nullable": true },
+          "link_livestreaming": { "type": "string", "nullable": true },
+          "theme_config": { "type": "object", "nullable": true },
+          "categories": { "type": "array", "items": { "$ref": "#/components/schemas/EventCategory" } },
+          "documents": { "type": "array", "items": { "$ref": "#/components/schemas/EventDocument" } },
+          "rundowns": { "type": "array", "items": { "$ref": "#/components/schemas/EventRundown" } },
+          "judges": { "type": "array", "items": { "$ref": "#/components/schemas/EventJudge" } },
+          "faqs": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "integer" }, "question": { "type": "string" }, "answer": { "type": "string" } } } },
+          "sponsors": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "integer" }, "name": { "type": "string" }, "logo": { "type": "string", "nullable": true }, "link": { "type": "string", "nullable": true }, "type": { "type": "string", "nullable": true } } } },
+          "tenants": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "integer" }, "name": { "type": "string" }, "logo": { "type": "string", "nullable": true }, "description": { "type": "string", "nullable": true }, "type": { "type": "string", "nullable": true } } } },
+          "galleries": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "integer" }, "image": { "type": "string" }, "caption": { "type": "string", "nullable": true }, "sort_order": { "type": "integer" } } } }
+        }
+      },
+      "WaitlistRequest": {
+        "type": "object",
+        "required": ["whatsapp"],
+        "properties": {
+          "school_name": { "type": "string", "maxLength": 180, "example": "SMAN 3 Bandung", "description": "Wajib pada mode teaser; opsional pada mode lock." },
+          "whatsapp": { "type": "string", "minLength": 9, "maxLength": 30, "example": "0812-3456-7890" },
+          "category_interest": { "type": "string", "maxLength": 120, "nullable": true, "example": "Tingkat SMA / SMK" }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": { "type": "string", "example": "Validasi gagal." },
+          "errors": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/events": {
+      "get": {
+        "tags": ["Events"],
+        "summary": "Daftar seluruh event yang disetujui",
+        "description": "Mengembalikan daftar event lengkap dengan status pendaftaran, Coming Soon, jadwal, lokasi, venue tiket, jumlah pendaftar, dan jumlah waitlist.",
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" }, "description": "Cari berdasarkan nama event, penyelenggara, atau lokasi." },
+          { "name": "lokasi", "in": "query", "schema": { "type": "string" }, "description": "Filter lokasi kota/kabupaten." },
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["all", "open", "coming_soon", "upcoming", "past"] }, "description": "Saring status event." },
+          { "name": "featured", "in": "query", "schema": { "type": "boolean" }, "description": "Hanya tampilkan Event Pilihan (featured=1)." },
+          { "name": "verified", "in": "query", "schema": { "type": "boolean" }, "description": "Hanya tampilkan penyelenggara terverifikasi (verified=1)." },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 20 } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar event berhasil diambil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": { "type": "array", "items": { "$ref": "#/components/schemas/Event" } },
+                    "links": { "type": "object" },
+                    "meta": { "type": "object" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/{slug}": {
+      "get": {
+        "tags": ["Events"],
+        "summary": "Detail lengkap satu event",
+        "description": "Mengembalikan seluruh data event sekaligus dalam 1 panggilan: profil, status Coming Soon, kategori & gelombang biaya, dokumen resmi, rundown, dewan juri, FAQ, sponsor, tenant, dan galeri.",
+        "parameters": [
+          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" }, "example": "lkbb-garuda-nusantara-v" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail event lengkap",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": { "$ref": "#/components/schemas/Event" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "description": "Event tidak ditemukan" }
+        }
+      }
+    },
+    "/events/{slug}/categories": {
+      "get": {
+        "tags": ["Events"],
+        "summary": "Daftar kategori lomba & gelombang biaya",
+        "parameters": [
+          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Daftar kategori lomba" },
+          "404": { "description": "Event tidak ditemukan" }
+        }
+      }
+    },
+    "/events/{slug}/participants": {
+      "get": {
+        "tags": ["Events"],
+        "summary": "Daftar peserta / kontingen event",
+        "parameters": [
+          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "category_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Daftar peserta beserta total vote" }
+        }
+      }
+    },
+    "/events/{slug}/waitlist": {
+      "post": {
+        "tags": ["Waitlist (Coming Soon)"],
+        "summary": "Daftar pengingat (waitlist) untuk event Coming Soon",
+        "description": "Mencatat nomor WhatsApp pelatih/pembina pada daftar pengingat event Coming Soon. Nomor WA dinormalisasi otomatis ke format `62xxx` dan dicegah duplikasi per event.",
+        "parameters": [
+          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WaitlistRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Pengingat baru berhasil disimpan" },
+          "200": { "description": "Nomor WhatsApp sudah terdaftar sebelumnya (diperbarui)" },
+          "422": { "description": "Event tidak sedang Coming Soon atau format WA tidak valid", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } }
+        }
+      }
+    },
+    "/events/{slug}/documents": {
+      "get": {
+        "tags": ["Event Content"],
+        "summary": "Daftar dokumen resmi (Juknis PDF, surat undangan, dll)",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Daftar dokumen resmi beserta URL unduh" } }
+      }
+    },
+    "/events/{slug}/rundowns": {
+      "get": {
+        "tags": ["Event Content"],
+        "summary": "Daftar rundown / susunan acara hari lomba",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Daftar rundown terurut" } }
+      }
+    },
+    "/events/{slug}/judges": {
+      "get": {
+        "tags": ["Event Content"],
+        "summary": "Daftar dewan juri beserta pembagian mata lomba",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Daftar dewan juri" } }
+      }
+    },
+    "/events/{slug}/gallery": {
+      "get": {
+        "tags": ["Event Content"],
+        "summary": "Galeri foto event",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Daftar foto galeri" } }
+      }
+    },
+    "/events/{slug}/faq": {
+      "get": {
+        "tags": ["Event Content"],
+        "summary": "Daftar tanya jawab (FAQ) event",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Daftar FAQ" } }
+      }
+    },
+    "/events/{slug}/sponsors": {
+      "get": {
+        "tags": ["Event Content"],
+        "summary": "Daftar sponsor aktif event",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Daftar sponsor aktif" } }
+      }
+    },
+    "/events/{slug}/tenants": {
+      "get": {
+        "tags": ["Event Content"],
+        "summary": "Daftar tenant / bazar aktif event",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Daftar tenant aktif" } }
+      }
+    },
+    "/events/{slug}/juknis": {
+      "get": {
+        "tags": ["Event Content"],
+        "summary": "Unduh PDF Juknis otomatis dari rubrik penilaian",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "File PDF Juknis", "content": { "application/pdf": {} } },
+          "404": { "description": "Juknis belum tersedia" }
+        }
+      }
+    },
+    "/events/{slug}/drawing-results": {
+      "get": {
+        "tags": ["Event Content"],
+        "summary": "Hasil undian nomor urut tampil per kategori",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Daftar nomor urut tampil" } }
+      }
+    },
+    "/vote/calculate": {
+      "post": {
+        "tags": ["Vote"],
+        "summary": "Buat transaksi voting favorit (QRIS)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["event_slug", "registration_id", "vote_count"],
+                "properties": {
+                  "event_slug": { "type": "string", "example": "lkbb-garuda-nusantara-v" },
+                  "registration_id": { "type": "integer", "example": 15 },
+                  "vote_count": { "type": "integer", "minimum": 1, "example": 10 },
+                  "voter_name": { "type": "string", "example": "Alumni 2020" },
+                  "comment": { "type": "string", "example": "Semangat pasukan!" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Detail QRIS dan ID transaksi" }, "422": { "description": "Validasi gagal atau voting tutup" } }
+      }
+    },
+    "/vote/status/{transactionId}": {
+      "get": {
+        "tags": ["Vote"],
+        "summary": "Cek status pembayaran transaksi vote",
+        "parameters": [{ "name": "transactionId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Status transaksi vote (PENDING/PAID/EXPIRED)" } }
+      }
+    },
+    "/vote/comments": {
+      "get": {
+        "tags": ["Vote"],
+        "summary": "Daftar komentar dukungan dari transaksi vote lunas",
+        "parameters": [
+          { "name": "event_slug", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "registration_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Daftar komentar vote" } }
+      }
+    },
+    "/ticket/purchase": {
+      "post": {
+        "tags": ["Ticket"],
+        "summary": "Beli e-tiket penonton (QRIS)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["event_slug", "buyer_name", "buyer_email", "buyer_phone", "quantity"],
+                "properties": {
+                  "event_slug": { "type": "string", "example": "lkbb-garuda-nusantara-v" },
+                  "venue_id": { "type": "integer", "nullable": true, "description": "Wajib jika event menjual tiket per venue (lihat ticket_venues)." },
+                  "buyer_name": { "type": "string", "example": "Andi Pratama" },
+                  "buyer_email": { "type": "string", "format": "email", "example": "andi@example.com" },
+                  "buyer_phone": { "type": "string", "example": "081234567890" },
+                  "quantity": { "type": "integer", "minimum": 1, "example": 2 }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Kode pesanan & QRIS pembayaran" }, "422": { "description": "Kuota habis / tiket tidak aktif" } }
+      }
+    },
+    "/ticket/status/{orderCode}": {
+      "get": {
+        "tags": ["Ticket"],
+        "summary": "Cek status pesanan e-tiket penonton",
+        "parameters": [{ "name": "orderCode", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Status pesanan & daftar e-tiket QR jika lunas" } }
+      }
+    },
+    "/scoreboard/{scoringCode}": {
+      "get": {
+        "tags": ["Scoreboard & Champions"],
+        "summary": "Scoreboard langsung seluruh kategori",
+        "parameters": [{ "name": "scoringCode", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Rekap skor seluruh kategori" }, "404": { "description": "Kode scoring tidak ditemukan" } }
+      }
+    },
+    "/scoreboard/{scoringCode}/category/{categoryId}": {
+      "get": {
+        "tags": ["Scoreboard & Champions"],
+        "summary": "Scoreboard langsung per kategori",
+        "parameters": [
+          { "name": "scoringCode", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "categoryId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Rekap skor kategori" } }
+      }
+    },
+    "/champions/{scoringCode}": {
+      "get": {
+        "tags": ["Scoreboard & Champions"],
+        "summary": "Daftar juara resmi event",
+        "parameters": [{ "name": "scoringCode", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Daftar pemenang per kategori & piala" } }
+      }
+    },
+    "/qr/scan": {
+      "post": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "Scan QR / Magic Token pasukan untuk mendapatkan Bearer Token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["token"],
+                "properties": {
+                  "token": { "type": "string", "example": "aBcDeFgHiJkLmNoP" },
+                  "device_name": { "type": "string", "example": "Flutter Android" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Berhasil login, mengembalikan Bearer token & data registrasi" }, "404": { "description": "Token QR tidak valid" } }
+      }
+    },
+    "/portal/registration": {
+      "get": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "Ambil detail pendaftaran pasukan yang sedang login",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Data pendaftaran, field dinamis, dan status berkas" } }
+      },
+      "put": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "Perbarui data pendaftaran pasukan",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "properties": { "nama_pelatih": { "type": "string" }, "no_hp": { "type": "string" }, "nama_danton": { "type": "string" }, "field_values": { "type": "object" } } } } }
+        },
+        "responses": { "200": { "description": "Data pendaftaran berhasil diperbarui" } }
+      }
+    },
+    "/portal/confirm": {
+      "post": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "Finalisasi & konfirmasi berkas pendaftaran pasukan",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Pendaftaran terkonfirmasi" }, "422": { "description": "Berkas wajib belum lengkap" } }
+      }
+    },
+    "/portal/participants": {
+      "get": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "Daftar anggota pasukan",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Daftar anggota pasukan" } }
+      }
+    },
+    "/portal/participants/{id}": {
+      "put": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "Perbarui data satu anggota pasukan",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "properties": { "nama": { "type": "string" }, "posisi": { "type": "string" }, "nisn": { "type": "string" } } } } }
+        },
+        "responses": { "200": { "description": "Anggota diperbarui" } }
+      }
+    },
+    "/portal/device-token": {
+      "post": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "Daftarkan token FCM perangkat untuk push notification",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["token"], "properties": { "token": { "type": "string" }, "platform": { "type": "string", "enum": ["android", "ios", "web"] } } } } }
+        },
+        "responses": { "200": { "description": "Device token tersimpan" } }
+      }
+    },
+    "/portal/upload/logo": {
+      "post": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "Unggah logo sekolah / pasukan (multipart/form-data)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": { "required": true, "content": { "multipart/form-data": { "schema": { "type": "object", "required": ["file"], "properties": { "file": { "type": "string", "format": "binary" } } } } } },
+        "responses": { "200": { "description": "Logo berhasil diunggah" } }
+      }
+    },
+    "/portal/upload/participant-photo": {
+      "post": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "Unggah foto anggota pasukan",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": { "required": true, "content": { "multipart/form-data": { "schema": { "type": "object", "required": ["participant_id", "file"], "properties": { "participant_id": { "type": "integer" }, "file": { "type": "string", "format": "binary" } } } } } },
+        "responses": { "200": { "description": "Foto anggota diunggah" } }
+      }
+    },
+    "/portal/upload/surat-tugas": {
+      "post": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "Unggah surat tugas sekolah (PDF/JPG/PNG)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": { "required": true, "content": { "multipart/form-data": { "schema": { "type": "object", "required": ["file"], "properties": { "file": { "type": "string", "format": "binary" } } } } } },
+        "responses": { "200": { "description": "Surat tugas diunggah" } }
+      }
+    },
+    "/portal/upload/pelatih-foto": {
+      "post": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "Unggah foto pelatih",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": { "required": true, "content": { "multipart/form-data": { "schema": { "type": "object", "required": ["file"], "properties": { "file": { "type": "string", "format": "binary" } } } } } },
+        "responses": { "200": { "description": "Foto pelatih diunggah" } }
+      }
+    },
+    "/portal/upload/danton-foto": {
+      "post": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "Unggah foto danton",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": { "required": true, "content": { "multipart/form-data": { "schema": { "type": "object", "required": ["file"], "properties": { "file": { "type": "string", "format": "binary" } } } } } },
+        "responses": { "200": { "description": "Foto danton diunggah" } }
+      }
+    },
+    "/portal/upload/payment-proof": {
+      "post": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "Unggah bukti transfer pembayaran pendaftaran",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": { "required": true, "content": { "multipart/form-data": { "schema": { "type": "object", "required": ["file"], "properties": { "file": { "type": "string", "format": "binary" } } } } } },
+        "responses": { "200": { "description": "Bukti pembayaran diunggah" } }
+      }
+    },
+    "/portal/upload/field": {
+      "post": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "Unggah berkas untuk custom field pendaftaran (field_id)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": { "required": true, "content": { "multipart/form-data": { "schema": { "type": "object", "required": ["field_id", "file"], "properties": { "field_id": { "type": "integer" }, "file": { "type": "string", "format": "binary" } } } } } },
+        "responses": { "200": { "description": "Berkas field kustom diunggah" } }
+      }
+    },
+    "/portal/scores": {
+      "get": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "Rincian nilai juri milik pasukan",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Rincian skor penilaian & pengurangan" } }
+      }
+    },
+    "/portal/ranking": {
+      "get": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "Peringkat pasukan di kategori lombanya",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Peringkat pasukan" } }
+      }
+    },
+    "/portal/ticket": {
+      "get": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "E-tiket / kartu tanda peserta pasukan",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Data QR & kartu peserta" } }
+      }
+    }
+  }
+}

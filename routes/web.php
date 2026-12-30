@@ -113,3 +113,7 @@ Route::get('/event/{slug}/juknis', [App\Http\Controllers\Public\PublicJuknisCont
 // karena .doc/.xlsx harus diunduh sebagai lampiran — URL storage langsung akan
 // dirender browser dan gagal.
 Route::get('/event/{slug}/dokumen/{document}', [App\Http\Controllers\Public\PublicJuknisController::class, 'downloadDocument'])->name('event.documents.download');
+
+// Dokumentasi REST API interaktif (Swagger UI + OpenAPI 3.0.3 JSON)
+Route::get('/api/docs', [App\Http\Controllers\Api\SwaggerController::class, 'ui'])->name('api.docs.ui');
+Route::get('/api/docs/openapi.json', [App\Http\Controllers\Api\SwaggerController::class, 'spec'])->name('api.docs.spec');

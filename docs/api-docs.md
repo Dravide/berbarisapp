@@ -1,6 +1,13 @@
 # API Documentation — Berbaris Mobile App
 
-Base URL: `https://berbaris.com/api/v1`
+- **Swagger UI Interaktif:** `/api/docs` (mis. `https://berbaris.local/api/docs`)
+- **OpenAPI 3.0.3 Spec (JSON):** `/api/docs/openapi.json` ([public/docs/openapi.json](../public/docs/openapi.json))
+- **Base URL:** `https://berbaris.app/api/v1`
+
+> **Pembaruan v1.2:**
+> - `GET /events` kini mendukung filter `status` (`all|open|coming_soon|upcoming|past`), `featured`, `verified`, `per_page`, dan mengembalikan field lengkap (status Coming Soon, jadwal, koordinat, verifikasi, jumlah pendaftar & waitlist).
+> - `GET /events/{slug}` mengembalikan seluruh data event dalam 1 panggilan (`categories` lengkap dengan sisa kuota & gelombang biaya, `documents`, `rundowns`, `judges`, `faqs`, `sponsors`, `tenants`, `galleries`).
+> - Endpoint baru: `POST /events/{slug}/waitlist`, `GET /events/{slug}/documents`, `GET /events/{slug}/rundowns`, dan `GET /events/{slug}/judges`.
 
 ---
 

@@ -513,6 +513,11 @@ class Eventner extends Model
         return $this->hasMany(EventDocument::class)->orderBy('sort_order');
     }
 
+    public function rundowns()
+    {
+        return $this->hasMany(EventRundown::class)->orderBy('sort_order');
+    }
+
     public function voteBoosters()
     {
         return $this->hasMany(VoteBooster::class);
