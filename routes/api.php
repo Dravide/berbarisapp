@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\TicketController;
 use App\Http\Controllers\Api\V1\VoteController;
 use App\Http\Controllers\Api\V1\QrController;
 use App\Http\Controllers\Api\V1\RegistrationController;
+use App\Http\Controllers\Api\V1\PortalAuthController;
 use App\Http\Controllers\Api\V1\PortalController;
 use App\Http\Controllers\Api\V1\UploadController;
 use App\Http\Controllers\Api\V1\ScoreboardController;
@@ -59,8 +60,10 @@ Route::prefix('v1')->group(function () {
     Route::get('/scoreboard/{scoringCode}/category/{categoryId}', [ScoreboardController::class, 'byCategory']);
     Route::get('/champions/{scoringCode}', [ChampionController::class, 'index']);
 
-    // ─── QR Scan → Get Token ─────────────────────────────────
+    // ─── QR Scan & Magic Link Login → Get Token ──────────────
     Route::post('/qr/scan', [QrController::class, 'scan']);
+    Route::post('/portal/magic-login', [PortalAuthController::class, 'magicLogin'])->middleware('throttle:10,1');
+    Route::post('/portal/deferred-login', [PortalAuthController::class, 'deferredLogin'])->middleware('throttle:10,1');
 
     // ─── Private: Portal (Bearer token from QR scan) ──────────
     Route::prefix('portal')->group(function () {

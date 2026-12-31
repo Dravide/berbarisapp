@@ -116,6 +116,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Android App Links (Digital Asset Links)
+    |--------------------------------------------------------------------------
+    |
+    | Dipakai oleh /.well-known/assetlinks.json dan banner Deferred Deep Link
+    | di portal Magic Link sekolah untuk aplikasi Flutter Android.
+    |
+    */
+
+    'android_app_package' => env('ANDROID_APP_PACKAGE', 'com.berbaris.app'),
+
+    'android_app_sha256_fingerprints' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('ANDROID_APP_SHA256_FINGERPRINTS', ''))
+    ))),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

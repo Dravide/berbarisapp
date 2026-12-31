@@ -562,22 +562,94 @@
         "responses": { "200": { "description": "Berhasil login, mengembalikan Bearer token & data registrasi" }, "404": { "description": "Token QR tidak valid" } }
       }
     },
+    "/portal/magic-login": {
+      "post": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "Login Portal Kontingen via Magic Link (Android App Links)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["magic_token"],
+                "properties": {
+                  "magic_token": { "type": "string", "minLength": 16, "maxLength": 16, "example": "aBcDeFgHiJkLmNoP" },
+                  "pasukan": { "type": "string", "nullable": true, "example": "A" },
+                  "device_name": { "type": "string", "nullable": true, "example": "Samsung S23" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Berhasil login, mengembalikan Bearer token, RegistrationResource lengkap, dan daftar siblings" },
+          "404": { "description": "Magic link tidak valid, dibatalkan, atau pasukan tidak ditemukan" },
+          "422": { "description": "Validasi input gagal" },
+          "429": { "description": "Rate limit terlampaui (10/menit, menyertakan header Retry-After)" }
+        }
+      }
+    },
+    "/portal/deferred-login": {
+      "post": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "Tukar kode sekali pakai Play Install Referrer menjadi sesi Portal Kontingen",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["code"],
+                "properties": {
+                  "code": { "type": "string", "example": "AbCdEf1234567890..." },
+                  "device_name": { "type": "string", "nullable": true, "example": "Flutter Android" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Kode ditukar & dihanguskan, mengembalikan { token, data, siblings } identik dengan /portal/magic-login" },
+          "410": { "description": "Kode tidak valid, sudah digunakan, atau kedaluwarsa" },
+          "429": { "description": "Rate limit terlampaui (10/menit, menyertakan header Retry-After)" }
+        }
+      }
+    },
     "/portal/registration": {
       "get": {
         "tags": ["QR & Portal (Auth)"],
         "summary": "Ambil detail pendaftaran pasukan yang sedang login",
         "security": [{ "bearerAuth": [] }],
-        "responses": { "200": { "description": "Data pendaftaran, field dinamis, dan status berkas" } }
+        "responses": { "200": { "description": "Data pendaftaran, field dinamis, barak, dan status berkas" } }
       },
       "put": {
         "tags": ["QR & Portal (Auth)"],
-        "summary": "Perbarui data pendaftaran pasukan",
+        "summary": "Perbarui data pendaftaran pasukan (termasuk no_hp, danton, dan field_values kustom)",
         "security": [{ "bearerAuth": [] }],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "type": "object", "properties": { "nama_pelatih": { "type": "string" }, "no_hp": { "type": "string" }, "nama_danton": { "type": "string" }, "field_values": { "type": "object" } } } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nama_pelatih": { "type": "string" },
+                  "no_hp": { "type": "string" },
+                  "danton_nama": { "type": "string" },
+                  "nama_danton": { "type": "string" },
+                  "danton_nisn": { "type": "string" },
+                  "field_values": { "type": "object" }
+                }
+              }
+            }
+          }
         },
-        "responses": { "200": { "description": "Data pendaftaran berhasil diperbarui" } }
+        "responses": {
+          "200": { "description": "Data pendaftaran berhasil diperbarui" },
+          "403": { "description": "Data terkunci (Terverifikasi, difinalisasi, atau hari-H)" },
+          "422": { "description": "Validasi input / custom field gagal" }
+        }
       }
     },
     "/portal/confirm": {

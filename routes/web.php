@@ -3,6 +3,9 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 
+Route::get('/.well-known/assetlinks.json', App\Http\Controllers\Public\AssetLinksController::class)
+    ->name('well-known.assetlinks');
+
 Route::get('/', App\Livewire\Public\LandingPage::class)->name('landing');
 Route::get('/pricing', App\Livewire\Public\PricingPage::class)->name('pricing');
 // Katalog fitur lengkap. Landing hanya menampilkan sembilan ringkasannya;

@@ -6,11 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\RegistrationResource;
 use App\Models\Registration;
 use App\Models\RegistrationField;
+use App\Models\RegistrationFieldValue;
 use App\Models\AssessmentScore;
 use App\Models\AssessmentCategory;
 use App\Models\DeviceToken;
+use App\Rules\Wilayah;
 use Laravel\Sanctum\PersonalAccessToken;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class PortalController extends Controller
 {
@@ -63,22 +66,138 @@ class PortalController extends Controller
     {
         $reg = $this->getRegistration($request);
 
-        if ($reg->status_berkas === 'Terverifikasi') {
-            return response()->json(['message' => 'Data sudah terverifikasi, tidak bisa diubah.'], 400);
+        if ($this->isRegistrationLocked($reg)) {
+            return response()->json([
+                'message' => 'Data pendaftaran sudah dikunci atau terverifikasi dan tidak dapat diubah.',
+            ], 403);
         }
 
-        $request->validate([
-            'nama_pelatih' => 'nullable|string|max:255',
-            'danton_nama' => 'nullable|string|max:255',
-            'danton_nisn' => 'nullable|string|max:20',
-        ]);
+        if ($reg->eventner->registration_status === 'closed' && $reg->eventner->hasEventDayStarted()) {
+            return response()->json([
+                'message' => 'Hari-H pelaksanaan telah tiba. Perubahan data tidak lagi diperbolehkan.',
+            ], 403);
+        }
 
-        if ($request->nama_pelatih) $reg->nama_pelatih = strip_tags($request->nama_pelatih);
-        if ($request->danton_nama) $reg->danton_nama = strip_tags($request->danton_nama);
-        if ($request->danton_nisn) $reg->danton_nisn = strip_tags($request->danton_nisn);
+        RegistrationField::ensureDefaults($reg->eventner);
+
+        $customFields = RegistrationField::forEventner($reg->eventner)
+            ->reject(fn (RegistrationField $f) => $f->isFile() || $f->isGroup() || $f->builtin_source !== null)
+            ->keyBy('field_key');
+
+        $rules = [
+            'nama_pelatih' => ['nullable', 'string', 'max:255'],
+            'no_hp' => ['nullable', 'string', 'max:30'],
+            'danton_nama' => ['nullable', 'string', 'max:255'],
+            'nama_danton' => ['nullable', 'string', 'max:255'],
+            'danton_nisn' => ['nullable', 'string', 'max:20'],
+            'field_values' => ['nullable', 'array'],
+        ];
+
+        $messages = [
+            'nama_pelatih.max' => 'Nama pelatih maksimal 255 karakter.',
+            'no_hp.max' => 'Nomor HP maksimal 30 karakter.',
+            'danton_nama.max' => 'Nama danton maksimal 255 karakter.',
+            'nama_danton.max' => 'Nama danton maksimal 255 karakter.',
+            'danton_nisn.max' => 'NISN danton maksimal 20 karakter.',
+            'field_values.array' => 'Format field_values harus berupa objek JSON.',
+        ];
+
+        $incomingFieldValues = is_array($request->input('field_values')) ? $request->input('field_values') : [];
+
+        foreach ($incomingFieldValues as $fieldKey => $val) {
+            $field = $customFields->get($fieldKey);
+            if (! $field) {
+                continue;
+            }
+
+            $key = 'field_values.' . $field->field_key;
+            $baseRule = $field->validationRule(false);
+
+            if ($field->type === 'wilayah') {
+                $rules[$key] = array_merge(
+                    explode('|', $baseRule),
+                    [new Wilayah($field->kedalamanWilayah(), false, $field->label)]
+                );
+            } else {
+                $rules[$key] = $baseRule;
+            }
+
+            $messages[$key . '.in'] = 'Pilihan ' . $field->label . ' tidak valid.';
+            $messages[$key . '.numeric'] = $field->label . ' harus berupa angka.';
+            $messages[$key . '.date'] = $field->label . ' harus berupa tanggal yang valid.';
+            $messages[$key . '.max'] = $field->label . ' maksimal :max karakter.';
+        }
+
+        $validator = Validator::make($request->all(), $rules, $messages);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $validated = $validator->validated();
+
+        if ($request->filled('nama_pelatih')) {
+            $reg->nama_pelatih = trim(strip_tags((string) $validated['nama_pelatih']));
+        }
+        if ($request->filled('no_hp')) {
+            $reg->no_hp = trim(strip_tags((string) $validated['no_hp']));
+        }
+
+        $dantonNama = $validated['danton_nama'] ?? $validated['nama_danton'] ?? null;
+        if ($request->has('danton_nama') || $request->has('nama_danton')) {
+            $cleanDanton = trim(strip_tags((string) ($dantonNama ?? '')));
+            $reg->danton_nama = $cleanDanton !== '' ? $cleanDanton : null;
+        }
+        if ($request->has('danton_nisn')) {
+            $cleanNisn = trim(strip_tags((string) ($validated['danton_nisn'] ?? '')));
+            $reg->danton_nisn = $cleanNisn !== '' ? $cleanNisn : null;
+        }
         $reg->save();
 
-        return response()->json(['message' => 'Data berhasil disimpan.']);
+        if ($request->has('field_values') && is_array($validated['field_values'] ?? null)) {
+            foreach ($validated['field_values'] as $fieldKey => $value) {
+                $field = $customFields->get($fieldKey);
+                if (! $field) {
+                    continue;
+                }
+
+                $cleanValue = trim(strip_tags((string) ($value ?? '')));
+
+                if ($cleanValue === '') {
+                    RegistrationFieldValue::where('registration_id', $reg->id)
+                        ->where('registration_field_id', $field->id)
+                        ->delete();
+                } else {
+                    RegistrationFieldValue::updateOrCreate(
+                        [
+                            'registration_id' => $reg->id,
+                            'registration_field_id' => $field->id,
+                        ],
+                        ['value' => $cleanValue]
+                    );
+                }
+            }
+        }
+
+        $reg->refresh()->load([
+            'eventner.activeRegistrationFields',
+            'eventner.activeBankAccounts',
+            'competitionCategory.parent',
+            'participants',
+            'paymentBankAccount',
+            'barrack',
+            'registrationPayments',
+            'fieldValues.field',
+            'voteTransactions' => fn ($q) => $q->where('status', 'PAID'),
+        ]);
+
+        return response()->json([
+            'message' => 'Data berhasil disimpan.',
+            'data' => new RegistrationResource($reg),
+        ]);
     }
 
     public function confirm(Request $request)

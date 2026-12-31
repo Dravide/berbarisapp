@@ -12,6 +12,7 @@ use App\Models\RegistrationField;
 use App\Models\RegistrationFieldValue;
 use App\Models\RegistrationPayment;
 use App\Services\PaymentRecorder;
+use App\Support\DeferredDeepLink;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
@@ -152,6 +153,9 @@ class Registration extends Component
 
     public string $pasukanKey = '';
 
+    /** URL Play Store dengan kode deferred deep link sekali pakai (khusus Android). */
+    public ?string $androidPlayStoreUrl = null;
+
     public function mount($token, $pasukan = null)
     {
         $this->portalUrl = url()->current();
@@ -170,6 +174,13 @@ class Registration extends Component
         // Load all registrations from the same school (same NPSN + same event)
         $this->siblingRegistrations = $this->registration->portalSiblings(['competitionCategory', 'participants', 'fieldValues']);
         $this->pasukanKey = RegistrationModel::portalPasukanKey($this->siblingRegistrations, $this->registration);
+
+        if ($this->registration->status_berkas !== 'dibatalkan') {
+            $pasukanParam = $pasukan !== null && trim((string) $pasukan) !== ''
+                ? trim((string) $pasukan)
+                : ($this->siblingRegistrations->count() > 1 ? $this->pasukanKey : null);
+            $this->androidPlayStoreUrl = DeferredDeepLink::playStoreUrl($this->token, $pasukanParam);
+        }
 
         $this->loadFormData();
     }

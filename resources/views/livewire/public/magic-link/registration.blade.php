@@ -45,6 +45,42 @@
     @endpush
 
     <header class="contingent-header bg-white">
+        @if($androidPlayStoreUrl)
+            <div
+                x-data="{ isAndroid: /Android/i.test(navigator.userAgent || ''), dismissed: false }"
+                x-show="isAndroid && !dismissed"
+                x-cloak
+                class="border-b border-outline-variant/60 bg-deep-slate text-white"
+                role="region"
+                aria-label="Buka di Aplikasi Berbaris"
+            >
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-deep-slate" aria-hidden="true">
+                            <i class="ti ti-device-mobile text-lg"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold leading-tight text-white truncate">Aplikasi Berbaris</p>
+                            <p class="text-[11px] leading-tight text-white/75 truncate">Kelola berkas, anggota, dan QR lebih cepat di Android.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <a href="{{ $androidPlayStoreUrl }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="inline-flex min-h-[44px] items-center gap-1 rounded-md bg-secondary px-3 py-2 text-xs font-bold text-deep-slate hover:bg-[#b6f05c] transition-colors">
+                            <span>Buka di Aplikasi Berbaris</span>
+                        </a>
+                        <button type="button"
+                                @click="dismissed = true"
+                                class="inline-flex size-11 items-center justify-center rounded-md text-white/70 hover:bg-white/10 hover:text-white cursor-pointer"
+                                aria-label="Tutup banner aplikasi">
+                            <i class="ti ti-x text-base" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        @endif
         <div class="max-w-6xl mx-auto px-4 sm:px-6">
             <div class="flex items-center justify-between gap-3 py-3 border-b border-outline-variant/50">
                 <div class="flex items-center gap-4 min-w-0">

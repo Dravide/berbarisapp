@@ -13,6 +13,10 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+Route::get('/.well-known/assetlinks.json', App\Http\Controllers\Public\AssetLinksController::class)
+    ->withoutMiddleware(['subdomain'])
+    ->name('subdomain.well-known.assetlinks');
+
 Route::get('/', App\Livewire\Public\EventDetail::class)->name('subdomain.detail');
 Route::get('/peserta', App\Livewire\Public\EventParticipant::class)->name('subdomain.participant');
 Route::get('/rundown', App\Livewire\Public\EventRundown::class)->name('subdomain.rundown');
