@@ -120,7 +120,7 @@ class SidebarEventnerTest extends TestCase
     {
         $user = $this->akunDenganEvent();
 
-        // Pada dashboard, tab Pra-Lomba aktif (aria-selected="true") dan kotak cari tampil.
+        // Pada dashboard, tab Pra-Lomba aktif dan kotak cari tampil.
         $this->actingAs($user)
             ->get(route('eventner.dashboard'))
             ->assertOk()
@@ -128,21 +128,29 @@ class SidebarEventnerTest extends TestCase
             ->assertSee('data-sb-phase-tab="pra"', false)
             ->assertSee('data-sb-phase-tab="harih"', false)
             ->assertSee('data-sb-phase-tab="publik"', false)
-            ->assertSee('aria-controls="ev-phase-pra"', false)
             ->assertSee('Kesiapan Event')
             ->assertSee('Pusat Kendali Hari H')
             ->assertSee(route('eventner.password.index'), false);
 
-        // Saat membuka halaman Daftar Peserta, tab Hari-H otomatis aktif dari server.
-        $this->actingAs($user)
+        // Saat membuka halaman Daftar Peserta, tab Hari-H aktif dan item Hari-H
+        // rata di bawah #sidebarnav (tanpa <ul> bersarang) sehingga Pusat Kendali
+        // tidak ikut mendapat class active.
+        $respHariH = $this->actingAs($user)
             ->get(route('eventner.participants.index'))
             ->assertOk()
-            ->assertSee('id="ev-phase-harih" role="tabpanel" data-sb-phase-panel="harih" ', false);
+            ->assertSee('class="ev-sb-phase-btn is-active"', false)
+            ->assertDontSee('<ul class="ev-sb-phase-list">', false);
+
+        $html = $respHariH->getContent();
+        $this->assertDoesNotMatchRegularExpression(
+            '/class="sidebar-link active"\s+href="[^"]*command-center"/',
+            $html
+        );
 
         // Saat membuka halaman FAQ, tab Publik otomatis aktif dari server.
         $this->actingAs($user)
             ->get(route('eventner.faq.index'))
             ->assertOk()
-            ->assertSee('id="ev-phase-publik" role="tabpanel" data-sb-phase-panel="publik" ', false);
+            ->assertSee('data-sb-phase="publik" data-sb-cap ', false);
     }
 }

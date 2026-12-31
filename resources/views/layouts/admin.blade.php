@@ -105,7 +105,7 @@
       if (nav) {
         const phaseBar = nav.querySelector('[data-sb-phase-bar]');
         const phaseTabs = nav.querySelectorAll('[data-sb-phase-tab]');
-        const phasePanels = nav.querySelectorAll('[data-sb-phase-panel]');
+        const phaseItems = nav.querySelectorAll('[data-sb-phase]');
         let currentPhase = 'pra';
 
         phaseTabs.forEach(function (tab) {
@@ -121,11 +121,8 @@
             tab.classList.toggle('is-active', on);
             tab.setAttribute('aria-selected', on ? 'true' : 'false');
           });
-          phasePanels.forEach(function (panel) {
-            const on = panel.getAttribute('data-sb-phase-panel') === phase;
-            panel.hidden = !on;
-            panel.querySelectorAll('[data-sb-item]').forEach(function (item) { item.hidden = false; });
-            panel.querySelectorAll('[data-sb-cap]').forEach(function (cap) { cap.hidden = false; });
+          phaseItems.forEach(function (el) {
+            el.hidden = el.getAttribute('data-sb-phase') !== phase;
           });
         };
 
@@ -152,26 +149,19 @@
               return;
             }
 
-            // Saat mencari, tampilkan seluruh fase yang punya item cocok
+            // Saat mencari, tampilkan seluruh item yang cocok lintas semua fase
             if (phaseBar) phaseBar.hidden = true;
             let totalMatches = 0;
 
-            phasePanels.forEach(function (panel) {
-              let panelMatches = 0;
-              panel.querySelectorAll('[data-sb-item]').forEach(function (item) {
-                const hay = (item.getAttribute('data-sb-label') || item.textContent || '').toLowerCase();
-                const match = hay.includes(q);
-                item.hidden = !match;
-                if (match) {
-                  panelMatches++;
-                  totalMatches++;
-                }
-              });
-
-              panel.hidden = panelMatches === 0;
-              panel.querySelectorAll('[data-sb-cap]').forEach(function (cap) {
-                cap.hidden = true;
-              });
+            phaseItems.forEach(function (el) {
+              if (el.hasAttribute('data-sb-cap')) {
+                el.hidden = true;
+                return;
+              }
+              const hay = (el.getAttribute('data-sb-label') || el.textContent || '').toLowerCase();
+              const match = hay.includes(q);
+              el.hidden = !match;
+              if (match) totalMatches++;
             });
 
             if (searchEmpty) searchEmpty.hidden = totalMatches > 0;

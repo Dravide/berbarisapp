@@ -586,18 +586,8 @@
     display: inline-block;
 }
 
-.ev-sb-phase-panel {
-    list-style: none;
-}
-
-.ev-sb-phase-panel[hidden] {
+#sidebarnav > [data-sb-phase][hidden] {
     display: none !important;
-}
-
-.ev-sb-phase-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
 }
 
 .ev-sb-lock {
