@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Public\ESertifikat;
 
+use App\Models\Setting;
 use App\Services\PencarianSertifikat;
 use App\Support\AksesUnduhSertifikat;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -163,7 +165,14 @@ class Cari extends Component
     {
         $hasil = $this->hasil;
 
+        $logoSetting = Setting::get('logo_dark');
+        $faviconSetting = Setting::get('favicon');
+
         return view('livewire.public.e-sertifikat.cari')
+            ->layout('layouts.esertifikat', [
+                'logoPath' => $logoSetting ? Storage::disk('public')->url($logoSetting) : null,
+                'favicon' => $faviconSetting ? Storage::disk('public')->url($faviconSetting) : null,
+            ])
             ->title($hasil && $hasil['jumlah_baris'] > 0
                 ? 'Sertifikat ' . ($hasil['nama'] ?? $this->nisnSah())
                 : 'Unduh E-Sertifikat');
