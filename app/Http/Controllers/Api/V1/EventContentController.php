@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\V1\RegistrationResource;
 use App\Models\EventDocument;
 use App\Models\EventFaq;
 use App\Models\EventGallery;
 use App\Models\Eventner;
+use App\Models\EventnerBarrack;
 use App\Models\EventRundown;
 use App\Models\Registration;
 use App\Models\Sponsor;
@@ -234,5 +236,53 @@ class EventContentController extends Controller
             });
 
         return response()->json(['data' => $judges]);
+    }
+
+    public function barracks(Request $request, $slug)
+    {
+        $event = $this->event($request);
+
+        $barracks = EventnerBarrack::where('eventner_id', $event->id)
+            ->with([
+                'competitionCategory.parent',
+                'registrations' => fn ($q) => $q
+                    ->where('status_berkas', '!=', 'dibatalkan')
+                    ->with(['competitionCategory.parent'])
+                    ->orderByRaw('COALESCE(urutan_tampil, 999999)')
+                    ->orderBy('nama_sekolah'),
+            ])
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(function (EventnerBarrack $barrack) {
+                $base = RegistrationResource::formatBarrack($barrack);
+                $teams = $barrack->registrations->map(fn (Registration $reg) => [
+                    'registration_id' => $reg->id,
+                    'nama_sekolah' => $reg->nama_sekolah,
+                    'display_name' => $reg->display_name,
+                    'label_pasukan' => $reg->label_pasukan,
+                    'kategori' => $reg->competitionCategory ? [
+                        'id' => $reg->competitionCategory->id,
+                        'name' => $reg->competitionCategory->full_name,
+                    ] : null,
+                    'urutan_tampil' => $reg->urutan_tampil,
+                ])->values();
+
+                $occupied = $teams->count();
+                $capacity = (int) $barrack->capacity_teams;
+
+                return array_merge($base, [
+                    'occupied' => $occupied,
+                    'remaining' => max(0, $capacity - $occupied),
+                    'category' => $barrack->competitionCategory ? [
+                        'id' => $barrack->competitionCategory->id,
+                        'name' => $barrack->competitionCategory->full_name,
+                    ] : null,
+                    'teams' => $teams,
+                ]);
+            })
+            ->values();
+
+        return response()->json(['data' => $barracks]);
     }
 }

@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\TicketController;
 use App\Http\Controllers\Api\V1\VoteController;
 use App\Http\Controllers\Api\V1\QrController;
+use App\Http\Controllers\Api\V1\RegistrationController;
 use App\Http\Controllers\Api\V1\PortalController;
 use App\Http\Controllers\Api\V1\UploadController;
 use App\Http\Controllers\Api\V1\ScoreboardController;
@@ -28,6 +29,8 @@ Route::prefix('v1')->group(function () {
     Route::get('/events/{slug}', [EventController::class, 'show']);
     Route::get('/events/{slug}/categories', [EventController::class, 'categories']);
     Route::get('/events/{slug}/participants', [EventController::class, 'participants']);
+    Route::get('/events/{slug}/registration-form', [RegistrationController::class, 'form']);
+    Route::post('/events/{slug}/register', [RegistrationController::class, 'register']);
     Route::post('/events/{slug}/waitlist', [EventController::class, 'storeWaitlist']);
 
     // ─── Public: Konten Event ────────────────────────────────
@@ -39,6 +42,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/events/{slug}/documents', [EventContentController::class, 'documents']);
     Route::get('/events/{slug}/rundowns', [EventContentController::class, 'rundowns']);
     Route::get('/events/{slug}/judges', [EventContentController::class, 'judges']);
+    Route::get('/events/{slug}/barracks', [EventContentController::class, 'barracks']);
     Route::get('/events/{slug}/drawing-results', [EventContentController::class, 'drawingResults']);
 
     // ─── Public: Vote ────────────────────────────────────────
@@ -66,7 +70,9 @@ Route::prefix('v1')->group(function () {
         Route::put('/registration', [PortalController::class, 'update']);
         Route::post('/confirm', [PortalController::class, 'confirm']);
         Route::get('/participants', [PortalController::class, 'participants']);
+        Route::post('/participants', [PortalController::class, 'storeParticipant']);
         Route::put('/participants/{id}', [PortalController::class, 'updateParticipant']);
+        Route::delete('/participants/{id}', [PortalController::class, 'destroyParticipant']);
 
         // Device tokens (FCM)
         Route::post('/device-token', [PortalController::class, 'registerDeviceToken']);

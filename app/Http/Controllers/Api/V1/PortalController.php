@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\RegistrationResource;
 use App\Models\Registration;
+use App\Models\RegistrationField;
 use App\Models\AssessmentScore;
 use App\Models\AssessmentCategory;
 use App\Models\DeviceToken;
@@ -13,6 +14,8 @@ use Illuminate\Http\Request;
 
 class PortalController extends Controller
 {
+    private const DEFAULT_MAX_PARTICIPANTS = 30;
+
     private function getRegistration(Request $request): Registration
     {
         $token = PersonalAccessToken::findToken($request->bearerToken());
@@ -22,15 +25,32 @@ class PortalController extends Controller
         abort_unless($token->tokenable_type === \App\Models\Registration::class, 403);
 
         return Registration::with([
-            'eventner',
-            'competitionCategory',
+            'eventner.activeRegistrationFields',
+            'eventner.activeBankAccounts',
+            'competitionCategory.parent',
             'participants',
             'paymentBankAccount',
-            'fieldValues',
+            'barrack',
+            'registrationPayments',
+            'fieldValues.field',
             'voteTransactions' => function ($q) {
                 $q->where('status', 'PAID');
             },
         ])->findOrFail($token->tokenable_id);
+    }
+
+    private function isRegistrationLocked(Registration $reg): bool
+    {
+        return $reg->status_berkas === 'Terverifikasi'
+            || ($reg->is_finalized && $reg->status_berkas !== 'Ditolak');
+    }
+
+    private function maxParticipantsLimit(Registration $reg): int
+    {
+        $pesertaField = RegistrationField::bySource($reg->eventner, 'peserta');
+        $maxRows = $pesertaField?->sub_fields['max_rows'] ?? null;
+
+        return max(1, (int) ($maxRows ?? self::DEFAULT_MAX_PARTICIPANTS));
     }
 
     public function registration(Request $request)
@@ -99,25 +119,125 @@ class PortalController extends Controller
         return response()->json(['data' => $reg->participants]);
     }
 
+    public function storeParticipant(Request $request)
+    {
+        $reg = $this->getRegistration($request);
+
+        if ($this->isRegistrationLocked($reg)) {
+            return response()->json([
+                'message' => 'Data pendaftaran sudah dikunci atau terverifikasi dan tidak dapat diubah.',
+            ], 403);
+        }
+
+        if ($reg->eventner->registration_status === 'closed' && $reg->eventner->hasEventDayStarted()) {
+            return response()->json([
+                'message' => 'Hari-H pelaksanaan telah tiba. Perubahan data tidak lagi diperbolehkan.',
+            ], 403);
+        }
+
+        $maxLimit = $this->maxParticipantsLimit($reg);
+        if ($reg->participants()->count() >= $maxLimit) {
+            return response()->json([
+                'message' => "Jumlah anggota sudah mencapai batas maksimal ({$maxLimit} orang).",
+            ], 400);
+        }
+
+        $validated = $request->validate([
+            'nama' => 'required|string|max:255',
+            'posisi' => 'nullable|string|max:100',
+            'nisn' => 'nullable|string|max:20',
+        ], [
+            'nama.required' => 'Nama anggota wajib diisi.',
+            'nama.max' => 'Nama anggota maksimal 255 karakter.',
+            'posisi.max' => 'Posisi maksimal 100 karakter.',
+            'nisn.max' => 'NISN maksimal 20 karakter.',
+        ]);
+
+        $posisiRaw = trim(strip_tags((string) ($validated['posisi'] ?? '')));
+        $nisnRaw = trim(strip_tags((string) ($validated['nisn'] ?? '')));
+
+        $participant = $reg->participants()->create([
+            'nama' => trim(strip_tags($validated['nama'])),
+            'posisi' => $posisiRaw !== '' ? $posisiRaw : null,
+            'nisn' => $nisnRaw !== '' ? $nisnRaw : null,
+        ]);
+
+        return response()->json([
+            'message' => 'Anggota berhasil ditambahkan.',
+            'data' => [
+                'id' => $participant->id,
+                'nama' => $participant->nama,
+                'posisi' => $participant->posisi,
+                'nisn' => $participant->nisn,
+                'foto' => $participant->foto ? asset('storage/' . $participant->foto) : null,
+            ],
+        ], 201);
+    }
+
     public function updateParticipant(Request $request, $id)
     {
         $reg = $this->getRegistration($request);
         $participant = $reg->participants()->findOrFail($id);
 
-        if ($reg->status_berkas === 'Terverifikasi') {
-            return response()->json(['message' => 'Data sudah terverifikasi, tidak bisa diubah.'], 400);
+        if ($this->isRegistrationLocked($reg)) {
+            return response()->json(['message' => 'Data sudah terverifikasi atau difinalisasi, tidak bisa diubah.'], 400);
         }
 
         $request->validate([
             'nama' => 'nullable|string|max:255',
+            'posisi' => 'nullable|string|max:100',
             'nisn' => 'nullable|string|max:20',
         ]);
 
-        if ($request->nama) $participant->nama = strip_tags($request->nama);
-        if ($request->nisn) $participant->nisn = strip_tags($request->nisn);
+        if ($request->filled('nama')) {
+            $participant->nama = trim(strip_tags($request->nama));
+        }
+        if ($request->has('posisi')) {
+            $posisi = trim(strip_tags((string) $request->posisi));
+            $participant->posisi = $posisi !== '' ? $posisi : null;
+        }
+        if ($request->has('nisn')) {
+            $nisn = trim(strip_tags((string) $request->nisn));
+            $participant->nisn = $nisn !== '' ? $nisn : null;
+        }
         $participant->save();
 
-        return response()->json(['message' => 'Data peserta berhasil disimpan.']);
+        return response()->json([
+            'message' => 'Data peserta berhasil disimpan.',
+            'data' => [
+                'id' => $participant->id,
+                'nama' => $participant->nama,
+                'posisi' => $participant->posisi,
+                'nisn' => $participant->nisn,
+                'foto' => $participant->foto ? asset('storage/' . $participant->foto) : null,
+            ],
+        ]);
+    }
+
+    public function destroyParticipant(Request $request, $id)
+    {
+        $reg = $this->getRegistration($request);
+
+        if ($this->isRegistrationLocked($reg)) {
+            return response()->json([
+                'message' => 'Data pendaftaran sudah dikunci atau terverifikasi dan tidak dapat diubah.',
+            ], 403);
+        }
+
+        if ($reg->eventner->registration_status === 'closed' && $reg->eventner->hasEventDayStarted()) {
+            return response()->json([
+                'message' => 'Hari-H pelaksanaan telah tiba. Perubahan data tidak lagi diperbolehkan.',
+            ], 403);
+        }
+
+        $participant = $reg->participants()->whereKey($id)->first();
+        if (! $participant) {
+            return response()->json(['message' => 'Anggota tidak ditemukan.'], 404);
+        }
+
+        $participant->delete();
+
+        return response()->json(['message' => 'Anggota berhasil dihapus.']);
     }
 
     public function scores(Request $request)

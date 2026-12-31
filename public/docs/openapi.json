@@ -489,6 +489,57 @@
         "responses": { "200": { "description": "Daftar pemenang per kategori & piala" } }
       }
     },
+    "/events/{slug}/registration-form": {
+      "get": {
+        "tags": ["Events"],
+        "summary": "Ambil skema form pendaftaran kontingen (kategori, kuota, fee_waves, custom_fields, info bayar)",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Skema form pendaftaran event" } }
+      }
+    },
+    "/events/{slug}/register": {
+      "post": {
+        "tags": ["Events"],
+        "summary": "Submit pendaftaran kontingen baru dan langsung dapatkan Sanctum Bearer Token",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["competition_category_id", "nama_sekolah", "nama_pelatih", "no_hp"],
+                "properties": {
+                  "competition_category_id": { "type": "integer", "example": 12 },
+                  "nama_sekolah": { "type": "string", "example": "SMAN 1 Bandung" },
+                  "npsn": { "type": "string", "nullable": true, "example": "20219234" },
+                  "label_pasukan": { "type": "string", "nullable": true, "example": "Pasukan A" },
+                  "nama_pelatih": { "type": "string", "example": "Budi Santoso" },
+                  "no_hp": { "type": "string", "example": "081234567890" },
+                  "school_email": { "type": "string", "format": "email", "nullable": true },
+                  "field_values": { "type": "object", "nullable": true },
+                  "device_name": { "type": "string", "nullable": true, "example": "Flutter Android" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Pendaftaran berhasil, mengembalikan Bearer token & RegistrationResource lengkap" },
+          "409": { "description": "Pendaftaran tutup, kuota penuh, atau melebihi batas pasukan per sekolah" },
+          "422": { "description": "Validasi input gagal" },
+          "429": { "description": "Terlalu banyak percobaan pendaftaran (sertakan header Retry-After)" }
+        }
+      }
+    },
+    "/events/{slug}/barracks": {
+      "get": {
+        "tags": ["Event Content"],
+        "summary": "Daftar pembagian barak/ruang istirahat event beserta kontingen penghuninya",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Daftar barak dan tim penghuni" } }
+      }
+    },
     "/qr/scan": {
       "post": {
         "tags": ["QR & Portal (Auth)"],
@@ -543,6 +594,21 @@
         "summary": "Daftar anggota pasukan",
         "security": [{ "bearerAuth": [] }],
         "responses": { "200": { "description": "Daftar anggota pasukan" } }
+      },
+      "post": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "Tambah anggota baru pada pasukan yang sedang login",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["nama"], "properties": { "nama": { "type": "string" }, "posisi": { "type": "string", "nullable": true }, "nisn": { "type": "string", "nullable": true } } } } }
+        },
+        "responses": {
+          "201": { "description": "Anggota berhasil ditambahkan" },
+          "400": { "description": "Jumlah anggota mencapai batas maksimal" },
+          "403": { "description": "Registrasi sudah dikunci / terverifikasi" },
+          "422": { "description": "Validasi input gagal" }
+        }
       }
     },
     "/portal/participants/{id}": {
@@ -556,6 +622,17 @@
           "content": { "application/json": { "schema": { "type": "object", "properties": { "nama": { "type": "string" }, "posisi": { "type": "string" }, "nisn": { "type": "string" } } } } }
         },
         "responses": { "200": { "description": "Anggota diperbarui" } }
+      },
+      "delete": {
+        "tags": ["QR & Portal (Auth)"],
+        "summary": "Hapus satu anggota milik pasukan yang sedang login",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Anggota berhasil dihapus" },
+          "403": { "description": "Registrasi sudah dikunci / terverifikasi" },
+          "404": { "description": "Anggota tidak ditemukan" }
+        }
       }
     },
     "/portal/device-token": {

@@ -12,6 +12,7 @@ class Participant extends Model
     protected $fillable = [
         'registration_id',
         'nama',
+        'posisi',
         'nisn',
         'foto',
         'dp2_status',

@@ -2,13 +2,53 @@
 
 namespace App\Http\Resources\V1;
 
+use App\Models\EventnerBarrack;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class RegistrationResource extends JsonResource
 {
+    public static function formatBarrack(?EventnerBarrack $barrack): ?array
+    {
+        if (! $barrack) {
+            return null;
+        }
+
+        return [
+            'id' => $barrack->id,
+            'name' => $barrack->name,
+            'code' => sprintf('BRK-%02d', $barrack->sort_order ?: $barrack->id),
+            'location' => $barrack->location_label ?: null,
+            'building' => $barrack->building,
+            'floor' => $barrack->floor,
+            'capacity' => (int) $barrack->capacity_teams,
+            'pic_name' => $barrack->pic_name,
+            'pic_phone' => $barrack->pic_phone,
+            'whatsapp_url' => $barrack->whatsapp_url,
+            'notes' => $barrack->notes,
+            'facility_tags' => $barrack->facility_tags,
+        ];
+    }
+
     public function toArray(Request $request): array
     {
+        $customFields = null;
+        if ($this->relationLoaded('eventner') && $this->eventner) {
+            $eventner = $this->eventner;
+            $fields = $eventner->relationLoaded('activeRegistrationFields')
+                ? $eventner->activeRegistrationFields
+                : $this->fieldDefinitionsForEvent()->where('is_active', true);
+
+            $customFields = RegistrationFieldResource::collection(
+                $fields
+                    ->filter(fn ($f) => ! $f->isGroup() && ($f->builtin_source === null || $f->isFile()))
+                    ->each(fn ($f) => $f->setRelation('eventner', $eventner))
+                    ->values()
+            )->resolve($request);
+        }
+
+        $paymentBank = $this->resolvePaymentBank();
+
         return [
             'id' => $this->id,
             'eventner_id' => $this->eventner_id,
@@ -22,7 +62,7 @@ class RegistrationResource extends JsonResource
             'danton_nama' => $this->danton_nama,
             'danton_nisn' => $this->danton_nisn,
             'status_berkas' => $this->status_berkas,
-            'is_finalized' => $this->is_finalized,
+            'is_finalized' => (bool) $this->is_finalized,
             'urutan_tampil' => $this->urutan_tampil,
             'payment_status' => $this->payment_status,
             'total_fee' => $this->total_fee,
@@ -55,6 +95,8 @@ class RegistrationResource extends JsonResource
             'bukti_pendaftaran' => $this->bukti_pendaftaran ? asset('storage/' . $this->bukti_pendaftaran) : null,
             'payment_proof' => $this->payment_proof ? asset('storage/' . $this->payment_proof) : null,
 
+            'custom_fields' => $this->when($customFields !== null, $customFields),
+
             // Field builder: isian tambahan panitia (mis. asal kabupaten) plus
             // field bawaan yang labelnya diubah — key = field_key. Hanya
             // dikirim bila relasinya sudah di-eager-load, supaya daftar
@@ -83,20 +125,46 @@ class RegistrationResource extends JsonResource
                 $this->participants->map(fn ($p) => [
                     'id' => $p->id,
                     'nama' => $p->nama,
+                    'posisi' => $p->posisi,
                     'nisn' => $p->nisn,
                     'foto' => $p->foto ? asset('storage/' . $p->foto) : null,
                 ])
             ),
 
-            'payment_bank' => $this->whenLoaded('paymentBankAccount', fn () => [
-                'bank_name' => $this->paymentBankAccount->bank_name,
-                'account_number' => $this->paymentBankAccount->account_number,
-                'account_name' => $this->paymentBankAccount->account_name,
-            ]),
+            'barak' => $this->whenLoaded('barrack', fn () => self::formatBarrack($this->barrack)),
+
+            'payment_bank' => $this->when(
+                $this->relationLoaded('paymentBankAccount')
+                    || ($this->relationLoaded('eventner') && $this->eventner?->relationLoaded('activeBankAccounts')),
+                $paymentBank
+            ),
 
             'total_votes' => $this->when($this->relationLoaded('voteTransactions'), function () {
                 return $this->voteTransactions->sum('votes_earned');
             }),
+        ];
+    }
+
+    private function resolvePaymentBank(): ?array
+    {
+        $account = $this->relationLoaded('paymentBankAccount') ? $this->paymentBankAccount : null;
+
+        if (! $account
+            && (float) ($this->total_fee ?? 0) > 0
+            && $this->relationLoaded('eventner')
+            && $this->eventner?->relationLoaded('activeBankAccounts')
+        ) {
+            $account = $this->eventner->activeBankAccounts->first();
+        }
+
+        if (! $account) {
+            return null;
+        }
+
+        return [
+            'bank_name' => $account->bank_name,
+            'account_number' => $account->account_number,
+            'account_name' => $account->account_name,
         ];
     }
 }

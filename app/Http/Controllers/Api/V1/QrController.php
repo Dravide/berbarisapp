@@ -24,11 +24,14 @@ class QrController extends Controller
 
         $registration = Registration::where('qr_token', $request->qr_token)
             ->with([
-                'eventner',
-                'competitionCategory',
+                'eventner.activeRegistrationFields',
+                'eventner.activeBankAccounts',
+                'competitionCategory.parent',
                 'participants',
                 'paymentBankAccount',
-                'fieldValues',
+                'barrack',
+                'registrationPayments',
+                'fieldValues.field',
                 'voteTransactions' => function ($q) {
                     $q->where('status', 'PAID');
                 },
