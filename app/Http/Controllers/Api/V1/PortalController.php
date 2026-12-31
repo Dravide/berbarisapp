@@ -56,16 +56,8 @@ class PortalController extends Controller
         return max(1, (int) ($maxRows ?? self::DEFAULT_MAX_PARTICIPANTS));
     }
 
-    public function registration(Request $request)
+    private function guardCanFill(Registration $reg): ?\Illuminate\Http\JsonResponse
     {
-        $reg = $this->getRegistration($request);
-        return new RegistrationResource($reg);
-    }
-
-    public function update(Request $request)
-    {
-        $reg = $this->getRegistration($request);
-
         if ($this->isRegistrationLocked($reg)) {
             return response()->json([
                 'message' => 'Data pendaftaran sudah dikunci atau terverifikasi dan tidak dapat diubah.',
@@ -76,6 +68,33 @@ class PortalController extends Controller
             return response()->json([
                 'message' => 'Hari-H pelaksanaan telah tiba. Perubahan data tidak lagi diperbolehkan.',
             ], 403);
+        }
+
+        if (! $reg->formulirTerbuka()) {
+            return response()->json([
+                'message' => 'Pengisian data pasukan belum dibuka. Selesaikan pembayaran (DP atau lunas) hingga diverifikasi panitia, atau tunggu hingga Technical Meeting selesai.',
+                'can_fill_data' => false,
+                'technical_meeting' => $reg->eventner->technical_meeting
+                    ? \Carbon\Carbon::parse($reg->eventner->technical_meeting)->toIso8601String()
+                    : null,
+            ], 403);
+        }
+
+        return null;
+    }
+
+    public function registration(Request $request)
+    {
+        $reg = $this->getRegistration($request);
+        return new RegistrationResource($reg);
+    }
+
+    public function update(Request $request)
+    {
+        $reg = $this->getRegistration($request);
+
+        if ($blocked = $this->guardCanFill($reg)) {
+            return $blocked;
         }
 
         RegistrationField::ensureDefaults($reg->eventner);
@@ -242,16 +261,8 @@ class PortalController extends Controller
     {
         $reg = $this->getRegistration($request);
 
-        if ($this->isRegistrationLocked($reg)) {
-            return response()->json([
-                'message' => 'Data pendaftaran sudah dikunci atau terverifikasi dan tidak dapat diubah.',
-            ], 403);
-        }
-
-        if ($reg->eventner->registration_status === 'closed' && $reg->eventner->hasEventDayStarted()) {
-            return response()->json([
-                'message' => 'Hari-H pelaksanaan telah tiba. Perubahan data tidak lagi diperbolehkan.',
-            ], 403);
+        if ($blocked = $this->guardCanFill($reg)) {
+            return $blocked;
         }
 
         $maxLimit = $this->maxParticipantsLimit($reg);
@@ -296,11 +307,12 @@ class PortalController extends Controller
     public function updateParticipant(Request $request, $id)
     {
         $reg = $this->getRegistration($request);
-        $participant = $reg->participants()->findOrFail($id);
 
-        if ($this->isRegistrationLocked($reg)) {
-            return response()->json(['message' => 'Data sudah terverifikasi atau difinalisasi, tidak bisa diubah.'], 400);
+        if ($blocked = $this->guardCanFill($reg)) {
+            return $blocked;
         }
+
+        $participant = $reg->participants()->findOrFail($id);
 
         $request->validate([
             'nama' => 'nullable|string|max:255',
@@ -337,16 +349,8 @@ class PortalController extends Controller
     {
         $reg = $this->getRegistration($request);
 
-        if ($this->isRegistrationLocked($reg)) {
-            return response()->json([
-                'message' => 'Data pendaftaran sudah dikunci atau terverifikasi dan tidak dapat diubah.',
-            ], 403);
-        }
-
-        if ($reg->eventner->registration_status === 'closed' && $reg->eventner->hasEventDayStarted()) {
-            return response()->json([
-                'message' => 'Hari-H pelaksanaan telah tiba. Perubahan data tidak lagi diperbolehkan.',
-            ], 403);
+        if ($blocked = $this->guardCanFill($reg)) {
+            return $blocked;
         }
 
         $participant = $reg->participants()->whereKey($id)->first();

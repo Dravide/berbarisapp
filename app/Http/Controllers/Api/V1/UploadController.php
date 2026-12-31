@@ -20,7 +20,37 @@ class UploadController extends Controller
         // dipakai sebagai ID registrasi (sama seperti PortalController).
         abort_unless($token->tokenable_type === Registration::class, 403);
 
-        return Registration::findOrFail($token->tokenable_id);
+        return Registration::with('eventner')->findOrFail($token->tokenable_id);
+    }
+
+    private function guardCanFill(Registration $reg): ?\Illuminate\Http\JsonResponse
+    {
+        $locked = $reg->status_berkas === 'Terverifikasi'
+            || ($reg->is_finalized && $reg->status_berkas !== 'Ditolak');
+
+        if ($locked) {
+            return response()->json([
+                'message' => 'Data pendaftaran sudah dikunci atau terverifikasi dan tidak dapat diubah.',
+            ], 403);
+        }
+
+        if ($reg->eventner && $reg->eventner->registration_status === 'closed' && $reg->eventner->hasEventDayStarted()) {
+            return response()->json([
+                'message' => 'Hari-H pelaksanaan telah tiba. Perubahan data tidak lagi diperbolehkan.',
+            ], 403);
+        }
+
+        if (! $reg->formulirTerbuka()) {
+            return response()->json([
+                'message' => 'Pengisian data dan unggah berkas pasukan belum dibuka. Selesaikan pembayaran (DP atau lunas) hingga diverifikasi panitia, atau tunggu hingga Technical Meeting selesai.',
+                'can_fill_data' => false,
+                'technical_meeting' => $reg->eventner?->technical_meeting
+                    ? \Carbon\Carbon::parse($reg->eventner->technical_meeting)->toIso8601String()
+                    : null,
+            ], 403);
+        }
+
+        return null;
     }
 
     public function logo(Request $request)
@@ -30,12 +60,16 @@ class UploadController extends Controller
 
     public function participantPhoto(Request $request)
     {
+        $reg = $this->getRegistration($request);
+        if ($blocked = $this->guardCanFill($reg)) {
+            return $blocked;
+        }
+
         $request->validate([
             'file' => 'required|image|max:3072',
             'participant_id' => 'nullable|exists:participants,id',
         ]);
 
-        $reg = $this->getRegistration($request);
         $path = $request->file('file')->store('registrations/peserta', 'public');
 
         if ($request->participant_id) {
@@ -49,11 +83,15 @@ class UploadController extends Controller
 
     public function suratTugas(Request $request)
     {
+        $reg = $this->getRegistration($request);
+        if ($blocked = $this->guardCanFill($reg)) {
+            return $blocked;
+        }
+
         $request->validate([
             'file' => 'required|file|mimes:pdf,jpg,png|max:5120',
         ]);
 
-        $reg = $this->getRegistration($request);
         $path = $request->file('file')->store('registrations/surat', 'public');
         $reg->update(['surat_tugas' => $path]);
 
@@ -72,7 +110,9 @@ class UploadController extends Controller
 
     public function paymentProof(Request $request)
     {
-        return $this->uploadImage($request, 'bukti bayar', 'registrations/payment', 'payment_proof');
+        // Bukti bayar sengaja TIDAK ditahan Gerbang 1 (formulirTerbuka):
+        // justru pembayaran yang membuka gerbang pengisian data pada masa booking.
+        return $this->uploadImage($request, 'bukti bayar', 'registrations/payment', 'payment_proof', false);
     }
 
     /**
@@ -82,11 +122,14 @@ class UploadController extends Controller
      */
     public function registrationField(Request $request)
     {
+        $reg = $this->getRegistration($request);
+        if ($blocked = $this->guardCanFill($reg)) {
+            return $blocked;
+        }
+
         $request->validate([
             'field_id' => 'required|integer',
         ]);
-
-        $reg = $this->getRegistration($request);
 
         $field = RegistrationField::where('eventner_id', $reg->eventner_id)
             ->where('is_active', true)
@@ -126,13 +169,23 @@ class UploadController extends Controller
         ]);
     }
 
-    private function uploadImage(Request $request, string $label, string $storagePath, string $column): \Illuminate\Http\JsonResponse
-    {
+    private function uploadImage(
+        Request $request,
+        string $label,
+        string $storagePath,
+        string $column,
+        bool $requireOpenForm = true
+    ): \Illuminate\Http\JsonResponse {
+        $reg = $this->getRegistration($request);
+
+        if ($requireOpenForm && ($blocked = $this->guardCanFill($reg))) {
+            return $blocked;
+        }
+
         $request->validate([
             'file' => 'required|image|max:3072',
         ]);
 
-        $reg = $this->getRegistration($request);
         $path = $request->file('file')->store($storagePath, 'public');
         $reg->update([$column => $path]);
 

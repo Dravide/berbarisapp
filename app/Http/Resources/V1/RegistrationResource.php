@@ -63,6 +63,8 @@ class RegistrationResource extends JsonResource
             'danton_nisn' => $this->danton_nisn,
             'status_berkas' => $this->status_berkas,
             'is_finalized' => (bool) $this->is_finalized,
+            'can_fill_data' => $this->formulirTerbuka(),
+            'can_finalize' => $this->bolehFinalisasi(),
             'urutan_tampil' => $this->urutan_tampil,
             'payment_status' => $this->payment_status,
             'total_fee' => $this->total_fee,
@@ -112,6 +114,10 @@ class RegistrationResource extends JsonResource
                 'slug' => $this->eventner->slug,
                 'venue' => $this->eventner->venue,
                 'tanggal' => $this->eventner->tanggal,
+                'registration_status' => $this->eventner->registration_status,
+                'technical_meeting' => $this->eventner->technical_meeting
+                    ? \Carbon\Carbon::parse($this->eventner->technical_meeting)->toIso8601String()
+                    : null,
                 'logo' => $this->eventner->logo_event ? asset('storage/' . $this->eventner->logo_event) : null,
                 'scoring_code' => $this->eventner->scoring_code,
             ]),
