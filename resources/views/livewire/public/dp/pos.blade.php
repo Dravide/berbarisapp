@@ -117,6 +117,22 @@
                         </p>
                     </div>
                 @elseif($activeRole === 'foto')
+                    <div class="surface-card p-4 mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <div class="text-xs font-semibold text-on-surface-variant">
+                            <i class="ti ti-bell-ringing me-1 text-primary" aria-hidden="true"></i>
+                            Panggil pasukan ini ke {{ $posNumber }}
+                        </div>
+                        <div class="flex items-center gap-2">
+                            @if($callStatus === 'ok')
+                                <span class="text-[11px] font-bold text-emerald-700">Terkirim ke {{ $callSent }} perangkat</span>
+                            @elseif($callStatus === 'none')
+                                <span class="text-[11px] font-bold text-amber-700">Tidak ada perangkat terdaftar</span>
+                            @endif
+                            <button type="button" wire:click="callSquad" class="rounded-lg bg-primary text-white px-3.5 py-1.5 text-xs font-bold cursor-pointer">
+                                <i class="ti ti-send me-1" aria-hidden="true"></i> Panggil
+                            </button>
+                        </div>
+                    </div>
                     {{-- ==================== WORKSPACE: FOTO PASUKAN ==================== --}}
                     <div class="surface-card p-5 space-y-4"
                          x-data="{
@@ -254,6 +270,22 @@
                         </button>
                     </div>
                 @else
+                    <div class="surface-card p-4 mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <div class="text-xs font-semibold text-on-surface-variant">
+                            <i class="ti ti-bell-ringing me-1 text-primary" aria-hidden="true"></i>
+                            Panggil pasukan ini ke {{ $posNumber }}
+                        </div>
+                        <div class="flex items-center gap-2">
+                            @if($callStatus === 'ok')
+                                <span class="text-[11px] font-bold text-emerald-700">Terkirim ke {{ $callSent }} perangkat</span>
+                            @elseif($callStatus === 'none')
+                                <span class="text-[11px] font-bold text-amber-700">Tidak ada perangkat terdaftar</span>
+                            @endif
+                            <button type="button" wire:click="callSquad" class="rounded-lg bg-primary text-white px-3.5 py-1.5 text-xs font-bold cursor-pointer">
+                                <i class="ti ti-send me-1" aria-hidden="true"></i> Panggil
+                            </button>
+                        </div>
+                    </div>
                     {{-- ==================== WORKSPACE: ABSEN FOTO SISWA ==================== --}}
                     @php
                         $hadirCount = collect($memberStatuses)->filter(fn ($s) => $s === 'hadir')->count() + ($dp2DantonStatus === 'hadir' ? 1 : 0);

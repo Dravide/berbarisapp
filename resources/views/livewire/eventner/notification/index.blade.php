@@ -79,6 +79,17 @@
                             @error('registrationId') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
+                        <div class="mb-4">
+                            <label for="notif_destination" class="form-label fw-semibold">Buka halaman</label>
+                            <select id="notif_destination" class="form-select @error('destination') is-invalid @enderror" wire:model="destination" aria-describedby="notif_destination_help">
+                                @foreach($destinations as $key => $label)
+                                    <option value="{{ $key }}">{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            <div id="notif_destination_help" class="form-text">Halaman ini terbuka saat peserta mengetuk notifikasi. Tujuan Portal Kontingen memerlukan sesi peserta di event ini.</div>
+                            @error('destination') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+
                         <button type="submit" class="btn btn-primary w-100" @disabled($sending) wire:loading.attr="disabled" wire:target="send">
                             <span wire:loading.remove wire:target="send">
                                 @if($sending)
@@ -116,11 +127,38 @@
                 <div class="card-body p-4">
                     <h5 id="penerima-push-judul" class="card-title fw-semibold mb-1">Penerima Notifikasi Push</h5>
                     <p class="text-muted small mb-3">Daftar sekolah atau pasukan di event ini yang sudah mendaftarkan perangkat untuk notifikasi push.</p>
+                    @if($remindMessage)
+                        <div class="alert alert-info py-2 px-3 small mb-3" role="status">{{ $remindMessage }}</div>
+                    @endif
                     @forelse($registrations as $registration)
                         @if($loop->first)<ul class="list-group list-group-flush">@endif
-                        <li class="list-group-item d-flex flex-wrap justify-content-between gap-2 px-0" wire:key="push-recipient-{{ $registration->id }}">
-                            <span>{{ $registration->display_name }}</span>
-                            <span class="text-muted small">{{ $registration->device_tokens_count }} perangkat</span>
+                        <li class="list-group-item px-0 py-3" wire:key="push-recipient-{{ $registration->id }}">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                                <div class="min-w-0">
+                                    <div class="fw-semibold text-body">{{ $registration->display_name }}</div>
+                                    <div class="text-muted small">{{ $registration->device_tokens_count }} perangkat</div>
+                                    @if(!empty($registration->missing_files))
+                                        <div class="text-danger small mt-1">
+                                            <i class="ti ti-file-exclamation me-1" aria-hidden="true"></i>
+                                            Kurang: {{ implode(', ', $registration->missing_files) }}
+                                        </div>
+                                    @else
+                                        <div class="text-success small mt-1">
+                                            <i class="ti ti-circle-check me-1" aria-hidden="true"></i>
+                                            Berkas lengkap
+                                        </div>
+                                    @endif
+                                </div>
+                                @if(!empty($registration->missing_files))
+                                    <button type="button"
+                                            class="btn btn-outline-primary btn-sm shrink-0"
+                                            wire:click="remindFiles({{ $registration->id }})"
+                                            wire:loading.attr="disabled"
+                                            wire:target="remindFiles({{ $registration->id }})">
+                                        <i class="ti ti-bell-ringing me-1" aria-hidden="true"></i> Ingatkan
+                                    </button>
+                                @endif
+                            </div>
                         </li>
                         @if($loop->last)</ul>@endif
                     @empty

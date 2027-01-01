@@ -282,6 +282,10 @@
                                         class="rounded-lg bg-primary/10 px-2.5 py-1.5 text-[11px] font-bold text-primary transition hover:bg-primary hover:text-white cursor-pointer">
                                     Sorot
                                 </button>
+                                <button type="button" wire:click="callStandby({{ $r->id }})"
+                                        class="rounded-lg bg-secondary px-2.5 py-1 text-[11px] font-extrabold text-deep-slate transition hover:bg-[#b6f05c] cursor-pointer">
+                                    <i class="ti ti-bell-ringing me-0.5" aria-hidden="true"></i> Panggil
+                                </button>
                                 <button type="button" wire:click="toggleCalled({{ $r->id }})"
                                         class="rounded-lg border border-outline-variant bg-white px-2.5 py-1 text-[11px] font-semibold text-on-surface-variant transition hover:border-deep-slate hover:text-deep-slate cursor-pointer">
                                     Selesai
@@ -360,6 +364,7 @@
                             </div>
                             <div class="flex items-center gap-2">
                                 <button type="button" wire:click="pinRegistration({{ $r->id }})" class="font-semibold text-primary hover:underline cursor-pointer">Lihat</button>
+                                <button type="button" wire:click="callStandby({{ $r->id }})" class="font-semibold text-primary hover:underline cursor-pointer">Panggil</button>
                                 <button type="button" wire:click="toggleCalled({{ $r->id }})" class="font-semibold text-on-surface-variant hover:text-deep-slate cursor-pointer">Kembalikan</button>
                             </div>
                         </div>

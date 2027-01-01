@@ -6,6 +6,7 @@ use App\Models\CompetitionCategory;
 use App\Models\Eventner;
 use App\Models\Participant;
 use App\Models\Registration;
+use App\Services\SquadCallNotifier;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
@@ -29,9 +30,30 @@ class Pos extends Component
     public string $dp2Notes = '';
     public array $memberStatuses = [];
 
-    // Zoom photo modal
     public ?string $zoomPhotoUrl = null;
     public string $zoomPhotoTitle = '';
+
+    /** Hasil tombol Panggil: null, 'ok', atau 'none'. */
+    public ?string $callStatus = null;
+    public int $callSent = 0;
+
+    public function callSquad(): void
+    {
+        if (! $this->activeRegistrationId) {
+            return;
+        }
+
+        $reg = Registration::where('eventner_id', $this->eventner->id)
+            ->findOrFail($this->activeRegistrationId);
+
+        $notifier = app(SquadCallNotifier::class);
+        $result = $this->pos === 'dp1'
+            ? $notifier->callDp1($reg)
+            : $notifier->callDp2($reg);
+
+        $this->callStatus = $result['sent'] > 0 ? 'ok' : 'none';
+        $this->callSent = $result['sent'];
+    }
 
     public function mount(string $pos, string $token): void
     {

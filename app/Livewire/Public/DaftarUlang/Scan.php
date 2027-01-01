@@ -4,6 +4,7 @@ namespace App\Livewire\Public\DaftarUlang;
 
 use App\Models\Eventner;
 use App\Models\Registration;
+use App\Services\SquadCallNotifier;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -16,6 +17,10 @@ class Scan extends Component
     public string $scannedCode = '';
     public string $manualCode = '';
     public ?array $result = null;
+
+    /** Hasil tombol Panggil Daftar Ulang untuk pasukan hasil pencarian. */
+    public ?string $callStatus = null;
+    public int $callSent = 0;
 
     public function mount(string $token): void
     {
@@ -56,6 +61,16 @@ class Scan extends Component
         $this->result = $registration->daftar_ulang_at
             ? ['kind' => 'already', 'registration' => $registration]
             : ['kind' => 'ready', 'registration' => $registration];
+    }
+
+    public function panggilDaftarUlang(int $registrationId): void
+    {
+        $registration = Registration::where('eventner_id', $this->eventner->id)->findOrFail($registrationId);
+
+        $result = app(SquadCallNotifier::class)->callDaftarUlang($registration);
+
+        $this->callStatus = $result['sent'] > 0 ? 'ok' : 'none';
+        $this->callSent = $result['sent'];
     }
 
     public function tandaiHadir(int $registrationId): void

@@ -3,8 +3,10 @@
 namespace App\Livewire\Eventner\Notification;
 
 use App\Models\Registration;
+use App\Models\RegistrationField;
 use App\Models\Setting;
 use App\Services\FcmService;
+use App\Services\SquadCallNotifier;
 use App\Traits\FeatureGatedComponent;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -24,6 +26,20 @@ class Index extends Component
     public $target = 'broadcast';
     public $registrationId = null;
     public $sending = false;
+    public string $destination = 'event_detail';
+
+    /** Umpan balik terakhir tombol Ingatkan berkas di panel penerima. */
+    public ?string $remindMessage = null;
+
+    private const DESTINATIONS = [
+        'event_detail' => 'Detail Event',
+        'drawing' => 'Hasil Undian',
+        'rundowns' => 'Jadwal Acara',
+        'vote_results' => 'Hasil Vote',
+        'champions' => 'Daftar Juara',
+        'portal_scores' => 'Nilai Juri (Portal Kontingen)',
+        'portal_ranking' => 'Peringkat (Portal Kontingen)',
+    ];
 
     public function mount()
     {
@@ -42,6 +58,7 @@ class Index extends Component
             'title' => 'required|string|max:100',
             'body' => 'required|string|max:1000',
             'target' => 'required|in:broadcast,school,registration',
+            'destination' => ['required', \Illuminate\Validation\Rule::in(array_keys(self::DESTINATIONS))],
             'registrationId' => 'required_if:target,school,registration|nullable|integer',
         ], [
             'title.required' => 'Judul notifikasi wajib diisi.',
@@ -78,7 +95,16 @@ class Index extends Component
             }
         }
 
-        $data = ['type' => 'broadcast', 'event_slug' => $eventner->slug];
+        $data = [
+            'type' => 'broadcast',
+            'destination' => $this->destination,
+            'event_slug' => (string) $eventner->slug,
+            'event_id' => (string) $eventner->id,
+            'event_name' => (string) $eventner->nama_event,
+        ];
+        if ($this->target === 'registration') {
+            $data['registration_id'] = (string) $reg->id;
+        }
 
         $this->sending = true;
         try {
@@ -106,13 +132,14 @@ class Index extends Component
                     ->withProperties([
                         'target' => $this->target,
                         'registration_id' => $this->registrationId,
+                        'destination' => $this->destination,
                         'title' => $this->title,
                         'sent_devices' => $sent,
                     ])
                     ->log("Kirim notifikasi push ({$this->target}): {$this->title}");
             }
 
-            $this->reset(['title', 'body', 'registrationId']);
+            $this->reset(['title', 'body', 'registrationId', 'destination']);
             session()->flash('success', $message);
         } catch (\Throwable $e) {
             Log::error('Manual FCM broadcast failed', ['error' => $e->getMessage()]);
@@ -122,18 +149,54 @@ class Index extends Component
         }
     }
 
+    public function remindFiles(int $registrationId): void
+    {
+        $this->remindMessage = null;
+
+        $eventner = Auth::user()->eventner;
+        if (! $eventner) {
+            abort(403);
+        }
+
+        $reg = $eventner->registrations()->whereHas('deviceTokens')->find($registrationId);
+        if (! $reg) {
+            return;
+        }
+
+        $result = app(SquadCallNotifier::class)->remindMissingFiles($reg);
+
+        $this->remindMessage = match (true) {
+            $result['stage'] === 'files_complete' => "Semua berkas wajib {$reg->display_name} sudah diunggah.",
+            $result['sent'] === 0 => "Pengingat tidak terkirim ke {$reg->display_name}: belum ada perangkat terdaftar.",
+            default => "Pengingat {$result['missing']} berkas terkirim ke {$reg->display_name}.",
+        };
+    }
+
     public function render()
     {
         $eventner = Auth::user()->eventner;
 
+        $requiredFiles = RegistrationField::forEventner($eventner)
+            ->filter(fn (RegistrationField $f) => $f->isFile() && $f->is_required);
+
+        $notifier = app(SquadCallNotifier::class);
+
         return view('livewire.eventner.notification.index', [
+            'destinations' => self::DESTINATIONS,
             'registrations' => Registration::where('eventner_id', $eventner->id)
                 ->whereHas('deviceTokens')
-                ->select(['id', 'nama_sekolah', 'label_pasukan', 'npsn'])
+                ->with('fieldValues')
                 ->withCount('deviceTokens')
                 ->orderBy('nama_sekolah')
                 ->orderBy('label_pasukan')
-                ->get(),
+                ->get()
+                ->map(function (Registration $reg) use ($notifier, $requiredFiles) {
+                    $reg->missing_files = $reg->status_berkas === 'dibatalkan'
+                        ? []
+                        : $notifier->missingRequiredFileLabels($reg, $requiredFiles);
+
+                    return $reg;
+                }),
         ])->title('Kirim Notifikasi - ' . app_name());
     }
 }

@@ -5,6 +5,7 @@ namespace App\Livewire\Public\Dp;
 use App\Models\CompetitionCategory;
 use App\Models\Eventner;
 use App\Models\Registration;
+use App\Services\SquadCallNotifier;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -21,6 +22,18 @@ class McBoard extends Component
 
     /** ID peserta yang sudah ditandai MC sebagai selesai dipanggil tampil. */
     public array $calledIds = [];
+
+    /** Hasil tombol Panggil Bersiap Tampil: id => 'ok'|'none'. */
+    public array $callResults = [];
+
+    public function callStandby(int $regId): void
+    {
+        $reg = Registration::where('eventner_id', $this->eventner->id)->findOrFail($regId);
+
+        $result = app(SquadCallNotifier::class)->callStandby($reg);
+
+        $this->callResults[$regId] = $result['sent'] > 0 ? 'ok' : 'none';
+    }
 
     /** Modal zoom foto pasukan dari Pos DP. */
     public ?string $zoomPhotoUrl = null;

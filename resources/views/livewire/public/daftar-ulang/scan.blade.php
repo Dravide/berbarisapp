@@ -95,6 +95,16 @@
                                 <div class="mt-3 rounded-lg bg-emerald-100/80 text-emerald-800 px-3 py-2 text-xs font-semibold">
                                     <i class="ti ti-user-check me-1"></i> Siap ditandai hadir.
                                 </div>
+                                <div class="mt-3 flex flex-wrap items-center gap-2">
+                                    @if($callStatus === 'ok')
+                                        <span class="text-[11px] font-bold text-emerald-700">Panggilan terkirim ke {{ $callSent }} perangkat</span>
+                                    @elseif($callStatus === 'none')
+                                        <span class="text-[11px] font-bold text-amber-700">Tidak ada perangkat terdaftar</span>
+                                    @endif
+                                    <button type="button" wire:click="panggilDaftarUlang({{ $reg->id }})" class="inline-flex items-center gap-1 rounded-lg border border-primary/40 text-primary px-3 py-1.5 text-xs font-bold cursor-pointer">
+                                        <i class="ti ti-bell-ringing" aria-hidden="true"></i> Panggil
+                                    </button>
+                                </div>
                                 <button type="button" wire:click="tandaiHadir({{ $reg->id }})" class="btn-primary w-full mt-3 py-2.5 text-xs font-bold cursor-pointer">
                                     <i class="ti ti-check me-1"></i> Tandai Hadir
                                 </button>
