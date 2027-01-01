@@ -372,62 +372,107 @@ class PortalController extends Controller
             ->where('is_finalized', true)
             ->exists();
 
-        if (!$hasFinalized) {
+        if (! $hasFinalized) {
             return response()->json([
                 'data' => [
                     'total_skor' => 0,
                     'maks_skor' => 0,
                     'persentase' => 0,
                     'is_finalized' => false,
+                    'judges' => [],
                     'categories' => [],
                 ],
             ]);
         }
 
-        // Ambil semua scores
+        // Ambil semua scores beserta relasi juri (satu kriteria bisa dinilai >1 juri)
         $scores = AssessmentScore::where('registration_id', $reg->id)
             ->where('is_finalized', true)
-            ->with(['assessmentCriteria.subCategory.category'])
+            ->with(['judge', 'assessmentCriteria.subCategory.category'])
+            ->orderBy('judge_id')
             ->get();
 
-        $categories = AssessmentCategory::where('eventner_id', $reg->eventner_id)
-            ->with(['subCategories.criterias'])
+        $scoresByCriteria = $scores->groupBy('assessment_criteria_id');
+
+        $categories = AssessmentCategory::rubrikUntukPeserta(
+            $reg->eventner_id,
+            $reg->competition_category_id,
+            $reg->competition_series_id,
+            null
+        )
+            ->orderBy('sort_order')
             ->get();
 
         $result = [];
-        $totalSkor = 0;
-        $totalMaks = 0;
+        $totalSkor = 0.0;
+        $totalMaks = 0.0;
+
+        /** @var array<int, array{id: int, nama: string, total_skor: float, categories: array<int, array{nama: string, skor: float}>}> $judgeRecap */
+        $judgeRecap = [];
 
         foreach ($categories as $cat) {
             $subItems = [];
-            $catSkor = 0;
-            $catMaks = 0;
+            $catSkor = 0.0;
+            $catMaks = 0.0;
+            $catJudges = [];
+            $catJudgeTotals = [];
 
             foreach ($cat->subCategories as $sub) {
                 $criteriaItems = [];
-                $subSkor = 0;
-                $subMaks = 0;
+                $subSkor = 0.0;
+                $subMaks = 0.0;
 
                 foreach ($sub->criterias as $criteria) {
-                    $scoreRecord = $scores->firstWhere('assessment_criteria_id', $criteria->id);
-                    $nilai = $scoreRecord ? (float) $scoreRecord->score : 0;
+                    $criteriaScores = $scoresByCriteria->get($criteria->id, collect());
 
                     // Hitung maks dari score_options. Rentang ("0 – 25")
                     // diambil batas atasnya — lihat ScoreOptions::maxValue().
                     $maxScore = \App\Support\ScoreOptions::maxValue($criteria->score_options ?? []);
-                    if ($maxScore === 0) $maxScore = 100;
+                    if ($maxScore === 0) {
+                        $maxScore = 100;
+                    }
 
                     $bobot = (float) ($criteria->weight ?? 1);
+                    $judgeScores = [];
+                    $criteriaSkor = 0.0;
+
+                    foreach ($criteriaScores as $scoreRecord) {
+                        $judgeId = (int) $scoreRecord->judge_id;
+                        $judgeName = $scoreRecord->judge?->name ?? ('Juri #' . $judgeId);
+                        $weighted = \App\Support\ScoreOptions::value($scoreRecord->score) * $bobot;
+
+                        $criteriaSkor += $weighted;
+                        $judgeScores[] = [
+                            'nama' => $judgeName,
+                            'skor' => round($weighted, 2),
+                        ];
+
+                        $catJudges[$judgeId] = $judgeName;
+                        $catJudgeTotals[$judgeId] = ($catJudgeTotals[$judgeId] ?? 0.0) + $weighted;
+
+                        if (! isset($judgeRecap[$judgeId])) {
+                            $judgeRecap[$judgeId] = [
+                                'id' => $judgeId,
+                                'nama' => $judgeName,
+                                'total_skor' => 0.0,
+                                'categories' => [],
+                            ];
+                        }
+                    }
+
+                    $judgeMultiplier = max(1, $criteriaScores->count());
+                    $criteriaMaks = $maxScore * $bobot * $judgeMultiplier;
 
                     $criteriaItems[] = [
                         'nama' => $criteria->name,
-                        'skor' => $nilai,
-                        'maks' => $maxScore,
+                        'skor' => round($criteriaSkor, 2),
+                        'maks' => round($criteriaMaks, 2),
                         'bobot' => $bobot,
+                        'judge_scores' => $judgeScores,
                     ];
 
-                    $subSkor += $nilai * $bobot;
-                    $subMaks += $maxScore * $bobot;
+                    $subSkor += $criteriaSkor;
+                    $subMaks += $criteriaMaks;
                 }
 
                 $subItems[] = [
@@ -441,8 +486,18 @@ class PortalController extends Controller
                 $catMaks += $subMaks;
             }
 
+            foreach ($catJudgeTotals as $judgeId => $jCatSkor) {
+                $judgeRecap[$judgeId]['total_skor'] += $jCatSkor;
+                $judgeRecap[$judgeId]['categories'][] = [
+                    'nama' => $cat->name,
+                    'skor' => round($jCatSkor, 2),
+                ];
+            }
+
             $result[] = [
                 'nama' => $cat->name,
+                'competition_category_id' => $cat->competition_category_id !== null ? (int) $cat->competition_category_id : null,
+                'judges' => array_values(array_unique(array_values($catJudges))),
                 'skor' => round($catSkor, 2),
                 'maks' => round($catMaks, 2),
                 'persentase' => $catMaks > 0 ? round(($catSkor / $catMaks) * 100, 1) : 0,
@@ -453,12 +508,21 @@ class PortalController extends Controller
             $totalMaks += $catMaks;
         }
 
+        ksort($judgeRecap);
+        $judgesPayload = array_values(array_map(fn (array $j) => [
+            'id' => $j['id'],
+            'nama' => $j['nama'],
+            'total_skor' => round($j['total_skor'], 2),
+            'categories' => $j['categories'],
+        ], $judgeRecap));
+
         return response()->json([
             'data' => [
                 'total_skor' => round($totalSkor, 2),
                 'maks_skor' => round($totalMaks, 2),
                 'persentase' => $totalMaks > 0 ? round(($totalSkor / $totalMaks) * 100, 1) : 0,
                 'is_finalized' => true,
+                'judges' => $judgesPayload,
                 'categories' => $result,
             ],
         ]);
