@@ -40,21 +40,25 @@
 
                         <div class="mb-3">
                             <label for="notif_target" class="form-label fw-semibold">Target</label>
-                            <select id="notif_target" class="form-select @error('target') is-invalid @enderror" wire:model="target">
+                            <select id="notif_target" class="form-select @error('target') is-invalid @enderror" wire:model.live="target">
                                 <option value="broadcast">Semua Peserta</option>
                                 <option value="registration">Satu Sekolah/Pasukan</option>
                             </select>
                             @error('target') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            <a href="#penerima-push" class="d-inline-block mt-2 small">Lihat peserta terdaftar untuk push ({{ $registrations->count() }})</a>
                         </div>
 
-                        <div class="mb-4" wire:ignore>
+                        <div class="mb-4">
                             <label for="notif_registration" class="form-label fw-semibold">Pilih Peserta</label>
                             <select id="notif_registration" class="form-select @error('registrationId') is-invalid @enderror" wire:model="registrationId" @if($target !== 'registration') disabled @endif>
                                 <option value="">Pilih sekolah/pasukan</option>
                                 @foreach($registrations as $r)
-                                    <option value="{{ $r->id }}">{{ $r->display_name }}</option>
+                                    <option wire:key="notif-registration-{{ $r->id }}" value="{{ $r->id }}">{{ $r->display_name }}</option>
                                 @endforeach
                             </select>
+                            @if($target === 'registration' && $registrations->isEmpty())
+                                <p class="form-text mb-0">Belum ada peserta yang mendaftarkan perangkat untuk menerima notifikasi push.</p>
+                            @endif
                             @error('registrationId') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
@@ -83,12 +87,29 @@
                     <h5 class="card-title fw-semibold mb-1"><i class="ti ti-info-circle me-1 text-primary" aria-hidden="true"></i> Cara Kerja</h5>
                     <p class="text-muted small mb-3">Panduan singkat pengiriman notifikasi ke peserta event.</p>
                     <ul class="small text-muted mb-0 ps-3">
-                        <li class="mb-2"><strong class="text-body">Semua Peserta</strong>: notifikasi dikirim ke semua device peserta yang sudah scan QR di event ini.</li>
+                        <li class="mb-2"><strong class="text-body">Semua Peserta</strong>: notifikasi dikirim ke semua perangkat peserta yang sudah terdaftar untuk push di event ini.</li>
                         <li class="mb-2"><strong class="text-body">Satu Sekolah/Pasukan</strong>: kirim ke semua device milik peserta tertentu.</li>
                         <li>Notifikasi muncul di aplikasi peserta sebagai push notification.</li>
                     </ul>
                 </div>
             </div>
+
+            <section id="penerima-push" class="card w-100 mb-4" aria-labelledby="penerima-push-judul" tabindex="-1">
+                <div class="card-body p-4">
+                    <h5 id="penerima-push-judul" class="card-title fw-semibold mb-1">Penerima Notifikasi Push</h5>
+                    <p class="text-muted small mb-3">Daftar sekolah atau pasukan di event ini yang sudah mendaftarkan perangkat untuk notifikasi push.</p>
+                    @forelse($registrations as $registration)
+                        @if($loop->first)<ul class="list-group list-group-flush">@endif
+                        <li class="list-group-item d-flex flex-wrap justify-content-between gap-2 px-0" wire:key="push-recipient-{{ $registration->id }}">
+                            <span>{{ $registration->display_name }}</span>
+                            <span class="text-muted small">{{ $registration->device_tokens_count }} perangkat</span>
+                        </li>
+                        @if($loop->last)</ul>@endif
+                    @empty
+                        <p class="mb-0">Belum ada penerima notifikasi push yang terdaftar.</p>
+                    @endforelse
+                </div>
+            </section>
         </div>
     </div>
 </div>

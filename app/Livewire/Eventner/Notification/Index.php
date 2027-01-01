@@ -107,11 +107,13 @@ class Index extends Component
         $eventner = Auth::user()->eventner;
 
         return view('livewire.eventner.notification.index', [
-            // Peserta yang sudah register device token FCM (scan QR) — apa pun status berkasnya.
             'registrations' => Registration::where('eventner_id', $eventner->id)
                 ->whereHas('deviceTokens')
+                ->select(['id', 'nama_sekolah', 'label_pasukan'])
+                ->withCount('deviceTokens')
                 ->orderBy('nama_sekolah')
-                ->get(['id', 'nama_sekolah', 'label_pasukan']),
+                ->orderBy('label_pasukan')
+                ->get(),
         ])->title('Kirim Notifikasi - ' . app_name());
     }
 }
