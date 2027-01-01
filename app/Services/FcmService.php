@@ -65,6 +65,23 @@ class FcmService
         return $this->sendRaw($tokens, $title, $body, $data);
     }
 
+    public function sendToSchool(\App\Models\Registration $registration, string $title, string $body, array $data = []): int
+    {
+        $registrations = \App\Models\Registration::query()
+            ->where('eventner_id', $registration->eventner_id);
+
+        if (filled($registration->npsn)) {
+            $registrations->where('npsn', $registration->npsn);
+        } else {
+            $registrations->whereKey($registration->id);
+        }
+
+        $tokens = DeviceToken::whereIn('registration_id', $registrations->select('id'))
+            ->distinct()->pluck('token')->all();
+
+        return $this->sendRaw($tokens, $title, $body, $data);
+    }
+
     private function sendRaw(array $tokens, string $title, string $body, array $data): int
     {
         $message = CloudMessage::new()

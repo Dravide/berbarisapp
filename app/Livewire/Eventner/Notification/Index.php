@@ -21,7 +21,7 @@ class Index extends Component
 
     public $title = '';
     public $body = '';
-    public $target = 'broadcast'; // 'broadcast' | 'registration'
+    public $target = 'broadcast';
     public $registrationId = null;
     public $sending = false;
 
@@ -30,13 +30,19 @@ class Index extends Component
         $this->bootFeatureGate();
     }
 
+    public function updatedTarget(): void
+    {
+        $this->reset('registrationId');
+        $this->resetValidation('registrationId');
+    }
+
     public function send()
     {
         $this->validate([
             'title' => 'required|string|max:100',
             'body' => 'required|string|max:1000',
-            'target' => 'required|in:broadcast,registration',
-            'registrationId' => 'required_if:target,registration|nullable|exists:registrations,id',
+            'target' => 'required|in:broadcast,school,registration',
+            'registrationId' => 'required_if:target,school,registration|nullable|integer',
         ], [
             'title.required' => 'Judul notifikasi wajib diisi.',
             'body.required' => 'Isi pesan wajib diisi.',
@@ -46,6 +52,16 @@ class Index extends Component
         $eventner = Auth::user()->eventner;
         if (!$eventner) {
             abort(403);
+        }
+
+        $reg = null;
+        if ($this->target !== 'broadcast') {
+            $reg = $eventner->registrations()->whereHas('deviceTokens')->find($this->registrationId);
+            if (! $reg || ($this->target === 'school' && blank($reg->npsn))) {
+                $this->addError('registrationId', 'Pilih penerima yang tersedia di event ini. Untuk pengiriman ke satu sekolah, NPSN harus terisi.');
+
+                return;
+            }
         }
 
         $dailyLimit = max(0, (int) Setting::get('fcm_daily_limit', 0));
@@ -62,23 +78,27 @@ class Index extends Component
             }
         }
 
-        $fcm = app(FcmService::class);
         $data = ['type' => 'broadcast', 'event_slug' => $eventner->slug];
 
         $this->sending = true;
         try {
-            if ($this->target === 'registration') {
-                $reg = Registration::where('eventner_id', $eventner->id)
-                    ->findOrFail($this->registrationId);
+            $fcm = app(FcmService::class);
+
+            if ($this->target === 'school') {
+                $sent = $fcm->sendToSchool($reg, $this->title, $this->body, $data);
+                $message = "Notifikasi terkirim ke {$reg->nama_sekolah} ({$sent} perangkat).";
+            } elseif ($this->target === 'registration') {
                 $sent = $fcm->sendToModel($reg, $this->title, $this->body, $data);
-                $message = "Notifikasi terkirim ke {$reg->display_name} ({$sent} device).";
+                $message = "Notifikasi terkirim ke {$reg->display_name} ({$sent} perangkat).";
             } else {
                 $sent = $fcm->sendToEvent($eventner, $this->title, $this->body, $data);
                 $message = "Notifikasi broadcast terkirim ke {$sent} device peserta.";
             }
 
             if ($sent === 0) {
-                $message = 'Tidak ada device terdaftar untuk target ini.';
+                session()->flash('error', 'Notifikasi tidak berhasil dikirim ke perangkat mana pun. Periksa penerima dan coba lagi.');
+
+                return;
             } else {
                 activity('fcm_broadcast')
                     ->performedOn($eventner)
@@ -109,7 +129,7 @@ class Index extends Component
         return view('livewire.eventner.notification.index', [
             'registrations' => Registration::where('eventner_id', $eventner->id)
                 ->whereHas('deviceTokens')
-                ->select(['id', 'nama_sekolah', 'label_pasukan'])
+                ->select(['id', 'nama_sekolah', 'label_pasukan', 'npsn'])
                 ->withCount('deviceTokens')
                 ->orderBy('nama_sekolah')
                 ->orderBy('label_pasukan')

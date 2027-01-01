@@ -613,13 +613,13 @@ class PortalController extends Controller
             'platform' => 'nullable|string|max:20',
         ]);
 
-        DeviceToken::updateOrCreate(
+        DeviceToken::upsert([
             [
-                'registration_id' => $reg->id,
                 'token' => $request->token,
+                'registration_id' => $reg->id,
+                'platform' => $request->platform,
             ],
-            ['platform' => $request->platform]
-        );
+        ], ['token'], ['registration_id', 'platform']);
 
         return response()->json(['message' => 'Token device berhasil disimpan.']);
     }

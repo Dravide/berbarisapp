@@ -71,6 +71,24 @@ class DeviceTokenApiTest extends TestCase
         $this->assertEquals('android', DeviceToken::where('token', 'fcm_token_xyz')->first()->platform);
     }
 
+    public function test_existing_device_token_follows_the_selected_registration(): void
+    {
+        $previous = Registration::factory()->create();
+        $current = Registration::factory()->create();
+        $previous->deviceTokens()->create(['token' => 'existing-device']);
+
+        $this->withToken($this->authAsRegistration($current))
+            ->postJson('/api/v1/portal/device-token', ['token' => 'existing-device', 'platform' => 'android'])
+            ->assertOk();
+
+        $this->assertDatabaseCount('device_tokens', 1);
+        $this->assertDatabaseHas('device_tokens', [
+            'token' => 'existing-device',
+            'registration_id' => $current->id,
+            'platform' => 'android',
+        ]);
+    }
+
     public function test_requires_auth()
     {
         $this->postJson('/api/v1/portal/device-token', [
