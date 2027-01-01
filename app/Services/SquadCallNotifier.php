@@ -67,11 +67,12 @@ class SquadCallNotifier
     }
 
     /**
-     * Pengingat berkas wajib yang belum diunggah, dikirim manual dari panel.
+     * Pengingat berkas wajib yang belum diunggah, dikirim manual dari panel
+     * atau otomatis oleh scheduler (SendBerkasReminders).
      *
      * @return array{stage: string, sent: int, missing: int}
      */
-    public function remindMissingFiles(Registration $reg): array
+    public function remindMissingFiles(Registration $reg, ?string $customBody = null): array
     {
         $labels = $this->missingRequiredFileLabels($reg);
 
@@ -82,7 +83,7 @@ class SquadCallNotifier
         $result = $this->call(
             $reg,
             'Berkas Belum Lengkap',
-            'Berkas belum diunggah: ' . implode(', ', $labels) . '. Lengkapi lewat Portal Kontingen.',
+            $customBody ?: ('Berkas belum diunggah: ' . implode(', ', $labels) . '. Lengkapi lewat Portal Kontingen.'),
             ['destination' => 'portal_uploads'],
         );
 

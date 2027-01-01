@@ -28,6 +28,7 @@ class Profile extends Component
     public $tanggal;
     public $tanggal_akhir;
     public $tanggal_pendaftaran;
+    public $berkas_deadline;
     public $technical_meeting;
     public $tingkat_perlombaan;
     public $latitude;
@@ -99,6 +100,7 @@ class Profile extends Component
         $this->tanggal = $eventner->tanggal;
         $this->tanggal_akhir = $eventner->tanggal_akhir;
         $this->tanggal_pendaftaran = $eventner->tanggal_pendaftaran;
+        $this->berkas_deadline = $eventner->berkas_deadline;
         $this->technical_meeting = $eventner->technical_meeting;
         $this->tingkat_perlombaan = $eventner->tingkat_perlombaan;
         $this->latitude = $eventner->latitude;
@@ -202,6 +204,7 @@ class Profile extends Component
             'tanggal' => 'required|date',
             'tanggal_akhir' => 'nullable|date|after_or_equal:tanggal',
             'tanggal_pendaftaran' => 'nullable|string|max:255',
+            'berkas_deadline' => 'nullable|date|after_or_equal:tanggal_pendaftaran',
             'technical_meeting' => 'nullable|string|max:255',
             'tingkat_perlombaan' => 'nullable|string|max:255',
             'latitude' => 'nullable|numeric',
@@ -294,6 +297,7 @@ class Profile extends Component
             'tanggal' => $this->tanggal,
             'tanggal_akhir' => $this->tanggal_akhir ?: null,
             'tanggal_pendaftaran' => strip_tags($this->tanggal_pendaftaran),
+            'berkas_deadline' => $this->berkas_deadline ?: null,
             'technical_meeting' => strip_tags($this->technical_meeting),
             'tingkat_perlombaan' => strip_tags($this->tingkat_perlombaan),
             'latitude' => $this->latitude,

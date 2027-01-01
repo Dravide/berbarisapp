@@ -24,6 +24,7 @@ Schedule::job(new \App\Jobs\SyncPendingPayments)
     ->everyFiveMinutes()
     ->withoutOverlapping();
 Schedule::command('eventner:trial-expiry-warning')->dailyAt('08:00')->withoutOverlapping();
+Schedule::command('eventner:berkas-reminder')->dailyAt('09:00')->withoutOverlapping();
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());

@@ -326,6 +326,13 @@
                         </div>
 
                         <div class="col-md-6">
+                            <label for="berkas_deadline" class="form-label fw-semibold">Tenggat Unggah Berkas <span class="text-muted fw-normal">(Opsional)</span></label>
+                            <input type="date" id="berkas_deadline" class="form-control @error('berkas_deadline') is-invalid @enderror" wire:model="berkas_deadline">
+                            @error('berkas_deadline') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            <div class="form-text">Pengingat otomatis berkas wajib yang belum diunggah dikirim H-3 dan H-1 sebelum tanggal ini. Kosongkan untuk pengingat manual saja.</div>
+                        </div>
+
+                        <div class="col-md-6">
                             <label for="technical_meeting" class="form-label fw-semibold">Jadwal Technical Meeting <span class="text-muted fw-normal">(Opsional)</span></label>
                             <input type="datetime-local" id="technical_meeting" class="form-control @error('technical_meeting') is-invalid @enderror" wire:model="technical_meeting">
                             @error('technical_meeting') <div class="invalid-feedback">{{ $message }}</div> @enderror

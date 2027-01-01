@@ -39,6 +39,7 @@ class Eventner extends Model
         'tanggal',
         'tanggal_akhir',
         'tanggal_pendaftaran',
+        'berkas_deadline',
         'technical_meeting',
         'tingkat_perlombaan',
         'logo_event',
